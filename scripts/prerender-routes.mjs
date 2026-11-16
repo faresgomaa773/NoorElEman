@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 
 const SITE_URL = "https://nooreleman.site";
-const LASTMOD = "2026-05-25";
+const LASTMOD = "2025-02-20";
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.svg`;
 const SITE_ALTERNATE_NAMES = [
   "نور الإيمان",
@@ -476,11 +476,7 @@ function buildUrlsetXml(entries) {
       return [
         "  <url>",
         `    <loc>${fullUrl}</loc>`,
-        `    <xhtml:link rel="alternate" hreflang="ar" href="${fullUrl}" />`,
-        `    <xhtml:link rel="alternate" hreflang="x-default" href="${fullUrl}" />`,
         `    <lastmod>${LASTMOD}</lastmod>`,
-        `    <changefreq>${entry.changefreq}</changefreq>`,
-        `    <priority>${entry.priority}</priority>`,
         "  </url>",
       ].join("\n");
     })
@@ -488,8 +484,7 @@ function buildUrlsetXml(entries) {
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
-    '        xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     urlNodes,
     "</urlset>",
     "",
@@ -530,18 +525,9 @@ function writeSitemapsToDir(targetDir) {
   const mainXml = buildUrlsetXml(ALL_SITEMAP_ENTRIES);
   const indexXml = buildSitemapIndexXml();
   const pagesXml = buildUrlsetXml(ALL_SITEMAP_ENTRIES.filter((e) => e.section === "pages"));
-  const hadithXml = buildUrlsetXml([
-    ALL_SITEMAP_ENTRIES.find((e) => e.path === "/hadith"),
-    ...HADITH_DEEP_ROUTES,
-  ]);
-  const duasXml = buildUrlsetXml([
-    ALL_SITEMAP_ENTRIES.find((e) => e.path === "/duas"),
-    ...DUA_DEEP_ROUTES,
-  ]);
-  const quranXml = buildUrlsetXml([
-    ALL_SITEMAP_ENTRIES.find((e) => e.path === "/quran"),
-    ...QURAN_DEEP_ROUTES,
-  ]);
+  const hadithXml = buildUrlsetXml(HADITH_DEEP_ROUTES);
+  const duasXml = buildUrlsetXml(DUA_DEEP_ROUTES);
+  const quranXml = buildUrlsetXml(QURAN_DEEP_ROUTES);
 
   writeFileSync(join(targetDir, "sitemap.xml"), mainXml, "utf8");
   writeFileSync(join(targetDir, "sitemap-index.xml"), indexXml, "utf8");
@@ -728,17 +714,13 @@ function buildRouteHtml(baseHtml, route, indexable = true) {
     );
   }
 
-  if (route.heading) {
-    html = html
-      .replace(
-        /<h1>.*?<\/h1>/,
-        `<h1>${route.heading} — نور الإيمان</h1>`
-      )
-      .replace(
-        /<p>منصة إسلامية متكاملة.*?<\/p>/,
-        `<p>${route.description}</p>`
-      );
-  }
+  const headingText = route.heading ? `${route.heading} — نور الإيمان` : route.title;
+  html = html
+    .replace(/<h1>.*?<\/h1>/, `<h1>${headingText}</h1>`)
+    .replace(
+      /<p id="seo-route-description">.*?<\/p>/,
+      `<p id="seo-route-description">${route.description}</p>`
+    );
 
   return html;
 }
@@ -768,17 +750,4 @@ if (existsSync(BASE_HTML_PATH)) {
     mkdirSync(dirname(outPath), { recursive: true });
     writeFileSync(outPath, buildRouteHtml(baseHtml, route, false), "utf8");
   }
-
-  // Generate 404.html with noindex and without canonical link
-  const notFoundHtml = buildRouteHtml(
-    baseHtml,
-    {
-      path: "/404",
-      title: "الصفحة غير موجودة | نور الإيمان",
-      description: "هذه الصفحة غير موجودة، يمكنك العودة إلى الصفحة الرئيسية لمنصة نور الإيمان.",
-      heading: "الصفحة غير موجودة (404)",
-    },
-    false
-  );
-  writeFileSync(join(DIST_DIR, "404.html"), notFoundHtml, "utf8");
 }

@@ -495,7 +495,7 @@ export interface SitemapEntry {
   priority: string;
 }
 
-export const SITEMAP_LASTMOD = "2026-05-25";
+export const SITEMAP_LASTMOD = "2025-02-20";
 
 export const SITEMAP_FILES = [
   "/sitemap.xml",

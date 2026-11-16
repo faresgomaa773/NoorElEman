@@ -24,7 +24,7 @@ describe("Public discovery & Google Search Console indexing policy", () => {
     expect(SITE_URL).toBe("https://nooreleman.site");
   });
 
-  it("maintains synchronized modular sitemaps and sitemap-index.xml", () => {
+  it("maintains synchronized modular sitemaps and sitemap-index.xml with zero duplicate URLs across child sitemaps", () => {
     const indexXml = readFileSync("public/sitemap-index.xml", "utf8");
     const indexLocs = [...indexXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
     expect(indexLocs).toEqual([
@@ -33,6 +33,21 @@ describe("Public discovery & Google Search Console indexing policy", () => {
       `${SITE_URL}/sitemap-duas.xml`,
       `${SITE_URL}/sitemap-quran.xml`,
     ]);
+
+    const childFiles = ["sitemap-pages.xml", "sitemap-hadith.xml", "sitemap-duas.xml", "sitemap-quran.xml"];
+    const childUrls: string[] = [];
+
+    for (const file of childFiles) {
+      const content = readFileSync(`public/${file}`, "utf8");
+      const locs = [...content.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+      childUrls.push(...locs);
+      expect(content).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+      expect(content).not.toContain("xmlns:xhtml");
+    }
+
+    // Zero duplicate URLs across the 4 child sitemaps, and their union matches sitemap.xml
+    expect(new Set(childUrls).size).toBe(childUrls.length);
+    expect(childUrls.sort()).toEqual(SITEMAP_PATHS.map((path) => getCanonicalUrl(path)).sort());
 
     for (const file of SITEMAP_FILES) {
       const content = readFileSync(`public/${file}`, "utf8");
@@ -100,12 +115,14 @@ describe("Public discovery & Google Search Console indexing policy", () => {
     }
   });
 
-  it("keeps robots.txt, index.html, llms.txt, package.json, and vercel.json aligned with nooreleman.site and free of legacy references", () => {
+  it("keeps robots.txt, index.html, llms.txt, package.json, and vercel.json aligned with nooreleman.site and Google Search Console", () => {
     const robots = readFileSync("public/robots.txt", "utf8");
     const indexHtml = readFileSync("index.html", "utf8");
     const llmsTxt = readFileSync("public/llms.txt", "utf8");
     const pkgJson = readFileSync("package.json", "utf8");
     const vercelJson = readFileSync("vercel.json", "utf8");
+    const headersFile = readFileSync("public/_headers", "utf8");
+    const netlifyToml = readFileSync("netlify.toml", "utf8");
 
     expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
     expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap-index.xml`);
@@ -118,7 +135,14 @@ describe("Public discovery & Google Search Console indexing policy", () => {
     expect(indexHtml).toContain(`href="${SITE_URL}/"`);
     expect(indexHtml).toContain("نور الإيمان");
     expect(indexHtml).toContain("نور الايمان");
+    expect(indexHtml).toContain('<div id="root">');
+    expect(indexHtml).toContain('<p id="seo-route-description">');
     expect(vercelJson).toContain('"/index.html"');
+
+    // Never send X-Robots-Tag: noindex on XML sitemaps
+    expect(headersFile).not.toContain("X-Robots-Tag: noindex");
+    expect(netlifyToml).not.toContain('X-Robots-Tag = "noindex"');
+    expect(vercelJson).not.toContain('"X-Robots-Tag"');
 
     for (const content of [robots, indexHtml, llmsTxt, pkgJson]) {
       expect(content.toLowerCase()).not.toContain("lovable");

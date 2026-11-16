@@ -65,6 +65,7 @@ const App = () => {
                 <Route path="/hadith/:categorySlug" element={<Hadith />} />
                 <Route path="/prophetic-hadiths" element={<Hadith />} />
                 <Route path="/ahadith-nabawiya" element={<Hadith />} />
+                <Route path="/ahadith" element={<Hadith />} />
 
                 {/* Favorites */}
                 <Route path="/favorites" element={<Favorites />} />
