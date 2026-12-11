@@ -250,3 +250,22 @@ describe("Quiz points migration", () => {
     expect(client).toContain("_selected_answer: string");
   });
 });
+
+describe("Legacy local accounts", () => {
+  it("removes device-only accounts once and leaves favourites alone", async () => {
+    localStorage.clear();
+    localStorage.setItem("al_noor_local_db_accounts", JSON.stringify([{ email: "a@b.c" }]));
+    localStorage.setItem("al_noor_local_db_session", "local-token-1");
+    localStorage.setItem("al_noor_regular_signup_users_v1", "[]");
+    localStorage.setItem("al_noor_favorites", JSON.stringify([{ id: "1" }]));
+
+    const { clearLegacyLocalAccounts } = await import("../lib/legacy-local-accounts");
+    clearLegacyLocalAccounts();
+
+    expect(localStorage.getItem("al_noor_local_db_accounts")).toBeNull();
+    expect(localStorage.getItem("al_noor_local_db_session")).toBeNull();
+    expect(localStorage.getItem("al_noor_regular_signup_users_v1")).toBeNull();
+    expect(localStorage.getItem("al_noor_favorites")).not.toBeNull();
+    expect(localStorage.getItem("al_noor_legacy_local_auth_cleared_v1")).not.toBeNull();
+  });
+});
