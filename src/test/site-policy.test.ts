@@ -341,3 +341,21 @@ describe("Quiz attempts hardening", () => {
     expect(sql).toContain("SECURITY DEFINER");
   });
 });
+
+describe("Content Security Policy", () => {
+  it("blocks foreign scripts and framing while keeping the site's own media working", () => {
+    const vercelJson = JSON.parse(readFileSync("vercel.json", "utf8")) as {
+      headers: { source: string; headers: { key: string; value: string }[] }[];
+    };
+    const global = vercelJson.headers.find((block) => block.source === "/(.*)");
+    const csp = global?.headers.find((header) => header.key === "Content-Security-Policy")?.value ?? "";
+
+    expect(csp).toContain("script-src 'self' 'unsafe-inline'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("base-uri 'self'");
+    // Audio comes from several reciter hosts, so media stays broad on https.
+    expect(csp).toContain("media-src 'self' blob: https:");
+    expect(global?.headers.some((header) => header.key === "X-Frame-Options" && header.value === "DENY")).toBe(true);
+  });
+});
