@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import {
   PUBLIC_PATHS,
   ROUTE_SEO_META,
@@ -128,8 +128,6 @@ describe("Public discovery & Google Search Console indexing policy", () => {
     const llmsTxt = readFileSync("public/llms.txt", "utf8");
     const pkgJson = readFileSync("package.json", "utf8");
     const vercelJson = readFileSync("vercel.json", "utf8");
-    const headersFile = readFileSync("public/_headers", "utf8");
-    const netlifyToml = readFileSync("netlify.toml", "utf8");
 
     expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
     expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap-index.xml`);
@@ -147,8 +145,6 @@ describe("Public discovery & Google Search Console indexing policy", () => {
     expect(vercelJson).toContain('"/index.html"');
 
     // Never send X-Robots-Tag: noindex on XML sitemaps
-    expect(headersFile).not.toContain("X-Robots-Tag: noindex");
-    expect(netlifyToml).not.toContain('X-Robots-Tag = "noindex"');
     expect(vercelJson).not.toContain('"X-Robots-Tag"');
 
     for (const content of [robots, indexHtml, llmsTxt, pkgJson]) {
@@ -198,13 +194,31 @@ describe("Security hardening & RBAC policy", () => {
     expect(insertRes.error).not.toBeNull();
   });
 
-  it("enforces HTTP security headers in _headers and netlify.toml", () => {
-    const headersFile = readFileSync("public/_headers", "utf8");
-    const netlifyToml = readFileSync("netlify.toml", "utf8");
+  it("enforces HTTP security headers in vercel.json, the only deployment config", () => {
+    const vercelJson = readFileSync("vercel.json", "utf8");
 
-    expect(headersFile).toContain("X-Content-Type-Options: nosniff");
-    expect(headersFile).toContain("Referrer-Policy: strict-origin-when-cross-origin");
-    expect(headersFile).toContain("Strict-Transport-Security:");
-    expect(netlifyToml).toContain('X-Content-Type-Options = "nosniff"');
+    expect(vercelJson).toContain('"X-Content-Type-Options"');
+    expect(vercelJson).toContain('"Referrer-Policy"');
+    expect(vercelJson).toContain('"Strict-Transport-Security"');
+    // The site deploys on Vercel only; Netlify config files must stay out.
+    expect(existsSync("netlify.toml")).toBe(false);
+    expect(existsSync("public/_headers")).toBe(false);
+    expect(existsSync("public/_redirects")).toBe(false);
+  });
+
+  it("serves a real 404 page instead of the app shell for unknown paths", () => {
+    const notFound = readFileSync("public/404.html", "utf8");
+    const vercelJson = JSON.parse(readFileSync("vercel.json", "utf8")) as {
+      rewrites?: { source: string; destination: string }[];
+    };
+
+    expect(notFound).toContain("الصفحة دي مش موجودة");
+    expect(notFound).toContain('href="/morning"');
+    expect(notFound).toContain('name="robots" content="noindex');
+
+    const sources = (vercelJson.rewrites ?? []).map((rewrite) => rewrite.source);
+    // No catch-all rewrite: unmatched paths must fall through to 404.html.
+    expect(sources).not.toContain("/(.*)");
+    expect(sources.every((source) => source.includes(":categorySlug"))).toBe(true);
   });
 });
