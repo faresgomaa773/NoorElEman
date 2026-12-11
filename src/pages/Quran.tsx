@@ -2,7 +2,7 @@ import { SEO } from "@/components/SEO";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import {
   POPULAR_SURAHS,
-  createSurahSlug,
+  getSurahSlug,
   parseSurahNumberFromSlug,
 } from "@/lib/site";
 import {
@@ -239,7 +239,7 @@ const Quran = () => {
       const nextSurah = surahs.find((s) => s.number === currentAudioSurahNumber);
       if (nextSurah) {
         setSelected(nextSurah);
-        const slug = createSurahSlug(nextSurah.number, nextSurah.englishName);
+        const slug = getSurahSlug(nextSurah.number, nextSurah.englishName);
         navigate(`/quran/${slug}`, { replace: true });
       }
     }
@@ -301,7 +301,7 @@ const Quran = () => {
   const openSurah = (s: Surah, reciterId: string = reciter) => {
     setSelected(s);
     setReciter(reciterId);
-    const slug = createSurahSlug(s.number, s.englishName);
+    const slug = getSurahSlug(s.number, s.englishName);
     navigate(`/quran/${slug}`);
     window.scrollTo?.({ top: 0, behavior: "smooth" });
   };
@@ -357,7 +357,7 @@ const Quran = () => {
   const cleanSurahName = selected ? formatSurahUiName(selected.name) : "";
   const parsedRouteSurahNumber = parseSurahNumberFromSlug(surahSlug);
   const activeSurahSlug = selected
-    ? createSurahSlug(selected.number, selected.englishName)
+    ? getSurahSlug(selected.number, selected.englishName)
     : parsedRouteSurahNumber !== null && surahSlug
       ? surahSlug.toLowerCase()
       : undefined;

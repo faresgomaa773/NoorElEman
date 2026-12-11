@@ -15,12 +15,19 @@ import {
   parseSurahNumberFromSlug,
 } from "../lib/site";
 import { allowsBackgroundPrefetch } from "../lib/prefetch-policy";
+import { SURAH_META } from "../../scripts/surahs.mjs";
+
+// The sitemap lists every surah, while SITEMAP_PATHS only knows the popular ones.
+const EXPECTED_SITEMAP_URLS = [
+  ...SITEMAP_PATHS.filter((path) => !/^\/quran\/\d/.test(path)),
+  ...SURAH_META.map((surah) => `/quran/${surah.slug}`),
+].map((path) => getCanonicalUrl(path)).sort();
 
 describe("Public discovery & Google Search Console indexing policy", () => {
   it("lists all indexable public routes and deep categories in sitemap.xml on the canonical origin", () => {
     const xml = readFileSync("public/sitemap.xml", "utf8");
     const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-    expect(urls.sort()).toEqual(SITEMAP_PATHS.map((path) => getCanonicalUrl(path)).sort());
+    expect(urls.sort()).toEqual(EXPECTED_SITEMAP_URLS);
     expect(SITE_URL).toBe("https://nooreleman.site");
   });
 
@@ -47,7 +54,7 @@ describe("Public discovery & Google Search Console indexing policy", () => {
 
     // Zero duplicate URLs across the 4 child sitemaps, and their union matches sitemap.xml
     expect(new Set(childUrls).size).toBe(childUrls.length);
-    expect(childUrls.sort()).toEqual(SITEMAP_PATHS.map((path) => getCanonicalUrl(path)).sort());
+    expect(childUrls.sort()).toEqual(EXPECTED_SITEMAP_URLS);
 
     for (const file of SITEMAP_FILES) {
       const content = readFileSync(`public/${file}`, "utf8");

@@ -276,6 +276,17 @@ export function createSurahSlug(surahNumber: number, englishName?: string): stri
   return cleanSlug ? `${surahNumber}-${cleanSlug}` : String(surahNumber);
 }
 
+/**
+ * Slug used in links, canonicals and prerendered pages for a surah.
+ * The eight surahs listed in POPULAR_SURAHS keep their original slugs so
+ * already-indexed URLs never move; every other surah derives its slug from
+ * the API's English name, which is what scripts/surahs.mjs pins at build time.
+ */
+export function getSurahSlug(number: number, englishName?: string): string {
+  const fixed = POPULAR_SURAHS.find((surah) => surah.number === number);
+  return fixed ? fixed.slug : createSurahSlug(number, englishName);
+}
+
 export function parseSurahNumberFromSlug(slug?: string): number | null {
   if (!slug) return null;
   const match = slug.trim().match(/^(\d{1,3})(?:-|$)/);
