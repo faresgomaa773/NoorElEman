@@ -269,3 +269,14 @@ describe("Legacy local accounts", () => {
     expect(localStorage.getItem("al_noor_legacy_local_auth_cleared_v1")).not.toBeNull();
   });
 });
+
+describe("Broken leaderboard", () => {
+  it("drops the view nothing reads instead of exposing every display name", () => {
+    const sql = readFileSync("supabase/migrations/20261212091000_drop_broken_leaderboard.sql", "utf8");
+    expect(sql).toContain("DROP VIEW IF EXISTS public.leaderboard");
+    expect(sql).not.toContain("GRANT EXECUTE");
+
+    const types = readFileSync("src/integrations/supabase/types.ts", "utf8");
+    expect(types).not.toContain("leaderboard: {");
+  });
+});

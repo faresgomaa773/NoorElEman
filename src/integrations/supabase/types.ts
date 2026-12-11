@@ -213,24 +213,7 @@ export type Database = {
       }
     }
     Views: {
-      leaderboard: {
-        Row: {
-          display_name: string | null
-          id: string | null
-          total_points: number | null
-        }
-        Insert: {
-          display_name?: string | null
-          id?: string | null
-          total_points?: number | null
-        }
-        Update: {
-          display_name?: string | null
-          id?: string | null
-          total_points?: number | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       admin_get_questions: {
