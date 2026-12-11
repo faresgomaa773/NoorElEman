@@ -332,3 +332,12 @@ describe("Prerendered surah text", () => {
     expect(gitignore).toContain("scripts/cache/");
   });
 });
+
+describe("Quiz attempts hardening", () => {
+  it("lets only the server function write attempts, and indexes the lookup", () => {
+    const sql = readFileSync("supabase/migrations/20261212092000_quiz_attempts_hardening.sql", "utf8");
+    expect(sql).toContain('DROP POLICY IF EXISTS "Users can insert their own attempts"');
+    expect(sql).toContain("idx_quiz_attempts_user_question");
+    expect(sql).toContain("SECURITY DEFINER");
+  });
+});
