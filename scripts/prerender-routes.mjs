@@ -1,9 +1,15 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
+import { SURAH_META } from "./surahs.mjs";
 
 const SITE_URL = "https://nooreleman.site";
-const LASTMOD = "2025-02-20";
-const DEFAULT_IMAGE = `${SITE_URL}/og-image.svg`;
+const buildDate = new Date();
+const LASTMOD = [
+  buildDate.getFullYear(),
+  String(buildDate.getMonth() + 1).padStart(2, "0"),
+  String(buildDate.getDate()).padStart(2, "0"),
+].join("-");
+const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
 const SITE_ALTERNATE_NAMES = [
   "نور الإيمان",
   "نور الايمان",
@@ -355,88 +361,18 @@ const DUA_DEEP_ROUTES = [
   },
 ];
 
-const QURAN_DEEP_ROUTES = [
-  {
-    path: "/quran/1-al-fatiha",
-    section: "quran",
-    changefreq: "weekly",
-    priority: "0.85",
-    title: "سورة الفاتحة مكتوبة كاملة بالرسم العثماني مع التلاوة | نور الإيمان",
-    description: "اقرأ واستمع إلى سورة الفاتحة (مكية - 7 آية) مكتوبة كاملة بالرسم العثماني برواية حفص عن عاصم مع تلاوة لأشهر القراء.",
-    heading: "سورة الفاتحة",
-    parent: { name: "القرآن الكريم", path: "/quran" },
-  },
-  {
-    path: "/quran/2-al-baqarah",
-    section: "quran",
-    changefreq: "weekly",
-    priority: "0.85",
-    title: "سورة البقرة مكتوبة كاملة بالرسم العثماني مع التلاوة | نور الإيمان",
-    description: "اقرأ واستمع إلى سورة البقرة (مدنية - 286 آية) مكتوبة كاملة بالرسم العثماني برواية حفص عن عاصم مع تلاوة لأشهر القراء.",
-    heading: "سورة البقرة",
-    parent: { name: "القرآن الكريم", path: "/quran" },
-  },
-  {
-    path: "/quran/18-al-kahf",
-    section: "quran",
-    changefreq: "weekly",
-    priority: "0.85",
-    title: "سورة الكهف مكتوبة كاملة بالرسم العثماني مع التلاوة | نور الإيمان",
-    description: "اقرأ واستمع إلى سورة الكهف (مكية - 110 آية) مكتوبة كاملة بالرسم العثماني برواية حفص عن عاصم مع تلاوة لأشهر القراء.",
-    heading: "سورة الكهف",
-    parent: { name: "القرآن الكريم", path: "/quran" },
-  },
-  {
-    path: "/quran/36-ya-sin",
-    section: "quran",
-    changefreq: "weekly",
-    priority: "0.85",
-    title: "سورة يس مكتوبة كاملة بالرسم العثماني مع التلاوة | نور الإيمان",
-    description: "اقرأ واستمع إلى سورة يس (مكية - 83 آية) مكتوبة كاملة بالرسم العثماني برواية حفص عن عاصم مع تلاوة لأشهر القراء.",
-    heading: "سورة يس",
-    parent: { name: "القرآن الكريم", path: "/quran" },
-  },
-  {
-    path: "/quran/55-ar-rahman",
-    section: "quran",
-    changefreq: "weekly",
-    priority: "0.85",
-    title: "سورة الرحمن مكتوبة كاملة بالرسم العثماني مع التلاوة | نور الإيمان",
-    description: "اقرأ واستمع إلى سورة الرحمن (مدنية - 78 آية) مكتوبة كاملة بالرسم العثماني برواية حفص عن عاصم مع تلاوة لأشهر القراء.",
-    heading: "سورة الرحمن",
-    parent: { name: "القرآن الكريم", path: "/quran" },
-  },
-  {
-    path: "/quran/56-al-waqia",
-    section: "quran",
-    changefreq: "weekly",
-    priority: "0.85",
-    title: "سورة الواقعة مكتوبة كاملة بالرسم العثماني مع التلاوة | نور الإيمان",
-    description: "اقرأ واستمع إلى سورة الواقعة (مكية - 96 آية) مكتوبة كاملة بالرسم العثماني برواية حفص عن عاصم مع تلاوة لأشهر القراء.",
-    heading: "سورة الواقعة",
-    parent: { name: "القرآن الكريم", path: "/quran" },
-  },
-  {
-    path: "/quran/67-al-mulk",
-    section: "quran",
-    changefreq: "weekly",
-    priority: "0.85",
-    title: "سورة الملك مكتوبة كاملة بالرسم العثماني مع التلاوة | نور الإيمان",
-    description: "اقرأ واستمع إلى سورة الملك (مكية - 30 آية) مكتوبة كاملة بالرسم العثماني برواية حفص عن عاصم مع تلاوة لأشهر القراء.",
-    heading: "سورة الملك",
-    parent: { name: "القرآن الكريم", path: "/quran" },
-  },
-  {
-    path: "/quran/112-al-ikhlas",
-    section: "quran",
-    changefreq: "weekly",
-    priority: "0.85",
-    title: "سورة الإخلاص مكتوبة كاملة بالرسم العثماني مع التلاوة | نور الإيمان",
-    description: "اقرأ واستمع إلى سورة الإخلاص (مكية - 4 آية) مكتوبة كاملة بالرسم العثماني برواية حفص عن عاصم مع تلاوة لأشهر القراء.",
-    heading: "سورة الإخلاص",
-    parent: { name: "القرآن الكريم", path: "/quran" },
-  },
-];
+const QURAN_DEEP_ROUTES = SURAH_META.map((surah) => ({
+  path: `/quran/${surah.slug}`,
+  section: "quran",
+  changefreq: "weekly",
+  priority: "0.85",
+  title: `سورة ${surah.name} مكتوبة كاملة بالرسم العثماني مع التلاوة | نور الإيمان`,
+  description: `اقرأ واستمع إلى سورة ${surah.name} (${
+    surah.revelationType === "Meccan" ? "مكية" : "مدنية"
+  } - ${surah.ayahs} آية) مكتوبة كاملة بالرسم العثماني برواية حفص عن عاصم مع تلاوة لأشهر القراء.`,
+  heading: `سورة ${surah.name}`,
+  parent: { name: "القرآن الكريم", path: "/quran" },
+}));
 
 const ALL_SITEMAP_ENTRIES = [
   { path: "/", section: "pages", changefreq: "daily", priority: "1.0" },

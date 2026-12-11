@@ -41,6 +41,46 @@ const PRAYERS: { key: keyof Timings; ar: string; icon: typeof Sun }[] = [
 
 const COUNTABLE = PRAYERS.filter((p) => p.key !== "Sunrise");
 
+const CITY_STORAGE_KEY = "noor-prayer-city";
+
+const CITIES: { id: string; name: string; lat: number; lon: number }[] = [
+  { id: "makkah", name: "مكة المكرمة", lat: 21.4225, lon: 39.8262 },
+  { id: "madinah", name: "المدينة المنورة", lat: 24.4672, lon: 39.6111 },
+  { id: "riyadh", name: "الرياض", lat: 24.7136, lon: 46.6753 },
+  { id: "jeddah", name: "جدة", lat: 21.4858, lon: 39.1925 },
+  { id: "dammam", name: "الدمام", lat: 26.4207, lon: 50.0888 },
+  { id: "abha", name: "أبها", lat: 18.2164, lon: 42.5053 },
+  { id: "tabuk", name: "تبوك", lat: 28.3835, lon: 36.5662 },
+  { id: "cairo", name: "القاهرة", lat: 30.0444, lon: 31.2357 },
+  { id: "alexandria", name: "الإسكندرية", lat: 31.2001, lon: 29.9187 },
+  { id: "khartoum", name: "الخرطوم", lat: 15.5007, lon: 32.5599 },
+  { id: "amman", name: "عمّان", lat: 31.9539, lon: 35.9106 },
+  { id: "dubai", name: "دبي", lat: 25.2048, lon: 55.2708 },
+  { id: "doha", name: "الدوحة", lat: 25.2854, lon: 51.531 },
+  { id: "kuwait", name: "مدينة الكويت", lat: 29.3759, lon: 47.9774 },
+  { id: "beirut", name: "بيروت", lat: 33.8938, lon: 35.5018 },
+  { id: "baghdad", name: "بغداد", lat: 33.3152, lon: 44.3661 },
+  { id: "casablanca", name: "الدار البيضاء", lat: 33.5731, lon: -7.5898 },
+  { id: "tunis", name: "تونس", lat: 36.8065, lon: 10.1815 },
+  { id: "algiers", name: "الجزائر", lat: 36.7538, lon: 3.0588 },
+  { id: "istanbul", name: "إسطنبول", lat: 41.0082, lon: 28.9784 },
+  { id: "london", name: "لندن", lat: 51.5074, lon: -0.1278 },
+];
+
+/** Hijri date from one place, so the day, month and year never repeat. */
+const formatHijri = (date: Date, withWeekday = true): string => {
+  try {
+    return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", {
+      ...(withWeekday ? { weekday: "long" as const } : {}),
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(date);
+  } catch {
+    return "";
+  }
+};
+
 const parseHoursMinutes = (t: string): [number, number] => {
   const clean = t.trim().split(" ")[0];
   const [h, m] = clean.split(":").map(Number);
@@ -77,6 +117,7 @@ const pad = (n: number) => n.toString().padStart(2, "0");
 export function PrayerTimesHero() {
   const [data, setData] = useState<ApiData | null>(null);
   const [city, setCity] = useState("موقعك");
+  const [cityId, setCityId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [, setTick] = useState(0);
@@ -87,7 +128,7 @@ export function PrayerTimesHero() {
     return () => clearInterval(id);
   }, []);
 
-  const fetchByCoords = useCallback(async (lat: number, lon: number) => {
+  const fetchByCoords = useCallback(async (lat: number, lon: number, label?: string) => {
     setLoading(true);
     setError(null);
     try {
@@ -99,6 +140,10 @@ export function PrayerTimesHero() {
       const json = await res.json();
       if (json.code === 200) setData(json.data);
       else throw new Error("failed");
+      if (label) {
+        setCity(label);
+        return;
+      }
       try {
         const geo = await fetch(
           `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ar`
@@ -122,6 +167,8 @@ export function PrayerTimesHero() {
   }, []);
 
   const requestLocation = useCallback(() => {
+    setCityId("");
+    if (typeof window !== "undefined") window.localStorage.removeItem(CITY_STORAGE_KEY);
     if (typeof navigator === "undefined" || !navigator.geolocation) {
       fetchByCoords(21.4225, 39.8262);
       setCity("مكة المكرمة");
@@ -138,9 +185,32 @@ export function PrayerTimesHero() {
     );
   }, [fetchByCoords]);
 
+  const selectCity = useCallback(
+    (id: string) => {
+      if (!id) {
+        requestLocation();
+        return;
+      }
+      const chosen = CITIES.find((c) => c.id === id);
+      if (!chosen) return;
+      setCityId(id);
+      if (typeof window !== "undefined") window.localStorage.setItem(CITY_STORAGE_KEY, id);
+      fetchByCoords(chosen.lat, chosen.lon, chosen.name);
+    },
+    [fetchByCoords, requestLocation]
+  );
+
   useEffect(() => {
+    const stored =
+      typeof window !== "undefined" ? window.localStorage.getItem(CITY_STORAGE_KEY) : null;
+    const storedCity = CITIES.find((c) => c.id === stored);
+    if (storedCity) {
+      setCityId(storedCity.id);
+      fetchByCoords(storedCity.lat, storedCity.lon, storedCity.name);
+      return;
+    }
     requestLocation();
-  }, [requestLocation]);
+  }, [fetchByCoords, requestLocation]);
 
   const next = data ? getNext(data.timings) : null;
   const secs = data && next ? secondsUntil(data.timings[next.key]) : 0;
@@ -191,26 +261,37 @@ export function PrayerTimesHero() {
               <p className="text-xs md:text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
                 <MapPin className="h-3.5 w-3.5 text-primary" />
                 <span className="font-medium">{city}</span>
-                {data && (
-                  <>
-                    <span className="opacity-40">•</span>
-                    <Calendar className="h-3.5 w-3.5 text-primary" />
-                    <span>
-                      {data.date.hijri.date} {data.date.hijri.month.ar}{" "}
-                      {data.date.hijri.year} هـ
-                    </span>
-                  </>
-                )}
+                <span className="opacity-40">•</span>
+                <Calendar className="h-3.5 w-3.5 text-primary" />
+                <span>{formatHijri(new Date(), false)}</span>
               </p>
             </div>
           </div>
-          <button
-            onClick={requestLocation}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/50 px-3 py-2 text-xs font-medium text-foreground hover:bg-muted transition-smooth"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-            تحديث
-          </button>
+          <div className="flex items-center gap-2">
+            <label className="sr-only" htmlFor="prayer-city">
+              اختيار مدينة مواقيت الصلاة
+            </label>
+            <select
+              id="prayer-city"
+              value={cityId}
+              onChange={(e) => selectCity(e.target.value)}
+              className="h-11 min-w-[9rem] rounded-xl border border-border bg-muted/50 px-3 text-xs font-medium text-foreground hover:bg-muted transition-smooth"
+            >
+              <option value="">موقعي الحالي</option>
+              {CITIES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <button
+              onClick={requestLocation}
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-border bg-muted/50 px-3 text-xs font-medium text-foreground hover:bg-muted transition-smooth"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              تحديث
+            </button>
+          </div>
         </div>
 
         {loading && !data ? (
