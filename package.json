@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "content:sql": "node scripts/export-content-sql.mjs --out content-seed.sql"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
