@@ -103,15 +103,17 @@ const Auth = () => {
       markUserAsRegularSignup(data.user.id, data.user.email);
     }
 
-    // Ensure session is active immediately after signup
+    // No session means Supabase is waiting for the confirmation email.
+    // Say so instead of pretending the visitor is signed in.
     if (!data?.session) {
-      const signInRes = await supabase.auth.signInWithPassword({
-        email: parsed.data.email,
-        password: parsed.data.password,
+      setLoading(false);
+      setSharedEmail(parsed.data.email);
+      setActiveTab("signin");
+      toast({
+        title: "تم إنشاء الحساب",
+        description: "بعتنالك إيميل تأكيد، افتحه الأول وبعد كده سجّل الدخول.",
       });
-      if (signInRes.data?.user) {
-        markUserAsRegularSignup(signInRes.data.user.id, signInRes.data.user.email);
-      }
+      return;
     }
 
     setLoading(false);

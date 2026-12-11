@@ -165,23 +165,29 @@ describe("Speculative loading", () => {
 });
 
 describe("Security hardening & RBAC policy", () => {
-  it("hashes passwords and never stores plaintext passwords in localStorage", async () => {
+  it("never creates a local account or session when signup cannot reach Supabase", async () => {
     localStorage.clear();
-    const { supabase, hashPasswordSync } = await import("../integrations/supabase/client");
+    const { supabase } = await import("../integrations/supabase/client");
 
-    const plainPass = "MySuperSecretPass#2026";
-    const email = "securitytest@example.com";
-    await supabase.auth.signUp({
-      email,
-      password: plainPass,
+    const res = await supabase.auth.signUp({
+      email: "securitytest@example.com",
+      password: "MySuperSecretPass#2026",
       options: { data: { display_name: "فحص أمني" } },
     });
 
-    const rawAccounts = localStorage.getItem("al_noor_local_db_accounts") || "";
-    expect(rawAccounts).not.toContain(plainPass);
-    expect(rawAccounts).toContain(hashPasswordSync(plainPass, email));
+    expect(res.error).not.toBeNull();
+    expect(res.data.session).toBeNull();
 
-    // Non-admin user cannot call admin_get_questions or insert into azkar
+    // No account, no session, and no credentials may be written to the device.
+    expect(localStorage.getItem("al_noor_local_db_accounts")).toBeNull();
+    expect(localStorage.getItem("al_noor_local_db_session")).toBeNull();
+    const stored = Object.keys(localStorage)
+      .map((key) => localStorage.getItem(key) ?? "")
+      .join("|");
+    expect(stored).not.toContain("securitytest@example.com");
+    expect(stored).not.toContain("MySuperSecretPass");
+
+    // A visitor without a session cannot reach admin data or edit content.
     const adminRpcRes = await supabase.rpc("admin_get_questions");
     expect(adminRpcRes.error).not.toBeNull();
     expect(adminRpcRes.data).toBeNull();
