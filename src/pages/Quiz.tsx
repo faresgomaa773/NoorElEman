@@ -135,22 +135,10 @@ const Quiz = () => {
       explanation: string | null;
     } | null = null;
 
-    const fallbackQ = DEFAULT_QUESTIONS.find((q) => q.id === current.id);
-    if (fallbackQ) {
-      const isCorrect = fallbackQ.correct_answer.toLowerCase() === opt.toLowerCase();
-      result = {
-        is_correct: isCorrect,
-        points_earned: isCorrect ? fallbackQ.points : 0,
-        correct_answer: fallbackQ.correct_answer,
-        explanation: fallbackQ.explanation,
-      };
-      if (user) {
-        void supabase.rpc("submit_quiz_answer", {
-          _question_id: current.id,
-          _selected_answer: opt,
-        });
-      }
-    } else {
+    // A signed-in player is scored by the server, so the answer key in the
+    // bundle is never the thing that decides points. Anonymous play, or a
+    // server that has not been migrated yet, still scores locally.
+    if (user) {
       const { data, error } = await supabase.rpc("submit_quiz_answer", {
         _question_id: current.id,
         _selected_answer: opt,
@@ -162,6 +150,19 @@ const Quiz = () => {
           points_earned: number;
           correct_answer: string;
           explanation: string | null;
+        };
+      }
+    }
+
+    if (!result) {
+      const fallbackQ = DEFAULT_QUESTIONS.find((q) => q.id === current.id);
+      if (fallbackQ) {
+        const isCorrect = fallbackQ.correct_answer.toLowerCase() === opt.toLowerCase();
+        result = {
+          is_correct: isCorrect,
+          points_earned: isCorrect ? fallbackQ.points : 0,
+          correct_answer: fallbackQ.correct_answer,
+          explanation: fallbackQ.explanation,
         };
       }
     }
