@@ -19,7 +19,7 @@ export function Footer() {
           <div>
             <Link
               to="/"
-              className="inline-flex items-center justify-center md:justify-start gap-2 mb-3 font-display text-lg font-bold text-primary hover:opacity-90 transition-opacity"
+              className="inline-flex min-h-[44px] items-center justify-center md:justify-start gap-2 mb-3 font-display text-lg font-bold text-primary hover:opacity-90 transition-opacity"
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-emerald">
                 <Sparkles className="h-4 w-4 text-primary-foreground" />
@@ -38,7 +38,7 @@ export function Footer() {
                   <Link
                     to={item.to}
                     title={item.title}
-                    className="hover:text-primary transition-colors underline-offset-4 hover:underline"
+                    className="inline-flex min-h-[44px] items-center py-2 hover:text-primary transition-colors underline-offset-4 hover:underline"
                   >
                     {item.label}
                   </Link>
