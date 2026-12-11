@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { Sparkles, Mail, Lock, User as UserIcon, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { markUserAsRegularSignup } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -97,10 +96,6 @@ const Auth = () => {
         setActiveTab("signin");
       }
       return;
-    }
-
-    if (data?.user) {
-      markUserAsRegularSignup(data.user.id, data.user.email);
     }
 
     // No session means Supabase is waiting for the confirmation email.

@@ -2,33 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
-const REGULAR_SIGNUP_USERS_KEY = "al_noor_regular_signup_users_v1";
-const OWNER_ADMIN_EMAILS = new Set(["faresgomaa773@gmail.com"]);
 const AUTH_SYNC_EVENT = "al-noor-auth-sync";
-
-function getRegularSignupUsers(): Set<string> {
-  if (typeof window === "undefined") return new Set();
-  try {
-    const raw = localStorage.getItem(REGULAR_SIGNUP_USERS_KEY);
-    if (!raw) return new Set();
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? new Set(parsed.map(String)) : new Set();
-  } catch {
-    return new Set();
-  }
-}
-
-export function markUserAsRegularSignup(userId: string, email?: string | null): void {
-  if (typeof window === "undefined" || !userId) return;
-  if (email && OWNER_ADMIN_EMAILS.has(email.trim().toLowerCase())) return;
-  try {
-    const set = getRegularSignupUsers();
-    set.add(userId);
-    localStorage.setItem(REGULAR_SIGNUP_USERS_KEY, JSON.stringify(Array.from(set)));
-  } catch {
-    // Ignore storage errors
-  }
-}
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
@@ -43,16 +17,8 @@ export function useAuth() {
       return false;
     }
 
-    const email = currentUser.email?.trim().toLowerCase() ?? "";
-
-    // If this account was created as a regular user signup (and is not the site owner),
-    // never grant admin privileges automatically.
-    const regularUsers = getRegularSignupUsers();
-    if (regularUsers.has(currentUser.id) && !OWNER_ADMIN_EMAILS.has(email)) {
-      setIsAdmin((prev) => (prev ? false : prev));
-      return false;
-    }
-
+    // Admin is decided by the user_roles table only. No email is trusted here,
+    // and this check is advisory: RLS on the server is the real gate.
     try {
       const { data, error } = await supabase
         .from("user_roles")
