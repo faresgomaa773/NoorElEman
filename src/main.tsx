@@ -3,6 +3,7 @@ import { HelmetProvider } from "react-helmet-async";
 import App from "./App.tsx";
 import "./index.css";
 import { clearLegacyLocalAccounts } from "./lib/legacy-local-accounts";
+import { registerServiceWorker } from "./lib/service-worker";
 
 // Runs once per browser: drops accounts that only ever existed on the device.
 clearLegacyLocalAccounts();
@@ -10,3 +11,5 @@ clearLegacyLocalAccounts();
 const root = document.getElementById("root");
 if (!root) throw new Error("Application root is missing");
 createRoot(root).render(<HelmetProvider><App /></HelmetProvider>);
+
+registerServiceWorker();
