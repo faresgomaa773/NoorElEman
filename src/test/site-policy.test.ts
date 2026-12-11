@@ -315,3 +315,20 @@ describe("Offline worker", () => {
     expect(registration).toContain('navigator.serviceWorker.register("/sw.js")');
   });
 });
+
+describe("Prerendered surah text", () => {
+  it("writes the verses into the page instead of an empty shell", () => {
+    const script = readFileSync("scripts/prerender-routes.mjs", "utf8");
+    expect(script).toContain("loadQuranText");
+    expect(script).toContain('id="prerendered-surah"');
+    expect(script).toContain("escapeHtml");
+
+    const fetchScript = readFileSync("scripts/fetch-quran-text.mjs", "utf8");
+    expect(fetchScript).toContain("api.alquran.cloud");
+    // A build without the API must still succeed.
+    expect(fetchScript).toContain("prerendering titles only");
+
+    const gitignore = readFileSync(".gitignore", "utf8");
+    expect(gitignore).toContain("scripts/cache/");
+  });
+});

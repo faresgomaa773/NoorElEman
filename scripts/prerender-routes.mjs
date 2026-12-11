@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { SURAH_META } from "./surahs.mjs";
+import { loadQuranText } from "./fetch-quran-text.mjs";
 
 const SITE_URL = "https://nooreleman.site";
 const buildDate = new Date();
@@ -405,6 +406,17 @@ const NOINDEX_ROUTES = [
   },
 ];
 
+const escapeHtml = (value) =>
+  String(value)
+    .replace(/^\uFEFF/, "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const toArabicDigits = (value) =>
+  String(value).replace(/[0-9]/g, (digit) => "٠١٢٣٤٥٦٧٨٩"[Number(digit)]);
+
 function buildUrlsetXml(entries) {
   const urlNodes = entries
     .map((entry) => {
@@ -650,6 +662,22 @@ function buildRouteHtml(baseHtml, route, indexable = true) {
     );
   }
 
+  if (route.verses?.length) {
+    const verses = route.verses
+      .map(
+        (ayah) =>
+          `<p class="ayah" data-ayah="${ayah.numberInSurah}">${escapeHtml(ayah.text)} <span class="ayah-number">﴿${toArabicDigits(
+            ayah.numberInSurah
+          )}﴾</span></p>`
+      )
+      .join("\n");
+    html = html.replace(
+      /<p id="seo-route-description">.*?<\/p>/s,
+      (match) =>
+        `${match}\n<style>#prerendered-surah{font-family:Amiri,serif;line-height:2.2;font-size:1.15rem;max-width:46rem;margin:1.5rem auto;padding:0 1rem}#prerendered-surah .ayah{margin:0 0 .9rem}#prerendered-surah .ayah-number{color:#b8892e}</style>\n<article id="prerendered-surah" lang="ar" dir="rtl">\n${verses}\n</article>`
+    );
+  }
+
   const headingText = route.heading ? `${route.heading} — نور الإيمان` : route.title;
   html = html
     .replace(/<h1>.*?<\/h1>/, `<h1>${headingText}</h1>`)
@@ -666,6 +694,15 @@ writeSitemapsToDir(PUBLIC_DIR);
 
 if (existsSync(BASE_HTML_PATH)) {
   writeSitemapsToDir(DIST_DIR);
+
+  const quranText = await loadQuranText();
+  if (quranText) {
+    for (const route of QURAN_DEEP_ROUTES) {
+      const number = Number(route.path.split("/")[2]?.split("-")[0]);
+      const surah = quranText.surahs.find((item) => item.number === number);
+      if (surah) route.verses = surah.ayahs;
+    }
+  }
 
   const baseHtml = readFileSync(BASE_HTML_PATH, "utf8");
   const allIndexableSubroutes = [
