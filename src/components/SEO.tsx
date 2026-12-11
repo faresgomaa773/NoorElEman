@@ -28,7 +28,7 @@ interface SEOProps {
   canonicalPath?: string;
 }
 
-const DEFAULT_IMAGE = `${SITE_URL}/og-image.svg`;
+const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
 
 /**
  * Per-route SEO manager under HelmetProvider.
