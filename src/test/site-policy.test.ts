@@ -228,3 +228,25 @@ describe("Security hardening & RBAC policy", () => {
     expect(sources.every((source) => source.includes(":categorySlug"))).toBe(true);
   });
 });
+
+describe("Quiz points migration", () => {
+  it("moves points to one server-side function and keeps it authenticated-only", () => {
+    const sql = readFileSync("supabase/migrations/20261212090000_quiz_points.sql", "utf8");
+
+    // The guard must no longer block the server from crediting points.
+    expect(sql).toContain("current_user IN ('authenticated', 'anon')");
+    // Points are credited once per question, from the function only.
+    expect(sql).toContain("DROP TRIGGER IF EXISTS on_quiz_attempt_insert");
+    expect(sql).toContain("CREATE OR REPLACE FUNCTION public.submit_quiz_answer");
+    expect(sql).toContain("SECURITY DEFINER");
+    expect(sql).toContain("IF v_user IS NULL THEN");
+    expect(sql).toContain("REVOKE ALL ON FUNCTION public.submit_quiz_answer(uuid, text) FROM PUBLIC, anon;");
+    expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.submit_quiz_answer(uuid, text) TO authenticated;");
+
+    // The client and the generated types must agree on the call signature.
+    const client = readFileSync("src/integrations/supabase/types.ts", "utf8");
+    expect(client).toContain("submit_quiz_answer");
+    expect(client).toContain("_question_id: string");
+    expect(client).toContain("_selected_answer: string");
+  });
+});
