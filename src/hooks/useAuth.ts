@@ -34,14 +34,8 @@ export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [loading, setLoading] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      return Boolean(localStorage.getItem("al_noor_local_db_session"));
-    } catch {
-      return false;
-    }
-  });
+  // The session lives in Supabase only, so we always start by asking it.
+  const [loading, setLoading] = useState(true);
 
   const checkAdmin = useCallback(async (currentUser: User | null): Promise<boolean> => {
     if (!currentUser) {
