@@ -297,3 +297,21 @@ describe("Content source", () => {
     expect(client).not.toContain('readStore("questions"');
   });
 });
+
+describe("Offline worker", () => {
+  it("caches pages only as a fallback and never touches API hosts", () => {
+    const sw = readFileSync("public/sw.js", "utf8");
+    expect(sw).toContain("networkFirstPage");
+    expect(sw).toContain('url.origin !== self.location.origin');
+    expect(sw).toContain("OFFLINE_URL");
+    expect(sw).not.toContain("api.aladhan.com");
+    expect(sw).not.toContain("supabase");
+
+    const offline = readFileSync("public/offline.html", "utf8");
+    expect(offline).toContain("مفيش اتصال بالإنترنت");
+
+    const registration = readFileSync("src/lib/service-worker.ts", "utf8");
+    expect(registration).toContain("import.meta.env.PROD");
+    expect(registration).toContain('navigator.serviceWorker.register("/sw.js")');
+  });
+});
