@@ -116,11 +116,11 @@ const Index = () => {
             <p className="sr-only">
               نور الإيمان (نور الايمان) — موقع الأذكار والأدعية والأحاديث النبوية والقرآن الكريم
             </p>
-            <p className="text-accent text-xl md:text-2xl font-normal font-quran mb-6 text-center">
+            <p className="text-accent-on-emerald text-xl md:text-2xl font-normal font-quran mb-6 text-center">
               ﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾
             </p>
             <div className="mb-8 flex justify-center">
-              <span className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent/15 border border-accent/35 px-4 py-2 text-xs sm:text-sm font-medium text-accent shadow-soft tracking-normal">
+              <span className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent/15 border border-accent/35 px-4 py-2 text-xs sm:text-sm font-medium text-accent-on-emerald shadow-soft tracking-normal">
                 <Calendar className="h-3.5 w-3.5 shrink-0" />
                 <span>{hijriToday}</span>
               </span>
@@ -284,14 +284,14 @@ const Index = () => {
         >
           <div className="absolute inset-0 pattern-arabesque opacity-20" />
           <div className="relative">
-            <div className="inline-flex items-center gap-2 rounded-full bg-accent/20 border border-accent/30 px-4 py-1.5 text-xs text-accent mb-6">
+            <div className="inline-flex items-center gap-2 rounded-full bg-accent/20 border border-accent/30 px-4 py-1.5 text-xs text-accent-on-emerald mb-6">
               <Calendar className="h-3.5 w-3.5" />
               آية اليوم • {today}
             </div>
             <p className="font-quran text-2xl md:text-4xl leading-loose mb-6">
               {verse.text}
             </p>
-            <p className="text-accent font-display text-sm md:text-base">{verse.ref}</p>
+            <p className="text-accent-on-emerald font-display text-sm md:text-base">{verse.ref}</p>
           </div>
         </motion.div>
       </section>
