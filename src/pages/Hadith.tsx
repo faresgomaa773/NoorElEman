@@ -1,3 +1,4 @@
+import { useContentAnchor } from "@/hooks/useContentAnchor";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -53,6 +54,7 @@ import {
   toArabicNumerals,
 } from "@/lib/quranAndQuizUtils";
 import { cn } from "@/lib/utils";
+import { ShareCardButton } from "@/components/ShareCardButton";
 
 interface RawEditionApiResponse {
   metadata?: {
@@ -402,6 +404,7 @@ const Hadith = () => {
     () => filterHadiths(DEFAULT_HADITHS, filter, searchQuery),
     [filter, searchQuery]
   );
+  useContentAnchor(filtered);
 
   const dailyHadith = useMemo(() => getDailyHadith(DEFAULT_HADITHS), []);
 
@@ -901,6 +904,13 @@ const Hadith = () => {
                               <span>{copied ? "تم النسخ" : "نسخ"}</span>
                             </Button>
 
+                            <ShareCardButton
+                              text={entry.text}
+                              reference={`${selectedBook.title} • حديث ${toArabicNumerals(entry.hadithnumber)}`}
+                              kind="hadith"
+                              className={nightMode ? "bg-[#15241F] border-[#263B33] text-[#EAE3D2] hover:bg-[#24362F]" : undefined}
+                            />
+
                             <Button
                               type="button"
                               variant="outline"
@@ -1295,6 +1305,8 @@ const Hadith = () => {
                       return (
                         <motion.article
                           key={h.id}
+                    id={`content-${h.id}`}
+                    tabIndex={-1}
                           initial={{ opacity: 0, y: 16 }}
                           whileInView={{ opacity: 1, y: 0 }}
                           viewport={{ once: true }}
