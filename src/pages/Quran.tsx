@@ -39,6 +39,8 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { ShareCardButton } from "@/components/ShareCardButton";
 import { loadWird, saveWird, startWird, withPosition } from "@/lib/wird";
 import { HifzPanel } from "@/components/HifzPanel";
+import { downloadAudio, isAudioCached, removeAudio } from "@/lib/audio-downloads";
+import { Download, Check } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { DURATION, EASE } from "@/lib/motion";
 import {
@@ -190,6 +192,7 @@ const Quran = () => {
   const [reciter, setReciter] = useState<string>("ar.husary");
   const [shareAyah, setShareAyah] = useState<Ayah | null>(null);
   const [hifzAyah, setHifzAyah] = useState<Ayah | null>(null);
+  const [audioOffline, setAudioOffline] = useState<"idle" | "busy" | "cached">("idle");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [revelationFilter, setRevelationFilter] = useState<"all" | "Meccan" | "Medinan">("all");
 
@@ -217,6 +220,21 @@ const Quran = () => {
       return json.data;
     },
   });
+
+  // هل السورة الحالية متاحة أوفلاين بالقارئ الحالي؟
+  useEffect(() => {
+    if (!selected) return;
+    const url = getFullSurahAudioUrls(selected.number, reciter)[0];
+    if (!url) return;
+    let cancelled = false;
+    setAudioOffline("idle");
+    isAudioCached(url).then((cached) => {
+      if (!cancelled && cached) setAudioOffline("cached");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selected, reciter]);
 
   useEffect(() => {
     if (!requestedSurahNumber) {
@@ -617,6 +635,28 @@ const Quran = () => {
                     <Repeat className="h-3.5 w-3.5" />
                     <span>تلاوة السورة كاملة</span>
                   </span>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={audioOffline === "busy"}
+                    aria-label={audioOffline === "cached" ? "امسح تحميل السورة" : "نزّل السورة للاستماع أوفلاين"}
+                    className={cn("h-11 gap-1.5", nightMode && "bg-[#101815] border-[#283932] text-[#EAE3D2]")}
+                    onClick={async () => {
+                      const url = getFullSurahAudioUrls(selected.number, reciter)[0];
+                      if (!url) return;
+                      if (audioOffline === "cached") {
+                        await removeAudio(url);
+                        setAudioOffline("idle");
+                        return;
+                      }
+                      setAudioOffline("busy");
+                      const result = await downloadAudio(url);
+                      setAudioOffline(result === "cached" ? "cached" : "idle");
+                    }}
+                  >
+                    {audioOffline === "cached" ? <Check className="h-4 w-4" /> : <Download className="h-4 w-4" />}
+                    {audioOffline === "busy" ? "جاري التحميل" : audioOffline === "cached" ? "متاحة أوفلاين" : "نزّل السورة"}
+                  </Button>
                 </div>
               </div>
               <div className="flex items-center justify-between gap-2 flex-wrap mt-2 text-xs">
