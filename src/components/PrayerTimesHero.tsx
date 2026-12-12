@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { IconMosque } from "@tabler/icons-react";
 import {
   Clock,
   MapPin,
@@ -252,7 +253,7 @@ export function PrayerTimesHero() {
         <div className="flex items-center justify-between gap-4 flex-wrap mb-8">
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-emerald shadow-glow">
-              <Clock className="h-6 w-6 text-primary-foreground" />
+              <IconMosque className="h-6 w-6 text-primary-foreground" stroke={1.7} />
             </div>
             <div>
               <h2 className="font-display text-xl md:text-2xl font-bold text-foreground leading-tight mb-0">
