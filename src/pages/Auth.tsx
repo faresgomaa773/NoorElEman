@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { z } from "zod";
+import * as v from "valibot";
 import { Sparkles, Mail, Lock, User as UserIcon, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -11,15 +11,29 @@ import { Layout } from "@/components/Layout";
 import { SEO } from "@/components/SEO";
 import { useToast } from "@/hooks/use-toast";
 
-const signUpSchema = z.object({
-  displayName: z.string().trim().min(2, "الاسم قصير جداً (حرفان على الأقل)").max(50, "الاسم طويل جداً"),
-  email: z.string().trim().email("يرجى إدخال بريد إلكتروني صحيح").max(255),
-  password: z.string().min(6, "كلمة المرور يجب أن تكون 6 أحرف على الأقل").max(72),
+const signUpSchema = v.object({
+  displayName: v.pipe(
+    v.string(),
+    v.trim(),
+    v.minLength(2, "الاسم قصير جداً (حرفان على الأقل)"),
+    v.maxLength(50, "الاسم طويل جداً")
+  ),
+  email: v.pipe(
+    v.string(),
+    v.trim(),
+    v.email("يرجى إدخال بريد إلكتروني صحيح"),
+    v.maxLength(255)
+  ),
+  password: v.pipe(
+    v.string(),
+    v.minLength(6, "كلمة المرور يجب أن تكون 6 أحرف على الأقل"),
+    v.maxLength(72)
+  ),
 });
 
-const signInSchema = z.object({
-  email: z.string().trim().email("يرجى إدخال بريد إلكتروني صحيح"),
-  password: z.string().min(1, "يرجى إدخال كلمة المرور"),
+const signInSchema = v.object({
+  email: v.pipe(v.string(), v.trim(), v.email("يرجى إدخال بريد إلكتروني صحيح")),
+  password: v.pipe(v.string(), v.minLength(1, "يرجى إدخال كلمة المرور")),
 });
 
 const formatAuthError = (msg: string): string => {
@@ -64,23 +78,23 @@ const Auth = () => {
     const rawEmail = String(fd.get("email") ?? "").trim().toLowerCase();
     const rawPassword = String(fd.get("password") ?? "");
 
-    const parsed = signUpSchema.safeParse({
+    const parsed = v.safeParse(signUpSchema, {
       displayName: rawName,
       email: rawEmail,
       password: rawPassword,
     });
     if (!parsed.success) {
-      toast({ title: "بيانات غير مكتملة", description: parsed.error.issues[0].message, variant: "destructive" });
+      toast({ title: "بيانات غير مكتملة", description: parsed.issues[0].message, variant: "destructive" });
       return;
     }
 
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
-      email: parsed.data.email,
-      password: parsed.data.password,
+      email: parsed.output.email,
+      password: parsed.output.password,
       options: {
         emailRedirectTo: `${window.location.origin}/`,
-        data: { display_name: parsed.data.displayName, role: "user" },
+        data: { display_name: parsed.output.displayName, role: "user" },
       },
     });
 
@@ -92,7 +106,7 @@ const Auth = () => {
         error.message.toLowerCase().includes("already") ||
         error.message.includes("مسجّل بالفعل")
       ) {
-        setSharedEmail(parsed.data.email);
+        setSharedEmail(parsed.output.email);
         setActiveTab("signin");
       }
       return;
@@ -102,7 +116,7 @@ const Auth = () => {
     // Say so instead of pretending the visitor is signed in.
     if (!data?.session) {
       setLoading(false);
-      setSharedEmail(parsed.data.email);
+      setSharedEmail(parsed.output.email);
       setActiveTab("signin");
       toast({
         title: "تم إنشاء الحساب",
@@ -115,7 +129,7 @@ const Auth = () => {
     notifyAuthChanged();
     toast({
       title: "تم إنشاء حسابك بنجاح",
-      description: `أهلاً بك يا ${parsed.data.displayName} في نور الإيمان`,
+      description: `أهلاً بك يا ${parsed.output.displayName} في نور الإيمان`,
     });
     navigate("/");
   };
@@ -126,16 +140,16 @@ const Auth = () => {
     const rawEmail = String(fd.get("email") ?? "").trim().toLowerCase();
     const rawPassword = String(fd.get("password") ?? "");
 
-    const parsed = signInSchema.safeParse({ email: rawEmail, password: rawPassword });
+    const parsed = v.safeParse(signInSchema, { email: rawEmail, password: rawPassword });
     if (!parsed.success) {
-      toast({ title: "بيانات غير مكتملة", description: parsed.error.issues[0].message, variant: "destructive" });
+      toast({ title: "بيانات غير مكتملة", description: parsed.issues[0].message, variant: "destructive" });
       return;
     }
 
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({
-      email: parsed.data.email,
-      password: parsed.data.password,
+      email: parsed.output.email,
+      password: parsed.output.password,
     });
     setLoading(false);
 
