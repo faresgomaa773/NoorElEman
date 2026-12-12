@@ -36,9 +36,9 @@ describe("dhikr window", () => {
     expect(dhikrWindow(timings, at(21, 0))).toBeNull();
   });
 
-  it("falls back to a window when sunrise or maghrib is missing", () => {
-    expect(dhikrWindow({ Fajr: "05:10" }, at(6, 0))?.key).toBe("morning");
-    expect(dhikrWindow({ Asr: "15:05" }, at(16, 0))?.key).toBe("evening");
+  it("does not invent a window when sunrise or maghrib is missing", () => {
+    expect(dhikrWindow({ Fajr: "05:10" }, at(6, 0))).toBeNull();
+    expect(dhikrWindow({ Asr: "15:05" }, at(16, 0))).toBeNull();
   });
 
   it("returns nothing when the times are unusable", () => {
