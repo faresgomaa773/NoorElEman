@@ -40,8 +40,17 @@ describe("share card layout", () => {
   it("keeps the block inside the frame at every length", () => {
     for (const text of ["وَالْقُرْآنِ الْحَكِيمِ", "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ", "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ".repeat(6)]) {
       const layout = layoutShareCard({ text, measure });
-      expect(layout.blockHeight).toBeLessThanOrEqual(1350 - 300 - 170 + 1);
+      expect(layout.blockHeight).toBeLessThanOrEqual(1208 - 60 - 170 + 1);
       expect(layout.startY).toBeGreaterThanOrEqual(170);
+    }
+  });
+
+  it("leaves the same gap above the text and below the reference", () => {
+    for (const text of ["وَالْقُرْآنِ الْحَكِيمِ", "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ ".repeat(3)]) {
+      const layout = layoutShareCard({ text, measure });
+      const above = layout.startY - 170;
+      const below = 1208 - 60 - (layout.startY + layout.blockHeight);
+      expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
     }
   });
 

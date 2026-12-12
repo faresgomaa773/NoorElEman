@@ -52,7 +52,9 @@ const BODY_SIZES = [148, 132, 120, 104, 88, 72, 60, 48, 40, 32];
 
 const LAYOUT = {
   top: 170,
-  bottom: 300,
+  /** Where the footer's name line starts, so the block is centred above it. */
+  footerTop: 1208,
+  gapBeforeFooter: 60,
   maxWidth: 860,
   gapBeforeReference: 64,
   ruleHeight: 46,
@@ -79,7 +81,7 @@ export function layoutShareCard(params: {
 }): ShareCardLayout {
   const available =
     params.availableHeight ??
-    CARD.height - LAYOUT.bottom - LAYOUT.top;
+    LAYOUT.footerTop - LAYOUT.gapBeforeFooter - LAYOUT.top;
 
   let chosen: ShareCardLayout | null = null;
 
@@ -99,9 +101,9 @@ export function layoutShareCard(params: {
         lineHeight,
         referenceSize,
         blockHeight,
-        // Optically centred: a block that is mathematically centred reads low
-        // once the footer is drawn under it, so it sits slightly above centre.
-        startY: LAYOUT.top + Math.max(0, (available - blockHeight) * 0.42),
+        // Centred in the space between the frame and the footer, so the gap
+        // above the text and below the reference is the same at any length.
+        startY: LAYOUT.top + Math.max(0, (available - blockHeight) / 2),
       };
       break;
     }
@@ -171,7 +173,7 @@ export async function renderShareCard({ text, reference, kind }: ShareCardInput)
   // Footer: site name over the domain, clearly quieter than the verse.
   ctx.font = '600 34px Fustat, "Noto Naskh Arabic", sans-serif';
   ctx.fillStyle = "#F6F1E4";
-  ctx.fillText(kind === "ayah" ? "نور الإيمان" : "نور الإيمان — كتب الحديث", CARD.width / 2, CARD.height - 108);
+  ctx.fillText(kind === "ayah" ? "نور الإيمان" : "نور الإيمان — كتب الحديث", CARD.width / 2, LAYOUT.footerTop + 34);
 
   ctx.font = '400 25px Fustat, "Noto Naskh Arabic", sans-serif';
   ctx.fillStyle = "rgba(246, 241, 228, 0.66)";
