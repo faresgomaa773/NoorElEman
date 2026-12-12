@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
+import { dhikrWindow } from "@/lib/dhikr-window";
+import { toArabicNumerals } from "@/lib/quranAndQuizUtils";
 import { IconMosque } from "@tabler/icons-react";
 import {
   Clock,
@@ -362,7 +365,7 @@ export function PrayerTimesHero() {
                     {next.ar}
                   </motion.p>
                 </AnimatePresence>
-                <p className="text-accent font-semibold text-lg md:text-xl mb-6">
+                <p className="text-accent-on-emerald font-semibold text-lg md:text-xl mb-6">
                   {fmt(data.timings[next.key])}
                 </p>
 
@@ -410,6 +413,33 @@ export function PrayerTimesHero() {
                 </div>
               </div>
             </div>
+
+            {/* أذكار وقتها: من نفس مواقيت الصلاة، من غير أي محتوى جديد */}
+            {(() => {
+              const window = dhikrWindow(data.timings, new Date());
+              if (!window) return null;
+              return (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4 }}
+                  className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-primary/5 p-4"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">{window.label}</p>
+                    <p className="text-xs text-muted-foreground">
+                      لحد {toArabicNumerals(window.endsAt)} — باقي {toArabicNumerals(window.minutesLeft)} دقيقة
+                    </p>
+                  </div>
+                  <Link
+                    to={window.href}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-smooth hover:bg-primary/90"
+                  >
+                    افتح الأذكار
+                  </Link>
+                </motion.div>
+              );
+            })()}
 
             {/* All prayers grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
