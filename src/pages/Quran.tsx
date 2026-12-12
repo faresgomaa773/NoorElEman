@@ -34,6 +34,11 @@ import { Layout } from "@/components/Layout";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useQuranAudio } from "@/contexts/QuranAudioContext";
+import { buildAyahPlaylist } from "@/lib/quranAndQuizUtils";
+import { prefersReducedMotion } from "@/lib/motion";
+import { ShareCardButton } from "@/components/ShareCardButton";
+import { AnimatePresence, motion } from "framer-motion";
+import { DURATION, EASE } from "@/lib/motion";
 import {
   FONT_SIZE_CLASSES,
   NIGHT_MODE_STYLES,
@@ -181,6 +186,7 @@ const Quran = () => {
     return INITIAL_SURAHS.find((s) => s.number === requestedSurahNumber) ?? null;
   });
   const [reciter, setReciter] = useState<string>("ar.husary");
+  const [shareAyah, setShareAyah] = useState<Ayah | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [revelationFilter, setRevelationFilter] = useState<"all" | "Meccan" | "Medinan">("all");
 
@@ -233,6 +239,28 @@ const Quran = () => {
   // seamlessly follow the new surah in the Mushaf view so reading never stops.
   const currentAudioSurahNumber = audio.current?.surahNumber;
   const isAudioPlaying = audio.playing;
+
+  // Which ayah is being recited right now (per-ayah playlist only).
+  const activeAyahNumber =
+    audio.current &&
+    audio.current.surahNumber === selected?.number &&
+    audio.current.playlist.length > 1
+      ? audio.current.playlist[audio.current.ayahIndex]?.numberInSurah ?? null
+      : null;
+
+  useEffect(() => {
+    if (activeAyahNumber == null) return;
+    const el = document.getElementById(`quran-ayah-${activeAyahNumber}`);
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const offScreen = rect.top < 120 || rect.bottom > window.innerHeight - 80;
+    if (offScreen) {
+      el.scrollIntoView({
+        block: "center",
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
+    }
+  }, [activeAyahNumber]);
   useEffect(() => {
     if (!selected || !currentAudioSurahNumber || !isAudioPlaying) return;
     if (currentAudioSurahNumber !== selected.number) {
@@ -276,6 +304,26 @@ const Quran = () => {
 
   const playFullSurah = (targetSurah: Surah, targetReciterId: string = reciter) => {
     const targetReciterName = RECITERS.find((r) => r.id === targetReciterId)?.name || reciterName;
+
+    // Per-ayah audio for the surah on screen: the reader highlights exactly the
+    // ayah being recited. Falls back to the single surah file when the ayah text
+    // has not loaded yet or the surah is not the one open.
+    if (selected && targetSurah.number === selected.number && ayahs.length > 1) {
+      const playlist = buildAyahPlaylist(ayahs, targetReciterId);
+      if (playlist.length > 1) {
+        audio.loadAndPlay({
+          surahName: formatSurahUiName(targetSurah.name),
+          surahNumber: targetSurah.number,
+          ayahIndex: 0,
+          totalAyahs: playlist.length,
+          audioUrl: playlist[0].audio,
+          reciterName: targetReciterName,
+          reciterId: targetReciterId,
+          playlist,
+        });
+        return;
+      }
+    }
     const candidateUrls = getFullSurahAudioUrls(targetSurah.number, targetReciterId);
     const primaryUrl = candidateUrls[0];
     if (!primaryUrl) return;
@@ -570,7 +618,7 @@ const Quran = () => {
               </div>
               <div className="flex items-center justify-between gap-2 flex-wrap mt-2 text-xs">
                 <p className={cn(nightMode ? NIGHT_MODE_STYLES.mutedText : "text-muted-foreground")}>
-                  تلاوة متصلة للسورة كاملة بدون تقطيع أو تحديد للآيات
+                  تلاوة متصلة آية بآية مع تظليل الآية اللي بتتقرأ
                 </p>
                 <p
                   data-testid="active-surah-audio-indicator"
@@ -756,7 +804,22 @@ const Quran = () => {
                           key={a.numberInSurah}
                           id={`quran-ayah-${a.numberInSurah}`}
                           data-ayah-number={a.numberInSurah}
-                          className="px-1 py-0.5"
+                          data-ayah-active={activeAyahNumber === a.numberInSurah ? "true" : undefined}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`الآية ${a.numberInSurah} — مشاركة`}
+                          onClick={() => setShareAyah(a)}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              setShareAyah(a);
+                            }
+                          }}
+                          className={cn(
+                            "px-1 py-0.5 rounded-md cursor-pointer transition-colors duration-base ease-standard [box-decoration-break:clone]",
+                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                            activeAyahNumber === a.numberInSurah && "bg-accent/25 ring-1 ring-accent/40"
+                          )}
                         >
                           {displayText}{" "}
                           <MushafAyahMedallion
@@ -1024,6 +1087,49 @@ const Quran = () => {
           </div>
         )}
       </section>
+      <AnimatePresence>
+        {shareAyah && selected && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: DURATION.base, ease: EASE.standard }}
+            className="fixed inset-0 z-40 bg-black/30"
+            onClick={() => setShareAyah(null)}
+          >
+            <motion.div
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 24, opacity: 0 }}
+              transition={{ duration: DURATION.surface, ease: EASE.enter }}
+              className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-card p-5 pb-8 shadow-medium"
+              onClick={(event) => event.stopPropagation()}
+              role="dialog"
+              aria-label={`الآية ${shareAyah.numberInSurah} من سورة ${cleanSurahName}`}
+            >
+              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-muted" />
+              <p className="mb-1 text-xs text-muted-foreground">
+                سورة {cleanSurahName} • الآية {toArabicNumerals(shareAyah.numberInSurah)}
+              </p>
+              <p className="font-quran text-lg leading-loose mb-5 line-clamp-3">
+                {stripLeadingBasmalah(shareAyah.text, selected.number, shareAyah.numberInSurah)}
+              </p>
+              <div className="flex items-center gap-2">
+                <ShareCardButton
+                  text={stripLeadingBasmalah(shareAyah.text, selected.number, shareAyah.numberInSurah)}
+                  reference={`سورة ${cleanSurahName} • الآية ${toArabicNumerals(shareAyah.numberInSurah)}`}
+                  kind="ayah"
+                  variant="default"
+                  label="شارك الآية كصورة"
+                />
+                <Button variant="ghost" size="sm" onClick={() => setShareAyah(null)}>
+                  إغلاق
+                </Button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </Layout>
   );
 };

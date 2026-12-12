@@ -53,6 +53,7 @@ import {
   toArabicNumerals,
 } from "@/lib/quranAndQuizUtils";
 import { cn } from "@/lib/utils";
+import { ShareCardButton } from "@/components/ShareCardButton";
 
 interface RawEditionApiResponse {
   metadata?: {
@@ -900,6 +901,13 @@ const Hadith = () => {
                               )}
                               <span>{copied ? "تم النسخ" : "نسخ"}</span>
                             </Button>
+
+                            <ShareCardButton
+                              text={entry.text}
+                              reference={`${selectedBook.title} • حديث ${toArabicNumerals(entry.hadithnumber)}`}
+                              kind="hadith"
+                              className={nightMode ? "bg-[#15241F] border-[#263B33] text-[#EAE3D2] hover:bg-[#24362F]" : undefined}
+                            />
 
                             <Button
                               type="button"
