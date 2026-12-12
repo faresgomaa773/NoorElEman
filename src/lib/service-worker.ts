@@ -8,8 +8,10 @@ export function registerServiceWorker(): void {
   if (!("serviceWorker" in navigator)) return;
 
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {
-      // Offline support is an extra; a failure here must not affect the page.
-    });
+    import("virtual:pwa-register")
+      .then(({ registerSW }) => registerSW({ immediate: false }))
+      .catch(() => {
+        // Offline support is an extra; a failure here must not affect the page.
+      });
   });
 }
