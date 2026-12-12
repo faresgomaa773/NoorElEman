@@ -280,3 +280,20 @@ describe("Broken leaderboard", () => {
     expect(types).not.toContain("leaderboard: {");
   });
 });
+
+describe("Content source", () => {
+  it("seeds the database from the same file the bundle reads", async () => {
+    const script = readFileSync("scripts/export-content-sql.mjs", "utf8");
+    expect(script).toContain("src/data/islamicData.ts");
+    expect(script).toContain("where not exists");
+
+    const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> };
+    expect(pkg.scripts["content:sql"]).toContain("export-content-sql.mjs");
+
+    // The local fallback reads the bundle, never a stale localStorage copy.
+    const client = readFileSync("src/integrations/supabase/client.ts", "utf8");
+    expect(client).not.toContain('readStore("azkar"');
+    expect(client).not.toContain('readStore("duas"');
+    expect(client).not.toContain('readStore("questions"');
+  });
+});
