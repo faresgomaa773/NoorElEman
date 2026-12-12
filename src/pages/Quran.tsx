@@ -15,7 +15,7 @@ import {
   stripLeadingBasmalah,
   toArabicNumerals,
 } from "@/lib/quranAndQuizUtils";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -40,6 +40,8 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { ShareCardButton } from "@/components/ShareCardButton";
 import { loadWird, saveWird, startWird, withPosition } from "@/lib/wird";
 import { HifzPanel } from "@/components/HifzPanel";
+import { downloadAudio, isAudioCached, readDownloadedAudio, removeAudio } from "@/lib/audio-downloads";
+import { Download, Check } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { DURATION, EASE } from "@/lib/motion";
 import {
@@ -192,10 +194,13 @@ const Quran = () => {
   const [reciter, setReciter] = useState<string>("ar.husary");
   const [shareAyah, setShareAyah] = useState<Ayah | null>(null);
   const [hifzAyah, setHifzAyah] = useState<Ayah | null>(null);
+  const [audioOffline, setAudioOffline] = useState<"idle" | "busy" | "cached">("idle");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [revelationFilter, setRevelationFilter] = useState<"all" | "Meccan" | "Medinan">("all");
 
   const audio = useQuranAudio();
+  const playRequest = useRef(0);
+  const [downloadError, setDownloadError] = useState(false);
   const {
     settings,
     activeTheme,
@@ -224,6 +229,21 @@ const Quran = () => {
       return json.data;
     },
   });
+
+  // هل السورة الحالية متاحة أوفلاين بالقارئ الحالي؟
+  useEffect(() => {
+    if (!selected) return;
+    const url = getFullSurahAudioUrls(selected.number, reciter)[0];
+    if (!url) return;
+    let cancelled = false;
+    setAudioOffline("idle");
+    isAudioCached(url).then((cached) => {
+      if (!cancelled && cached) setAudioOffline("cached");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selected, reciter]);
 
   useEffect(() => {
     if (!requestedSurahNumber) {
@@ -322,13 +342,36 @@ const Quran = () => {
     target.scrollIntoView({ block: "center", behavior: "instant" });
   }, [hash, loadingAyahs, ayahs, selected?.number, requestedSurahNumber]);
 
-  const isCurrent = Boolean(audio.current && selected && audio.current.surahNumber === selected.number);
+  const isCurrent = Boolean(audio.current && selected && audio.current.surahNumber === selected.number && audio.current.reciterId === reciter);
   const playing = audio.playing && isCurrent;
 
   const reciterName = RECITERS.find((r) => r.id === reciter)?.name || "";
 
-  const playFullSurah = (targetSurah: Surah, targetReciterId: string = reciter) => {
+  const playFullSurah = async (targetSurah: Surah, targetReciterId: string = reciter) => {
     const targetReciterName = RECITERS.find((r) => r.id === targetReciterId)?.name || reciterName;
+
+    const request = ++playRequest.current;
+    const candidateUrls = getFullSurahAudioUrls(targetSurah.number, targetReciterId);
+    const primaryUrl = candidateUrls[0];
+    if (!primaryUrl) return;
+
+    const downloaded = await readDownloadedAudio(primaryUrl);
+    if (request !== playRequest.current) return;
+    if (downloaded) {
+      const localUrl = URL.createObjectURL(downloaded);
+      audio.loadAndPlay({
+        surahName: formatSurahUiName(targetSurah.name),
+        surahNumber: targetSurah.number,
+        ayahIndex: 0,
+        totalAyahs: 1,
+        audioUrl: localUrl,
+        reciterName: targetReciterName,
+        reciterId: targetReciterId,
+        downloaded: true,
+        playlist: [{ numberInSurah: 1, audio: localUrl }],
+      });
+      return;
+    }
 
     // Per-ayah audio for the surah on screen: the reader highlights exactly the
     // ayah being recited. Falls back to the single surah file when the ayah text
@@ -349,10 +392,6 @@ const Quran = () => {
         return;
       }
     }
-    const candidateUrls = getFullSurahAudioUrls(targetSurah.number, targetReciterId);
-    const primaryUrl = candidateUrls[0];
-    if (!primaryUrl) return;
-
     audio.loadAndPlay({
       surahName: formatSurahUiName(targetSurah.name),
       surahNumber: targetSurah.number,
@@ -386,7 +425,7 @@ const Quran = () => {
 
   const togglePlay = () => {
     if (!selected) return;
-    if (!isCurrent) {
+    if (!isCurrent || (audioOffline === "cached" && !playing && !audio.current?.downloaded)) {
       playFullSurah(selected, reciter);
       return;
     }
@@ -639,11 +678,37 @@ const Quran = () => {
                     <Repeat className="h-3.5 w-3.5" />
                     <span>تلاوة السورة كاملة</span>
                   </span>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={audioOffline === "busy"}
+                    aria-label={audioOffline === "cached" ? "امسح تحميل السورة" : "نزّل السورة للاستماع أوفلاين"}
+                    className={cn("h-11 gap-1.5", nightMode && "bg-[#101815] border-[#283932] text-[#EAE3D2]")}
+                    onClick={async () => {
+                      const url = getFullSurahAudioUrls(selected.number, reciter)[0];
+                      if (!url) return;
+                      if (audioOffline === "cached") {
+                        await removeAudio(url);
+                        setAudioOffline("idle");
+                        return;
+                      }
+                      setDownloadError(false);
+                      setAudioOffline("busy");
+                      const result = await downloadAudio(url);
+                      setDownloadError(result === "failed");
+                      setAudioOffline(result === "cached" ? "cached" : "idle");
+                    }}
+                  >
+                    {audioOffline === "cached" ? <Check className="h-4 w-4" /> : <Download className="h-4 w-4" />}
+                    {audioOffline === "busy" ? "جاري التحميل" : audioOffline === "cached" ? "متاحة أوفلاين" : "نزّل السورة"}
+                  </Button>
                 </div>
               </div>
               <div className="flex items-center justify-between gap-2 flex-wrap mt-2 text-xs">
                 <p className={cn(nightMode ? NIGHT_MODE_STYLES.mutedText : "text-muted-foreground")}>
-                  تلاوة متصلة آية بآية مع تظليل الآية اللي بتتقرأ
+                  {audioOffline === "cached"
+                    ? "التلاوة المحمّلة بتشتغل بدون إنترنت، من غير تظليل الآيات"
+                    : "تلاوة متصلة آية بآية مع تظليل الآية اللي بتتقرأ"}
                 </p>
                 <p
                   data-testid="active-surah-audio-indicator"
@@ -653,6 +718,8 @@ const Quran = () => {
                 </p>
               </div>
             </div>
+
+            {downloadError && <p role="alert" className="mb-4 text-sm text-destructive">تعذّر تنزيل التلاوة. اتأكد من الاتصال والمساحة المتاحة وجرب تاني.</p>}
 
             {/* Authentic Illuminated Mushaf Frame (تصميم المصحف الشريف) */}
             <div
