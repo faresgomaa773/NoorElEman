@@ -113,6 +113,30 @@ const secondsUntil = (target: string) => {
   return secs;
 };
 
+const GEO_LABEL_KEY = "noor-prayer-geo-label";
+const geoKey = (lat: number, lon: number) => `${lat.toFixed(2)},${lon.toFixed(2)}`;
+
+const readRememberedCity = (lat: number, lon: number): string | null => {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(GEO_LABEL_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw) as { key?: string; label?: string };
+    return saved.key === geoKey(lat, lon) && saved.label ? saved.label : null;
+  } catch {
+    return null;
+  }
+};
+
+const rememberCity = (lat: number, lon: number, label: string) => {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(GEO_LABEL_KEY, JSON.stringify({ key: geoKey(lat, lon), label }));
+  } catch {
+    // Storage is optional here
+  }
+};
+
 const pad = (n: number) => n.toString().padStart(2, "0");
 
 export function PrayerTimesHero() {
@@ -145,18 +169,26 @@ export function PrayerTimesHero() {
         setCity(label);
         return;
       }
+      // The visitor's own position is reverse geocoded once, then remembered,
+      // so their coordinates are not sent to a third party on every visit.
+      const remembered = readRememberedCity(lat, lon);
+      if (remembered) {
+        setCity(remembered);
+        return;
+      }
       try {
         const geo = await fetch(
           `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ar`
         );
         const g = await geo.json();
-        setCity(
+        const label =
           g.address?.city ||
-            g.address?.town ||
-            g.address?.state ||
-            g.address?.country ||
-            "موقعك"
-        );
+          g.address?.town ||
+          g.address?.state ||
+          g.address?.country ||
+          "موقعك";
+        setCity(label);
+        rememberCity(lat, lon, label);
       } catch {
         // Keep existing city label if reverse geocoding fails
       }
@@ -171,16 +203,16 @@ export function PrayerTimesHero() {
     setCityId("");
     if (typeof window !== "undefined") window.localStorage.removeItem(CITY_STORAGE_KEY);
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      fetchByCoords(21.4225, 39.8262);
-      setCity("مكة المكرمة");
+      // Known coordinates carry their own name: no reason to ask a third party
+      // to reverse geocode the default city on every visit.
+      fetchByCoords(21.4225, 39.8262, "مكة المكرمة");
       return;
     }
     setLoading(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => fetchByCoords(pos.coords.latitude, pos.coords.longitude),
       () => {
-        fetchByCoords(21.4225, 39.8262);
-        setCity("مكة المكرمة");
+        fetchByCoords(21.4225, 39.8262, "مكة المكرمة");
       },
       { timeout: 8000 }
     );
