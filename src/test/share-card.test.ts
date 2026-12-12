@@ -21,3 +21,33 @@ describe("share card text wrap", () => {
     expect(wrapText("نور   الإيمان", 1000, measure)).toEqual(["نور الإيمان"]);
   });
 });
+
+import { layoutShareCard } from "../lib/share-card";
+
+describe("share card layout", () => {
+  const measure = (candidate: string, fontSize: number) => candidate.length * fontSize * 0.5;
+
+  it("gives a short ayah a much larger type than a long one", () => {
+    const short = layoutShareCard({ text: "وَالْقُرْآنِ الْحَكِيمِ", measure });
+    const long = layoutShareCard({
+      text: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ",
+      measure,
+    });
+    expect(short.fontSize).toBeGreaterThan(long.fontSize);
+    expect(short.fontSize).toBeLessThanOrEqual(148);
+  });
+
+  it("keeps the block inside the frame at every length", () => {
+    for (const text of ["وَالْقُرْآنِ الْحَكِيمِ", "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ", "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ".repeat(6)]) {
+      const layout = layoutShareCard({ text, measure });
+      expect(layout.blockHeight).toBeLessThanOrEqual(1350 - 300 - 170 + 1);
+      expect(layout.startY).toBeGreaterThanOrEqual(170);
+    }
+  });
+
+  it("centres the block instead of pinning it to a fixed middle", () => {
+    const short = layoutShareCard({ text: "وَالْقُرْآنِ الْحَكِيمِ", measure });
+    const long = layoutShareCard({ text: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ ".repeat(4), measure });
+    expect(short.startY).toBeGreaterThan(long.startY);
+  });
+});

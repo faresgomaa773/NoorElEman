@@ -47,8 +47,72 @@ const loadFont = async (spec: string) => {
   }
 };
 
+/** Font sizes tried in order, largest first. Short verses get the big type. */
+const BODY_SIZES = [148, 132, 120, 104, 88, 72, 60, 48, 40, 32];
+
+const LAYOUT = {
+  top: 170,
+  bottom: 300,
+  maxWidth: 860,
+  gapBeforeReference: 64,
+  ruleHeight: 46,
+} as const;
+
+export interface ShareCardLayout {
+  fontSize: number;
+  lines: string[];
+  lineHeight: number;
+  referenceSize: number;
+  blockHeight: number;
+  startY: number;
+}
+
+/**
+ * Picks the largest type that fits, then centres the whole block (text plus
+ * reference) in the area between the top margin and the footer, so a short ayah
+ * fills the card instead of floating in the middle of it.
+ */
+export function layoutShareCard(params: {
+  text: string;
+  measure: (text: string, fontSize: number) => number;
+  availableHeight?: number;
+}): ShareCardLayout {
+  const available =
+    params.availableHeight ??
+    CARD.height - LAYOUT.bottom - LAYOUT.top;
+
+  let chosen: ShareCardLayout | null = null;
+
+  for (const fontSize of BODY_SIZES) {
+    const lines = wrapText(params.text, LAYOUT.maxWidth, (candidate) =>
+      params.measure(candidate, fontSize)
+    );
+    const lineHeight = Math.round(fontSize * 1.7);
+    const referenceSize = Math.min(46, Math.max(30, Math.round(fontSize * 0.5)));
+    const blockHeight =
+      lines.length * lineHeight + LAYOUT.gapBeforeReference + LAYOUT.ruleHeight + referenceSize * 1.4;
+
+    if (blockHeight <= available || fontSize === BODY_SIZES[BODY_SIZES.length - 1]) {
+      chosen = {
+        fontSize,
+        lines,
+        lineHeight,
+        referenceSize,
+        blockHeight,
+        // Optically centred: a block that is mathematically centred reads low
+        // once the footer is drawn under it, so it sits slightly above centre.
+        startY: LAYOUT.top + Math.max(0, (available - blockHeight) * 0.42),
+      };
+      break;
+    }
+  }
+
+  return chosen!;
+}
+
 export async function renderShareCard({ text, reference, kind }: ShareCardInput): Promise<Blob> {
   await loadFont("400 58px Amiri");
+  await loadFont('600 36px Fustat');
 
   const canvas = document.createElement("canvas");
   canvas.width = CARD.width;
@@ -63,50 +127,55 @@ export async function renderShareCard({ text, reference, kind }: ShareCardInput)
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, CARD.width, CARD.height);
 
-  ctx.strokeStyle = "rgba(229, 193, 88, 0.55)";
+  ctx.strokeStyle = "rgba(229, 193, 88, 0.5)";
   ctx.lineWidth = 3;
-  ctx.strokeRect(46, 46, CARD.width - 92, CARD.height - 92);
+  ctx.strokeRect(44, 44, CARD.width - 88, CARD.height - 88);
 
   ctx.direction = "rtl";
   ctx.textAlign = "center";
 
-  // Body text: Amiri, cream, wrapped to the inner width.
-  const fontSize = text.length > 320 ? 44 : text.length > 160 ? 50 : 58;
-  const bodyFont = `400 ${fontSize}px Amiri, "Noto Naskh Arabic", serif`;
-  ctx.font = bodyFont;
-  ctx.fillStyle = "#F6F1E4";
-  const maxWidth = CARD.width - 200;
-  const lines = wrapText(text, maxWidth, (candidate) => ctx.measureText(candidate).width);
-
-  const lineHeight = Math.round(fontSize * 1.85);
-  const blockHeight = lines.length * lineHeight;
-  const startY = Math.max(220, (CARD.height - blockHeight) / 2 - 40);
-
-  lines.forEach((line, index) => {
-    ctx.fillText(line, CARD.width / 2, startY + index * lineHeight);
+  const layout = layoutShareCard({
+    text,
+    measure: (candidate, fontSize) => {
+      ctx.font = `400 ${fontSize}px Amiri, "Noto Naskh Arabic", serif`;
+      return ctx.measureText(candidate).width;
+    },
   });
 
-  // Reference under the text.
-  const refY = Math.min(startY + blockHeight + 70, CARD.height - 220);
-  ctx.font = '600 34px Fustat, "Noto Naskh Arabic", sans-serif';
-  ctx.fillStyle = "#E5C158";
-  ctx.fillText(reference, CARD.width / 2, refY);
+  // Body: the verse between ornamental brackets, in the largest size that fits.
+  ctx.font = `400 ${layout.fontSize}px Amiri, "Noto Naskh Arabic", serif`;
+  ctx.fillStyle = "#F6F1E4";
+  ctx.textBaseline = "alphabetic";
 
-  // Footer: a gold rule, the site name, and the domain.
-  ctx.strokeStyle = "rgba(229, 193, 88, 0.45)";
-  ctx.lineWidth = 2;
+  const baselineOffset = Math.round(layout.fontSize * 1.05);
+  layout.lines.forEach((line, index) => {
+    const isFirst = index === 0;
+    const isLast = index === layout.lines.length - 1;
+    const decorated = `${isFirst ? "﴿ " : ""}${line}${isLast ? " ﴾" : ""}`;
+    ctx.fillText(decorated, CARD.width / 2, layout.startY + baselineOffset + index * layout.lineHeight);
+  });
+
+  // Reference: a short gold rule, then the surah and ayah in gold.
+  const ruleY = layout.startY + layout.lines.length * layout.lineHeight + LAYOUT.gapBeforeReference;
+  ctx.strokeStyle = "rgba(229, 193, 88, 0.6)";
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(CARD.width / 2 - 60, CARD.height - 150);
-  ctx.lineTo(CARD.width / 2 + 60, CARD.height - 150);
+  ctx.moveTo(CARD.width / 2 - 48, ruleY);
+  ctx.lineTo(CARD.width / 2 + 48, ruleY);
   ctx.stroke();
 
-  ctx.font = '600 36px Fustat, "Noto Naskh Arabic", sans-serif';
-  ctx.fillStyle = "#F6F1E4";
-  ctx.fillText(kind === "ayah" ? "نور الإيمان" : "نور الإيمان — كتب الحديث", CARD.width / 2, CARD.height - 96);
+  ctx.font = `600 ${layout.referenceSize}px Fustat, "Noto Naskh Arabic", sans-serif`;
+  ctx.fillStyle = "#E5C158";
+  ctx.fillText(reference, CARD.width / 2, ruleY + 20 + layout.referenceSize);
 
-  ctx.font = '400 28px Fustat, "Noto Naskh Arabic", sans-serif';
-  ctx.fillStyle = "rgba(246, 241, 228, 0.72)";
-  ctx.fillText("nooreleman.site", CARD.width / 2, CARD.height - 56);
+  // Footer: site name over the domain, clearly quieter than the verse.
+  ctx.font = '600 34px Fustat, "Noto Naskh Arabic", sans-serif';
+  ctx.fillStyle = "#F6F1E4";
+  ctx.fillText(kind === "ayah" ? "نور الإيمان" : "نور الإيمان — كتب الحديث", CARD.width / 2, CARD.height - 108);
+
+  ctx.font = '400 25px Fustat, "Noto Naskh Arabic", sans-serif';
+  ctx.fillStyle = "rgba(246, 241, 228, 0.66)";
+  ctx.fillText("nooreleman.site", CARD.width / 2, CARD.height - 66);
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("could not render the card"))), "image/png");
