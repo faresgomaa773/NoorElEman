@@ -362,7 +362,7 @@ export function PrayerTimesHero() {
                     {next.ar}
                   </motion.p>
                 </AnimatePresence>
-                <p className="text-accent font-semibold text-lg md:text-xl mb-6">
+                <p className="text-accent-on-emerald font-semibold text-lg md:text-xl mb-6">
                   {fmt(data.timings[next.key])}
                 </p>
 

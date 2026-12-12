@@ -47,6 +47,10 @@
     --accent: 46 65% 52%;
     --accent-foreground: 220 30% 12%;
     --accent-soft: 46 70% 93%;
+    /* الذهبي للنص على الأخضر: 4.6:1 على #2D6A4F (الذهبي الأصلي 3.0:1 فقط) */
+    --accent-on-emerald: 46 80% 80%;
+    /* الذهبي للنص على البيج: 5.8:1 على خلفية الصفحة */
+    --accent-ink: 46 70% 27%;
 
     --destructive: 358 70% 52%;
     --destructive-foreground: 0 0% 98%;
@@ -75,6 +79,18 @@
     /* انتقالات */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-spring: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* نظام الحركة: أربع مدد وأربع حالات استخدام، مش أرقام عشوائية */
+    --motion-fast: 120ms;      /* لمسة: زرار، عدّاد */
+    --motion-base: 180ms;      /* تغيّر حالة: تظليل، تحديد */
+    --motion-surface: 260ms;   /* سطح داخل/خارج: شيت، صفحة */
+    --motion-move: 400ms;      /* حركة لهدف: حلقة، شريط تقدم */
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+
+    /* القراءة: عرض السطر المريح للنص العربي */
+    --reading-measure: 42ch;
+    --reading-leading: 2.05;
 
     --sidebar-background: 154 35% 14%;
     --sidebar-foreground: 38 40% 95%;
@@ -224,5 +240,34 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* الحركة بتتوقف كلها لو المستخدم طلب تقليلها في نظامه */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer utilities {
+  /* نص المصحف الطويل: مقاس القراءة، مش مقاس العناوين */
+  .text-quran-reading {
+    font-family: 'Amiri', 'Noto Naskh Arabic Variable', serif;
+    font-size: 1.6rem;
+    line-height: var(--reading-leading);
+    letter-spacing: 0;
+    max-width: var(--reading-measure);
+    margin-inline: auto;
+  }
+
+  /* أرقام ثابتة العرض عشان العدّادات ما ترجفش */
+  .tabular-numbers {
+    font-variant-numeric: tabular-nums;
   }
 }

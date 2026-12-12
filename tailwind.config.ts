@@ -19,6 +19,20 @@ export default {
         display: ['Fustat Variable', 'Noto Naskh Arabic Variable', 'sans-serif'],
         quran: ['Amiri', 'Noto Naskh Arabic Variable', 'serif'],
       },
+      transitionDuration: {
+        // نظام الحركة: أربع مدد بس
+        fast: "120ms",
+        base: "180ms",
+        surface: "260ms",
+        move: "400ms",
+      },
+      transitionTimingFunction: {
+        standard: "cubic-bezier(0.2, 0, 0, 1)",
+        enter: "cubic-bezier(0.05, 0.7, 0.1, 1)",
+      },
+      maxWidth: {
+        reading: "var(--reading-measure)",
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -50,6 +64,10 @@ export default {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
           soft: "hsl(var(--accent-soft))",
+          // نص ذهبي مقروء على الأسطح الخضراء (4.6:1)
+          onEmerald: "hsl(var(--accent-on-emerald))",
+          // نص ذهبي مقروء على البيج (5.8:1)
+          ink: "hsl(var(--accent-ink))",
         },
         popover: {
           DEFAULT: "hsl(var(--popover))",
