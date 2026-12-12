@@ -31,21 +31,22 @@ const toMinutes = (value: string): number | null => {
 
 /**
  * بيرجّع نافذة الذكر الحالية أو null.
- * الصباح: من الفجر لحد طلوع الشمس (بنسمح بساعة بعد الفجر لو الطلوع مش متاح).
+ * الصباح: من الفجر لحد طلوع الشمس.
  * المساء: من العصر لحد المغرب.
  */
 export function dhikrWindow(
   timings: Record<string, string | undefined>,
-  now: Date = new Date()
+  now: Date | string = new Date()
 ): DhikrWindow | null {
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  const currentMinutes = typeof now === "string" ? toMinutes(now) : now.getHours() * 60 + now.getMinutes();
+  if (currentMinutes === null) return null;
   const fajr = timings.Fajr ? toMinutes(timings.Fajr) : null;
   const sunrise = timings.Sunrise ? toMinutes(timings.Sunrise) : null;
   const asr = timings.Asr ? toMinutes(timings.Asr) : null;
   const maghrib = timings.Maghrib ? toMinutes(timings.Maghrib) : null;
 
-  if (fajr !== null) {
-    const end = sunrise ?? fajr + 90;
+  if (fajr !== null && sunrise !== null) {
+    const end = sunrise;
     if (currentMinutes >= fajr && currentMinutes < end) {
       return {
         key: "morning",
@@ -57,8 +58,8 @@ export function dhikrWindow(
     }
   }
 
-  if (asr !== null) {
-    const end = maghrib ?? asr + 180;
+  if (asr !== null && maghrib !== null) {
+    const end = maghrib;
     if (currentMinutes >= asr && currentMinutes < end) {
       return {
         key: "evening",
