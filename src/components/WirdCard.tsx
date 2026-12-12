@@ -80,7 +80,7 @@ export function WirdCard({ className }: { className?: string }) {
 
   const progress = wirdProgress(state);
   const position = state.position;
-  const continueHref = position ? `/quran/${getSurahSlug(position.surahNumber, position.englishName)}` : "/quran";
+  const continueHref = position ? `/quran/${getSurahSlug(position.surahNumber, position.englishName)}#quran-ayah-${position.ayahNumberInSurah}` : "/quran";
 
   return (
     <div

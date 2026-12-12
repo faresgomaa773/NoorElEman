@@ -21,6 +21,7 @@ export interface Track {
   audioUrl: string;
   reciterName: string;
   reciterId?: string;
+  downloaded?: boolean;
   // Full surah stream (1 item) or multi-item playlist
   playlist: PlaylistItem[];
 }
@@ -193,7 +194,9 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
 
       preloadUpcoming(nextTrack, safeIdx + 1);
 
+      const previousUrl = el.src;
       el.src = chosenUrl;
+      if (previousUrl.startsWith("blob:") && previousUrl !== chosenUrl) URL.revokeObjectURL(previousUrl);
       const playPromise = el.play();
       if (playPromise && typeof playPromise.then === "function") {
         playPromise
@@ -225,6 +228,11 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
   const advanceContinuously = useCallback(() => {
     const c = currentRef.current;
     if (!c || userPausedRef.current) return;
+    if (c.downloaded) {
+      playingRef.current = false;
+      setPlaying(false);
+      return;
+    }
 
     const target = getNextContinuousPlaybackTarget({
       currentAyahIndex: c.ayahIndex,
@@ -455,7 +463,9 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
     const el = audioRef.current;
     if (el) {
       el.pause();
+      const previousUrl = el.src;
       el.removeAttribute("src");
+      if (previousUrl.startsWith("blob:")) URL.revokeObjectURL(previousUrl);
     }
     currentRef.current = null;
     playingRef.current = false;
