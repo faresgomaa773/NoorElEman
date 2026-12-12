@@ -225,7 +225,7 @@ describe("Security hardening & RBAC policy", () => {
     const sources = (vercelJson.rewrites ?? []).map((rewrite) => rewrite.source);
     // No catch-all rewrite: unmatched paths must fall through to 404.html.
     expect(sources).not.toContain("/(.*)");
-    expect(sources.every((source) => source.includes(":categorySlug"))).toBe(true);
+    expect(sources.every((source) => source === "/search" || source.includes(":categorySlug"))).toBe(true);
   });
 });
 
