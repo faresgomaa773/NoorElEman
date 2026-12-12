@@ -507,7 +507,7 @@ const Quran = () => {
                 type="button"
                 onClick={closeSurah}
                 className={cn(
-                  "text-sm font-medium hover:underline",
+                  "inline-flex min-h-11 items-center text-sm font-medium hover:underline",
                   nightMode ? "text-[#E5C158]" : "text-primary"
                 )}
               >
@@ -519,7 +519,7 @@ const Quran = () => {
                     type="button"
                     onClick={() => openSurah(prevSurahObj, reciter)}
                     className={cn(
-                      "inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border transition-colors",
+                      "inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-lg border transition-colors",
                       nightMode
                         ? "border-[#283932] bg-[#15201C] text-[#EAE3D2] hover:border-[#E5C158]/50"
                         : "border-border bg-card hover:border-primary/40"
@@ -534,7 +534,7 @@ const Quran = () => {
                     type="button"
                     onClick={() => openSurah(nextSurahObj, reciter)}
                     className={cn(
-                      "inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border transition-colors",
+                      "inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-lg border transition-colors",
                       nightMode
                         ? "border-[#283932] bg-[#15201C] text-[#EAE3D2] hover:border-[#E5C158]/50"
                         : "border-border bg-card hover:border-primary/40"
@@ -952,7 +952,7 @@ const Quran = () => {
                       placeholder="ابحث باسم السورة أو رقمها..."
                       aria-label="ابحث باسم السورة أو رقمها"
                       className={cn(
-                        "w-full rounded-xl border pr-9 pl-3 py-2 text-sm focus:outline-none focus:ring-2",
+                        "h-11 w-full rounded-xl border pr-9 pl-3 text-sm focus:outline-none focus:ring-2",
                         nightMode
                           ? "bg-[#101815] border-[#283932] text-[#EAE3D2] placeholder:text-[#8E9B94] focus:ring-[#E5C158]/40"
                           : "bg-[#FFFDF7] border-[#C8A24A]/45 text-[#1F1A14] placeholder:text-[#8A7248] focus:ring-[#B8892E]/40"
@@ -973,7 +973,7 @@ const Quran = () => {
                         type="button"
                         onClick={() => setRevelationFilter(tab.id)}
                         className={cn(
-                          "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors",
+                          "inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
                           revelationFilter === tab.id
                             ? nightMode
                               ? "bg-[#E5C158] text-[#111A16]"
