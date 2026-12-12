@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Compass, MapPin, Loader2, Navigation, RefreshCw, Smartphone } from "lucide-react";
+import { MapPin, Loader2, Navigation, RefreshCw, Smartphone } from "lucide-react";
+import { IconCompassFilled } from "@tabler/icons-react";
 import { Layout } from "@/components/Layout";
 import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
@@ -112,7 +113,7 @@ const Qibla = () => {
       <section className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 text-primary-foreground py-16">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
-          <Compass className="h-12 w-12 mx-auto mb-4 text-accent" />
+          <IconCompassFilled className="h-12 w-12 mx-auto mb-4 text-accent" />
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">اتجاه القبلة</h1>
           <p className="text-primary-foreground/85">حدّد اتجاه الكعبة المشرّفة من موقعك</p>
         </div>
@@ -213,7 +214,7 @@ const Qibla = () => {
                       على الهاتف، فعّل بوصلة الجهاز ليتحرك السهم حسب اتجاهك مباشرة.
                     </p>
                     <Button onClick={enableCompass} variant="emerald" size="sm">
-                      <Compass className="h-4 w-4" /> تفعيل البوصلة
+                      <IconCompassFilled className="h-4 w-4" /> تفعيل البوصلة
                     </Button>
                   </div>
                 </div>
