@@ -1,3 +1,4 @@
+import { readCachedContent, writeCachedContent } from "@/lib/content-cache";
 import { SEO } from "@/components/SEO";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import {
@@ -15,7 +16,7 @@ import {
   toArabicNumerals,
 } from "@/lib/quranAndQuizUtils";
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpen,
@@ -37,6 +38,7 @@ import { useQuranAudio } from "@/contexts/QuranAudioContext";
 import { buildAyahPlaylist } from "@/lib/quranAndQuizUtils";
 import { prefersReducedMotion } from "@/lib/motion";
 import { ShareCardButton } from "@/components/ShareCardButton";
+import { loadWird, saveWird, startWird, withPosition } from "@/lib/wird";
 import { AnimatePresence, motion } from "framer-motion";
 import { DURATION, EASE } from "@/lib/motion";
 import {
@@ -179,6 +181,7 @@ function MushafAyahMedallion({
 const Quran = () => {
   const { surahSlug } = useParams<{ surahSlug?: string }>();
   const navigate = useNavigate();
+  const { hash } = useLocation();
   const requestedSurahNumber = parseSurahNumberFromSlug(surahSlug);
 
   const [selected, setSelected] = useState<Surah | null>(() => {
@@ -206,11 +209,16 @@ const Quran = () => {
     queryKey: ["quran", "surahs"],
     staleTime: 24 * 60 * 60 * 1000,
     placeholderData: () => INITIAL_SURAHS,
+    networkMode: "always",
     queryFn: async ({ signal }) => {
+      const key = "quran-surah-index-v1";
+      const cached = await readCachedContent<Surah[]>(key);
+      if (cached) return cached;
       const res = await fetch("https://api.alquran.cloud/v1/surah", { signal });
       if (!res.ok) throw new Error("Could not load surahs");
       const json = await res.json();
       if (json.code !== 200 || !Array.isArray(json.data)) throw new Error("Invalid surah response");
+      await writeCachedContent(key, json.data);
       return json.data;
     },
   });
@@ -277,8 +285,12 @@ const Quran = () => {
     queryKey: ["quran", "ayahs-text", selected?.number],
     enabled: selected !== null,
     staleTime: 24 * 60 * 60 * 1000,
+    networkMode: "always",
     queryFn: async ({ signal }) => {
       if (!selected) return [];
+      const key = `quran-uthmani-academy:${selected.number}`;
+      const cached = await readCachedContent<Ayah[]>(key);
+      if (cached) return cached;
       const res = await fetch(
         `https://api.alquran.cloud/v1/surah/${selected.number}/quran-uthmani-quran-academy`,
         { signal }
@@ -289,13 +301,24 @@ const Quran = () => {
       if (json.code !== 200 || !Array.isArray(text)) {
         throw new Error("Invalid ayah response");
       }
-      return text.map((a) => ({
+      const verses = text.map((a) => ({
         numberInSurah: a.numberInSurah,
         number: a.number,
         text: a.text,
       }));
+      await writeCachedContent(key, verses);
+      return verses;
     },
   });
+
+  useEffect(() => {
+    if (loadingAyahs || !ayahs.length || selected?.number !== requestedSurahNumber) return;
+    if (!/^#quran-ayah-[1-9]\d*$/.test(hash)) return;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "center", behavior: "instant" });
+  }, [hash, loadingAyahs, ayahs, selected?.number, requestedSurahNumber]);
 
   const isCurrent = Boolean(audio.current && selected && audio.current.surahNumber === selected.number);
   const playing = audio.playing && isCurrent;
@@ -1114,6 +1137,54 @@ const Quran = () => {
               <p className="font-quran text-lg leading-loose mb-5 line-clamp-3">
                 {stripLeadingBasmalah(shareAyah.text, selected.number, shareAyah.numberInSurah)}
               </p>
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                {loadWird() ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const current = loadWird() ?? startWird(30);
+                      saveWird(
+                        withPosition(current, {
+                          surahNumber: selected.number,
+                          ayahNumberInSurah: shareAyah.numberInSurah,
+                          englishName: selected.englishName,
+                          surahName: cleanSurahName,
+                        })
+                      );
+                      window.dispatchEvent(new Event("noor-wird-change"));
+                      setShareAyah(null);
+                    }}
+                  >
+                    علّم موقفي هنا
+                  </Button>
+                ) : (
+                  <>
+                    <span className="text-xs text-muted-foreground">علّم موقفي وابدأ ختمة:</span>
+                    {([30, 60] as const).map((days) => (
+                      <Button
+                        key={days}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          saveWird(
+                            withPosition(startWird(days), {
+                              surahNumber: selected.number,
+                              ayahNumberInSurah: shareAyah.numberInSurah,
+                              englishName: selected.englishName,
+                              surahName: cleanSurahName,
+                            })
+                          );
+                          window.dispatchEvent(new Event("noor-wird-change"));
+                          setShareAyah(null);
+                        }}
+                      >
+                        {days === 30 ? "٣٠ يوم" : "٦٠ يوم"}
+                      </Button>
+                    ))}
+                  </>
+                )}
+              </div>
               <div className="flex items-center gap-2">
                 <ShareCardButton
                   text={stripLeadingBasmalah(shareAyah.text, selected.number, shareAyah.numberInSurah)}

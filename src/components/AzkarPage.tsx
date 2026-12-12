@@ -1,3 +1,4 @@
+import { useContentAnchor } from "@/hooks/useContentAnchor";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -85,6 +86,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
     () => filterAzkar(azkar, searchQuery),
     [azkar, searchQuery]
   );
+  useContentAnchor(filteredAzkar);
 
   const completedCount = useMemo(
     () => azkar.filter((z) => (counts[z.id] ?? 0) >= z.repeat_count).length,
@@ -265,6 +267,8 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                 return (
                   <motion.div
                     key={z.id}
+                    id={`content-${z.id}`}
+                    tabIndex={-1}
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
