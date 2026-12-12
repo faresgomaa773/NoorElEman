@@ -6,6 +6,7 @@ import { Sun, Moon, BookMarked, ScrollText, BookOpen, Trophy, Sparkles, ArrowLef
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/Layout";
 import { DailyDhikrCard } from "@/components/DailyDhikrCard";
+import { WirdCard } from "@/components/WirdCard";
 import { PrayerTimesHero } from "@/components/PrayerTimesHero";
 import { SmartLink } from "@/components/SmartLink";
 
@@ -152,6 +153,11 @@ const Index = () => {
       {/* Daily Dhikr */}
       <section className="container py-6">
         <DailyDhikrCard />
+      </section>
+
+      {/* الورد والختمة — تتبّع شخصي محفوظ على الجهاز */}
+      <section className="container py-6" aria-labelledby="wird-heading">
+        <WirdCard />
       </section>
 
       {/* Features */}

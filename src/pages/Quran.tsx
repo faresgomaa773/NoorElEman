@@ -37,6 +37,7 @@ import { useQuranAudio } from "@/contexts/QuranAudioContext";
 import { buildAyahPlaylist } from "@/lib/quranAndQuizUtils";
 import { prefersReducedMotion } from "@/lib/motion";
 import { ShareCardButton } from "@/components/ShareCardButton";
+import { loadWird, saveWird, startWird, withPosition } from "@/lib/wird";
 import { AnimatePresence, motion } from "framer-motion";
 import { DURATION, EASE } from "@/lib/motion";
 import {
@@ -1114,6 +1115,54 @@ const Quran = () => {
               <p className="font-quran text-lg leading-loose mb-5 line-clamp-3">
                 {stripLeadingBasmalah(shareAyah.text, selected.number, shareAyah.numberInSurah)}
               </p>
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                {loadWird() ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const current = loadWird() ?? startWird(30);
+                      saveWird(
+                        withPosition(current, {
+                          surahNumber: selected.number,
+                          ayahNumberInSurah: shareAyah.numberInSurah,
+                          englishName: selected.englishName,
+                          surahName: cleanSurahName,
+                        })
+                      );
+                      window.dispatchEvent(new Event("noor-wird-change"));
+                      setShareAyah(null);
+                    }}
+                  >
+                    علّم موقفي هنا
+                  </Button>
+                ) : (
+                  <>
+                    <span className="text-xs text-muted-foreground">علّم موقفي وابدأ ختمة:</span>
+                    {([30, 60] as const).map((days) => (
+                      <Button
+                        key={days}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          saveWird(
+                            withPosition(startWird(days), {
+                              surahNumber: selected.number,
+                              ayahNumberInSurah: shareAyah.numberInSurah,
+                              englishName: selected.englishName,
+                              surahName: cleanSurahName,
+                            })
+                          );
+                          window.dispatchEvent(new Event("noor-wird-change"));
+                          setShareAyah(null);
+                        }}
+                      >
+                        {days === 30 ? "٣٠ يوم" : "٦٠ يوم"}
+                      </Button>
+                    ))}
+                  </>
+                )}
+              </div>
               <div className="flex items-center gap-2">
                 <ShareCardButton
                   text={stripLeadingBasmalah(shareAyah.text, selected.number, shareAyah.numberInSurah)}
