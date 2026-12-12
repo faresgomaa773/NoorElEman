@@ -16,7 +16,7 @@ const fakeCaches = () => {
     put: async (request: string, response: unknown) => void store.set(request, response),
     delete: async (request: string) => store.delete(request),
     // المتصفح بيرجّع Request objects، فبنجرّب الشكل ده مش نص.
-    keys: async () => [...store.keys()].map((url) => ({ url })),
+    keys: async () => [...store.keys()].map((url) => ({ url: `https://nooreleman.site${url}` })),
   };
   return {
     store,
@@ -47,7 +47,7 @@ describe("audio cache keys", () => {
 describe("audio download flow", () => {
   it("stores a successful response and reports it cached", async () => {
     const { storage, store } = fakeCaches();
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, body: "audio" })));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("audio", { headers: { "content-type": "audio/mpeg" } })));
     await expect(downloadAudio("https://cdn.example.com/36.mp3", storage)).resolves.toBe("cached");
     expect(store.has(audioCacheKey("https://cdn.example.com/36.mp3"))).toBe(true);
     await expect(isAudioCached("https://cdn.example.com/36.mp3", storage)).resolves.toBe(true);
@@ -73,7 +73,7 @@ describe("audio download flow", () => {
 
   it("removes and lists what is stored", async () => {
     const { storage } = fakeCaches();
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true })));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("audio", { headers: { "content-type": "audio/mpeg" } })));
     await downloadAudio("https://cdn.example.com/36.mp3", storage);
     await downloadAudio("https://cdn.example.com/37.mp3", storage);
     expect((await listCachedAudio(storage)).sort()).toEqual([

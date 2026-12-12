@@ -44,6 +44,18 @@ export async function isAudioCached(
   }
 }
 
+export async function readDownloadedAudio(url: string): Promise<Blob | null> {
+  if (!url || typeof caches === "undefined") return null;
+  try {
+    const cached = await (await caches.open(AUDIO_CACHE_NAME)).match(audioCacheKey(url));
+    if (!cached) return null;
+    const blob = await cached.blob();
+    return blob.size > 0 ? blob : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function downloadAudio(
   url: string,
   storage: CacheStorageLike | undefined = defaultStorage()
@@ -51,7 +63,7 @@ export async function downloadAudio(
   if (!storage || !url) return "failed";
   try {
     const response = await fetch(url);
-    if (!response.ok) return "failed";
+    if (response.status !== 200 || !response.headers.get("content-type")?.startsWith("audio/")) return "failed";
     const cache = await storage.open(AUDIO_CACHE_NAME);
     await cache.put(audioCacheKey(url), response);
     return "cached";
@@ -82,7 +94,7 @@ export async function listCachedAudio(
     const keys = await cache.keys();
     return keys
       // المتصفح بيرجّع Request، والنسخة الوهمية في الاختبار بترجّع نص.
-      .map((key) => (typeof key === "string" ? key : key.url ?? ""))
+      .map((key) => new URL(typeof key === "string" ? key : key.url ?? "", "https://local.invalid").pathname)
       .filter((key) => key.startsWith("/__offline-audio/"))
       .map((key) => decodeURIComponent(key.replace("/__offline-audio/", "")));
   } catch {
