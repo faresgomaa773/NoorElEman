@@ -304,7 +304,9 @@ describe("Offline worker", () => {
     expect(config).toContain("VitePWA");
     expect(config).toContain('registerType: "autoUpdate"');
     // Only styles, fonts and icons are precached; JS and pages come on first use.
-    expect(config).toContain('globPatterns: ["**/*.{css,woff2,png,svg,ico}"]');
+    // offline.html is the navigation fallback, so Workbox needs it in the
+    // precache manifest or the fallback route never registers.
+    expect(config).toContain('globPatterns: ["**/*.{css,woff2,png,svg,ico}", "offline.html"]');
     expect(config).not.toContain("globPatterns: [\"**/*.{js,css,woff2,png,svg,ico}\"]");
     expect(config).toContain('navigateFallback: "/offline.html"');
     expect(config).toContain("NetworkFirst");
