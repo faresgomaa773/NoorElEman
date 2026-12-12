@@ -55,7 +55,7 @@ export function ReadingModeToolbar({
             variant={readingMode ? "emerald" : "outline"}
             onClick={onToggleReadingMode}
             aria-pressed={readingMode}
-            className="gap-2 whitespace-nowrap shrink-0"
+            className="h-11 gap-2 whitespace-nowrap shrink-0"
           >
             <BookOpen className="h-4 w-4" />
             <span>وضع القراءة</span>
@@ -69,7 +69,7 @@ export function ReadingModeToolbar({
             aria-pressed={nightMode}
             aria-label="تفعيل وضع الراحة للعين"
             className={cn(
-              "gap-2 whitespace-nowrap shrink-0",
+              "h-11 gap-2 whitespace-nowrap shrink-0",
               nightMode && "bg-[#D4AF37] text-[#141A17] hover:bg-[#DFBE4F]"
             )}
           >
@@ -92,7 +92,7 @@ export function ReadingModeToolbar({
               disabled={fontIdx <= 0}
               aria-label="تصغير الخط"
               className={cn(
-                "h-8 w-8 inline-flex items-center justify-center rounded-lg text-sm font-medium transition-colors disabled:opacity-40",
+                "h-11 w-11 inline-flex items-center justify-center rounded-lg text-sm font-medium transition-colors disabled:opacity-40",
                 nightMode ? "hover:bg-[#1E2D27] text-[#EAE3D2]" : "hover:bg-background text-foreground"
               )}
             >
@@ -112,7 +112,7 @@ export function ReadingModeToolbar({
               disabled={fontIdx >= FONT_SIZE_ORDER.length - 1}
               aria-label="تكبير الخط"
               className={cn(
-                "h-8 w-8 inline-flex items-center justify-center rounded-lg text-sm font-medium transition-colors disabled:opacity-40",
+                "h-11 w-11 inline-flex items-center justify-center rounded-lg text-sm font-medium transition-colors disabled:opacity-40",
                 nightMode ? "hover:bg-[#1E2D27] text-[#EAE3D2]" : "hover:bg-background text-foreground"
               )}
             >
@@ -127,7 +127,7 @@ export function ReadingModeToolbar({
             onClick={onReset}
             aria-label="إعادة ضبط إعدادات القراءة"
             className={cn(
-              "h-9 px-2.5 text-xs whitespace-nowrap shrink-0",
+              "h-11 px-2.5 text-xs whitespace-nowrap shrink-0",
               nightMode ? "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#1E2D27]" : "text-muted-foreground"
             )}
           >
