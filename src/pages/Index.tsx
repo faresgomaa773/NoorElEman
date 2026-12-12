@@ -110,13 +110,15 @@ const Index = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
           >
-            <h1 className="font-display text-primary-foreground mb-6 flex flex-col items-center">
-              <span className="sr-only">نور الإيمان (نور الايمان) — موقع الأذكار والأدعية والأحاديث النبوية والقرآن الكريم — </span>
-              <span className="block text-4xl md:text-6xl font-bold leading-tight">نور الإيمان</span>
-              <span className="block text-accent text-xl md:text-2xl font-normal font-quran mt-5">
-                ﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾
-              </span>
+            <h1 className="font-display text-primary-foreground mb-3 text-center text-4xl md:text-6xl font-bold leading-tight">
+              نور الإيمان
             </h1>
+            <p className="sr-only">
+              نور الإيمان (نور الايمان) — موقع الأذكار والأدعية والأحاديث النبوية والقرآن الكريم
+            </p>
+            <p className="text-accent text-xl md:text-2xl font-normal font-quran mb-6 text-center">
+              ﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾
+            </p>
             <div className="mb-8 flex justify-center">
               <span className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent/15 border border-accent/35 px-4 py-2 text-xs sm:text-sm font-medium text-accent shadow-soft tracking-normal">
                 <Calendar className="h-3.5 w-3.5 shrink-0" />

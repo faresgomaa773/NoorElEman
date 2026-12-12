@@ -28,7 +28,10 @@ export default defineConfig({
         // Precache only what every page needs (styles, fonts, icons). JavaScript
         // chunks and the prerendered pages are cached on first use instead, so a
         // phone does not download the whole app at install time.
-        globPatterns: ["**/*.{css,woff2,png,svg,ico}"],
+        // offline.html is the navigation fallback below: Workbox refuses to bind
+        // a fallback URL that is not precached, and without it no navigation
+        // route registers at all, so visited pages would not open offline.
+        globPatterns: ["**/*.{css,woff2,png,svg,ico}", "offline.html"],
         navigateFallback: "/offline.html",
         navigateFallbackDenylist: [/^\/api\//, /^\/assets\//, /\.(xml|txt|webmanifest)$/],
         cleanupOutdatedCaches: true,
