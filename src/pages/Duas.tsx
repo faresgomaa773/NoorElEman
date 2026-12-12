@@ -1,3 +1,4 @@
+import { useContentAnchor } from "@/hooks/useContentAnchor";
 import { SEO } from "@/components/SEO";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { DUA_CATEGORY_SLUGS, getDuaCategorySlug } from "@/lib/site";
@@ -133,6 +134,7 @@ const Duas = () => {
     () => filterDuas(duas, filter, searchQuery),
     [duas, filter, searchQuery]
   );
+  useContentAnchor(filtered);
 
   const activeCategoryMeta =
     filter !== "all"
@@ -305,6 +307,8 @@ const Duas = () => {
                 return (
                   <motion.article
                     key={d.id}
+                    id={`content-${d.id}`}
+                    tabIndex={-1}
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
