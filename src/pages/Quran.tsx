@@ -34,6 +34,8 @@ import { Layout } from "@/components/Layout";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useQuranAudio } from "@/contexts/QuranAudioContext";
+import { buildAyahPlaylist } from "@/lib/quranAndQuizUtils";
+import { prefersReducedMotion } from "@/lib/motion";
 import {
   FONT_SIZE_CLASSES,
   NIGHT_MODE_STYLES,
@@ -233,6 +235,28 @@ const Quran = () => {
   // seamlessly follow the new surah in the Mushaf view so reading never stops.
   const currentAudioSurahNumber = audio.current?.surahNumber;
   const isAudioPlaying = audio.playing;
+
+  // Which ayah is being recited right now (per-ayah playlist only).
+  const activeAyahNumber =
+    audio.current &&
+    audio.current.surahNumber === selected?.number &&
+    audio.current.playlist.length > 1
+      ? audio.current.playlist[audio.current.ayahIndex]?.numberInSurah ?? null
+      : null;
+
+  useEffect(() => {
+    if (activeAyahNumber == null) return;
+    const el = document.getElementById(`quran-ayah-${activeAyahNumber}`);
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const offScreen = rect.top < 120 || rect.bottom > window.innerHeight - 80;
+    if (offScreen) {
+      el.scrollIntoView({
+        block: "center",
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
+    }
+  }, [activeAyahNumber]);
   useEffect(() => {
     if (!selected || !currentAudioSurahNumber || !isAudioPlaying) return;
     if (currentAudioSurahNumber !== selected.number) {
@@ -276,6 +300,26 @@ const Quran = () => {
 
   const playFullSurah = (targetSurah: Surah, targetReciterId: string = reciter) => {
     const targetReciterName = RECITERS.find((r) => r.id === targetReciterId)?.name || reciterName;
+
+    // Per-ayah audio for the surah on screen: the reader highlights exactly the
+    // ayah being recited. Falls back to the single surah file when the ayah text
+    // has not loaded yet or the surah is not the one open.
+    if (selected && targetSurah.number === selected.number && ayahs.length > 1) {
+      const playlist = buildAyahPlaylist(ayahs, targetReciterId);
+      if (playlist.length > 1) {
+        audio.loadAndPlay({
+          surahName: formatSurahUiName(targetSurah.name),
+          surahNumber: targetSurah.number,
+          ayahIndex: 0,
+          totalAyahs: playlist.length,
+          audioUrl: playlist[0].audio,
+          reciterName: targetReciterName,
+          reciterId: targetReciterId,
+          playlist,
+        });
+        return;
+      }
+    }
     const candidateUrls = getFullSurahAudioUrls(targetSurah.number, targetReciterId);
     const primaryUrl = candidateUrls[0];
     if (!primaryUrl) return;
@@ -570,7 +614,7 @@ const Quran = () => {
               </div>
               <div className="flex items-center justify-between gap-2 flex-wrap mt-2 text-xs">
                 <p className={cn(nightMode ? NIGHT_MODE_STYLES.mutedText : "text-muted-foreground")}>
-                  تلاوة متصلة للسورة كاملة بدون تقطيع أو تحديد للآيات
+                  تلاوة متصلة آية بآية مع تظليل الآية اللي بتتقرأ
                 </p>
                 <p
                   data-testid="active-surah-audio-indicator"
@@ -756,7 +800,11 @@ const Quran = () => {
                           key={a.numberInSurah}
                           id={`quran-ayah-${a.numberInSurah}`}
                           data-ayah-number={a.numberInSurah}
-                          className="px-1 py-0.5"
+                          data-ayah-active={activeAyahNumber === a.numberInSurah ? "true" : undefined}
+                          className={cn(
+                            "px-1 py-0.5 rounded-md transition-colors duration-base ease-standard [box-decoration-break:clone]",
+                            activeAyahNumber === a.numberInSurah && "bg-accent/25 ring-1 ring-accent/40"
+                          )}
                         >
                           {displayText}{" "}
                           <MushafAyahMedallion

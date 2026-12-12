@@ -167,6 +167,34 @@ export function getFullSurahAudioUrls(surahNumber: number, reciterId: string): s
   return urls;
 }
 
+export interface AyahPlaylistItem {
+  numberInSurah: number;
+  audio: string;
+  audioUrls: string[];
+}
+
+/**
+ * One playlist item per ayah, so the reader can highlight the exact ayah being
+ * recited instead of guessing a position inside one long surah file.
+ * `number` is the global ayah number (1..6236) that the audio CDN expects.
+ */
+export function buildAyahPlaylist(
+  ayahs: ReadonlyArray<{ number: number; numberInSurah: number }>,
+  reciterId: string
+): AyahPlaylistItem[] {
+  return ayahs
+    .filter((a) => Number.isFinite(a.number) && a.number >= 1 && a.number <= 6236)
+    .map((a) => {
+      const candidates = getAyahAudioCandidates({ ayahGlobalNumber: a.number, reciterId });
+      return {
+        numberInSurah: a.numberInSurah,
+        audio: candidates[0] ?? "",
+        audioUrls: candidates.slice(1),
+      };
+    })
+    .filter((item) => item.audio !== "");
+}
+
 export function shouldAdvanceAyahEarly(
   currentTime: number,
   duration: number,
