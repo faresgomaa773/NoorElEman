@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient, type Session } from "@supabase/supabase-js";
 import type { Database } from "./types";
+import { supabaseConfigProblem } from "./config";
 import { DEFAULT_AZKAR, DEFAULT_DUAS, DEFAULT_QUESTIONS } from "@/data/islamicData";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -317,16 +318,37 @@ function createHybridClient(rawRemoteClient: SupabaseClient<Database> | null): S
   return client as unknown as SupabaseClient<Database>;
 }
 
-const hasSupabaseEnv = Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
+/**
+ * A bad environment variable used to throw out of createClient and take the
+ * whole app down with it, leaving a blank page. Instead the site falls back to
+ * the bundle (readable, read-only) and the reason is logged loudly, so a
+ * misconfiguration is visible in the console and in the deploy logs rather than
+ * silently papered over.
+ */
+function createRemoteClient(): SupabaseClient<Database> | null {
+  const problem = supabaseConfigProblem(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  if (problem) {
+    console.error(`[supabase] ${problem}`);
+    return null;
+  }
 
-const rawRemoteSupabase: SupabaseClient<Database> | null = hasSupabaseEnv
-  ? createClient<Database>(SUPABASE_URL!, SUPABASE_PUBLISHABLE_KEY!, {
+  try {
+    return createClient<Database>(SUPABASE_URL!.trim(), SUPABASE_PUBLISHABLE_KEY!.trim(), {
       auth: {
         storage: typeof window !== "undefined" ? window.localStorage : undefined,
         persistSession: true,
         autoRefreshToken: true,
       },
-    })
-  : null;
+    });
+  } catch (error) {
+    console.error(
+      "[supabase] createClient failed, so the site is running read-only from the bundle.",
+      error
+    );
+    return null;
+  }
+}
+
+const rawRemoteSupabase: SupabaseClient<Database> | null = createRemoteClient();
 
 export const supabase: SupabaseClient<Database> = createHybridClient(rawRemoteSupabase);
