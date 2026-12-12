@@ -38,6 +38,7 @@ import { buildAyahPlaylist } from "@/lib/quranAndQuizUtils";
 import { prefersReducedMotion } from "@/lib/motion";
 import { ShareCardButton } from "@/components/ShareCardButton";
 import { loadWird, saveWird, startWird, withPosition } from "@/lib/wird";
+import { HifzPanel } from "@/components/HifzPanel";
 import { AnimatePresence, motion } from "framer-motion";
 import { DURATION, EASE } from "@/lib/motion";
 import {
@@ -188,6 +189,7 @@ const Quran = () => {
   });
   const [reciter, setReciter] = useState<string>("ar.husary");
   const [shareAyah, setShareAyah] = useState<Ayah | null>(null);
+  const [hifzAyah, setHifzAyah] = useState<Ayah | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [revelationFilter, setRevelationFilter] = useState<"all" | "Meccan" | "Medinan">("all");
 
@@ -1171,6 +1173,9 @@ const Quran = () => {
                   variant="default"
                   label="شارك الآية كصورة"
                 />
+                <Button variant="outline" size="sm" onClick={() => setHifzAyah(shareAyah)}>
+                  وضع الحفظ
+                </Button>
                 <Button variant="ghost" size="sm" onClick={() => setShareAyah(null)}>
                   إغلاق
                 </Button>
@@ -1179,6 +1184,17 @@ const Quran = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {hifzAyah && selected && (
+        <HifzPanel
+          text={stripLeadingBasmalah(hifzAyah.text, selected.number, hifzAyah.numberInSurah)}
+          surahNumber={selected.number}
+          surahName={cleanSurahName}
+          englishName={selected.englishName}
+          ayahNumberInSurah={hifzAyah.numberInSurah}
+          onClose={() => setHifzAyah(null)}
+        />
+      )}
     </Layout>
   );
 };
