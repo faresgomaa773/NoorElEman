@@ -315,3 +315,47 @@ describe("Offline worker", () => {
     expect(registration).toContain('navigator.serviceWorker.register("/sw.js")');
   });
 });
+
+describe("Prerendered surah text", () => {
+  it("writes the verses into the page instead of an empty shell", () => {
+    const script = readFileSync("scripts/prerender-routes.mjs", "utf8");
+    expect(script).toContain("loadQuranText");
+    expect(script).toContain('id="prerendered-surah"');
+    expect(script).toContain("escapeHtml");
+
+    const fetchScript = readFileSync("scripts/fetch-quran-text.mjs", "utf8");
+    expect(fetchScript).toContain("api.alquran.cloud");
+    // A build without the API must still succeed.
+    expect(fetchScript).toContain("prerendering titles only");
+
+    const gitignore = readFileSync(".gitignore", "utf8");
+    expect(gitignore).toContain("scripts/cache/");
+  });
+});
+
+describe("Quiz attempts hardening", () => {
+  it("lets only the server function write attempts, and indexes the lookup", () => {
+    const sql = readFileSync("supabase/migrations/20261212092000_quiz_attempts_hardening.sql", "utf8");
+    expect(sql).toContain('DROP POLICY IF EXISTS "Users can insert their own attempts"');
+    expect(sql).toContain("idx_quiz_attempts_user_question");
+    expect(sql).toContain("SECURITY DEFINER");
+  });
+});
+
+describe("Content Security Policy", () => {
+  it("blocks foreign scripts and framing while keeping the site's own media working", () => {
+    const vercelJson = JSON.parse(readFileSync("vercel.json", "utf8")) as {
+      headers: { source: string; headers: { key: string; value: string }[] }[];
+    };
+    const global = vercelJson.headers.find((block) => block.source === "/(.*)");
+    const csp = global?.headers.find((header) => header.key === "Content-Security-Policy")?.value ?? "";
+
+    expect(csp).toContain("script-src 'self' 'unsafe-inline'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("base-uri 'self'");
+    // Audio comes from several reciter hosts, so media stays broad on https.
+    expect(csp).toContain("media-src 'self' blob: https:");
+    expect(global?.headers.some((header) => header.key === "X-Frame-Options" && header.value === "DENY")).toBe(true);
+  });
+});
