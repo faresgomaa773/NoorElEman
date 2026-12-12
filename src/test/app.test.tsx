@@ -48,7 +48,9 @@ describe("Application Pages & Core Functionality", () => {
 
   it("renders the Home page with hero, daily dhikr, and navigation sections", () => {
     renderWithProviders(<Index />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ");
+    // The h1 is the site name; the verse sits next to it as a paragraph.
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/^نور الإيمان$/);
+    expect(screen.getByText(/وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /أذكار الصباح والمساء/ })).toHaveAttribute("href", "/morning");
     expect(screen.getByRole("link", { name: /تصفح المصحف الشريف/ })).toHaveAttribute("href", "/quran");
     expect(screen.getByText("استكشف أقسام الموقع")).toBeInTheDocument();
