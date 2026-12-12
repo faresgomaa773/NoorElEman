@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { Sparkles, Mail, Lock, User as UserIcon, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { markUserAsRegularSignup } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -99,19 +98,17 @@ const Auth = () => {
       return;
     }
 
-    if (data?.user) {
-      markUserAsRegularSignup(data.user.id, data.user.email);
-    }
-
-    // Ensure session is active immediately after signup
+    // No session means Supabase is waiting for the confirmation email.
+    // Say so instead of pretending the visitor is signed in.
     if (!data?.session) {
-      const signInRes = await supabase.auth.signInWithPassword({
-        email: parsed.data.email,
-        password: parsed.data.password,
+      setLoading(false);
+      setSharedEmail(parsed.data.email);
+      setActiveTab("signin");
+      toast({
+        title: "تم إنشاء الحساب",
+        description: "بعتنالك إيميل تأكيد، افتحه الأول وبعد كده سجّل الدخول.",
       });
-      if (signInRes.data?.user) {
-        markUserAsRegularSignup(signInRes.data.user.id, signInRes.data.user.email);
-      }
+      return;
     }
 
     setLoading(false);

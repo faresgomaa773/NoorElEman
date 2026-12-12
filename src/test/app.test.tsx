@@ -215,7 +215,7 @@ describe("Application Pages & Core Functionality", () => {
     });
   });
 
-  it("registers a new user account as a regular user (not admin) and signs in properly", async () => {
+  it("refuses to register a local account when Supabase is not configured", async () => {
     const { supabase } = await import("@/integrations/supabase/client");
 
     const signUpRes = await supabase.auth.signUp({
@@ -224,27 +224,17 @@ describe("Application Pages & Core Functionality", () => {
       options: { data: { display_name: "أحمد محمد" } },
     });
 
-    expect(signUpRes.error).toBeNull();
-    expect(signUpRes.data.user?.email).toBe("newuser@example.com");
+    // No fake account: the visitor is told signup is unavailable instead.
+    expect(signUpRes.error).not.toBeNull();
+    expect(signUpRes.data.user).toBeNull();
+    expect(signUpRes.data.session).toBeNull();
 
-    const { unmount } = renderWithProviders(<Profile />, "/profile");
-    await waitFor(() => {
-      expect(screen.getByText("أحمد محمد")).toBeInTheDocument();
-      expect(screen.getByText("حساب مستخدم")).toBeInTheDocument();
-    });
-
-    // Ensure admin link is NOT shown in Navbar for regular users
-    expect(screen.queryByText("لوحة التحكم")).not.toBeInTheDocument();
-    unmount();
-
-    // Ensure signing out and signing back in preserves regular user role
-    await supabase.auth.signOut();
     const signInRes = await supabase.auth.signInWithPassword({
       email: "newuser@example.com",
       password: "StrongPassword123!",
     });
-    expect(signInRes.error).toBeNull();
-    expect(signInRes.data.session).not.toBeNull();
+    expect(signInRes.error).not.toBeNull();
+    expect(signInRes.data.session).toBeNull();
   });
 
   it("plays Quran ayahs continuously without stopping at ayah boundaries", async () => {

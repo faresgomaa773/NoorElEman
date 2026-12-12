@@ -165,23 +165,29 @@ describe("Speculative loading", () => {
 });
 
 describe("Security hardening & RBAC policy", () => {
-  it("hashes passwords and never stores plaintext passwords in localStorage", async () => {
+  it("never creates a local account or session when signup cannot reach Supabase", async () => {
     localStorage.clear();
-    const { supabase, hashPasswordSync } = await import("../integrations/supabase/client");
+    const { supabase } = await import("../integrations/supabase/client");
 
-    const plainPass = "MySuperSecretPass#2026";
-    const email = "securitytest@example.com";
-    await supabase.auth.signUp({
-      email,
-      password: plainPass,
+    const res = await supabase.auth.signUp({
+      email: "securitytest@example.com",
+      password: "MySuperSecretPass#2026",
       options: { data: { display_name: "فحص أمني" } },
     });
 
-    const rawAccounts = localStorage.getItem("al_noor_local_db_accounts") || "";
-    expect(rawAccounts).not.toContain(plainPass);
-    expect(rawAccounts).toContain(hashPasswordSync(plainPass, email));
+    expect(res.error).not.toBeNull();
+    expect(res.data.session).toBeNull();
 
-    // Non-admin user cannot call admin_get_questions or insert into azkar
+    // No account, no session, and no credentials may be written to the device.
+    expect(localStorage.getItem("al_noor_local_db_accounts")).toBeNull();
+    expect(localStorage.getItem("al_noor_local_db_session")).toBeNull();
+    const stored = Object.keys(localStorage)
+      .map((key) => localStorage.getItem(key) ?? "")
+      .join("|");
+    expect(stored).not.toContain("securitytest@example.com");
+    expect(stored).not.toContain("MySuperSecretPass");
+
+    // A visitor without a session cannot reach admin data or edit content.
     const adminRpcRes = await supabase.rpc("admin_get_questions");
     expect(adminRpcRes.error).not.toBeNull();
     expect(adminRpcRes.data).toBeNull();
@@ -220,5 +226,27 @@ describe("Security hardening & RBAC policy", () => {
     // No catch-all rewrite: unmatched paths must fall through to 404.html.
     expect(sources).not.toContain("/(.*)");
     expect(sources.every((source) => source.includes(":categorySlug"))).toBe(true);
+  });
+});
+
+describe("Quiz points migration", () => {
+  it("moves points to one server-side function and keeps it authenticated-only", () => {
+    const sql = readFileSync("supabase/migrations/20261212090000_quiz_points.sql", "utf8");
+
+    // The guard must no longer block the server from crediting points.
+    expect(sql).toContain("current_user IN ('authenticated', 'anon')");
+    // Points are credited once per question, from the function only.
+    expect(sql).toContain("DROP TRIGGER IF EXISTS on_quiz_attempt_insert");
+    expect(sql).toContain("CREATE OR REPLACE FUNCTION public.submit_quiz_answer");
+    expect(sql).toContain("SECURITY DEFINER");
+    expect(sql).toContain("IF v_user IS NULL THEN");
+    expect(sql).toContain("REVOKE ALL ON FUNCTION public.submit_quiz_answer(uuid, text) FROM PUBLIC, anon;");
+    expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.submit_quiz_answer(uuid, text) TO authenticated;");
+
+    // The client and the generated types must agree on the call signature.
+    const client = readFileSync("src/integrations/supabase/types.ts", "utf8");
+    expect(client).toContain("submit_quiz_answer");
+    expect(client).toContain("_question_id: string");
+    expect(client).toContain("_selected_answer: string");
   });
 });
