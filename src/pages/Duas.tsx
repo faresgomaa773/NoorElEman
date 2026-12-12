@@ -4,6 +4,7 @@ import { DUA_CATEGORY_SLUGS, getDuaCategorySlug } from "@/lib/site";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
+import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { BookMarked, Heart, Search, X, Copy, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { DEFAULT_DUAS } from "@/data/islamicData";
@@ -32,6 +33,7 @@ interface Dua {
 const Duas = () => {
   const { categorySlug } = useParams<{ categorySlug?: string }>();
   const navigate = useNavigate();
+  const [listRef] = useAutoAnimate();
   const [duas, setDuas] = useState<Dua[]>(DEFAULT_DUAS);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -296,7 +298,7 @@ const Duas = () => {
               {searchQuery ? "لا توجد أدعية مطابقة لبحثك." : "لا توجد أدعية في هذا القسم حالياً."}
             </div>
           ) : (
-            <div className="grid gap-5">
+            <div ref={listRef} className="grid gap-5">
               {filtered.map((d, idx) => {
                 const fav = isFavorite("dua", d.id);
                 const copied = copiedId === d.id;
