@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "content:sql": "node scripts/export-content-sql.mjs --out content-seed.sql"
+    "content:sql": "node scripts/export-content-sql.mjs --out content-seed.sql",
+    "seed:questions": "node scripts/generate-question-seed.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fustat": "^5.3.1",
