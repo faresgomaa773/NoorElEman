@@ -126,6 +126,10 @@
   ],
   "rewrites": [
     {
+      "source": "/search",
+      "destination": "/index.html"
+    },
+    {
       "source": "/duas/:categorySlug",
       "destination": "/index.html"
     },

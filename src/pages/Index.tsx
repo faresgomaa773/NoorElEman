@@ -2,10 +2,11 @@ import { SEO } from "@/components/SEO";
 import { HOME_FAQS, POPULAR_SURAHS, DUA_CATEGORY_SLUGS, HADITH_CATEGORY_SLUGS } from "@/lib/site";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Sun, Moon, BookMarked, ScrollText, BookOpen, Trophy, Sparkles, ArrowLeft, Calendar, CircleDot, Heart, HelpCircle } from "lucide-react";
+import { Sun, Moon, BookMarked, ScrollText, BookOpen, Trophy, Sparkles, ArrowLeft, Calendar, CircleDot, Heart, HelpCircle, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/Layout";
 import { DailyDhikrCard } from "@/components/DailyDhikrCard";
+import { WirdCard } from "@/components/WirdCard";
 import { PrayerTimesHero } from "@/components/PrayerTimesHero";
 import { SmartLink } from "@/components/SmartLink";
 
@@ -116,11 +117,11 @@ const Index = () => {
             <p className="sr-only">
               نور الإيمان (نور الايمان) — موقع الأذكار والأدعية والأحاديث النبوية والقرآن الكريم
             </p>
-            <p className="text-accent text-xl md:text-2xl font-normal font-quran mb-6 text-center">
+            <p className="text-accent-on-emerald text-xl md:text-2xl font-normal font-quran mb-6 text-center">
               ﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾
             </p>
             <div className="mb-8 flex justify-center">
-              <span className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent/15 border border-accent/35 px-4 py-2 text-xs sm:text-sm font-medium text-accent shadow-soft tracking-normal">
+              <span className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent/15 border border-accent/35 px-4 py-2 text-xs sm:text-sm font-medium text-accent-on-emerald shadow-soft tracking-normal">
                 <Calendar className="h-3.5 w-3.5 shrink-0" />
                 <span>{hijriToday}</span>
               </span>
@@ -139,6 +140,9 @@ const Index = () => {
                   تصفح المصحف الشريف
                 </Link>
               </Button>
+              <Button asChild variant="outline" size="xl" className="bg-white/10 border-white/30 text-primary-foreground hover:bg-white/20">
+                <Link to="/search"><Search className="h-5 w-5" /> ابحث في الموقع</Link>
+              </Button>
             </div>
           </motion.div>
         </div>
@@ -152,6 +156,11 @@ const Index = () => {
       {/* Daily Dhikr */}
       <section className="container py-6">
         <DailyDhikrCard />
+      </section>
+
+      {/* الورد والختمة — تتبّع شخصي محفوظ على الجهاز */}
+      <section className="container py-6" aria-labelledby="wird-heading">
+        <WirdCard />
       </section>
 
       {/* Features */}
@@ -284,14 +293,14 @@ const Index = () => {
         >
           <div className="absolute inset-0 pattern-arabesque opacity-20" />
           <div className="relative">
-            <div className="inline-flex items-center gap-2 rounded-full bg-accent/20 border border-accent/30 px-4 py-1.5 text-xs text-accent mb-6">
+            <div className="inline-flex items-center gap-2 rounded-full bg-accent/20 border border-accent/30 px-4 py-1.5 text-xs text-accent-on-emerald mb-6">
               <Calendar className="h-3.5 w-3.5" />
               آية اليوم • {today}
             </div>
             <p className="font-quran text-2xl md:text-4xl leading-loose mb-6">
               {verse.text}
             </p>
-            <p className="text-accent font-display text-sm md:text-base">{verse.ref}</p>
+            <p className="text-accent-on-emerald font-display text-sm md:text-base">{verse.ref}</p>
           </div>
         </motion.div>
       </section>
