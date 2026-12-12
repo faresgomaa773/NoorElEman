@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
+import { localPrayerDays, prayerClock, prayerDayKey, type PrayerKey, type PrayerLocation } from "@/lib/local-prayer-times";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
+import { dhikrWindow } from "@/lib/dhikr-window";
+import { toArabicNumerals } from "@/lib/quranAndQuizUtils";
 import { IconMosque } from "@tabler/icons-react";
 import {
   Clock,
   MapPin,
-  Loader2,
   Sun,
   Sunrise,
   Sunset,
@@ -14,24 +17,7 @@ import {
   Calendar,
 } from "lucide-react";
 
-interface Timings {
-  Fajr: string;
-  Sunrise: string;
-  Dhuhr: string;
-  Asr: string;
-  Maghrib: string;
-  Isha: string;
-}
-
-interface ApiData {
-  timings: Timings;
-  date: {
-    readable: string;
-    hijri: { date: string; month: { ar: string }; year: string; weekday: { ar: string } };
-  };
-}
-
-const PRAYERS: { key: keyof Timings; ar: string; icon: typeof Sun }[] = [
+const PRAYERS: { key: PrayerKey; ar: string; icon: typeof Sun }[] = [
   { key: "Fajr", ar: "الفجر", icon: Sunrise },
   { key: "Sunrise", ar: "الشروق", icon: Sun },
   { key: "Dhuhr", ar: "الظهر", icon: CloudSun },
@@ -44,35 +30,36 @@ const COUNTABLE = PRAYERS.filter((p) => p.key !== "Sunrise");
 
 const CITY_STORAGE_KEY = "noor-prayer-city";
 
-const CITIES: { id: string; name: string; lat: number; lon: number }[] = [
-  { id: "makkah", name: "مكة المكرمة", lat: 21.4225, lon: 39.8262 },
-  { id: "madinah", name: "المدينة المنورة", lat: 24.4672, lon: 39.6111 },
-  { id: "riyadh", name: "الرياض", lat: 24.7136, lon: 46.6753 },
-  { id: "jeddah", name: "جدة", lat: 21.4858, lon: 39.1925 },
-  { id: "dammam", name: "الدمام", lat: 26.4207, lon: 50.0888 },
-  { id: "abha", name: "أبها", lat: 18.2164, lon: 42.5053 },
-  { id: "tabuk", name: "تبوك", lat: 28.3835, lon: 36.5662 },
-  { id: "cairo", name: "القاهرة", lat: 30.0444, lon: 31.2357 },
-  { id: "alexandria", name: "الإسكندرية", lat: 31.2001, lon: 29.9187 },
-  { id: "khartoum", name: "الخرطوم", lat: 15.5007, lon: 32.5599 },
-  { id: "amman", name: "عمّان", lat: 31.9539, lon: 35.9106 },
-  { id: "dubai", name: "دبي", lat: 25.2048, lon: 55.2708 },
-  { id: "doha", name: "الدوحة", lat: 25.2854, lon: 51.531 },
-  { id: "kuwait", name: "مدينة الكويت", lat: 29.3759, lon: 47.9774 },
-  { id: "beirut", name: "بيروت", lat: 33.8938, lon: 35.5018 },
-  { id: "baghdad", name: "بغداد", lat: 33.3152, lon: 44.3661 },
-  { id: "casablanca", name: "الدار البيضاء", lat: 33.5731, lon: -7.5898 },
-  { id: "tunis", name: "تونس", lat: 36.8065, lon: 10.1815 },
-  { id: "algiers", name: "الجزائر", lat: 36.7538, lon: 3.0588 },
-  { id: "istanbul", name: "إسطنبول", lat: 41.0082, lon: 28.9784 },
-  { id: "london", name: "لندن", lat: 51.5074, lon: -0.1278 },
+const CITIES: { id: string; name: string; lat: number; lon: number; zone: string }[] = [
+  { id: "makkah", name: "مكة المكرمة", lat: 21.4225, lon: 39.8262, zone: "Asia/Riyadh" },
+  { id: "madinah", name: "المدينة المنورة", lat: 24.4672, lon: 39.6111, zone: "Asia/Riyadh" },
+  { id: "riyadh", name: "الرياض", lat: 24.7136, lon: 46.6753, zone: "Asia/Riyadh" },
+  { id: "jeddah", name: "جدة", lat: 21.4858, lon: 39.1925, zone: "Asia/Riyadh" },
+  { id: "dammam", name: "الدمام", lat: 26.4207, lon: 50.0888, zone: "Asia/Riyadh" },
+  { id: "abha", name: "أبها", lat: 18.2164, lon: 42.5053, zone: "Asia/Riyadh" },
+  { id: "tabuk", name: "تبوك", lat: 28.3835, lon: 36.5662, zone: "Asia/Riyadh" },
+  { id: "cairo", name: "القاهرة", lat: 30.0444, lon: 31.2357, zone: "Africa/Cairo" },
+  { id: "alexandria", name: "الإسكندرية", lat: 31.2001, lon: 29.9187, zone: "Africa/Cairo" },
+  { id: "khartoum", name: "الخرطوم", lat: 15.5007, lon: 32.5599, zone: "Africa/Khartoum" },
+  { id: "amman", name: "عمّان", lat: 31.9539, lon: 35.9106, zone: "Asia/Amman" },
+  { id: "dubai", name: "دبي", lat: 25.2048, lon: 55.2708, zone: "Asia/Dubai" },
+  { id: "doha", name: "الدوحة", lat: 25.2854, lon: 51.531, zone: "Asia/Qatar" },
+  { id: "kuwait", name: "مدينة الكويت", lat: 29.3759, lon: 47.9774, zone: "Asia/Kuwait" },
+  { id: "beirut", name: "بيروت", lat: 33.8938, lon: 35.5018, zone: "Asia/Beirut" },
+  { id: "baghdad", name: "بغداد", lat: 33.3152, lon: 44.3661, zone: "Asia/Baghdad" },
+  { id: "casablanca", name: "الدار البيضاء", lat: 33.5731, lon: -7.5898, zone: "Africa/Casablanca" },
+  { id: "tunis", name: "تونس", lat: 36.8065, lon: 10.1815, zone: "Africa/Tunis" },
+  { id: "algiers", name: "الجزائر", lat: 36.7538, lon: 3.0588, zone: "Africa/Algiers" },
+  { id: "istanbul", name: "إسطنبول", lat: 41.0082, lon: 28.9784, zone: "Europe/Istanbul" },
+  { id: "london", name: "لندن", lat: 51.5074, lon: -0.1278, zone: "Europe/London" },
 ];
 
 /** Hijri date from one place, so the day, month and year never repeat. */
-const formatHijri = (date: Date, withWeekday = true): string => {
+const formatHijri = (date: Date, withWeekday = true, timeZone?: string): string => {
   try {
     return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", {
       ...(withWeekday ? { weekday: "long" as const } : {}),
+      timeZone,
       day: "numeric",
       month: "long",
       year: "numeric",
@@ -94,183 +81,90 @@ const fmt = (t: string) => {
   return `${h % 12 || 12}:${m.toString().padStart(2, "0")} ${p}`;
 };
 
-const getNext = (t: Timings) => {
-  const now = new Date();
-  const cur = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-  for (const p of COUNTABLE) {
-    const [h, m] = parseHoursMinutes(t[p.key]);
-    if (h * 3600 + m * 60 > cur) return p;
-  }
-  return COUNTABLE[0];
-};
+const GEO_KEY = "noor-prayer-position-v1";
+const defaultCity = CITIES[0];
 
-const secondsUntil = (target: string) => {
-  const [h, m] = parseHoursMinutes(target);
-  const now = new Date();
-  let secs =
-    h * 3600 + m * 60 - (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds());
-  if (secs < 0) secs += 24 * 3600;
-  return secs;
-};
-
-const GEO_LABEL_KEY = "noor-prayer-geo-label";
-const geoKey = (lat: number, lon: number) => `${lat.toFixed(2)},${lon.toFixed(2)}`;
-
-const readRememberedCity = (lat: number, lon: number): string | null => {
-  if (typeof window === "undefined") return null;
+function readPreference() {
   try {
-    const raw = window.localStorage.getItem(GEO_LABEL_KEY);
-    if (!raw) return null;
-    const saved = JSON.parse(raw) as { key?: string; label?: string };
-    return saved.key === geoKey(lat, lon) && saved.label ? saved.label : null;
-  } catch {
-    return null;
-  }
-};
-
-const rememberCity = (lat: number, lon: number, label: string) => {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(GEO_LABEL_KEY, JSON.stringify({ key: geoKey(lat, lon), label }));
-  } catch {
-    // Storage is optional here
-  }
-};
+    const preset = CITIES.find((item) => item.id === localStorage.getItem(CITY_STORAGE_KEY));
+    if (preset) return { id: preset.id, location: preset };
+    const geo = JSON.parse(localStorage.getItem(GEO_KEY) ?? "null");
+    if (geo && Number.isFinite(geo.lat) && Math.abs(geo.lat) <= 90 &&
+        Number.isFinite(geo.lon) && Math.abs(geo.lon) <= 180) {
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      return { id: "", location: { lat: geo.lat, lon: geo.lon, zone, name: "موقعك" } };
+    }
+  } catch { /* Storage is optional. */ }
+  return { id: defaultCity.id, location: defaultCity };
+}
 
 const pad = (n: number) => n.toString().padStart(2, "0");
 
 export function PrayerTimesHero() {
-  const [data, setData] = useState<ApiData | null>(null);
-  const [city, setCity] = useState("موقعك");
-  const [cityId, setCityId] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [, setTick] = useState(0);
+  const [{ id: cityId, location }, setPreference] = useState(readPreference);
+  const [now, setNow] = useState(() => new Date());
+  const [loading, setLoading] = useState(false);
+  const [locationError, setLocationError] = useState(false);
+  const requestId = useRef(0);
 
-  // 1s ticker for live countdown
   useEffect(() => {
-    const id = setInterval(() => setTick((t) => t + 1), 1000);
+    const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
 
-  const fetchByCoords = useCallback(async (lat: number, lon: number, label?: string) => {
+  const requestLocation = useCallback(() => {
+    const id = ++requestId.current;
+    setLocationError(false);
+    if (!navigator.geolocation) { setLocationError(true); return; }
     setLoading(true);
-    setError(null);
-    try {
-      const today = new Date();
-      const dateStr = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
-      const res = await fetch(
-        `https://api.aladhan.com/v1/timings/${dateStr}?latitude=${lat}&longitude=${lon}&method=5`
-      );
-      const json = await res.json();
-      if (json.code === 200) setData(json.data);
-      else throw new Error("failed");
-      if (label) {
-        setCity(label);
-        return;
-      }
-      // The visitor's own position is reverse geocoded once, then remembered,
-      // so their coordinates are not sent to a third party on every visit.
-      const remembered = readRememberedCity(lat, lon);
-      if (remembered) {
-        setCity(remembered);
-        return;
-      }
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      if (id !== requestId.current) return;
+      const { latitude: lat, longitude: lon } = coords;
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const local = { lat, lon, zone, name: "موقعك" };
       try {
-        const geo = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ar`
-        );
-        const g = await geo.json();
-        const label =
-          g.address?.city ||
-          g.address?.town ||
-          g.address?.state ||
-          g.address?.country ||
-          "موقعك";
-        setCity(label);
-        rememberCity(lat, lon, label);
-      } catch {
-        // Keep existing city label if reverse geocoding fails
-      }
-    } catch {
-      setError("تعذّر تحميل المواقيت");
-    } finally {
+        localStorage.removeItem(CITY_STORAGE_KEY);
+        localStorage.setItem(GEO_KEY, JSON.stringify({ lat, lon }));
+      } catch { /* The current session still works. */ }
+      setPreference({ id: "", location: local });
       setLoading(false);
-    }
+    }, () => {
+      if (id !== requestId.current) return;
+      setLoading(false);
+      setLocationError(true);
+    }, { timeout: 8000 });
   }, []);
 
-  const requestLocation = useCallback(() => {
-    setCityId("");
-    if (typeof window !== "undefined") window.localStorage.removeItem(CITY_STORAGE_KEY);
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      // Known coordinates carry their own name: no reason to ask a third party
-      // to reverse geocode the default city on every visit.
-      fetchByCoords(21.4225, 39.8262, "مكة المكرمة");
-      return;
-    }
-    setLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => fetchByCoords(pos.coords.latitude, pos.coords.longitude),
-      () => {
-        fetchByCoords(21.4225, 39.8262, "مكة المكرمة");
-      },
-      { timeout: 8000 }
-    );
-  }, [fetchByCoords]);
+  const selectCity = (id: string) => {
+    if (!id) { requestLocation(); return; }
+    const preset = CITIES.find((item) => item.id === id);
+    if (!preset) return;
+    requestId.current += 1;
+    setLoading(false);
+    setLocationError(false);
+    try { localStorage.setItem(CITY_STORAGE_KEY, id); } catch { /* Storage is optional. */ }
+    setPreference({ id, location: preset });
+  };
 
-  const selectCity = useCallback(
-    (id: string) => {
-      if (!id) {
-        requestLocation();
-        return;
-      }
-      const chosen = CITIES.find((c) => c.id === id);
-      if (!chosen) return;
-      setCityId(id);
-      if (typeof window !== "undefined") window.localStorage.setItem(CITY_STORAGE_KEY, id);
-      fetchByCoords(chosen.lat, chosen.lon, chosen.name);
-    },
-    [fetchByCoords, requestLocation]
-  );
-
-  useEffect(() => {
-    const stored =
-      typeof window !== "undefined" ? window.localStorage.getItem(CITY_STORAGE_KEY) : null;
-    const storedCity = CITIES.find((c) => c.id === stored);
-    if (storedCity) {
-      setCityId(storedCity.id);
-      fetchByCoords(storedCity.lat, storedCity.lon, storedCity.name);
-      return;
-    }
-    requestLocation();
-  }, [fetchByCoords, requestLocation]);
-
-  const next = data ? getNext(data.timings) : null;
-  const secs = data && next ? secondsUntil(data.timings[next.key]) : 0;
+  const dayKey = prayerDayKey(now, location.zone);
+  const data = useMemo(() => {
+    try {
+      const days = localPrayerDays(location, new Date());
+      const times = days[1];
+      return { timings: Object.fromEntries(PRAYERS.map(({ key }) => [key, prayerClock(times[key], location.zone)])),
+        schedule: days.flatMap((day) => COUNTABLE.map((prayer) => ({ ...prayer, time: day[prayer.key] }))) };
+    } catch { return null; }
+  }, [dayKey, location]);
+  const nextIndex = data?.schedule.findIndex(({ time }) => time.getTime() > now.getTime()) ?? -1;
+  const next = nextIndex >= 0 ? data?.schedule[nextIndex] : null;
+  const previous = nextIndex > 0 ? data?.schedule[nextIndex - 1] : null;
+  const secs = next ? Math.ceil((next.time.getTime() - now.getTime()) / 1000) : 0;
   const hh = Math.floor(secs / 3600);
   const mm = Math.floor((secs % 3600) / 60);
   const ss = secs % 60;
-
-  // Daily progress between previous and next prayer
-  const progress = (() => {
-    if (!data || !next) return 0;
-    const idx = COUNTABLE.findIndex((p) => p.key === next.key);
-    const prev = idx === 0 ? COUNTABLE[COUNTABLE.length - 1] : COUNTABLE[idx - 1];
-    const toSec = (t: string) => {
-      const [h, m] = parseHoursMinutes(t);
-      return h * 3600 + m * 60;
-    };
-    const now = new Date();
-    const cur =
-      now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-    const prevSec = toSec(data.timings[prev.key]);
-    let nextSec = toSec(data.timings[next.key]);
-    if (nextSec <= prevSec) nextSec += 24 * 3600;
-    let c = cur;
-    if (c < prevSec) c += 24 * 3600;
-    const p = ((c - prevSec) / (nextSec - prevSec)) * 100;
-    return Math.max(0, Math.min(100, p));
-  })();
+  const progress = next && previous
+    ? Math.max(0, Math.min(100, (now.getTime() - previous.time.getTime()) / (next.time.getTime() - previous.time.getTime()) * 100))
+    : 0;
 
   return (
     <motion.div
@@ -293,10 +187,10 @@ export function PrayerTimesHero() {
               </h2>
               <p className="text-xs md:text-sm text-muted-foreground flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
-                <span className="font-medium">{city}</span>
+                <span className="font-medium">{location.name}</span>
                 <span className="opacity-40">•</span>
                 <Calendar className="h-3.5 w-3.5 shrink-0 text-primary" />
-                <span className="whitespace-nowrap">{formatHijri(new Date(), false)}</span>
+                <span className="whitespace-nowrap">{formatHijri(now, false, location.zone)}</span>
               </p>
             </div>
           </div>
@@ -319,22 +213,20 @@ export function PrayerTimesHero() {
             </select>
             <button
               onClick={requestLocation}
+              disabled={loading}
               className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-border bg-muted/50 px-3 text-xs font-medium text-foreground hover:bg-muted transition-smooth"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-              تحديث
+              استخدم موقعي
             </button>
           </div>
         </div>
 
-        {loading && !data ? (
-          <div className="flex flex-col items-center justify-center py-16 gap-3 text-muted-foreground">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <p className="text-sm">جارٍ تحديد موقعك وتحميل المواقيت...</p>
-          </div>
-        ) : error ? (
+        <p className="mb-4 text-xs text-muted-foreground">مواقيت تقريبية محسوبة على جهازك بطريقة أم القرى. راجع توقيت مسجدك المحلي.</p>
+        {locationError && <p role="status" className="mb-4 text-sm text-muted-foreground">تعذّر تحديد موقعك. تقدر تختار مدينتك من القائمة.</p>}
+        {!data ? (
           <div className="text-center py-12">
-            <p className="text-destructive mb-4 text-sm">{error}</p>
+            <p className="text-destructive mb-4 text-sm">تعذّر حساب المواقيت للموقع المحدد</p>
             <button
               onClick={requestLocation}
               className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
@@ -362,8 +254,8 @@ export function PrayerTimesHero() {
                     {next.ar}
                   </motion.p>
                 </AnimatePresence>
-                <p className="text-accent font-semibold text-lg md:text-xl mb-6">
-                  {fmt(data.timings[next.key])}
+                <p className="text-accent-on-emerald font-semibold text-lg md:text-xl mb-6">
+                  {fmt(prayerClock(next.time, location.zone))}
                 </p>
 
                 {/* Live countdown */}
@@ -410,6 +302,33 @@ export function PrayerTimesHero() {
                 </div>
               </div>
             </div>
+
+            {/* أذكار وقتها: من نفس مواقيت الصلاة، من غير أي محتوى جديد */}
+            {(() => {
+              const window = dhikrWindow(data.timings, prayerClock(now, location.zone));
+              if (!window) return null;
+              return (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4 }}
+                  className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-primary/5 p-4"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">{window.label}</p>
+                    <p className="text-xs text-muted-foreground">
+                      لحد {toArabicNumerals(window.endsAt)} — باقي {toArabicNumerals(window.minutesLeft)} دقيقة
+                    </p>
+                  </div>
+                  <Link
+                    to={window.href}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-smooth hover:bg-primary/90"
+                  >
+                    افتح الأذكار
+                  </Link>
+                </motion.div>
+              );
+            })()}
 
             {/* All prayers grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -463,9 +382,7 @@ export function PrayerTimesHero() {
               })}
             </div>
 
-            <p className="text-[11px] text-muted-foreground text-center mt-6 leading-relaxed">
-              المواقيت محسوبة وفق طريقة جامعة أم القرى — قد تختلف بضع دقائق عن المساجد المحلية.
-            </p>
+
           </>
         ) : null}
       </div>
