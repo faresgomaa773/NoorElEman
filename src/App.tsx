@@ -20,6 +20,7 @@ const Quiz = lazy(() => import("./pages/Quiz.tsx"));
 const Profile = lazy(() => import("./pages/Profile.tsx"));
 const Auth = lazy(() => import("./pages/Auth.tsx"));
 const Admin = lazy(() => import("./pages/Admin.tsx"));
+const Search = lazy(() => import("./pages/Search.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 
 const queryClient = new QueryClient();
@@ -45,6 +46,7 @@ const App = () => {
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/" element={<Index />} />
+                <Route path="/search" element={<Search />} />
                 {/* Morning Azkar & descriptive aliases */}
                 <Route path="/morning" element={<Morning />} />
                 <Route path="/azkar-al-sabah" element={<Morning />} />

@@ -1,3 +1,4 @@
+import { useContentAnchor } from "@/hooks/useContentAnchor";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -403,6 +404,7 @@ const Hadith = () => {
     () => filterHadiths(DEFAULT_HADITHS, filter, searchQuery),
     [filter, searchQuery]
   );
+  useContentAnchor(filtered);
 
   const dailyHadith = useMemo(() => getDailyHadith(DEFAULT_HADITHS), []);
 
@@ -1303,6 +1305,8 @@ const Hadith = () => {
                       return (
                         <motion.article
                           key={h.id}
+                    id={`content-${h.id}`}
+                    tabIndex={-1}
                           initial={{ opacity: 0, y: 16 }}
                           whileInView={{ opacity: 1, y: 0 }}
                           viewport={{ once: true }}

@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+import { normalizeSearch, searchSection } from "@/lib/unified-search";
+
+const entries = [
+  { id: "body", title: "ذكر", text: "الْحَمْدُ لِلَّهِ والصلاة", href: "/morning" },
+  { id: "title", title: "الصَّلَاة", text: "", href: "/duas" },
+  { id: "other", title: "الحمد", text: "", href: "/quran" },
+];
+
+describe("unified search", () => {
+  it("normalizes common Arabic letter and diacritic variants without changing display text", () => {
+    expect(normalizeSearch("أَذكَارُ المَسَاءِ والصَّـلاة  ۚ")).toBe("اذكار المساء والصلاه");
+    expect(normalizeSearch("ٱلْهُدَى")).toBe("الهدي");
+    expect(searchSection(entries, "الصلاه")).toEqual([entries[1], entries[0]]);
+  });
+  it("requires each term and caps the results per section", () => {
+    expect(searchSection(entries, "الصلاه الحمد")).toEqual([entries[0]]);
+    expect(searchSection(entries, "الحمد", 1)).toEqual([entries[2]]);
+    expect(searchSection(entries, "  ۚ  ")).toEqual([]);
+  });
+});

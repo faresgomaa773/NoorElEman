@@ -2,10 +2,11 @@ import { SEO } from "@/components/SEO";
 import { HOME_FAQS, POPULAR_SURAHS, DUA_CATEGORY_SLUGS, HADITH_CATEGORY_SLUGS } from "@/lib/site";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Sun, Moon, BookMarked, ScrollText, BookOpen, Trophy, Sparkles, ArrowLeft, Calendar, CircleDot, Heart, HelpCircle } from "lucide-react";
+import { Sun, Moon, BookMarked, ScrollText, BookOpen, Trophy, Sparkles, ArrowLeft, Calendar, CircleDot, Heart, HelpCircle, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/Layout";
 import { DailyDhikrCard } from "@/components/DailyDhikrCard";
+import { WirdCard } from "@/components/WirdCard";
 import { PrayerTimesHero } from "@/components/PrayerTimesHero";
 import { SmartLink } from "@/components/SmartLink";
 
@@ -139,6 +140,9 @@ const Index = () => {
                   تصفح المصحف الشريف
                 </Link>
               </Button>
+              <Button asChild variant="outline" size="xl" className="bg-white/10 border-white/30 text-primary-foreground hover:bg-white/20">
+                <Link to="/search"><Search className="h-5 w-5" /> ابحث في الموقع</Link>
+              </Button>
             </div>
           </motion.div>
         </div>
@@ -152,6 +156,11 @@ const Index = () => {
       {/* Daily Dhikr */}
       <section className="container py-6">
         <DailyDhikrCard />
+      </section>
+
+      {/* الورد والختمة — تتبّع شخصي محفوظ على الجهاز */}
+      <section className="container py-6" aria-labelledby="wird-heading">
+        <WirdCard />
       </section>
 
       {/* Features */}
