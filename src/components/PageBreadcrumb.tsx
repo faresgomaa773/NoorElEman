@@ -44,7 +44,7 @@ export function PageBreadcrumb({
             to="/"
             itemProp="item"
             className={cn(
-              "inline-flex items-center gap-1 transition-colors hover:underline underline-offset-4",
+              "inline-flex min-h-11 items-center gap-1 transition-colors hover:underline underline-offset-4",
               variant === "hero"
                 ? "hover:text-primary-foreground"
                 : "hover:text-primary"
@@ -73,7 +73,7 @@ export function PageBreadcrumb({
                   to={crumb.to}
                   itemProp="item"
                   className={cn(
-                    "transition-colors hover:underline underline-offset-4",
+                    "inline-flex min-h-11 items-center transition-colors hover:underline underline-offset-4",
                     variant === "hero"
                       ? "hover:text-primary-foreground"
                       : "hover:text-primary"

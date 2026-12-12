@@ -26,7 +26,10 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/85 backdrop-blur-lg">
       <div className="container flex h-16 items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold text-primary">
+        <Link
+          to="/"
+          className="flex min-h-11 items-center gap-2 rounded-lg font-display text-xl font-bold text-primary"
+        >
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-emerald shadow-glow">
             <Sparkles className="h-5 w-5 text-primary-foreground" />
           </div>
@@ -89,9 +92,10 @@ export function Navbar() {
 
         <div className="lg:hidden flex items-center gap-1">
           <button
-            className="rounded-lg p-2 hover:bg-muted"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted"
             onClick={() => setOpen(!open)}
             aria-label="القائمة"
+            aria-expanded={open}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
