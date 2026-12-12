@@ -259,12 +259,12 @@ export function PrayerTimesHero() {
               <h2 className="font-display text-xl md:text-2xl font-bold text-foreground leading-tight mb-0">
                 مواقيت الصلاة
               </h2>
-              <p className="text-xs md:text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
-                <MapPin className="h-3.5 w-3.5 text-primary" />
+              <p className="text-xs md:text-sm text-muted-foreground flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
                 <span className="font-medium">{city}</span>
                 <span className="opacity-40">•</span>
-                <Calendar className="h-3.5 w-3.5 text-primary" />
-                <span>{formatHijri(new Date(), false)}</span>
+                <Calendar className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <span className="whitespace-nowrap">{formatHijri(new Date(), false)}</span>
               </p>
             </div>
           </div>
