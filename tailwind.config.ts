@@ -15,9 +15,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Fustat', 'Cairo', 'system-ui', 'sans-serif'],
-        display: ['Fustat', 'Cairo', 'sans-serif'],
-        quran: ['Amiri', 'serif'],
+        sans: ['Fustat Variable', 'Noto Naskh Arabic Variable', 'system-ui', 'sans-serif'],
+        display: ['Fustat Variable', 'Noto Naskh Arabic Variable', 'sans-serif'],
+        quran: ['Amiri', 'Noto Naskh Arabic Variable', 'serif'],
       },
       colors: {
         border: "hsl(var(--border))",

@@ -41,14 +41,20 @@ function makeId(): string {
   return "id-" + Math.random().toString(36).slice(2) + "-" + Date.now().toString(36);
 }
 
+/**
+ * Content has one authored source: src/data/islamicData.ts. Supabase holds a
+ * copy that the admin panel edits, and scripts/export-content-sql.mjs seeds the
+ * database from that same file. The local fallback reads the bundle directly,
+ * so a stale copy in localStorage can never win.
+ */
 function getTableRows(table: TableName): Record<string, unknown>[] {
   switch (table) {
     case "azkar":
-      return readStore("azkar", DEFAULT_AZKAR) as unknown as Record<string, unknown>[];
+      return DEFAULT_AZKAR as unknown as Record<string, unknown>[];
     case "duas":
-      return readStore("duas", DEFAULT_DUAS) as unknown as Record<string, unknown>[];
+      return DEFAULT_DUAS as unknown as Record<string, unknown>[];
     case "questions":
-      return readStore("questions", DEFAULT_QUESTIONS) as unknown as Record<string, unknown>[];
+      return DEFAULT_QUESTIONS as unknown as Record<string, unknown>[];
     default:
       return [];
   }

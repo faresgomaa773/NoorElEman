@@ -250,3 +250,187 @@ describe("Quiz points migration", () => {
     expect(client).toContain("_selected_answer: string");
   });
 });
+
+describe("Legacy local accounts", () => {
+  it("removes device-only accounts once and leaves favourites alone", async () => {
+    localStorage.clear();
+    localStorage.setItem("al_noor_local_db_accounts", JSON.stringify([{ email: "a@b.c" }]));
+    localStorage.setItem("al_noor_local_db_session", "local-token-1");
+    localStorage.setItem("al_noor_regular_signup_users_v1", "[]");
+    localStorage.setItem("al_noor_favorites", JSON.stringify([{ id: "1" }]));
+
+    const { clearLegacyLocalAccounts } = await import("../lib/legacy-local-accounts");
+    clearLegacyLocalAccounts();
+
+    expect(localStorage.getItem("al_noor_local_db_accounts")).toBeNull();
+    expect(localStorage.getItem("al_noor_local_db_session")).toBeNull();
+    expect(localStorage.getItem("al_noor_regular_signup_users_v1")).toBeNull();
+    expect(localStorage.getItem("al_noor_favorites")).not.toBeNull();
+    expect(localStorage.getItem("al_noor_legacy_local_auth_cleared_v1")).not.toBeNull();
+  });
+});
+
+describe("Broken leaderboard", () => {
+  it("drops the view nothing reads instead of exposing every display name", () => {
+    const sql = readFileSync("supabase/migrations/20261212091000_drop_broken_leaderboard.sql", "utf8");
+    expect(sql).toContain("DROP VIEW IF EXISTS public.leaderboard");
+    expect(sql).not.toContain("GRANT EXECUTE");
+
+    const types = readFileSync("src/integrations/supabase/types.ts", "utf8");
+    expect(types).not.toContain("leaderboard: {");
+  });
+});
+
+describe("Content source", () => {
+  it("seeds the database from the same file the bundle reads", async () => {
+    const script = readFileSync("scripts/export-content-sql.mjs", "utf8");
+    expect(script).toContain("src/data/islamicData.ts");
+    expect(script).toContain("where not exists");
+
+    const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> };
+    expect(pkg.scripts["content:sql"]).toContain("export-content-sql.mjs");
+
+    // The local fallback reads the bundle, never a stale localStorage copy.
+    const client = readFileSync("src/integrations/supabase/client.ts", "utf8");
+    expect(client).not.toContain('readStore("azkar"');
+    expect(client).not.toContain('readStore("duas"');
+    expect(client).not.toContain('readStore("questions"');
+  });
+});
+
+describe("Offline worker", () => {
+  it("caches pages as a fallback, keeps install small, and never touches API hosts", () => {
+    const config = readFileSync("vite.config.ts", "utf8");
+    expect(config).toContain("VitePWA");
+    expect(config).toContain('registerType: "autoUpdate"');
+    // Only styles, fonts and icons are precached; JS and pages come on first use.
+    expect(config).toContain('globPatterns: ["**/*.{css,woff2,png,svg,ico}"]');
+    expect(config).not.toContain("globPatterns: [\"**/*.{js,css,woff2,png,svg,ico}\"]");
+    expect(config).toContain('navigateFallback: "/offline.html"');
+    expect(config).toContain("NetworkFirst");
+
+    const offline = readFileSync("public/offline.html", "utf8");
+    expect(offline).toContain("مفيش اتصال بالإنترنت");
+
+    const registration = readFileSync("src/lib/service-worker.ts", "utf8");
+    expect(registration).toContain("import.meta.env.PROD");
+    expect(registration).toContain("virtual:pwa-register");
+
+    // The hand-written worker is gone.
+    expect(existsSync("public/sw.js")).toBe(false);
+  });
+});
+
+describe("Quiz points migration", () => {
+  it("moves points to one server-side function and keeps it authenticated-only", () => {
+    const sql = readFileSync("supabase/migrations/20261212090000_quiz_points.sql", "utf8");
+
+    // The guard must no longer block the server from crediting points.
+    expect(sql).toContain("current_user IN ('authenticated', 'anon')");
+    // Points are credited once per question, from the function only.
+    expect(sql).toContain("DROP TRIGGER IF EXISTS on_quiz_attempt_insert");
+    expect(sql).toContain("CREATE OR REPLACE FUNCTION public.submit_quiz_answer");
+    expect(sql).toContain("SECURITY DEFINER");
+    expect(sql).toContain("IF v_user IS NULL THEN");
+    expect(sql).toContain("REVOKE ALL ON FUNCTION public.submit_quiz_answer(uuid, text) FROM PUBLIC, anon;");
+    expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.submit_quiz_answer(uuid, text) TO authenticated;");
+
+    // The client and the generated types must agree on the call signature.
+    const client = readFileSync("src/integrations/supabase/types.ts", "utf8");
+    expect(client).toContain("submit_quiz_answer");
+    expect(client).toContain("_question_id: string");
+    expect(client).toContain("_selected_answer: string");
+  });
+});
+
+describe("Legacy local accounts", () => {
+  it("removes device-only accounts once and leaves favourites alone", async () => {
+    localStorage.clear();
+    localStorage.setItem("al_noor_local_db_accounts", JSON.stringify([{ email: "a@b.c" }]));
+    localStorage.setItem("al_noor_local_db_session", "local-token-1");
+    localStorage.setItem("al_noor_regular_signup_users_v1", "[]");
+    localStorage.setItem("al_noor_favorites", JSON.stringify([{ id: "1" }]));
+
+    const { clearLegacyLocalAccounts } = await import("../lib/legacy-local-accounts");
+    clearLegacyLocalAccounts();
+
+    expect(localStorage.getItem("al_noor_local_db_accounts")).toBeNull();
+    expect(localStorage.getItem("al_noor_local_db_session")).toBeNull();
+    expect(localStorage.getItem("al_noor_regular_signup_users_v1")).toBeNull();
+    expect(localStorage.getItem("al_noor_favorites")).not.toBeNull();
+    expect(localStorage.getItem("al_noor_legacy_local_auth_cleared_v1")).not.toBeNull();
+  });
+});
+
+describe("Broken leaderboard", () => {
+  it("drops the view nothing reads instead of exposing every display name", () => {
+    const sql = readFileSync("supabase/migrations/20261212091000_drop_broken_leaderboard.sql", "utf8");
+    expect(sql).toContain("DROP VIEW IF EXISTS public.leaderboard");
+    expect(sql).not.toContain("GRANT EXECUTE");
+
+    const types = readFileSync("src/integrations/supabase/types.ts", "utf8");
+    expect(types).not.toContain("leaderboard: {");
+  });
+});
+
+describe("Content source", () => {
+  it("seeds the database from the same file the bundle reads", async () => {
+    const script = readFileSync("scripts/export-content-sql.mjs", "utf8");
+    expect(script).toContain("src/data/islamicData.ts");
+    expect(script).toContain("where not exists");
+
+    const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> };
+    expect(pkg.scripts["content:sql"]).toContain("export-content-sql.mjs");
+
+    // The local fallback reads the bundle, never a stale localStorage copy.
+    const client = readFileSync("src/integrations/supabase/client.ts", "utf8");
+    expect(client).not.toContain('readStore("azkar"');
+    expect(client).not.toContain('readStore("duas"');
+    expect(client).not.toContain('readStore("questions"');
+  });
+});
+
+
+describe("Prerendered surah text", () => {
+  it("writes the verses into the page instead of an empty shell", () => {
+    const script = readFileSync("scripts/prerender-routes.mjs", "utf8");
+    expect(script).toContain("loadQuranText");
+    expect(script).toContain('id="prerendered-surah"');
+    expect(script).toContain("escapeHtml");
+
+    const fetchScript = readFileSync("scripts/fetch-quran-text.mjs", "utf8");
+    expect(fetchScript).toContain("api.alquran.cloud");
+    // A build without the API must still succeed.
+    expect(fetchScript).toContain("prerendering titles only");
+
+    const gitignore = readFileSync(".gitignore", "utf8");
+    expect(gitignore).toContain("scripts/cache/");
+  });
+});
+
+describe("Quiz attempts hardening", () => {
+  it("lets only the server function write attempts, and indexes the lookup", () => {
+    const sql = readFileSync("supabase/migrations/20261212092000_quiz_attempts_hardening.sql", "utf8");
+    expect(sql).toContain('DROP POLICY IF EXISTS "Users can insert their own attempts"');
+    expect(sql).toContain("idx_quiz_attempts_user_question");
+    expect(sql).toContain("SECURITY DEFINER");
+  });
+});
+
+describe("Content Security Policy", () => {
+  it("blocks foreign scripts and framing while keeping the site's own media working", () => {
+    const vercelJson = JSON.parse(readFileSync("vercel.json", "utf8")) as {
+      headers: { source: string; headers: { key: string; value: string }[] }[];
+    };
+    const global = vercelJson.headers.find((block) => block.source === "/(.*)");
+    const csp = global?.headers.find((header) => header.key === "Content-Security-Policy")?.value ?? "";
+
+    expect(csp).toContain("script-src 'self' 'unsafe-inline'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("base-uri 'self'");
+    // Audio comes from several reciter hosts, so media stays broad on https.
+    expect(csp).toContain("media-src 'self' blob: https:");
+    expect(global?.headers.some((header) => header.key === "X-Frame-Options" && header.value === "DENY")).toBe(true);
+  });
+});

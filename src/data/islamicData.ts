@@ -876,7 +876,7 @@ export const DEFAULT_DUAS: DuaRow[] = [
 
 export const DEFAULT_QUESTIONS: QuestionRow[] = [
   {
-    id: "q-1",
+    id: "1ffd0962-6ae2-58fa-94fb-9e4f273b0808",
     category: "القرآن الكريم",
     question_text: "ما هي أعظم آية في القرآن الكريم؟",
     option_a: "آية الكرسي (البقرة: 255)",
@@ -890,7 +890,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-2",
+    id: "1ea42f9a-72c3-539e-9794-5a4ad0da0afd",
     category: "القرآن الكريم",
     question_text: "ما هي السورة التي تعدل قراءتها ثلث القرآن؟",
     option_a: "سورة الفاتحة",
@@ -904,7 +904,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-3",
+    id: "6eaa3b3c-73ab-5063-9ac5-2305cbe46191",
     category: "القرآن الكريم",
     question_text: "ما هي السورة الوحيدة في القرآن الكريم التي لا تبدأ بالبسملة؟",
     option_a: "سورة الأنفال",
@@ -918,7 +918,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-4",
+    id: "65df58b2-a7a5-5a64-a71c-b73fc851bed1",
     category: "السيرة النبوية",
     question_text: "في أي عام هجري وقعت غزوة بدر الكبرى؟",
     option_a: "السنة الأولى للهجرة",
@@ -932,7 +932,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-5",
+    id: "fd433d35-27fa-5c53-965a-8bcd5b85bf93",
     category: "السيرة النبوية",
     question_text: "من هو الصحابي الجليل الذي رافق النبي ﷺ في رحلة الهجرة في غار ثور؟",
     option_a: "عمر بن الخطاب رضي الله عنه",
@@ -946,7 +946,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-6",
+    id: "4638d66f-be8f-517e-9697-16bfc0900ddb",
     category: "الفقه والعبادات",
     question_text: "كم عدد تكبيرات الإحرام والزوائد في الركعة الأولى من صلاة العيد عند جمهور العلماء؟",
     option_a: "سبع تكبيرات (مع تكبيرة الإحرام)",
@@ -960,7 +960,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-7",
+    id: "f3decd79-d6f7-542d-8b50-8395bf6b013f",
     category: "الصحابة والتاريخ",
     question_text: "من هو الصحابي الذي لُقّب بـ «أمين هذه الأمة»؟",
     option_a: "معاذ بن جبل رضي الله عنه",
@@ -974,7 +974,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-8",
+    id: "3aea14ae-8898-5f83-90ef-006aad694927",
     category: "القرآن الكريم",
     question_text: "ما هي السورة التي ذُكرت فيها البسملة مرتين؟",
     option_a: "سورة البقرة",
@@ -988,7 +988,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-9",
+    id: "c7a5c7ae-6812-5a97-a98d-705ad08977f3",
     category: "الفقه والعبادات",
     question_text: "ما هي الصلاة الوسطى التي أمر الله بالحفاظ عليها في قوله: ﴿حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ﴾؟",
     option_a: "صلاة الفجر",
@@ -1002,7 +1002,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-10",
+    id: "64fdb3e3-ed7b-5eb1-84e8-500926519614",
     category: "الصحابة والتاريخ",
     question_text: "من هو الصحابي الوحيد الذي ذُكر اسمه صراحةً في القرآن الكريم؟",
     option_a: "زيد بن حارثة رضي الله عنه",
@@ -1016,7 +1016,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-11",
+    id: "8c8c968e-4122-5084-9a10-26c8790fd283",
     category: "القرآن الكريم",
     question_text: "ما هي أطول آية في القرآن الكريم وفي أي سورة تقع؟",
     option_a: "آية الكرسي في سورة البقرة",
@@ -1030,7 +1030,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-12",
+    id: "d523a4b1-0f52-5988-bd75-8df7c5d58c61",
     category: "القرآن الكريم",
     question_text: "ما هي السورة التي تُسمّى «قلب القرآن»؟",
     option_a: "سورة يس",
@@ -1044,7 +1044,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-13",
+    id: "f9b763dc-595e-5d8f-8059-94d1bfcb4eda",
     category: "القرآن الكريم",
     question_text: "ما هي السورة التي تشفع لصاحبها حتى يُغفر له وهي ثلاثون آية؟",
     option_a: "سورة السجدة",
@@ -1058,7 +1058,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-14",
+    id: "ff95072f-a2ed-5dd3-b935-3aca9eeddf45",
     category: "القرآن الكريم",
     question_text: "كم عدد السور المكية والمدنية على القول المشهور في مجموع سور القرآن الكريم؟",
     option_a: "114 سورة في المجمل",
@@ -1072,7 +1072,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-15",
+    id: "79ccdf08-6549-5ac3-947c-2a19b754df08",
     category: "القرآن الكريم",
     question_text: "ما هي السورة التي خُتمت باسم نبيّين كريمين؟",
     option_a: "سورة إبراهيم",
@@ -1086,7 +1086,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-16",
+    id: "a48e1acc-f46e-5db1-91e0-6d4e0d3fd865",
     category: "السيرة النبوية",
     question_text: "ما هو أول مسجد أُسس في الإسلام بعد البعثة والهجرة؟",
     option_a: "المسجد النبوي الشريف",
@@ -1100,7 +1100,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-17",
+    id: "35420ee4-a4c4-5183-9294-adb68753b2c6",
     category: "السيرة النبوية",
     question_text: "في أي سنة هجرية تم فتح مكة المكرمة؟",
     option_a: "السنة السادسة للهجرة",
@@ -1114,7 +1114,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-18",
+    id: "330179c8-c51b-5284-a41e-e59ac95dd756",
     category: "السيرة النبوية",
     question_text: "من الصحابي الذي أشار على النبي ﷺ بحفر الخندق حول المدينة في غزوة الأحزاب؟",
     option_a: "عمار بن ياسر رضي الله عنه",
@@ -1128,7 +1128,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-19",
+    id: "70e3d7ce-3c8f-5e57-b13a-9024f3026c35",
     category: "السيرة النبوية",
     question_text: "كم كان عمر النبي محمد ﷺ عندما نزل عليه الوحي لأول مرة في غار حراء؟",
     option_a: "ثلاثون عاماً",
@@ -1142,7 +1142,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-20",
+    id: "ee8a947a-9625-5744-9649-eefb182a3c68",
     category: "السيرة النبوية",
     question_text: "إلى أي أرض كانت أول هجرة للمسلمين فراراً بدينهم؟",
     option_a: "المدينة المنورة",
@@ -1156,7 +1156,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-21",
+    id: "f009b621-37f1-5fb4-a879-687ff3cd8e3f",
     category: "الأنبياء والرسل",
     question_text: "من هو النبي الذي لُقّب بـ «كليم الله»؟",
     option_a: "إبراهيم عليه السلام",
@@ -1170,7 +1170,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-22",
+    id: "381f0a84-0614-50f3-9d0a-b2ad73f05977",
     category: "الأنبياء والرسل",
     question_text: "من هو النبي الذي التهمه الحوت فدعا في الظلمات: ﴿لَّا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ﴾؟",
     option_a: "أيوب عليه السلام",
@@ -1184,7 +1184,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-23",
+    id: "16b265c7-9461-5102-b744-4cd711594ab4",
     category: "الأنبياء والرسل",
     question_text: "من هو النبي الذي سخّر الله له الريح والجن وعلّمه منطق الطير؟",
     option_a: "سليمان عليه السلام",
@@ -1198,7 +1198,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-24",
+    id: "22901212-ab71-5acf-88e6-528d7ce6ce81",
     category: "الأنبياء والرسل",
     question_text: "من هم أولو العزم من الرسل عليهم الصلاة والسلام؟",
     option_a: "نوح وإبراهيم وموسى وعيسى ومحمد عليهم السلام",
@@ -1212,7 +1212,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-25",
+    id: "824f59e0-2c87-5882-a058-c85cc52759f0",
     category: "الأنبياء والرسل",
     question_text: "من هو النبي الذي ضُرب به المثل في الصبر على البلاء والمرض سنين طويلة؟",
     option_a: "شعيب عليه السلام",
@@ -1226,7 +1226,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-26",
+    id: "8737e3f9-4eef-5eea-a180-c6bd077cebc7",
     category: "الفقه والعبادات",
     question_text: "ما هو النصاب الشرعي لزكاة الذهب بالجرام تقريباً؟",
     option_a: "50 جراماً من الذهب الخالص",
@@ -1240,7 +1240,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-27",
+    id: "97d50957-d292-5735-af76-28b8858bf54b",
     category: "الفقه والعبادات",
     question_text: "ما حكم صلاة الوتر عند جمهور الفقهاء؟",
     option_a: "فرض عين كالصلوات الخمس",
@@ -1254,7 +1254,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-28",
+    id: "881b823c-007c-54b2-99a2-5c9b6bd95779",
     category: "الفقه والعبادات",
     question_text: "ما هو الركن الأعظم من أركان الحج الذي قال فيه النبي ﷺ: «الحجُّ ...»؟",
     option_a: "طواف الإفاضة",
@@ -1268,7 +1268,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-29",
+    id: "49f9c4d0-2dbe-5a92-baa5-95e051bf6ce9",
     category: "الفقه والعبادات",
     question_text: "ما هو فضل صيام يوم عرفة لغير الحاج كما صحّ عن النبي ﷺ؟",
     option_a: "يكفّر السنة الماضية والباقية",
@@ -1282,7 +1282,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-30",
+    id: "37651637-fbce-5f27-b8d1-0d1b19d057fb",
     category: "الفقه والعبادات",
     question_text: "كم عدد مصارف الزكاة المحددة في سورة التوبة في قوله تعالى: ﴿إِنَّمَا الصَّدَقَاتُ لِلْفُقَرَاءِ وَالْمَسَاكِينِ...﴾؟",
     option_a: "خمسة مصارف",
@@ -1296,7 +1296,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-31",
+    id: "126608e6-3c94-5dc5-8d8f-f8d82d1cd02b",
     category: "الصحابة والتاريخ",
     question_text: "من هو الصحابي الذي اهتزّ لموته عرش الرحمن؟",
     option_a: "سعد بن معاذ رضي الله عنه",
@@ -1310,7 +1310,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-32",
+    id: "4a7ab985-122d-514c-8179-2a7089edfb24",
     category: "الصحابة والتاريخ",
     question_text: "من هو الصحابي الملقّب بـ «ذي النورين» لزواجه من ابنتي النبي ﷺ رقية ثم أم كلثوم؟",
     option_a: "علي بن أبي طالب رضي الله عنه",
@@ -1324,7 +1324,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-33",
+    id: "71c95d84-bb77-5337-8dc1-c0c189b00ed9",
     category: "الصحابة والتاريخ",
     question_text: "من هو أول سفير في الإسلام أرسله النبي ﷺ إلى المدينة المنورة ليعلّم أهلها القرآن قبل الهجرة؟",
     option_a: "مصعب بن عمير رضي الله عنه",
@@ -1338,7 +1338,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-34",
+    id: "bab10f49-0759-500e-8d5c-d7d94f011a5d",
     category: "الصحابة والتاريخ",
     question_text: "من هو الصحابي الذي كُلّف بجمع القرآن الكريم في عهد أبي بكر الصديق وعثمان بن عفان رضي الله عنهم؟",
     option_a: "أبيّ بن كعب رضي الله عنه",
@@ -1352,7 +1352,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-35",
+    id: "df25e525-cf52-5a01-9342-99944d66b62e",
     category: "الصحابة والتاريخ",
     question_text: "من هو الصحابي الجليل الملقّب بـ «حَبْر الأمة وترجمان القرآن»؟",
     option_a: "عبد الله بن عباس رضي الله عنهما",
@@ -1366,7 +1366,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-36",
+    id: "bff9fe82-a5d0-54de-ab9d-1187e03fffab",
     category: "العقيدة الإسلامية",
     question_text: "ما هي أعلى مراتب الدين الإسلامي كما ورد في حديث جبريل عليه السلام المشهور؟",
     option_a: "الإسلام",
@@ -1380,7 +1380,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-37",
+    id: "afb590ef-20b0-5df5-b2ac-322cd9149c5d",
     category: "العقيدة الإسلامية",
     question_text: "من هو الملَك الموكّل بنفخ الصور يوم القيامة؟",
     option_a: "جبريل عليه السلام",
@@ -1394,7 +1394,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-38",
+    id: "c86f5a3b-6320-52fe-abf0-462cc3ee26cb",
     category: "العقيدة الإسلامية",
     question_text: "ما هو أول ما يُحاسب عليه العبد يوم القيامة من عمله؟",
     option_a: "الزكاة",
@@ -1408,7 +1408,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-39",
+    id: "bb53d4d1-632f-5ff6-adc7-1bc1f6208ba1",
     category: "العقيدة الإسلامية",
     question_text: "ما هما الكلمتان الخفيفتان على اللسان الثقيلتان في الميزان الحبيبتان إلى الرحمن؟",
     option_a: "سبحان الله وبحمده، سبحان الله العظيم",
@@ -1422,7 +1422,7 @@ export const DEFAULT_QUESTIONS: QuestionRow[] = [
     updated_at: now,
   },
   {
-    id: "q-40",
+    id: "6ead9897-606e-5ee2-bd70-08105c261866",
     category: "العقيدة الإسلامية",
     question_text: "ما هو الذكر الذي قال عنه النبي ﷺ إنه «كنز من كنوز الجنة»؟",
     option_a: "سبحان الله والحمد لله",

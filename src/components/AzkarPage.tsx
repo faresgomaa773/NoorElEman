@@ -1,3 +1,4 @@
+import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -37,6 +38,7 @@ interface Props {
 }
 
 export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) {
+  const [listRef] = useAutoAnimate();
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [searchQuery, setSearchQuery] = useState("");
   const { toast } = useToast();
@@ -253,7 +255,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
               {searchQuery ? "لا توجد أذكار مطابقة لبحثك." : "لا توجد أذكار حالياً."}
             </div>
           ) : (
-            <div className="grid gap-4 sm:gap-5">
+            <div ref={listRef} className="grid gap-4 sm:gap-5">
               {filteredAzkar.map((z, idx) => {
                 const count = counts[z.id] ?? 0;
                 const done = count >= z.repeat_count;
