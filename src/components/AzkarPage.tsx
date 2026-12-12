@@ -146,21 +146,21 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
             {category === "morning" ? (
               <SmartLink
                 to="/evening"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
               >
                 انتقل إلى أذكار المساء الكاملة
               </SmartLink>
             ) : (
               <SmartLink
                 to="/morning"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
               >
                 انتقل إلى أذكار الصباح الكاملة
               </SmartLink>
             )}
             <SmartLink
               to="/duas"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
             >
               تصفّح الأدعية المأثورة من القرآن والسنة
             </SmartLink>
@@ -367,7 +367,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                             aria-pressed={fav}
                             aria-label={fav ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
                             className={cn(
-                              "h-7 w-7",
+                              "h-11 w-10",
                               fav
                                 ? "text-rose-500 hover:text-rose-600"
                                 : nightMode
@@ -383,7 +383,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                             size="icon"
                             onClick={() => reset(z.id)}
                             className={cn(
-                              "h-7 w-7",
+                              "h-11 w-10",
                               nightMode
                                 ? "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
                                 : "text-muted-foreground hover:text-foreground"
