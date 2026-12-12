@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { readCachedContent, writeCachedContent } from "@/lib/content-cache";
 import { motion } from "framer-motion";
 import {
   ScrollText,
@@ -239,13 +240,18 @@ const Hadith = () => {
     retry: 1,
     queryFn: async () => {
       if (!selectedBook) return null;
+      const cacheKey = `hadith:${selectedBook.edition}`;
+      const cached = await readCachedContent<RawEditionApiResponse>(cacheKey);
+      if (cached) return cached;
       const res = await fetch(
         `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${selectedBook.edition}.min.json`
       );
       if (!res.ok) {
         throw new Error(`Failed to fetch ${selectedBook.edition}`);
       }
-      return (await res.json()) as RawEditionApiResponse;
+      const data = (await res.json()) as RawEditionApiResponse;
+      void writeCachedContent(cacheKey, data);
+      return data;
     },
   });
 
