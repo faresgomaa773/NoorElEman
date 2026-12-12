@@ -28,12 +28,18 @@ export default defineConfig({
         // Precache only what every page needs (styles, fonts, icons). JavaScript
         // chunks and the prerendered pages are cached on first use instead, so a
         // phone does not download the whole app at install time.
-        // offline.html is the navigation fallback below: Workbox refuses to bind
-        // a fallback URL that is not precached, and without it no navigation
-        // route registers at all, so visited pages would not open offline.
-        globPatterns: ["**/*.{css,woff2,png,svg,ico}", "offline.html"],
-        navigateFallback: "/offline.html",
-        navigateFallbackDenylist: [/^\/api\//, /^\/assets\//, /\.(xml|txt|webmanifest)$/],
+        // Only hashed assets are precached. The 114 prerendered surah pages are
+        // megabytes, so pages are cached at runtime instead of at install.
+        globPatterns: ["**/*.{css,woff2,png,svg,ico}"],
+        navigateFallback: null,
+        // No navigateFallback on purpose. With generateSW that option registers a
+        // NavigationRoute bound to a fallback URL, and because no HTML page is
+        // precached it answers *every* navigation with that page - the whole site
+        // showed "no internet" while the network was fine. The plugin defaults to
+        // navigateFallback: "index.html", so it has to be disabled explicitly.
+        // Offline navigation is served by the NetworkFirst route below from the
+        // pages the visitor already opened. A real offline page needs
+        // injectManifest.
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
