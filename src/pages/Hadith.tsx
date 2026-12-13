@@ -850,7 +850,7 @@ const Hadith = () => {
                         )}
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                          <div className="min-w-0 flex-1">
+                          <div className="min-w-[12rem] flex-1">
                             <div className="flex flex-wrap items-center gap-2 mb-1">
                               <span
                                 className={cn(
@@ -1322,7 +1322,7 @@ const Hadith = () => {
                           )}
                         >
                           <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                            <div className="min-w-0 flex-1">
+                            <div className="min-w-[12rem] flex-1">
                               <div className="flex items-center gap-2.5 mb-1">
                                 <span
                                   className={cn(
