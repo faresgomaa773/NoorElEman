@@ -1235,6 +1235,7 @@ const Quran = () => {
                         key={days}
                         variant="outline"
                         size="sm"
+                        className="min-h-11"
                         onClick={() => {
                           saveWird(
                             withPosition(startWird(days), {
@@ -1262,10 +1263,10 @@ const Quran = () => {
                   variant="default"
                   label="شارك الآية كصورة"
                 />
-                <Button variant="outline" size="sm" onClick={() => setHifzAyah(shareAyah)}>
+                <Button variant="outline" size="sm" className="min-h-11" onClick={() => setHifzAyah(shareAyah)}>
                   وضع الحفظ
                 </Button>
-                <Button variant="ghost" size="sm" onClick={() => setShareAyah(null)}>
+                <Button variant="ghost" size="sm" className="min-h-11" onClick={() => setShareAyah(null)}>
                   إغلاق
                 </Button>
               </div>
