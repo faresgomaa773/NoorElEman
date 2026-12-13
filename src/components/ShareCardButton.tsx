@@ -43,7 +43,7 @@ export function ShareCardButton({ text, reference, kind, className, label = "ุดุ
       onClick={share}
       disabled={busy}
       aria-label={label}
-      className={cn("gap-1.5 h-8 whitespace-nowrap shrink-0", className)}
+      className={cn("gap-1.5 h-11 whitespace-nowrap shrink-0", className)}
     >
       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
       <span>{label}</span>
