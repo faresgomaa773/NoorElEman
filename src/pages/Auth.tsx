@@ -195,6 +195,7 @@ const Auth = () => {
                       <Mail className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="email-in"
+                        dir="ltr"
                         name="email"
                         type="email"
                         required
@@ -212,6 +213,7 @@ const Auth = () => {
                       <Lock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="pass-in"
+                        dir="ltr"
                         name="password"
                         type={showSignInPass ? "text" : "password"}
                         required
@@ -256,6 +258,7 @@ const Auth = () => {
                       <Mail className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="email-up"
+                        dir="ltr"
                         name="email"
                         type="email"
                         required
@@ -273,6 +276,7 @@ const Auth = () => {
                       <Lock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="pass-up"
+                        dir="ltr"
                         name="password"
                         type={showSignUpPass ? "text" : "password"}
                         required
