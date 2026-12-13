@@ -689,3 +689,35 @@ export function getDailyHadith<T>(items: readonly T[], date: Date = new Date()):
 
 
 
+
+/**
+ * Per-ayah files for offline listening. The streaming CDN (cdn.islamic.network)
+ * serves one file per ayah but sends no CORS header, so the browser cannot fetch
+ * it into the cache; everyayah.com serves the same one-file-per-ayah layout with
+ * `access-control-allow-origin: *`. Streaming stays on the CDN it already uses.
+ */
+export const OFFLINE_AYAH_FOLDERS: Record<string, string> = {
+  "ar.husary": "Husary_128kbps",
+  "ar.minshawi": "Minshawy_Murattal_128kbps",
+  "ar.alafasy": "Alafasy_128kbps",
+  "ar.abdulbasitmurattal": "Abdul_Basit_Murattal_192kbps",
+  "ar.abdurrahmaansudais": "Abdurrahmaan_As-Sudais_192kbps",
+  "ar.mahermuaiqly": "MaherAlMuaiqly128kbps",
+  "ar.muhammadayyoub": "Muhammad_Ayyoub_128kbps",
+  "ar.hanirifai": "Hani_Rifai_192kbps",
+};
+
+/** One url per ayah, in reading order, or [] when this reciter has no source. */
+export function buildOfflineAyahUrls(
+  surahNumber: number,
+  ayahs: ReadonlyArray<{ numberInSurah: number }>,
+  reciterId: string
+): string[] {
+  const folder = OFFLINE_AYAH_FOLDERS[reciterId];
+  const surah = Math.floor(Number(surahNumber) || 0);
+  if (!folder || surah < 1 || surah > 114) return [];
+  const surahPart = String(surah).padStart(3, "0");
+  return ayahs
+    .filter((ayah) => Number.isInteger(ayah.numberInSurah) && ayah.numberInSurah >= 1)
+    .map((ayah) => `https://everyayah.com/data/${folder}/${surahPart}${String(ayah.numberInSurah).padStart(3, "0")}.mp3`);
+}
