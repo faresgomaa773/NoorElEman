@@ -183,11 +183,104 @@
       ]
     }
     </script>
+    <!--
+      First paint must already look like the site. The markup inside #root is the
+      fallback crawlers read and the browser paints while the JS bundle loads;
+      without these rules it painted as a bare HTML document for the first
+      second or two on a phone connection.
+    -->
+    <style id="boot-fallback-styles">
+      html {
+        background: hsl(38 56% 96%);
+      }
+      body {
+        margin: 0;
+      }
+      #boot-fallback {
+        box-sizing: border-box;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 20px;
+        text-align: center;
+        background: hsl(38 56% 96%);
+        color: hsl(220 26% 14%);
+        font-family: "Fustat", "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      }
+      #boot-mark {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        margin-bottom: 14px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, hsl(154 45% 22%), hsl(154 38% 38%));
+        color: hsl(38 56% 97%);
+        box-shadow: 0 10px 40px -10px hsl(154 41% 30% / 0.35);
+      }
+      #boot-mark svg {
+        width: 22px;
+        height: 22px;
+      }
+      #boot-fallback h1 {
+        margin: 0 0 6px;
+        font-size: 1.75rem;
+        line-height: 1.3;
+        font-weight: 800;
+        color: hsl(154 41% 30%);
+      }
+      #boot-fallback #seo-route-description {
+        max-width: 34rem;
+        margin: 0 0 22px;
+        font-size: 0.9rem;
+        line-height: 1.9;
+        color: hsl(220 14% 36%);
+      }
+      #boot-fallback nav {
+        width: 100%;
+        max-width: 20rem;
+      }
+      #boot-fallback ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      #boot-fallback a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 16px;
+        border: 1px solid hsl(38 22% 86%);
+        border-radius: 12px;
+        background: #fff;
+        color: hsl(154 41% 22%);
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      #boot-fallback li:first-child a {
+        background: hsl(154 41% 30%);
+        border-color: hsl(154 41% 30%);
+        color: hsl(38 56% 97%);
+      }
+    </style>
   </head>
 
   <body>
     <div id="root">
-      <main dir="rtl" lang="ar">
+      <main id="boot-fallback" dir="rtl" lang="ar">
+        <div id="boot-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+            <path d="M20 3v4" />
+            <path d="M22 5h-4" />
+          </svg>
+        </div>
         <h1>نور الإيمان</h1>
         <p id="seo-route-description">موقع ومنصة نور الإيمان الإسلامية المتكاملة تضم أذكار الصباح والمساء من حصن المسلم، الأدعية المأثورة، كتب الحديث الشريف التسعة كاملة، القرآن الكريم بالرسم العثماني مع التلاوة، مواقيت الصلاة، السبحة الإلكترونية، والاختبارات الدينية.</p>
         <nav aria-label="أقسام الموقع">
