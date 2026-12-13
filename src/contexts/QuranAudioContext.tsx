@@ -228,7 +228,7 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
   const advanceContinuously = useCallback(() => {
     const c = currentRef.current;
     if (!c || userPausedRef.current) return;
-    if (c.downloaded) {
+    if (c.downloaded && c.playlist.length <= 1) {
       playingRef.current = false;
       setPlaying(false);
       return;

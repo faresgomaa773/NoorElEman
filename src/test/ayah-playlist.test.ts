@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildAyahPlaylist } from "../lib/quranAndQuizUtils";
+import { buildAyahPlaylist, buildOfflineAyahUrls } from "../lib/quranAndQuizUtils";
 
 // Per-ayah audio is what makes the highlight exact. These are the pieces that
 // silently break it: the global ayah number, the order, and the fallbacks.
@@ -35,5 +35,19 @@ describe("ayah playlist", () => {
       "ar.husary"
     );
     expect(playlist.map((p) => p.numberInSurah)).toEqual([3]);
+  });
+});
+
+describe("offline per-ayah urls", () => {
+  it("builds one file per ayah from a source that allows the browser to cache it", () => {
+    const urls = buildOfflineAyahUrls(2, [{ numberInSurah: 1 }, { numberInSurah: 255 }], "ar.husary");
+    expect(urls).toEqual([
+      "https://everyayah.com/data/Husary_128kbps/002001.mp3",
+      "https://everyayah.com/data/Husary_128kbps/002255.mp3",
+    ]);
+  });
+
+  it("returns nothing for a reciter with no offline source instead of guessing a url", () => {
+    expect(buildOfflineAyahUrls(1, [{ numberInSurah: 1 }], "ar.husarymujawwad")).toEqual([]);
   });
 });

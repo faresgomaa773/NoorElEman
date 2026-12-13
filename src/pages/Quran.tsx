@@ -15,7 +15,7 @@ import {
   stripLeadingBasmalah,
   toArabicNumerals,
 } from "@/lib/quranAndQuizUtils";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -35,12 +35,19 @@ import { Layout } from "@/components/Layout";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useQuranAudio } from "@/contexts/QuranAudioContext";
-import { buildAyahPlaylist } from "@/lib/quranAndQuizUtils";
+import { buildAyahPlaylist, buildOfflineAyahUrls } from "@/lib/quranAndQuizUtils";
 import { prefersReducedMotion } from "@/lib/motion";
 import { ShareCardButton } from "@/components/ShareCardButton";
 import { loadWird, saveWird, startWird, withPosition } from "@/lib/wird";
 import { HifzPanel } from "@/components/HifzPanel";
-import { downloadAudio, isAudioCached, readDownloadedAudio, removeAudio } from "@/lib/audio-downloads";
+import {
+  audioSetState,
+  downloadAudioBatch,
+  readDownloadedAudio,
+  removeAudioBatch,
+  type AudioSetState,
+  type DownloadProgress,
+} from "@/lib/audio-downloads";
 import { Download, Check } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { DURATION, EASE } from "@/lib/motion";
@@ -194,7 +201,8 @@ const Quran = () => {
   const [reciter, setReciter] = useState<string>("ar.husary");
   const [shareAyah, setShareAyah] = useState<Ayah | null>(null);
   const [hifzAyah, setHifzAyah] = useState<Ayah | null>(null);
-  const [audioOffline, setAudioOffline] = useState<"idle" | "busy" | "cached">("idle");
+  const [audioOffline, setAudioOffline] = useState<"idle" | "busy" | "cached" | "partial">("idle");
+  const [downloadProgress, setDownloadProgress] = useState<DownloadProgress | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [revelationFilter, setRevelationFilter] = useState<"all" | "Meccan" | "Medinan">("all");
 
@@ -229,21 +237,6 @@ const Quran = () => {
       return json.data;
     },
   });
-
-  // هل السورة الحالية متاحة أوفلاين بالقارئ الحالي؟
-  useEffect(() => {
-    if (!selected) return;
-    const url = getFullSurahAudioUrls(selected.number, reciter)[0];
-    if (!url) return;
-    let cancelled = false;
-    setAudioOffline("idle");
-    isAudioCached(url).then((cached) => {
-      if (!cancelled && cached) setAudioOffline("cached");
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [selected, reciter]);
 
   useEffect(() => {
     if (!requestedSurahNumber) {
@@ -342,6 +335,28 @@ const Quran = () => {
     target.scrollIntoView({ block: "center", behavior: "instant" });
   }, [hash, loadingAyahs, ayahs, selected?.number, requestedSurahNumber]);
 
+  // One file per ayah is what makes the highlight exact, online and offline.
+  const offlineAudioUrls = useMemo(
+    () => (selected && ayahs.length ? buildOfflineAyahUrls(selected.number, ayahs, reciter) : []),
+    [ayahs, reciter, selected]
+  );
+
+  useEffect(() => {
+    let alive = true;
+    if (!offlineAudioUrls.length) {
+      setAudioOffline("idle");
+      return;
+    }
+    void audioSetState(offlineAudioUrls).then((state: AudioSetState) => {
+      if (!alive) return;
+      setAudioOffline(state === "complete" ? "cached" : state === "partial" ? "partial" : "idle");
+      if (state !== "complete") setDownloadProgress(null);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [offlineAudioUrls]);
+
   const isCurrent = Boolean(audio.current && selected && audio.current.surahNumber === selected.number && audio.current.reciterId === reciter);
   const playing = audio.playing && isCurrent;
 
@@ -355,22 +370,35 @@ const Quran = () => {
     const primaryUrl = candidateUrls[0];
     if (!primaryUrl) return;
 
-    const downloaded = await readDownloadedAudio(primaryUrl);
-    if (request !== playRequest.current) return;
-    if (downloaded) {
-      const localUrl = URL.createObjectURL(downloaded);
-      audio.loadAndPlay({
-        surahName: formatSurahUiName(targetSurah.name),
-        surahNumber: targetSurah.number,
-        ayahIndex: 0,
-        totalAyahs: 1,
-        audioUrl: localUrl,
-        reciterName: targetReciterName,
-        reciterId: targetReciterId,
-        downloaded: true,
-        playlist: [{ numberInSurah: 1, audio: localUrl }],
-      });
-      return;
+    // A downloaded surah plays from the cached per-ayah files, so the reader
+    // still highlights the ayah being recited with no network.
+    if (selected && targetSurah.number === selected.number && offlineAudioUrls.length > 1) {
+      const offline = await audioSetState(offlineAudioUrls);
+      if (request !== playRequest.current) return;
+      if (offline === "complete") {
+        const offlinePlaylist = [];
+        const orderedAyahs = ayahs.filter((ayah) => Number.isInteger(ayah.numberInSurah) && ayah.numberInSurah >= 1);
+        for (let index = 0; index < offlineAudioUrls.length; index += 1) {
+          const blob = await readDownloadedAudio(offlineAudioUrls[index]);
+          if (!blob || !orderedAyahs[index]) break;
+          offlinePlaylist.push({ numberInSurah: orderedAyahs[index].numberInSurah, audio: URL.createObjectURL(blob) });
+        }
+        if (request !== playRequest.current) return;
+        if (offlinePlaylist.length === offlineAudioUrls.length) {
+          audio.loadAndPlay({
+            surahName: formatSurahUiName(targetSurah.name),
+            surahNumber: targetSurah.number,
+            ayahIndex: 0,
+            totalAyahs: offlinePlaylist.length,
+            audioUrl: offlinePlaylist[0].audio,
+            reciterName: targetReciterName,
+            reciterId: targetReciterId,
+            downloaded: true,
+            playlist: offlinePlaylist,
+          });
+          return;
+        }
+      }
     }
 
     // Per-ayah audio for the surah on screen: the reader highlights exactly the
@@ -681,33 +709,43 @@ const Quran = () => {
                   <Button
                     size="sm"
                     variant="outline"
-                    disabled={audioOffline === "busy"}
+                    disabled={audioOffline === "busy" || offlineAudioUrls.length === 0}
                     aria-label={audioOffline === "cached" ? "امسح تحميل السورة" : "نزّل السورة للاستماع أوفلاين"}
                     className={cn("h-11 gap-1.5", nightMode && "bg-[#101815] border-[#283932] text-[#EAE3D2]")}
                     onClick={async () => {
-                      const url = getFullSurahAudioUrls(selected.number, reciter)[0];
-                      if (!url) return;
+                      if (!offlineAudioUrls.length) return;
                       if (audioOffline === "cached") {
-                        await removeAudio(url);
+                        await removeAudioBatch(offlineAudioUrls);
+                        setDownloadProgress(null);
                         setAudioOffline("idle");
                         return;
                       }
                       setDownloadError(false);
                       setAudioOffline("busy");
-                      const result = await downloadAudio(url);
-                      setDownloadError(result === "failed");
-                      setAudioOffline(result === "cached" ? "cached" : "idle");
+                      const result = await downloadAudioBatch(offlineAudioUrls, setDownloadProgress);
+                      // Only a full set counts as available offline; an interrupted
+                      // download stays resumable and is shown as partial.
+                      setAudioOffline(result.state === "complete" ? "cached" : "partial");
+                      setDownloadError(result.state !== "complete");
                     }}
                   >
                     {audioOffline === "cached" ? <Check className="h-4 w-4" /> : <Download className="h-4 w-4" />}
-                    {audioOffline === "busy" ? "جاري التحميل" : audioOffline === "cached" ? "متاحة أوفلاين" : "نزّل السورة"}
+                    {audioOffline === "busy"
+                      ? downloadProgress
+                        ? `جاري التحميل ${downloadProgress.done}/${downloadProgress.total}`
+                        : "جاري التحميل"
+                      : audioOffline === "cached"
+                        ? "متاحة أوفلاين"
+                        : audioOffline === "partial"
+                          ? "كمّل التحميل"
+                          : "نزّل السورة"}
                   </Button>
                 </div>
               </div>
               <div className="flex items-center justify-between gap-2 flex-wrap mt-2 text-xs">
                 <p className={cn(nightMode ? NIGHT_MODE_STYLES.mutedText : "text-muted-foreground")}>
                   {audioOffline === "cached"
-                    ? "التلاوة المحمّلة بتشتغل بدون إنترنت، من غير تظليل الآيات"
+                    ? "التلاوة المحمّلة بتشتغل بدون إنترنت، آية بآية مع تظليل الآية اللي بتتقرأ"
                     : "تلاوة متصلة آية بآية مع تظليل الآية اللي بتتقرأ"}
                 </p>
                 <p
