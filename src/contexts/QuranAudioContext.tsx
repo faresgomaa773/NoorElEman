@@ -88,11 +88,12 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
   const currentRef = useRef<Track | null>(null);
   const playingRef = useRef(false);
   const userPausedRef = useRef(false);
+  // Set when the surah reaches its end on its own, so pressing play starts it again.
+  const finishedRef = useRef(false);
   const fallbackIdxRef = useRef(0);
   const playRequestIdRef = useRef(0);
   const failedRequestIdRef = useRef(-1);
   const earlyAdvancedRequestIdRef = useRef(-1);
-  const prefetchedSurahRef = useRef<{ key: string; track: Track } | null>(null);
 
   const [current, setCurrent] = useState<Track | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -138,16 +139,6 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    // Prepare the next surah full-audio track in cache
-    if (nextIdx >= track.playlist.length - 1) {
-      const nextSurahNum = getNextSurahNumber(track.surahNumber);
-      const reciterId = track.reciterId || "ar.husary";
-      const cacheKey = `${nextSurahNum}:${reciterId}`;
-      if (prefetchedSurahRef.current?.key !== cacheKey) {
-        const nextTrack = buildFullSurahTrack(nextSurahNum, reciterId, track.reciterName);
-        prefetchedSurahRef.current = { key: cacheKey, track: nextTrack };
-      }
-    }
   }, []);
 
   const playAyahAtIndex = useCallback(
@@ -188,6 +179,7 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
         audioUrl: chosenUrl,
       };
       currentRef.current = nextTrack;
+      finishedRef.current = false;
       playingRef.current = true;
       setCurrent(nextTrack);
       setPlaying(true);
@@ -246,20 +238,15 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    // Reached the end of the current surah: automatically continue to the next surah full audio
-    const reciterId = c.reciterId || "ar.husary";
-    const cacheKey = `${target.surahNumber}:${reciterId}`;
-    const cached = prefetchedSurahRef.current;
-    if (cached && cached.key === cacheKey) {
-      fallbackIdxRef.current = 0;
-      playAyahAtIndex(cached.track, 0, 0);
-      return;
-    }
-
-    const nextSurahTrack = buildFullSurahTrack(target.surahNumber, reciterId, c.reciterName);
-    prefetchedSurahRef.current = { key: cacheKey, track: nextSurahTrack };
-    fallbackIdxRef.current = 0;
-    playAyahAtIndex(nextSurahTrack, 0, 0);
+    // Reached the end of this surah: stop here. Rolling into the next surah used
+    // to take the reader to a page they never opened, so playback ends where the
+    // surah ends and the reader stays put. userPausedRef marks the stop as
+    // deliberate, otherwise coming back to the tab would start the audio again.
+    userPausedRef.current = true;
+    playingRef.current = false;
+    finishedRef.current = true;
+    setPlaying(false);
+    audioRef.current?.pause();
   }, [playAyahAtIndex]);
 
   // Initialize audio element once with background-friendly & continuous playback listeners
@@ -416,8 +403,9 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
       userPausedRef.current = false;
       playingRef.current = true;
       setPlaying(true);
-      if (!el.src) {
-        playAyahAtIndex(c, c.ayahIndex, fallbackIdxRef.current);
+      if (!el.src || finishedRef.current) {
+        // Pressing play after the surah finished starts it again from the top.
+        playAyahAtIndex(c, 0, 0);
       } else {
         el.play().catch(() => {
           playAyahAtIndex(c, c.ayahIndex, fallbackIdxRef.current + 1);
@@ -447,14 +435,19 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (c.ayahIndex + delta >= c.playlist.length) {
-        advanceContinuously();
+        // Explicit next at the last ayah still moves on to the next surah; only
+        // reaching the end by itself stops (see advanceContinuously).
+        const reciterId = c.reciterId || "ar.husary";
+        const targetTrack = buildFullSurahTrack(getNextSurahNumber(c.surahNumber), reciterId, c.reciterName);
+        fallbackIdxRef.current = 0;
+        playAyahAtIndex(targetTrack, 0, 0);
         return;
       }
       const newIdx = Math.max(0, Math.min(c.playlist.length - 1, c.ayahIndex + delta));
       fallbackIdxRef.current = 0;
       playAyahAtIndex(c, newIdx, 0);
     },
-    [advanceContinuously, playAyahAtIndex]
+    [playAyahAtIndex]
   );
 
   const stop = useCallback(() => {
