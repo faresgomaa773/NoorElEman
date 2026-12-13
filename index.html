@@ -240,33 +240,32 @@
       }
       #boot-fallback nav {
         width: 100%;
-        max-width: 20rem;
+        max-width: 26rem;
       }
+      /* Small wrapped chips, not a stack of full-width rows: a stack of rows is
+         what the app's own menu looks like, and while the shell was booting it
+         read as the drawer opening and closing by itself on every refresh. */
       #boot-fallback ul {
         list-style: none;
         margin: 0;
         padding: 0;
-        display: grid;
-        gap: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
       }
       #boot-fallback a {
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
         min-height: 44px;
-        padding: 0 16px;
-        border: 1px solid hsl(38 22% 86%);
-        border-radius: 12px;
-        background: #fff;
-        color: hsl(154 41% 22%);
-        font-size: 0.9rem;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: hsl(38 40% 94%);
+        color: hsl(154 41% 26%);
+        font-size: 0.8rem;
         font-weight: 600;
         text-decoration: none;
-      }
-      #boot-fallback li:first-child a {
-        background: hsl(154 41% 30%);
-        border-color: hsl(154 41% 30%);
-        color: hsl(38 56% 97%);
+        white-space: nowrap;
       }
     </style>
   </head>
