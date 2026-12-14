@@ -34,7 +34,9 @@ object NoorColors {
     val AccentInk = Color(0xFF392C05)
     val PrimaryForeground = Color(0xFFFCF8F3)
     val Error = Color(0xFFDA2F35)
-    val PanelForeground = Color(0xFFFCF8F3)
+    val Panel = Color(0xFF0F2920) // سطح الهيرو الغامق
+    val PanelRaised = Color(0xFF1B4B39) // آخر نقطة في تدرج الهيرو
+    val PanelForeground = Color(0xFFF7F3E8)
 }
 
 /**
@@ -65,7 +67,9 @@ object NoorDarkColors {
     val Emerald900 = Color(0xFFDDF4EB)
     val Primary = Color(0xFF4C9A73)
     val PrimaryForeground = Color(0xFF0E1B16)
-    val PanelForeground = Color(0xFFEAE3D7)
+    val Panel = Color(0xFF091511)
+    val PanelRaised = Color(0xFF143329)
+    val PanelForeground = Color(0xFFF7F3E8)
     val PrimaryGlow = Color(0xFF478566)
     val Secondary = Color(0xFF202C28)
     val SecondaryForeground = Color(0xFFE5DFD1)

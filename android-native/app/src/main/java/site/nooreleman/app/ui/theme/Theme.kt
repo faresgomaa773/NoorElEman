@@ -8,6 +8,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -63,6 +64,17 @@ private val NoorDarkColorScheme = darkColorScheme(
     onError = NoorDarkColors.DestructiveForeground,
 )
 
+/**
+ * ألوان الأسطح الغامقة (الهيرو). مش دور من أدوار Material، فبتوصل للشاشة
+ * كـCompositionLocal. الزوج مقاس: panelForeground على panel 13.8:1 نهاري
+ * و16.55:1 ليلي، وعلى أفتح نقطة في التدرج 9.09:1 نهاري و12.19:1 ليلي.
+ */
+data class NoorPanelColors(val background: Color, val raised: Color, val foreground: Color)
+
+val LocalNoorPanel = staticCompositionLocalOf {
+    NoorPanelColors(NoorColors.Panel, NoorColors.PanelRaised, NoorColors.PanelForeground)
+}
+
 private val NoorShapes = Shapes(
     extraSmall = RoundedCornerShape(NoorRadius.chip),
     small = RoundedCornerShape(NoorRadius.button),
@@ -85,7 +97,14 @@ fun NoorTheme(
         typography = NoorTypography,
         shapes = NoorShapes,
     ) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        CompositionLocalProvider(
+            LocalLayoutDirection provides LayoutDirection.Rtl,
+            LocalNoorPanel provides if (darkTheme) {
+                NoorPanelColors(NoorDarkColors.Panel, NoorDarkColors.PanelRaised, NoorDarkColors.PanelForeground)
+            } else {
+                NoorPanelColors(NoorColors.Panel, NoorColors.PanelRaised, NoorColors.PanelForeground)
+            },
+        ) {
             content()
         }
     }

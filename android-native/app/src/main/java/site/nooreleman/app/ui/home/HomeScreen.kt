@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import site.nooreleman.app.ui.theme.MinTouchTarget
+import site.nooreleman.app.ui.theme.LocalNoorPanel
 import site.nooreleman.app.ui.theme.NoorColors
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
@@ -84,6 +85,7 @@ fun HomeScreen() {
 @Composable
 private fun HeroBanner() {
     val hijri = remember { hijriToday() }
+    val panel = LocalNoorPanel.current
 
     Box(
         modifier = Modifier
@@ -91,11 +93,7 @@ private fun HeroBanner() {
             .clip(RoundedCornerShape(NoorRadius.banner))
             .background(
                 Brush.linearGradient(
-                    colors = listOf(
-                        NoorColors.Emerald800,
-                        NoorColors.Emerald600,
-                        MaterialTheme.colorScheme.primary,
-                    ),
+                    colors = listOf(panel.background, panel.raised),
                 ),
             )
             .padding(NoorSpacing.xl),
@@ -147,13 +145,13 @@ private fun HeroBanner() {
             Text(
                 text = "نور الإيمان",
                 style = MaterialTheme.typography.displayLarge,
-                color = NoorColors.PanelForeground,
+                color = panel.foreground,
             )
 
             Text(
                 text = "أذكار الصباح والمساء، الأدعية المأثورة، والقرآن الكريم، في مكان واحد منظّم.",
                 style = MaterialTheme.typography.bodySmall,
-                color = NoorColors.PanelForeground.copy(alpha = 0.82f),
+                color = panel.foreground.copy(alpha = 0.82f),
             )
 
             Spacer(Modifier.height(NoorSpacing.xs))
@@ -184,7 +182,7 @@ private fun HeroBanner() {
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = Color.White.copy(alpha = 0.10f),
-                    contentColor = NoorColors.PanelForeground,
+                    contentColor = panel.foreground,
                 ),
             ) {
                 Text(
