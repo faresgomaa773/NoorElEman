@@ -1,7 +1,7 @@
 // بيفشل لو أي كلاس utility مكتوب في المصدر مش موجود في الـCSS المبني.
 // ده باج تايلوند صامت: كلاس غلط أو توكن مش مربوط = صفر ستايل، ومحدش بياخد باله.
 // لازم يشتغل بعد `npm run build` (بيقرا dist).
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const CSS_DIR = "dist/assets";
@@ -75,6 +75,12 @@ for (const [tok, where] of seen) {
   if (!css.includes(escapeSel(tok))) dead.push([tok, where]);
 }
 
+mkdirSync("ci-results", { recursive: true });
+writeFileSync(
+  "ci-results/classcheck.md",
+  `# فحص كلاسات تايلوند\n\n- توكنات مفحوصة: ${seen.size}\n- كلاسات ميتة: ${dead.length}\n`,
+  "utf8",
+);
 console.log(`توكنات مفحوصة: ${seen.size}`);
 if (!dead.length) {
   console.log("صفر كلاس ميت.");

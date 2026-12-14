@@ -53,8 +53,12 @@ jobs:
         run: |
           git config user.name "a11y-bot"
           git config user.email "a11y-bot@users.noreply.github.com"
-          git add ci-results/a11y.md
-          git diff --staged --quiet || git commit -m "ci: نتيجة فحص التباين [skip ci]"
+          git add ci-results/a11y.md ci-results/classcheck.md
+          MSG=$(printf 'ci: كلاسات ميتة %s · فحوصات تباين %s · انتهاكات %s [skip ci]' \
+            "$(grep -oP 'كلاسات ميتة: \K[0-9]+' ci-results/classcheck.md | head -1)" \
+            "$(grep -oP 'إجمالي الفحوصات: \K[0-9]+' ci-results/a11y.md | head -1)" \
+            "$(grep -oP 'إجمالي العقد النصية المخالفة: \K[0-9]+' ci-results/a11y.md | head -1)")
+          git diff --staged --quiet || git commit -m "$MSG"
           git push
 
       - name: Fail when violations exist
