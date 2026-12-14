@@ -24,7 +24,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import site.nooreleman.app.ui.theme.MinTouchTarget
-import site.nooreleman.app.ui.theme.NoorColors
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 
@@ -124,12 +123,12 @@ fun LicensesScreen(modifier: Modifier = Modifier) {
                     Text(
                         text = "مصادر وتراخيص",
                         style = MaterialTheme.typography.displayLarge,
-                        color = NoorColors.Ink,
+                        color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
                         text = "كل مكوّن خارجي في التطبيق، بترخيصه ومصدره. اضغط على السطر تفتح المصدر الأصلي.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = NoorColors.InkMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -139,8 +138,8 @@ fun LicensesScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(NoorRadius.card))
-                        .background(NoorColors.Surface)
-                        .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.card))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(NoorRadius.card))
                         .clickable { opener.openUri(entry.url) }
                         .padding(NoorSpacing.lg)
                         .testTag("license-${entry.name}"),
@@ -154,34 +153,34 @@ fun LicensesScreen(modifier: Modifier = Modifier) {
                         Text(
                             text = entry.name,
                             style = MaterialTheme.typography.headlineSmall,
-                            color = NoorColors.Ink,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
                             text = entry.license,
                             style = MaterialTheme.typography.labelSmall,
-                            color = NoorColors.Gold700,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(999.dp))
-                                .background(NoorColors.Gold50)
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
                                 .padding(horizontal = NoorSpacing.sm, vertical = 2.dp),
                         )
                     }
                     Text(
                         text = entry.usage,
                         style = MaterialTheme.typography.bodySmall,
-                        color = NoorColors.InkMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     entry.attribution?.let {
                         Text(
                             text = it,
                             style = MaterialTheme.typography.bodySmall,
-                            color = NoorColors.InkSoft,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Text(
                         text = entry.url,
                         style = MaterialTheme.typography.labelSmall,
-                        color = NoorColors.Emerald500,
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = NoorSpacing.xs)
