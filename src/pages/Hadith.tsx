@@ -683,7 +683,7 @@ const Hadith = () => {
                         className={cn(
                           "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
                           activeSectionNumber === "all"
-                            ? "bg-background/60 text-primary-foreground"
+                            ? "bg-primary text-primary-foreground"
                             : "bg-background/80 text-muted-foreground"
                         )}
                       >

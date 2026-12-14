@@ -29,7 +29,7 @@ object NoorColors {
     val Gold300 = Color(0xFFE4CD86)
     val Gold400 = Color(0xFFDCBD56)
     val Gold500 = Color(0xFFD4AF35) // الذهبي الأساسي
-    val Gold700 = Color(0xFF846315) // نص ذهبي على الكريمي
+    val Gold700 = Color(0xFF6E5212) // نص ذهبي على الكريمي
     val AccentOnEmerald = Color(0xFFF5E2A3) // نص ذهبي على الأخضر
     val AccentInk = Color(0xFF392C05)
     val PrimaryForeground = Color(0xFFFCF8F3)
@@ -65,7 +65,7 @@ object NoorDarkColors {
     val Emerald700 = Color(0xFFBCE6D5)
     val Emerald800 = Color(0xFFCEEEE2)
     val Emerald900 = Color(0xFFDDF4EB)
-    val Primary = Color(0xFF4C9A73)
+    val Primary = Color(0xFF54AB80)
     val PrimaryForeground = Color(0xFF0E1B16)
     val Panel = Color(0xFF091511)
     val PanelRaised = Color(0xFF143329)
@@ -84,13 +84,13 @@ object NoorDarkColors {
     val Gold600 = Color(0xFFDCB447)
     val Gold700 = Color(0xFFEAC97B)
     val Gold800 = Color(0xFFEDD097)
-    val GoldInk = Color(0xFFC7AB6B)
+    val GoldInk = Color(0xFFD6BE85)
     val Accent = Color(0xFFB5954A)
     val AccentForeground = Color(0xFF0E1B16)
     val AccentSoft = Color(0xFF383224)
-    val AccentOnEmerald = Color(0xFFCAB072)
+    val AccentOnEmerald = Color(0xFFDBC694)
     val AccentInk = Color(0xFFBFA569)
-    val Destructive = Color(0xFFA1372B)
+    val Destructive = Color(0xFFE06052)
     val DestructiveForeground = Color(0xFFFAFAFA)
     val Success = Color(0xFF498D6B)
     val SuccessForeground = Color(0xFF0E1B16)

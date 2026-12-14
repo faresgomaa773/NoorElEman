@@ -5,16 +5,24 @@
 // والحاجز بيتأكد إن الوضع الليلي اتطبق فعلًا (كلاس html.dark + خلفية مختلفة) قبل الفحص.
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 
 const BASE = process.env.A11Y_BASE_URL ?? "http://localhost:3000";
 const ROUTES = (
   process.env.A11Y_ROUTES ??
-  "/,/quran,/quran/1-al-fatiha,/hadith,/duas,/morning,/evening,/tasbih,/qibla,/favorites,/quiz,/profile,/search"
+  [
+    "/", "/search",
+    "/quran", "/quran/1-al-fatiha", "/quran/2-al-baqara", "/quran/18-al-kahf", "/quran/36-ya-sin",
+    "/hadith", "/hadith/sahih-al-bukhari", "/hadith/sahih-muslim",
+    "/duas", "/duas/quranic-duas", "/duas/prophetic-duas",
+    "/morning", "/evening", "/tasbih", "/qibla", "/favorites", "/quiz", "/profile",
+    "/auth", "/admin",
+  ].join(",")
 ).split(",");
 const MODES = (process.env.A11Y_MODES ?? "light,dark").split(",");
 const WIDTHS = (process.env.A11Y_WIDTHS ?? "390,1280").split(",").map(Number);
-const CHROME = process.env.CHROME_PATH ?? "/usr/bin/google-chrome";
+// في CI بنستخدم كروم Playwright، ومحليًا كروم الجهاز لو موجود
+const CHROME = process.env.CHROME_PATH ?? (existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : undefined);
 const REPORT = process.env.A11Y_REPORT ?? "ci-results/a11y.md";
 
 const srgb = (v) => {
@@ -80,6 +88,8 @@ const measure = () => {
     const box = el.getBoundingClientRect();
     if (box.width < 1 || box.height < 1) continue;
     if (typeof el.checkVisibility === "function" && !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+    // عناصر الأزرار المعطّلة معفاة من WCAG 1.4.3
+    if (el.closest('button:disabled, [disabled], [aria-disabled="true"]')) continue;
     let alpha = 1;
     for (let p = el; p; p = p.parentElement) alpha *= +getComputedStyle(p).opacity;
     const col = toRgba(cs.color);
@@ -137,7 +147,7 @@ const measure = () => {
   return out;
 };
 
-const browser = await chromium.launch({ executablePath: CHROME, args: ["--no-sandbox"] });
+const browser = await chromium.launch({ ...(CHROME ? { executablePath: CHROME } : {}), args: ["--no-sandbox"] });
 const rows = [];
 const backgrounds = new Map();
 const unmeasured = [];
