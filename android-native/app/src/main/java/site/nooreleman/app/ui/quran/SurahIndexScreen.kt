@@ -210,6 +210,8 @@ private fun SurahList(surahs: List<Surah>, onOpenSurah: (Int) -> Unit) {
                         text = "سورة ${surah.name}",
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = "${surah.ayahCount} آية · ${if (surah.revelationType == "Meccan") "مكية" else "مدنية"}",
@@ -255,6 +257,8 @@ private fun JuzList(juz: List<Juz>, onOpenSurah: (Int) -> Unit) {
                         text = "الجزء ${item.number}",
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = "يبدأ من سورة ${item.startSurah} · آية ${item.startAyah}",
