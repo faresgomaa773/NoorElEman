@@ -1197,7 +1197,7 @@ const Quran = () => {
               <p className="mb-1 text-xs text-muted-foreground">
                 سورة {cleanSurahName} • الآية {toArabicNumerals(shareAyah.numberInSurah)}
               </p>
-              <p className="font-quran text-lg leading-loose mb-5 line-clamp-3">
+              <p className="font-quran text-lg leading-loose mb-5">
                 {stripLeadingBasmalah(shareAyah.text, selected.number, shareAyah.numberInSurah)}
               </p>
               <div className="mb-3 flex flex-wrap items-center gap-2">
