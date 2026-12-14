@@ -1,5 +1,7 @@
 # تدقيق أمان وتقوية — pass 1
 
+آخر تحديث: 15 ديسمبر 2026 (بند 5 و9 اتصححوا، وديب لينكس اتأكد إنه لا ينطبق).
+
 الفرع: `hardening/pass-1`. كل بند بحالته: **موجود واتأكد** / **كان ناقص واتعمل** / **لسه**.
 
 ## 1) الأسرار في الكود والتاريخ — موجود واتأكد
@@ -22,12 +24,20 @@
 - `http://` في الكود: 8 نتائج، كلها XML namespaces أو sitemap schema، ولا طلب شبكة.
 - **اتعمل:** `res/xml/network_security_config.xml` (`cleartextTrafficPermitted="false"`) + `usesCleartextTraffic="false"` و`networkSecurityConfig` في الـmanifest.
 - الأذونات: `INTERNET` (تلاوة من الشبكة)، `FOREGROUND_SERVICE` و`FOREGROUND_SERVICE_MEDIA_PLAYBACK` (خدمة الصوت). التلاتة مستخدمة فعلاً.
-- deep links: مفيش. الـintent filters: `MAIN`/`LAUNCHER` على MainActivity، و`MediaSessionService` على خدمة `exported="false"`.
+- deep links: **لا ينطبق** — مفيش `intent-filter` للديب لينكس في المانيفست خالص. اللي موجود: `MAIN`/`LAUNCHER` على MainActivity، و`MediaSessionService` على خدمة `exported="false"`. (لو اتضاف ديب لينك بعدين، محتاج `autoVerify` + `assetlinks.json`.)
 
-## 5) دقة النص الشرعي — مخالفة واحدة
+## 5) دقة النص الشرعي — اتصلح ومحمي باختبار
 
 - نص الآية في `ReadingScreen` كامل من غير `maxLines` ✅.
-- **مخالفة:** `SurahIndexScreen.kt:340` (نتائج البحث) و`:396` (المحفوظات) بيتعرضوا بـ`maxLines = 2` + Ellipsis، يعني النص القرآني بيتقطع. محتاج قرار: عرض كامل ولا سطور أكتر مع علامة إن فيه باقي.
+- نتائج البحث والمحفوظات في `SurahIndexScreen.kt` بقوا بلا `maxLines` (كانوا `maxLines = 2` + Ellipsis) — الكوميت `2faf641`.
+- حاجز: `SacredTextTruncationTest.quranTextIsNeverTruncated` بيفشل أي `Text` بيرندر بنمط القرآن (`QuranTextStyle`/`ayahStyle`) وفيه `maxLines` أو `TextOverflow`.
+- **إثبات إن الحاجز بيفشل:** حُقن `maxLines = 2` في `ReadingScreen` → الاختبار فشل (`1 test completed, 1 failed`)، واتشال بعدها.
+
+## 9) ترحيل بيانات المستخدم — اتصلح
+
+- `PrefsSchema.migrate()` كان بيعتبر أي ملف فيه بيانات ومن غير `schema_version` إنه **نسخة 1 جاهزة**، فخطوة `migrateToV1` مكانتش بتشتغل عليه أبدًا: مفاتيح المحفوظات القديمة (`2-255`) مكانتش بتتظبط لـ(`2:255`)، وخطوات الخط بره المدى (99) مكانتش بتتقص.
+- **اتصلح:** الملف اللي مالوش رقم إصدار بقى يبدأ من 0، فالترقية بتشتغل عليه. الترقية مش بتمسح أي بيانات.
+- محمي بـ`PrefsSchemaTest` (4 اختبارات): بيانات قديمة من غير رقم → نسخة 1 والبيانات موجودة، نسخة 99 → متلمسش، تثبيت جديد → نسخة 1، وقيم بره المدى بتتقص مش بتترمي. **إثبات الفشل:** بتعطيل الترحيل، 2 من 4 اختبارات فشلت.
 
 ## 8) الوصول — ملاحظة
 
