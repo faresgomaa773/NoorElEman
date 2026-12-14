@@ -6,11 +6,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,8 +27,8 @@ import site.nooreleman.app.ui.quran.ReadingScreen
 import site.nooreleman.app.ui.theme.NoorTheme
 
 /**
- * شريط المشغّل من غير ExoPlayer: بنمرّر بديل مزيف بيعرض نفس الحالة،
- * فالاختبار بيتأكد إن الواجهة بتظهر وتتفاعل صح.
+ * شريط المشغّل من غير ExoPlayer: بنمرّر بديل مزيف بيسجّل اللي بيوصله،
+ * فالاختبار بيتأكد من الحالة ومن إن الآية الغلط مستحيل تتشغّل.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-xxhdpi")
@@ -37,9 +39,14 @@ class PlayerBarTest {
 
     private class FakeController : RecitationController {
         override var state by mutableStateOf(PlayerState())
+        var lastQueue: List<Track> = emptyList()
+        var playCalls = 0
+
         override fun play(queue: List<Track>, startIndex: Int) {
+            playCalls += 1
+            lastQueue = queue
             val track = queue.getOrNull(startIndex) ?: return
-            state = state.copy(surah = track.surah, ayah = track.ayah, isPlaying = true)
+            state = state.copy(surah = track.surah, ayah = track.ayah, isPlaying = true, isLoading = true)
         }
 
         override fun toggle() {
@@ -67,10 +74,15 @@ class PlayerBarTest {
         }
     }
 
-    private fun openReading(controller: RecitationController) {
+    private fun openReading(controller: RecitationController, globalStart: Int = 1) {
         rule.setContent {
             NoorTheme {
-                ReadingScreen(surahNumber = 1, onBack = {}, controller = controller)
+                ReadingScreen(
+                    surahNumber = 1,
+                    onBack = {},
+                    controller = controller,
+                    globalStartOverride = globalStart,
+                )
             }
         }
         rule.waitForIdle()
@@ -84,21 +96,53 @@ class PlayerBarTest {
     }
 
     @Test
-    fun playingAnAyahShowsTheBarWithWhatIsPlaying() {
+    fun thePlayButtonCannotStartAnythingBeforeTheGlobalNumberLoads() {
         val controller = FakeController()
-        openReading(controller)
+        openReading(controller, globalStart = 0)
+        rule.onNodeWithTag("play-1").performClick()
+        rule.waitForIdle()
+        assertEquals(0, controller.playCalls)
+        assertEquals(false, controller.state.hasTrack)
+        rule.onAllNodesWithTag("player-bar").assertCountEquals(0)
+    }
+
+    @Test
+    fun withTheGlobalNumberLoadedTheRightAyahPlays() {
+        val controller = FakeController()
+        openReading(controller, globalStart = 1)
         rule.onNodeWithTag("play-1").performClick()
         rule.waitForIdle()
         awaitTag("player-bar")
-        rule.onNodeWithTag("player-bar").assertIsDisplayed()
+        assertEquals(1, controller.playCalls)
+        assertEquals(1, controller.lastQueue.first().globalAyahNumber)
         assertEquals(1, controller.state.ayah)
-        assertEquals(true, controller.state.isPlaying)
+    }
+
+    @Test
+    fun theBarShowsTheSurahNameAndTheAyah() {
+        val controller = FakeController()
+        openReading(controller, globalStart = 1)
+        rule.onNodeWithTag("play-1").performClick()
+        rule.waitForIdle()
+        awaitTag("player-status")
+        rule.onNodeWithTag("player-status").assertTextContains("سورة الفاتحة", substring = true)
+        rule.onNodeWithTag("player-status").assertTextContains("آية 1", substring = true)
+    }
+
+    @Test
+    fun theBarShowsALoadingStateWhileTheAyahPrepares() {
+        val controller = FakeController()
+        openReading(controller, globalStart = 1)
+        rule.onNodeWithTag("play-1").performClick()
+        rule.waitForIdle()
+        awaitTag("player-status")
+        rule.onNodeWithTag("player-status").assertTextContains("بيحمّل", substring = true)
     }
 
     @Test
     fun thePauseButtonSwitchesToPlay() {
         val controller = FakeController()
-        openReading(controller)
+        openReading(controller, globalStart = 1)
         rule.onNodeWithTag("play-1").performClick()
         rule.waitForIdle()
         awaitTag("player-toggle")
@@ -106,7 +150,6 @@ class PlayerBarTest {
         rule.onNodeWithTag("player-toggle").performClick()
         rule.waitForIdle()
         assertEquals(false, controller.state.isPlaying)
-        // الشريط لسه مكانه، والآية لسه مختارة
         rule.onNodeWithTag("player-bar").assertIsDisplayed()
         assertEquals(1, controller.state.ayah)
         rule.onNodeWithTag("player-toggle").performClick()
@@ -117,7 +160,7 @@ class PlayerBarTest {
     @Test
     fun theRepeatButtonCyclesThroughTheModes() {
         val controller = FakeController()
-        openReading(controller)
+        openReading(controller, globalStart = 1)
         rule.onNodeWithTag("play-1").performClick()
         rule.waitForIdle()
         awaitTag("player-repeat")
@@ -130,7 +173,7 @@ class PlayerBarTest {
     @Test
     fun theSpeedButtonCyclesThroughTheSpeeds() {
         val controller = FakeController()
-        openReading(controller)
+        openReading(controller, globalStart = 1)
         rule.onNodeWithTag("play-1").performClick()
         rule.waitForIdle()
         awaitTag("player-speed")

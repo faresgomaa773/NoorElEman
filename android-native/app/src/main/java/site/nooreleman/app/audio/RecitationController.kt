@@ -13,6 +13,7 @@ data class PlayerState(
     val surah: Int? = null,
     val ayah: Int? = null,
     val isPlaying: Boolean = false,
+    val isLoading: Boolean = false,
     val reciterId: String = AyahAudio.DEFAULT_RECITER,
     val options: PlaybackOptions = PlaybackOptions(),
 ) {
@@ -51,7 +52,13 @@ class ExoRecitationController(context: Context) : RecitationController {
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_ENDED) onTrackEnded()
+                when (playbackState) {
+                    Player.STATE_READY -> state = state.copy(isLoading = false)
+                    Player.STATE_ENDED -> {
+                        state = state.copy(isLoading = false)
+                        onTrackEnded()
+                    }
+                }
             }
         })
     }
@@ -106,6 +113,6 @@ class ExoRecitationController(context: Context) : RecitationController {
         val track = queue.getOrNull(index) ?: return
         player.setMediaItem(MediaItem.fromUri(track.url))
         player.prepare()
-        state = state.copy(surah = track.surah, ayah = track.ayah)
+        state = state.copy(surah = track.surah, ayah = track.ayah, isLoading = true)
     }
 }
