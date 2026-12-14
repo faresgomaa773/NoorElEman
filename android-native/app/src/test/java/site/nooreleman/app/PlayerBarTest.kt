@@ -75,7 +75,11 @@ class PlayerBarTest {
         }
     }
 
-    private fun openReading(controller: RecitationController, globalStart: Int = 1) {
+    private fun openReading(
+        controller: RecitationController,
+        globalStart: Int = 1,
+        ayahCount: Int? = null,
+    ) {
         rule.setContent {
             NoorTheme {
                 ReadingScreen(
@@ -83,6 +87,7 @@ class PlayerBarTest {
                     onBack = {},
                     controller = controller,
                     globalStartOverride = globalStart,
+                    ayahCountOverride = ayahCount,
                 )
             }
         }
@@ -104,6 +109,19 @@ class PlayerBarTest {
     fun thePlayButtonCannotStartAnythingBeforeTheGlobalNumberLoads() {
         val controller = FakeController()
         openReading(controller, globalStart = 0)
+        rule.onNodeWithTag("play-1").performClick()
+        rule.waitForIdle()
+        assertEquals(0, controller.playCalls)
+        assertEquals(false, controller.state.hasTrack)
+        rule.onAllNodesWithTag("player-bar").assertCountEquals(0)
+    }
+
+    @Test
+    fun thePlayButtonIsDisabledWhileTheSurahMetadataIsStillLoading() {
+        // رقم الآية العام وصل، لكن عدد الآيات لسه بيتحمّل: الزر لازم يبقى معطّل
+        // والضغط ما يعملش حاجة، مش ضغطة صامتة على الفاضي.
+        val controller = FakeController()
+        openReading(controller, globalStart = 8, ayahCount = 0)
         rule.onNodeWithTag("play-1").performClick()
         rule.waitForIdle()
         assertEquals(0, controller.playCalls)

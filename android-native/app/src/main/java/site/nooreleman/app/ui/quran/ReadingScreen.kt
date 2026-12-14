@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 import site.nooreleman.app.audio.AyahAudio
 import site.nooreleman.app.audio.ExoRecitationController
+import site.nooreleman.app.audio.PlaybackReadiness
 import site.nooreleman.app.audio.PlayerState
 import site.nooreleman.app.audio.RecitationController
 import site.nooreleman.app.audio.RecitationStart
@@ -85,6 +86,7 @@ fun ReadingScreen(
     startAyah: Int? = null,
     controller: RecitationController? = null,
     globalStartOverride: Int? = null,
+    ayahCountOverride: Int? = null,
 ) {
     val context = LocalContext.current
     val preferences = remember(context) { ReadingPreferences.open(context) }
@@ -106,8 +108,10 @@ fun ReadingScreen(
             }
         }
     }
-    // مفيش تشغيل قبل ما رقم الآية العام يوصل، عشان ما نشغّلش آية غلط.
-    val canPlay = globalStart > 0
+    // شرط جاهزية واحد: رقم الآية العام + بيانات السورة، الاتنين لازم يكونوا وصلوا.
+    val ayahCount = ayahCountOverride ?: (surah as? LoadState.Ready)?.value?.ayahCount ?: 0
+    val readiness = RecitationStart.readiness(globalStart = globalStart, ayahCount = ayahCount)
+    val canPlay = readiness is PlaybackReadiness.Ready
     val playerState = recitation.state
 
     var fontStep by remember(surahNumber) { mutableIntStateOf(preferences.fontStep) }
@@ -167,13 +171,11 @@ fun ReadingScreen(
                             canPlay = canPlay,
                             barSpace = if (playerState.hasTrack) PlayerBarHeight else 0.dp,
                             onPlay = { ayahNumber ->
-                                val count = (surah as? LoadState.Ready)?.value?.ayahCount ?: 0
-                                // بترجّع null لو الرقم لسه ما وصلش، فمستحيل نشغّل آية غلط.
+                                // نفس شرط الجاهزية اللي الزر بيعتمد عليه.
                                 val queue = RecitationStart.queue(
+                                    readiness = readiness,
                                     surah = surahNumber,
                                     startAyah = ayahNumber,
-                                    ayahCount = count,
-                                    globalStart = globalStart,
                                     reciterId = AyahAudio.DEFAULT_RECITER,
                                 )
                                 if (queue != null) recitation.play(queue, 0)
