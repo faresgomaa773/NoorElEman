@@ -21,29 +21,35 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="التنقل السريع"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(23,44,36,0.45)] backdrop-blur-xl lg:hidden"
     >
       <ul className="grid grid-cols-4">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = pathname === tab.to;
           return (
-            <li key={tab.to}>
+            <li key={tab.to} className="relative">
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 mx-auto h-0.5 w-8 rounded-full bg-gold-500"
+                />
+              )}
               <Link
                 to={tab.to}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold transition-smooth",
-                  active ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                  "flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold transition-base",
+                  active ? "text-primary" : "text-muted-foreground hover:text-ink"
                 )}
               >
                 <span
                   className={cn(
-                    "flex h-8 w-8 items-center justify-center rounded-full transition-smooth",
-                    active ? "bg-primary/10" : "bg-transparent"
+                    "flex h-8 w-8 items-center justify-center rounded-xl transition-base",
+                    active ? "bg-brand-50 ring-1 ring-inset ring-primary/15" : "bg-transparent"
                   )}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 {tab.label}
               </Link>

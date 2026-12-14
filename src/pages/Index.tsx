@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { SEO } from "@/components/SEO";
 import { HOME_FAQS, POPULAR_SURAHS, DUA_CATEGORY_SLUGS, HADITH_CATEGORY_SLUGS } from "@/lib/site";
 import { Link } from "react-router-dom";
@@ -111,33 +112,57 @@ const getHijriToday = () => {
   }
 };
 
-/** عنوان قسم بشكل تطبيق: العنوان يمين، ولينك «الكل» على الشمال. */
-function SectionHeader({
+/** عنوان بطاقة: لافتة ذهبية صغيرة فوق العنوان، ولينك «الكل» على الشمال. */
+function CardHeader({
   id,
+  eyebrow,
   title,
   to,
   action,
 }: {
   id?: string;
+  eyebrow: string;
   title: string;
   to?: string;
   action?: string;
 }) {
   return (
-    <div className="mb-3 flex items-baseline justify-between gap-3">
-      <h2 id={id} className="text-lg font-bold text-foreground md:text-xl">
-        {title}
-      </h2>
+    <div className="flex items-end justify-between gap-3 border-b border-border/70 px-4 py-3.5 md:px-5">
+      <div className="min-w-0">
+        <p className="eyebrow mb-0.5">{eyebrow}</p>
+        <h2
+          id={id}
+          className="mb-0 font-display text-[1.05rem] font-bold leading-snug text-ink md:text-[1.15rem]"
+        >
+          {title}
+        </h2>
+      </div>
       {to && action && (
         <SmartLink
           to={to}
-          className="inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-xs font-semibold text-primary transition-smooth hover:underline"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1 text-[11px] font-semibold text-primary transition-base hover:text-brand-600 hover:underline"
         >
           {action}
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         </SmartLink>
       )}
     </div>
+  );
+}
+
+/** رقاقة تصنيف: نفس الشكل في الأدعية والحديث. */
+function CategoryChip({ to, title, children }: { to: string; title: string; children: ReactNode }) {
+  return (
+    <li>
+      <SmartLink
+        to={to}
+        title={title}
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-[11px] font-semibold text-ink-soft transition-base hover:border-primary/25 hover:bg-brand-50 hover:text-primary"
+      >
+        <span aria-hidden="true" className="h-1 w-1 rounded-full bg-gold-500" />
+        {children}
+      </SmartLink>
+    </li>
   );
 }
 
@@ -154,40 +179,44 @@ const Index = () => {
   return (
     <Layout bottomBar={<MobileTabBar />}>
       <SEO faqs={HOME_FAQS} />
-      <div>
+      <div className="container space-y-4 pb-2 pt-3 md:space-y-5 md:pt-6">
         {/* البانر: تاريخ، آية، اسم الموقع، وفعلين */}
-        <section className="container pt-4 md:pt-8">
-          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald px-5 py-7 text-primary-foreground shadow-glow md:px-10 md:py-12">
-            <div className="absolute inset-0 pattern-arabesque opacity-10" aria-hidden="true" />
-            <div className="relative md:flex md:items-end md:justify-between md:gap-10">
-              <div className="md:max-w-2xl">
-                <span className="inline-flex items-center gap-2 rounded-full border border-accent/35 bg-accent/15 px-3 py-1.5 text-[11px] font-medium text-accent-on-emerald md:text-xs">
-                  <Calendar className="h-3.5 w-3.5 shrink-0" />
+        <section>
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald text-primary-foreground shadow-emerald">
+            <div className="absolute inset-0 pattern-arabesque opacity-[0.08]" aria-hidden="true" />
+            <div
+              className="pointer-events-none absolute inset-1.5 rounded-[1.45rem] border border-gold-500/20"
+              aria-hidden="true"
+            />
+            <div className="relative px-5 py-6 md:flex md:items-center md:justify-between md:gap-10 md:px-9 md:py-10">
+              <div className="md:max-w-xl">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-500/25 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-accent-on-emerald">
+                  <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
                   <span>{hijriToday}</span>
                 </span>
-                <p className="mt-4 font-quran text-xl leading-relaxed text-accent-on-emerald md:text-2xl">
+                <p className="mb-0 mt-4 font-quran text-[1.15rem] leading-[2] text-accent-on-emerald md:text-[1.35rem]">
                   ﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾
                 </p>
-                <h1 className="mb-0 mt-3 text-3xl font-bold leading-tight text-primary-foreground md:text-5xl">
+                <h1 className="mb-0 mt-2 font-display text-[2.1rem] font-bold leading-[1.15] text-primary-foreground md:text-[2.6rem]">
                   نور الإيمان
                 </h1>
                 <p className="sr-only">
                   نور الإيمان (نور الايمان) — موقع الأذكار والأدعية والأحاديث النبوية والقرآن الكريم
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-primary-foreground/85 md:mt-3 md:text-base">
+                <p className="mb-0 mt-2 max-w-md text-[13px] leading-relaxed text-primary-foreground/75 md:text-sm">
                   أذكار الصباح والمساء، الأدعية المأثورة، والقرآن الكريم، في مكان واحد منظّم.
                 </p>
               </div>
-              <div className="mt-5 flex flex-col gap-2 md:mt-0 md:shrink-0 md:flex-row md:items-center">
-                <Button asChild variant="hero" className="h-12 w-full rounded-xl md:h-14 md:w-auto md:px-7">
+              <div className="mt-5 flex flex-col gap-2 md:mt-0 md:w-[15rem] md:shrink-0">
+                <Button asChild variant="gold" className="h-12 w-full rounded-xl font-display text-[13px]">
                   <Link to="/morning">
-                    أذكار الصباح والمساء <ArrowLeft className="h-4 w-4" />
+                    أذكار الصباح والمساء <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </Button>
                 <Button
                   asChild
                   variant="outline"
-                  className="h-12 w-full rounded-xl border-white/30 bg-white/10 text-primary-foreground hover:bg-white/20 md:h-14 md:w-auto md:px-7"
+                  className="h-12 w-full rounded-xl border-white/25 bg-white/10 text-[13px] text-primary-foreground hover:bg-white/20 hover:text-primary-foreground"
                 >
                   <Link to="/quran">تصفح المصحف الشريف</Link>
                 </Button>
@@ -197,7 +226,7 @@ const Index = () => {
         </section>
 
         {/* أربع وجهات سريعة */}
-        <section className="container mt-3 md:mt-4" aria-label="اختصارات سريعة">
+        <section aria-label="اختصارات سريعة">
           <div className="grid grid-cols-4 gap-2 md:gap-3">
             {quickTiles.map((tile) => {
               const Icon = tile.icon;
@@ -205,14 +234,15 @@ const Index = () => {
                 <SmartLink
                   key={tile.to}
                   to={tile.to}
-                  className="group flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-border bg-card px-1 py-3 text-center shadow-soft transition-smooth hover:border-primary/30 hover:shadow-medium"
+                  className="group flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-border bg-surface px-1 py-3 text-center shadow-e1 transition-base hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-e2 md:min-h-[68px] md:flex-row md:justify-center md:gap-2.5 md:px-3"
                 >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary transition-smooth group-hover:bg-primary/15">
-                    <Icon className="h-4 w-4" />
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-primary ring-1 ring-inset ring-primary/10 transition-base group-hover:bg-brand-100">
+                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                   </span>
-                  <span className="text-[11px] font-semibold leading-tight text-foreground md:text-xs">
+                  <span className="text-[11px] font-semibold leading-tight text-ink-soft md:text-[12px]">
                     {tile.label}
                   </span>
+
                 </SmartLink>
               );
             })}
@@ -220,41 +250,47 @@ const Index = () => {
         </section>
 
         {/* مواقيت الصلاة: نفس الودجت المحسوبة على الجهاز */}
-        <section className="container pt-6 md:pt-8" aria-label="مواقيت الصلاة">
+        <section aria-label="مواقيت الصلاة">
           <PrayerTimesHero />
         </section>
 
         {/* ذكر اليوم + الورد */}
-        <section className="container grid gap-3 py-3 md:gap-4 lg:grid-cols-2" aria-label="ذكر اليوم وورد الختمة">
+        <section className="grid gap-4 lg:grid-cols-2" aria-label="ذكر اليوم وورد الختمة">
           <DailyDhikrCard />
           <WirdCard />
         </section>
 
-        {/* أقسام الموقع كصفوف، مش شبكة بلاطات */}
-        <section className="container py-3 md:py-4" aria-labelledby="sections-heading">
-          <div className="rounded-3xl border border-border bg-card p-4 shadow-soft md:p-6">
-            <SectionHeader id="sections-heading" title="استكشف أقسام الموقع" />
-            <ul className="grid md:grid-cols-2 md:gap-x-8">
+        {/* أقسام الموقع كصفوف داخل بطاقة واحدة */}
+        <section aria-labelledby="sections-heading">
+          <div className="overflow-hidden rounded-[1.5rem] border border-border bg-surface shadow-e1">
+            <CardHeader eyebrow="الأقسام" title="استكشف أقسام الموقع" id="sections-heading" />
+            <ul className="grid md:grid-cols-2 lg:grid-cols-3">
               {features.map((feature) => {
                 const Icon = feature.icon;
                 return (
-                  <li key={feature.to}>
+                  <li
+                    key={feature.to}
+                    className="border-b border-border/60 last:border-b-0 lg:[&:nth-last-child(-n+3)]:border-b-0"
+                  >
                     <SmartLink
                       to={feature.to}
-                      className="group flex min-h-[60px] items-center gap-3 border-b border-border/70 py-2.5 transition-smooth hover:text-primary md:last:border-b-0"
+                      className="group flex min-h-[64px] items-center gap-3 px-4 py-3 transition-base hover:bg-brand-50/70 md:px-5"
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-smooth group-hover:bg-primary/15">
-                        <Icon className="h-[18px] w-[18px]" />
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-primary ring-1 ring-inset ring-primary/10 transition-base group-hover:bg-brand-100">
+                        <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold text-foreground group-hover:text-primary">
+                        <span className="block text-[13px] font-bold text-ink transition-base group-hover:text-primary">
                           {feature.title}
                         </span>
-                        <span className="mt-0.5 line-clamp-1 text-xs leading-relaxed text-muted-foreground">
+                        <span className="mt-0.5 line-clamp-1 block text-[11px] leading-relaxed text-muted-foreground">
                           {feature.desc}
                         </span>
                       </span>
-                      <ArrowLeft className="h-4 w-4 shrink-0 text-muted-foreground transition-smooth group-hover:text-primary" />
+                      <ArrowLeft
+                        className="h-4 w-4 shrink-0 text-border-strong transition-base group-hover:-translate-x-0.5 group-hover:text-primary"
+                        aria-hidden="true"
+                      />
                     </SmartLink>
                   </li>
                 );
@@ -264,56 +300,54 @@ const Index = () => {
         </section>
 
         {/* سور مختارة + التصنيفات */}
-        <section className="container grid gap-3 py-3 md:gap-4 lg:grid-cols-2" aria-labelledby="surahs-heading">
-          <div className="self-start rounded-3xl border border-border bg-card p-4 shadow-soft md:p-6">
-            <SectionHeader id="surahs-heading" title="سور مختارة" to="/quran" action="فهرس السور" />
-            <ul className="grid sm:grid-cols-2 sm:gap-x-8">
+        <section className="grid gap-4 lg:grid-cols-2" aria-labelledby="surahs-heading">
+          <div className="h-fit overflow-hidden rounded-[1.5rem] border border-border bg-surface shadow-e1">
+            <CardHeader
+              eyebrow="القرآن الكريم"
+              title="سور مختارة"
+              id="surahs-heading"
+              to="/quran"
+              action="فهرس السور"
+            />
+            <ul className="grid sm:grid-cols-2">
               {POPULAR_SURAHS.map((surah) => (
-                <li key={surah.slug}>
+                <li key={surah.slug} className="border-b border-border/60 last:border-b-0">
                   <SmartLink
                     to={`/quran/${surah.slug}`}
                     title={`قراءة واستماع سورة ${surah.name} مكتوبة كاملة`}
-                    className="flex min-h-[52px] items-center justify-between gap-2 border-b border-border/70 py-2 text-sm transition-smooth hover:text-primary"
+                    className="group flex min-h-[54px] items-center justify-between gap-2 px-4 py-2 transition-base hover:bg-brand-50/70"
                   >
-                    <span className="font-quran text-base font-bold">سورة {surah.name}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground">{surah.ayahs} آية</span>
+                    <span className="font-quran text-[1.05rem] font-bold text-ink transition-base group-hover:text-primary">
+                      سورة {surah.name}
+                    </span>
+                    <span className="shrink-0 rounded-full bg-surface-muted px-2 py-0.5 text-[10px] tabular-numbers text-muted-foreground">
+                      {surah.ayahs} آية
+                    </span>
                   </SmartLink>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="grid gap-3 md:gap-4">
-            <div className="rounded-3xl border border-border bg-card p-4 shadow-soft md:p-6">
-              <SectionHeader title="تصنيفات الأدعية" to="/duas" action="كل الأدعية" />
-              <ul className="flex flex-wrap gap-2">
+          <div className="grid gap-4">
+            <div className="overflow-hidden rounded-[1.5rem] border border-border bg-surface shadow-e1">
+              <CardHeader eyebrow="الأدعية" title="تصنيفات الأدعية" to="/duas" action="كل الأدعية" />
+              <ul className="flex flex-wrap gap-2 p-4">
                 {Object.values(DUA_CATEGORY_SLUGS).map((cat) => (
-                  <li key={cat.slug}>
-                    <SmartLink
-                      to={`/duas/${cat.slug}`}
-                      title={cat.title}
-                      className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background/70 px-3.5 text-xs font-medium transition-smooth hover:border-primary/40 hover:bg-primary/5 hover:text-primary sm:text-sm"
-                    >
-                      أدعية {cat.category}
-                    </SmartLink>
-                  </li>
+                  <CategoryChip key={cat.slug} to={`/duas/${cat.slug}`} title={cat.title}>
+                    أدعية {cat.category}
+                  </CategoryChip>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-3xl border border-border bg-card p-4 shadow-soft md:p-6">
-              <SectionHeader title="أبواب الحديث" to="/hadith" action="كل الكتب" />
-              <ul className="flex flex-wrap gap-2">
+            <div className="overflow-hidden rounded-[1.5rem] border border-border bg-surface shadow-e1">
+              <CardHeader eyebrow="الحديث" title="أبواب الحديث" to="/hadith" action="كل الكتب" />
+              <ul className="flex flex-wrap gap-2 p-4">
                 {Object.values(HADITH_CATEGORY_SLUGS).map((cat) => (
-                  <li key={cat.slug}>
-                    <SmartLink
-                      to={`/hadith/${cat.slug}`}
-                      title={cat.title}
-                      className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background/70 px-3.5 text-xs font-medium transition-smooth hover:border-primary/40 hover:bg-primary/5 hover:text-primary sm:text-sm"
-                    >
-                      {cat.category}
-                    </SmartLink>
-                  </li>
+                  <CategoryChip key={cat.slug} to={`/hadith/${cat.slug}`} title={cat.title}>
+                    {cat.category}
+                  </CategoryChip>
                 ))}
               </ul>
             </div>
@@ -321,42 +355,54 @@ const Index = () => {
         </section>
 
         {/* آية اليوم */}
-        <section className="container py-3 md:py-4">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-emerald p-7 text-center text-primary-foreground shadow-glow md:p-14">
-            <div className="absolute inset-0 pattern-arabesque opacity-10" aria-hidden="true" />
+        <section>
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald px-6 py-8 text-center text-primary-foreground shadow-emerald md:px-12 md:py-12">
+            <div className="absolute inset-0 pattern-arabesque opacity-[0.08]" aria-hidden="true" />
+            <div
+              className="pointer-events-none absolute inset-1.5 rounded-[1.45rem] border border-gold-500/20"
+              aria-hidden="true"
+            />
             <div className="relative">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/20 px-4 py-1.5 text-[11px] text-accent-on-emerald md:text-xs">
-                <Calendar className="h-3.5 w-3.5" />
-                آية اليوم • {today}
-              </div>
-              <p className="font-quran text-xl leading-loose md:text-3xl">{verse.text}</p>
-              <p className="mt-4 font-display text-sm text-accent-on-emerald md:text-base">{verse.ref}</p>
+              <p className="eyebrow eyebrow-on-emerald mb-3">آية اليوم • {today}</p>
+              <p className="mx-auto mb-0 max-w-3xl font-quran text-[1.35rem] leading-[2.1] md:text-[1.85rem]">
+                {verse.text}
+              </p>
+              <span aria-hidden="true" className="mx-auto mt-5 block h-px w-16 bg-gold-500/50" />
+              <p className="mb-0 mt-3 font-display text-[13px] font-semibold text-accent-on-emerald">
+                {verse.ref}
+              </p>
             </div>
           </div>
         </section>
 
         {/* أسئلة شائعة */}
-        <section className="container py-3 md:py-4" aria-labelledby="home-faq-heading">
-          <div className="mb-4 flex items-center gap-2">
-            <HelpCircle className="h-4 w-4 text-primary" />
-            <h2 id="home-faq-heading" className="text-lg font-bold text-foreground md:text-xl">
-              أسئلة شائعة
-            </h2>
-          </div>
-          <div className="grid gap-3 md:grid-cols-2 md:gap-4">
-            {HOME_FAQS.map((faq) => (
-              <article
-                key={faq.question}
-                className="rounded-2xl border border-border bg-card p-4 shadow-soft md:p-5"
-              >
-                <h3 className="mb-1.5 text-sm font-bold leading-relaxed text-foreground md:text-base">
-                  {faq.question}
-                </h3>
-                <p className="mb-0 text-xs leading-relaxed text-muted-foreground md:text-sm">
-                  {faq.answer}
-                </p>
-              </article>
-            ))}
+        <section aria-labelledby="home-faq-heading">
+          <div className="overflow-hidden rounded-[1.5rem] border border-border bg-surface shadow-e1">
+            <div className="flex items-center gap-2 border-b border-border/70 px-4 py-3.5 md:px-5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-primary ring-1 ring-inset ring-primary/10">
+                <HelpCircle className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="eyebrow mb-0.5">أسئلة وأجوبة</p>
+                <h2
+                  id="home-faq-heading"
+                  className="mb-0 font-display text-[1.05rem] font-bold leading-snug text-ink md:text-[1.15rem]"
+                >
+                  أسئلة شائعة
+                </h2>
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2">
+              {HOME_FAQS.map((faq) => (
+                <article
+                  key={faq.question}
+                  className="border-b border-border/60 px-4 py-3.5 last:border-b-0 md:px-5 md:[&:nth-last-child(2)]:border-b-0"
+                >
+                  <h3 className="mb-1 text-[13px] font-bold leading-relaxed text-ink">{faq.question}</h3>
+                  <p className="mb-0 text-[12px] leading-relaxed text-muted-foreground">{faq.answer}</p>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
       </div>

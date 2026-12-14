@@ -13,32 +13,33 @@ const publicLinks = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-border/40 bg-muted/30 mt-20">
-      <div className="container py-10">
-        <div className="grid gap-8 md:grid-cols-3 text-center md:text-right">
+    <footer className="mt-16 border-t border-gold-500/25 bg-gradient-emerald text-primary-foreground">
+      <div className="container py-10 md:py-12">
+        <div className="grid gap-8 text-center md:grid-cols-3 md:gap-10 md:text-right">
           <div>
             <Link
               to="/"
-              className="inline-flex min-h-[44px] items-center justify-center md:justify-start gap-2 mb-3 font-display text-lg font-bold text-primary hover:opacity-90 transition-opacity"
+              className="mb-3 inline-flex min-h-[44px] items-center justify-center gap-2 font-display text-lg font-bold text-primary-foreground transition-fast hover:opacity-90 md:justify-start"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-emerald">
-                <Sparkles className="h-4 w-4 text-primary-foreground" />
-              </div>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-inset ring-gold-500/30">
+                <Sparkles className="h-4 w-4 text-accent-on-emerald" aria-hidden="true" />
+              </span>
               نور الإيمان
             </Link>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-[13px] leading-relaxed text-primary-foreground/70">
               منصة شاملة للأذكار والأدعية والقرآن الكريم، نسأل الله أن يجعلها في موازين حسناتنا.
             </p>
           </div>
+
           <nav aria-label="روابط أقسام الموقع">
-            <h3 className="font-display font-semibold mb-3">أقسام الموقع</h3>
-            <ul className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
+            <h3 className="eyebrow eyebrow-on-emerald mb-2">أقسام الموقع</h3>
+            <ul className="grid grid-cols-2 gap-x-4 text-[13px]">
               {publicLinks.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
                     title={item.title}
-                    className="inline-flex min-h-[44px] items-center py-2 hover:text-primary transition-colors underline-offset-4 hover:underline"
+                    className="inline-flex min-h-[44px] items-center py-1 text-primary-foreground/80 underline-offset-4 transition-fast hover:text-accent-on-emerald hover:underline"
                   >
                     {item.label}
                   </Link>
@@ -46,20 +47,22 @@ export function Footer() {
               ))}
             </ul>
           </nav>
+
           <div>
-            <h3 className="font-display font-semibold mb-3">دعاء</h3>
-            <p className="text-sm text-muted-foreground font-quran leading-loose">
+            <h3 className="eyebrow eyebrow-on-emerald mb-2">دعاء</h3>
+            <p className="font-quran text-[1.05rem] leading-[2] text-gold-200/90">
               "اللَّهُمَّ تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ"
             </p>
           </div>
         </div>
-        <div className="border-t border-border/40 mt-8 pt-6 flex flex-col items-center gap-2 text-xs text-muted-foreground">
-          <div className="flex items-center justify-center gap-2">
-            صُنع بـ <Heart className="h-3 w-3 text-accent fill-accent" /> لخدمة الإسلام والمسلمين
+
+        <div className="mt-8 flex flex-col items-center gap-2 border-t border-white/10 pt-5 text-[11px] text-primary-foreground/60">
+          <div className="flex items-center justify-center gap-1.5">
+            صُنع بـ <Heart className="h-3 w-3 fill-gold-400 text-gold-400" aria-hidden="true" /> لخدمة الإسلام والمسلمين
           </div>
-          <div className="flex items-center gap-1 text-primary/70">
+          <div className="flex items-center gap-1">
             <span>©</span>
-            <span>{new Date().getFullYear()}</span>
+            <span className="tabular-numbers">{new Date().getFullYear()}</span>
             <span>نور الإيمان. جميع الحقوق محفوظة.</span>
           </div>
         </div>
@@ -67,4 +70,3 @@ export function Footer() {
     </footer>
   );
 }
-

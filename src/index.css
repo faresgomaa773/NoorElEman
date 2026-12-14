@@ -21,32 +21,64 @@
 
 @layer base {
   :root {
-    /* خلفية بيج رملي فاتح جداً */
-    --background: 38 56% 96%;
-    --foreground: 220 26% 14%;
+    /* ===== الأسطح المحايدة: بيج دافئ، والحبر أخضر غامق مش رمادي ===== */
+    --background: 38 40% 94%;          /* #F6F1EA ورق كريمي أغمق شوية من البطاقة */
+    --foreground: 158 32% 13%;         /* #172C24 حبر أخضر */
 
-    --card: 0 0% 100%;
-    --card-foreground: 220 26% 14%;
+    --card: 40 50% 99%;                /* #FEFDFB سطح البطاقة، مش أبيض ناصع */
+    --card-foreground: 158 32% 13%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 26% 14%;
+    --popover: 40 50% 99%;
+    --popover-foreground: 158 32% 13%;
+
+    /* طبقات الأسطح: بطاقة، جوه البطاقة، وحاجة غاطسة */
+    --surface: 40 50% 99%;             /* #FEFDFB */
+    --surface-muted: 38 28% 92%;       /* #F3EEE4 */
+    --surface-sunken: 38 24% 87%;      /* #E7E0D4 */
+    --ink: 158 32% 13%;                /* #172C24 */
+    --ink-soft: 155 14% 28%;           /* #3D5149 */
+
+    /* ===== مقياس الأخضر: من أفتح تنت إلى أخضر الليل ===== */
+    --emerald-50: 150 40% 96%;         /* #F1F9F5 */
+    --emerald-100: 150 36% 91%;        /* #E0F0E8 */
+    --emerald-200: 152 30% 82%;
+    --emerald-300: 152 28% 68%;
+    --emerald-400: 153 32% 46%;
+    --emerald-500: 154 41% 30%;        /* #2D6C51 الأخضر الأساسي */
+    --emerald-600: 155 43% 24%;        /* #235842 */
+    --emerald-700: 156 46% 18%;        /* #194332 */
+    --emerald-800: 157 48% 13%;        /* #113125 */
+    --emerald-900: 158 50% 9%;
 
     /* اللون الرئيسي - أخضر ترابي هادئ #2D6A4F */
     --primary: 154 41% 30%;
     --primary-foreground: 38 56% 97%;
-    --primary-glow: 154 38% 42%;
+    --primary-glow: 153 34% 42%;
 
-    /* لون ثانوي - بيج فاتح يكمّل الأخضر */
-    --secondary: 38 40% 92%;
-    --secondary-foreground: 154 41% 22%;
+    /* لون ثانوي - أخضر فاتح يكمّل الأساسي */
+    --secondary: 150 26% 93%;
+    --secondary-foreground: 155 40% 20%;
 
-    --muted: 38 32% 93%;
-    --muted-foreground: 220 14% 36%;
+    --muted: 38 28% 92%;
+    --muted-foreground: 155 12% 33%;   /* #4A5E56، 6.8:1 على البطاقة */
+
+    /* ===== مقياس الذهبي ===== */
+    --gold-50: 45 72% 96%;             /* #FCF6E6 */
+    --gold-100: 45 70% 91%;
+    --gold-200: 45 66% 82%;            /* #EFE0B3 */
+    --gold-300: 45 64% 71%;
+    --gold-400: 46 66% 60%;
+    --gold-500: 46 65% 52%;            /* #D4AF35 الذهبي الأساسي */
+    --gold-600: 44 68% 43%;            /* #B89023 */
+    --gold-700: 42 72% 30%;            /* #846315، 5.2:1 على البطاقة */
+    --gold-800: 40 70% 24%;
+    /* نص ذهبي على الأسطح الفاتحة */
+    --gold-ink: 42 72% 30%;
 
     /* لون التميز - ذهبي خفيف #D4AF37 */
     --accent: 46 65% 52%;
-    --accent-foreground: 220 30% 12%;
-    --accent-soft: 46 70% 93%;
+    --accent-foreground: 40 45% 12%;
+    --accent-soft: 45 66% 92%;
     /* الذهبي للنص على الأخضر: 4.6:1 على #2D6A4F (الذهبي الأصلي 3.0:1 فقط) */
     --accent-on-emerald: 46 80% 80%;
     /* الذهبي للنص على البيج: 5.8:1 على خلفية الصفحة */
@@ -58,23 +90,31 @@
     --success: 154 45% 38%;
     --success-foreground: 0 0% 100%;
 
-    --border: 38 22% 86%;
-    --input: 38 22% 90%;
+    --border: 38 18% 85%;              /* #E0DBD2 خط شعرة دافئ */
+    --border-strong: 152 14% 78%;
+    --input: 38 20% 88%;
     --ring: 154 41% 35%;
 
     --radius: 1rem;
 
     /* تدرجات */
-    --gradient-hero: linear-gradient(135deg, hsl(154 45% 22%) 0%, hsl(154 41% 28%) 55%, hsl(150 36% 36%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(38 50% 97%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(var(--emerald-700)) 0%, hsl(var(--emerald-600)) 55%, hsl(153 34% 32%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(var(--surface)) 0%, hsl(38 40% 97%) 100%);
     --gradient-gold: linear-gradient(135deg, hsl(46 65% 50%) 0%, hsl(42 72% 62%) 100%);
-    --gradient-emerald: linear-gradient(135deg, hsl(154 45% 22%), hsl(154 38% 38%));
+    --gradient-emerald: linear-gradient(150deg, hsl(var(--emerald-800)) 0%, hsl(var(--emerald-600)) 55%, hsl(153 34% 32%) 100%);
 
-    /* ظلال */
-    --shadow-soft: 0 2px 12px -2px hsl(154 30% 18% / 0.08);
-    --shadow-medium: 0 8px 30px -6px hsl(154 30% 18% / 0.15);
-    --shadow-glow: 0 10px 40px -10px hsl(154 41% 30% / 0.35);
-    --shadow-gold: 0 8px 30px -8px hsl(46 65% 48% / 0.4);
+    /* ===== الظلال: طبقتين، لونها أخضر مش رمادي ===== */
+    --shadow-1: 0 1px 2px hsl(157 30% 12% / 0.05), 0 1px 3px hsl(157 30% 12% / 0.04);
+    --shadow-2: 0 2px 4px -1px hsl(157 30% 12% / 0.06), 0 10px 24px -8px hsl(157 30% 12% / 0.12);
+    --shadow-3: 0 4px 8px -2px hsl(157 30% 12% / 0.08), 0 22px 48px -14px hsl(157 30% 12% / 0.18);
+    --shadow-emerald: 0 18px 44px -20px hsl(154 45% 20% / 0.55);
+    --shadow-inset-hair: inset 0 1px 0 hsl(0 0% 100% / 0.6);
+
+    /* توافق قديم: نفس الظلال بأسماء كانت مستخدمة */
+    --shadow-soft: var(--shadow-1);
+    --shadow-medium: var(--shadow-2);
+    --shadow-glow: var(--shadow-emerald);
+    --shadow-gold: 0 10px 26px -12px hsl(46 65% 40% / 0.45);
 
     /* انتقالات */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -91,6 +131,18 @@
     /* القراءة: عرض السطر المريح للنص العربي */
     --reading-measure: 42ch;
     --reading-leading: 2.05;
+
+    /* ===== مقياس الحروف: خمس درجات بس، مش أرقام عشوائية ===== */
+    --text-display: clamp(2rem, 5.2vw, 3.1rem);  /* اسم الموقع في البانر */
+    --text-title: 1.3rem;                        /* عنوان قسم */
+    --text-lead: 0.9375rem;                      /* سطر توضيحي تحت العنوان */
+    --text-body: 0.875rem;                       /* نص عادي */
+    --text-caption: 0.6875rem;                   /* لافتة صغيرة */
+    --leading-display: 1.24;
+    --leading-title: 1.45;
+    --leading-body: 1.8;
+    --leading-quran: 2.1;
+    --tracking-eyebrow: 0.14em;
 
     --sidebar-background: 154 35% 14%;
     --sidebar-foreground: 38 40% 95%;
@@ -269,5 +321,34 @@
   /* أرقام ثابتة العرض عشان العدّادات ما ترجفش */
   .tabular-numbers {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ===== مكوّنات التصميم: نفس السطح واللافتة والخط الذهبي في كل الصفحة ===== */
+@layer components {
+  /* سطح بطاقة موحّد: حد شعرة دافئ + ظل طبقتين، مش صندوق أبيض على بيج */
+  .card-surface {
+    border-radius: 1.5rem;
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--surface));
+    box-shadow: var(--shadow-1);
+  }
+
+  /* لافتة صغيرة فوق عنوان القسم. من غير تباعد حروف: العربي بيتفكك بيه */
+  .eyebrow {
+    font-size: var(--text-caption);
+    font-weight: 700;
+    line-height: 1.6;
+    color: hsl(var(--gold-ink));
+  }
+
+  .eyebrow-on-emerald {
+    color: hsl(var(--accent-on-emerald));
+  }
+
+  /* خط ذهبي رفيع بيفتح القسم أو يفصل بينه وبين اللي بعده */
+  .gold-hair {
+    height: 1px;
+    background: linear-gradient(to left, transparent, hsl(var(--gold-500) / 0.55), transparent);
   }
 }
