@@ -151,6 +151,17 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
     }
 
     /** عدد صفوف تخطيط الصفحات (كلمة بكلمة). */
+    /** كلمات سطر معيّن: (رقم السطر، رقم الآية، ترتيب الكلمة في الآية). */
+    fun wordsOnLine(page: Int, line: Int): List<Triple<Int, Int, Int>> =
+        db.rawQuery(
+            "SELECT line, ayah, position FROM page_lines WHERE page = ? AND line = ? ORDER BY position",
+            arrayOf(page.toString(), line.toString()),
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) add(Triple(cursor.getInt(0), cursor.getInt(1), cursor.getInt(2)))
+            }
+        }
+
     fun pageLineCount(): Int = db.rawQuery("SELECT COUNT(*) FROM page_lines", null).use { cursor ->
         if (cursor.moveToFirst()) cursor.getInt(0) else 0
     }
