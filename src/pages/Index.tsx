@@ -1,7 +1,6 @@
 import { SEO } from "@/components/SEO";
 import { HOME_FAQS, POPULAR_SURAHS, DUA_CATEGORY_SLUGS, HADITH_CATEGORY_SLUGS } from "@/lib/site";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { Sun, Moon, BookMarked, ScrollText, BookOpen, Trophy, Sparkles, ArrowLeft, Calendar, CircleDot, Heart, HelpCircle, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/Layout";
@@ -99,236 +98,208 @@ const Index = () => {
     month: "long",
     day: "numeric",
   });
+
   return (
     <Layout>
       <SEO faqs={HOME_FAQS} />
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-hero text-primary-foreground">
-        <div className="absolute inset-0 pattern-arabesque opacity-20" />
-        <div className="container relative py-24 md:py-36 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-          >
-            <h1 className="font-display text-primary-foreground mb-3 text-center text-4xl md:text-6xl font-bold leading-tight">
-              نور الإيمان
-            </h1>
-            <p className="sr-only">
-              نور الإيمان (نور الايمان) — موقع الأذكار والأدعية والأحاديث النبوية والقرآن الكريم
-            </p>
-            <p className="text-accent-on-emerald text-xl md:text-2xl font-normal font-quran mb-6 text-center">
-              ﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾
-            </p>
-            <div className="mb-8 flex justify-center">
-              <span className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent/15 border border-accent/35 px-4 py-2 text-xs sm:text-sm font-medium text-accent-on-emerald shadow-soft tracking-normal">
-                <Calendar className="h-3.5 w-3.5 shrink-0" />
-                <span>{hijriToday}</span>
-              </span>
-            </div>
-            <p className="max-w-2xl mx-auto text-base md:text-lg text-primary-foreground/85 mb-12 leading-relaxed">
-              أذكار الصباح والمساء، الأدعية المأثورة، القرآن الكريم، واختبارات دينية تفاعلية لتعزيز ارتباطك بدينك.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <Button asChild variant="hero" size="xl">
-                <Link to="/morning">
-                  أذكار الصباح والمساء <ArrowLeft className="h-5 w-5" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="xl" className="bg-white/10 border-white/30 text-primary-foreground hover:bg-white/20">
-                <Link to="/quran">
-                  تصفح المصحف الشريف
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="xl" className="bg-white/10 border-white/30 text-primary-foreground hover:bg-white/20">
-                <Link to="/search"><Search className="h-5 w-5" /> ابحث في الموقع</Link>
-              </Button>
-            </div>
-          </motion.div>
+
+      {/* Hero — flat emerald band, gold marks, one action */}
+      <section className="bg-primary text-primary-foreground">
+        <div className="container max-w-3xl py-16 text-center md:py-28">
+          <p className="mb-6 inline-flex items-center gap-2 text-xs font-semibold text-accent-on-emerald">
+            <span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent" />
+            {hijriToday}
+          </p>
+          <p className="mb-4 font-quran text-xl leading-loose text-accent-on-emerald md:text-2xl">
+            ﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾
+          </p>
+          <h1 className="mb-3 font-display text-3xl leading-tight text-primary-foreground md:text-5xl">
+            نور الإيمان
+          </h1>
+          <p className="sr-only">
+            نور الإيمان (نور الايمان) — موقع الأذكار والأدعية والأحاديث النبوية والقرآن الكريم
+          </p>
+          <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed text-primary-foreground/85 md:text-lg">
+            أذكار الصباح والمساء، الأدعية المأثورة، القرآن الكريم، واختبارات دينية تفاعلية لتعزيز ارتباطك بدينك.
+          </p>
+          <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button asChild size="xl" className="w-full bg-primary-foreground text-primary hover:bg-primary-foreground/90 sm:w-auto">
+              <Link to="/morning">
+                أذكار الصباح والمساء <ArrowLeft className="h-5 w-5" />
+              </Link>
+            </Button>
+            <Link
+              to="/quran"
+              className="inline-flex h-11 items-center justify-center rounded-md border border-primary-foreground/30 px-5 text-sm font-semibold text-primary-foreground transition-colors hover:border-primary-foreground/60"
+            >
+              تصفح المصحف الشريف
+            </Link>
+            <Link
+              to="/search"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-semibold text-primary-foreground/85 transition-colors hover:text-primary-foreground"
+            >
+              <Search className="h-4 w-4" />
+              ابحث في الموقع
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* Prayer Times — full-width hero widget */}
-      <section className="container pt-16 pb-6">
+      {/* Prayer times */}
+      <section className="container pt-12 pb-4 md:pt-16">
         <PrayerTimesHero />
       </section>
 
-      {/* Daily Dhikr */}
-      <section className="container py-6">
+      {/* Daily dhikr */}
+      <section className="container py-4">
         <DailyDhikrCard />
       </section>
 
-      {/* الورد والختمة — تتبّع شخصي محفوظ على الجهاز */}
-      <section className="container py-6" aria-labelledby="wird-heading">
+      {/* الورد والختمة */}
+      <section className="container py-4" aria-labelledby="wird-heading">
         <WirdCard />
       </section>
 
-      {/* Features */}
-      <section className="container py-20">
-        <header className="text-center mb-16 max-w-2xl mx-auto">
-          <h2 className="text-foreground mb-4">
+      {/* Sections — a hairline-ruled grid, not a wall of cards */}
+      <section className="container py-14 md:py-24" aria-labelledby="home-sections-heading">
+        <header className="mb-8 max-w-2xl md:mb-12">
+          <p className="mb-2 text-xs font-semibold text-accent-ink">الأقسام</p>
+          <h2 id="home-sections-heading" className="mb-3 font-display text-2xl text-foreground md:text-3xl">
             استكشف أقسام الموقع
           </h2>
-          <p className="text-muted-foreground leading-relaxed">
+          <p className="leading-relaxed text-muted-foreground">
             كل ما تحتاجه في رحلتك الإيمانية، في مكان واحد منظّم وأنيق.
           </p>
         </header>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature, idx) => {
+        <div className="grid border-t border-border sm:grid-cols-2 lg:grid-cols-3">
+          {features.map((feature) => {
             const Icon = feature.icon;
             return (
-              <motion.div
+              <SmartLink
                 key={feature.to}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: idx * 0.08 }}
+                to={feature.to}
+                className="group flex items-start gap-4 border-b border-border py-5 transition-colors hover:bg-muted/50 sm:px-5"
               >
-                <SmartLink
-                  to={feature.to}
-                  className="group block h-full bg-gradient-card rounded-2xl p-7 border border-border hover:border-primary/30 shadow-soft hover:shadow-medium transition-smooth"
-                >
-                  <div className={`inline-flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br ${feature.color} mb-6 shadow-medium group-hover:scale-110 transition-spring`}>
-                    <Icon className="h-7 w-7 text-white" />
-                  </div>
-                  <h3 className="mb-3 text-foreground group-hover:text-primary transition-smooth">
+                <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-base font-bold text-foreground transition-colors group-hover:text-primary">
                     {feature.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed mb-5">
-                    {feature.desc}
-                  </p>
-                  <div className="flex items-center gap-1 text-primary text-sm font-medium">
-                    <span>{feature.cta}</span>
-                    <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-smooth" />
-                  </div>
-                </SmartLink>
-              </motion.div>
+                  </span>
+                  <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{feature.desc}</span>
+                  <span className="sr-only">{feature.cta}</span>
+                </span>
+                <ArrowLeft className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-1" />
+              </SmartLink>
             );
           })}
         </div>
       </section>
 
-      {/* Popular Surahs & Dua Categories with descriptive URLs */}
-      <section className="container pb-16" aria-labelledby="quick-seo-links-heading">
-        <div className="bg-gradient-card border border-border rounded-3xl p-6 sm:p-10 shadow-soft">
-          <div className="text-center max-w-2xl mx-auto mb-8">
-            <h2 id="quick-seo-links-heading" className="text-foreground text-2xl md:text-3xl font-bold mb-2">
-              وصول سريع للسور والأدعية الأكثر قراءة
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              روابط مباشرة وصفية لأشهر سور القرآن الكريم وتصنيفات الأدعية المأثورة
-            </p>
-          </div>
+      {/* Popular surahs & categories */}
+      <section className="container pb-14 md:pb-24" aria-labelledby="quick-seo-links-heading">
+        <header className="mb-8 max-w-2xl">
+          <p className="mb-2 text-xs font-semibold text-accent-ink">وصول سريع</p>
+          <h2 id="quick-seo-links-heading" className="mb-3 font-display text-2xl text-foreground md:text-3xl">
+            السور والأدعية الأكثر قراءة
+          </h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            روابط مباشرة وصفية لأشهر سور القرآن الكريم وتصنيفات الأدعية والأحاديث.
+          </p>
+        </header>
 
-          <div className="mb-8">
-            <h3 className="font-display text-base font-bold text-foreground mb-3 flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-primary" />
-              <span>سور قرآنية مختارة</span>
-            </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {POPULAR_SURAHS.map((surah) => (
-                <SmartLink
-                  key={surah.slug}
-                  to={`/quran/${surah.slug}`}
-                  title={`قراءة واستماع سورة ${surah.name} مكتوبة كاملة`}
-                  className="flex items-center justify-between rounded-xl border border-border bg-background/70 px-4 py-3 text-sm font-medium hover:border-primary/40 hover:text-primary transition-smooth"
-                >
-                  <span className="font-quran text-base font-bold">سورة {surah.name}</span>
-                  <span className="text-xs text-muted-foreground">{surah.ayahs} آية</span>
-                </SmartLink>
-              ))}
-            </div>
+        <div className="mb-10">
+          <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-foreground">
+            <BookOpen className="h-4 w-4 text-primary" />
+            <span>سور قرآنية مختارة</span>
+          </h3>
+          <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-4">
+            {POPULAR_SURAHS.map((surah) => (
+              <SmartLink
+                key={surah.slug}
+                to={`/quran/${surah.slug}`}
+                title={`قراءة واستماع سورة ${surah.name} مكتوبة كاملة`}
+                className="group flex min-h-11 items-center justify-between gap-3 border-b border-border py-3 text-sm transition-colors hover:text-primary"
+              >
+                <span className="font-quran text-base font-bold">سورة {surah.name}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {surah.ayahs} آية
+                </span>
+              </SmartLink>
+            ))}
           </div>
+        </div>
 
-          <div className="mb-8">
-            <h3 className="font-display text-base font-bold text-foreground mb-3 flex items-center gap-2">
-              <BookMarked className="h-4 w-4 text-primary" />
-              <span>تصنيفات الأدعية المأثورة</span>
-            </h3>
-            <div className="flex flex-wrap gap-2.5">
-              {Object.values(DUA_CATEGORY_SLUGS).map((cat) => (
-                <SmartLink
-                  key={cat.slug}
-                  to={`/duas/${cat.slug}`}
-                  title={cat.title}
-                  className="rounded-xl border border-border bg-background/70 px-4 py-2 text-xs sm:text-sm font-medium hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-smooth"
-                >
-                  أدعية {cat.category}
-                </SmartLink>
-              ))}
-            </div>
+        <div className="mb-10">
+          <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-foreground">
+            <BookMarked className="h-4 w-4 text-primary" />
+            <span>تصنيفات الأدعية المأثورة</span>
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {Object.values(DUA_CATEGORY_SLUGS).map((cat) => (
+              <SmartLink
+                key={cat.slug}
+                to={`/duas/${cat.slug}`}
+                title={cat.title}
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-xs font-medium transition-colors hover:border-primary/40 hover:text-primary sm:text-sm"
+              >
+                أدعية {cat.category}
+              </SmartLink>
+            ))}
           </div>
+        </div>
 
-          <div>
-            <h3 className="font-display text-base font-bold text-foreground mb-3 flex items-center gap-2">
-              <ScrollText className="h-4 w-4 text-primary" />
-              <span>أبواب الأحاديث النبوية الشريفة</span>
-            </h3>
-            <div className="flex flex-wrap gap-2.5">
-              {Object.values(HADITH_CATEGORY_SLUGS).map((cat) => (
-                <SmartLink
-                  key={cat.slug}
-                  to={`/hadith/${cat.slug}`}
-                  title={cat.title}
-                  className="rounded-xl border border-border bg-background/70 px-4 py-2 text-xs sm:text-sm font-medium hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-smooth"
-                >
-                  {cat.category}
-                </SmartLink>
-              ))}
-            </div>
+        <div>
+          <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-foreground">
+            <ScrollText className="h-4 w-4 text-primary" />
+            <span>أبواب الأحاديث النبوية الشريفة</span>
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {Object.values(HADITH_CATEGORY_SLUGS).map((cat) => (
+              <SmartLink
+                key={cat.slug}
+                to={`/hadith/${cat.slug}`}
+                title={cat.title}
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-xs font-medium transition-colors hover:border-primary/40 hover:text-primary sm:text-sm"
+              >
+                {cat.category}
+              </SmartLink>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Daily verse banner */}
-      <section className="container pb-16">
-        <motion.div
-          key={verse.ref}
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="relative rounded-3xl bg-gradient-emerald p-12 md:p-20 text-center text-primary-foreground overflow-hidden shadow-glow"
-        >
-          <div className="absolute inset-0 pattern-arabesque opacity-20" />
-          <div className="relative">
-            <div className="inline-flex items-center gap-2 rounded-full bg-accent/20 border border-accent/30 px-4 py-1.5 text-xs text-accent-on-emerald mb-6">
-              <Calendar className="h-3.5 w-3.5" />
-              آية اليوم • {today}
-            </div>
-            <p className="font-quran text-2xl md:text-4xl leading-loose mb-6">
-              {verse.text}
-            </p>
-            <p className="text-accent-on-emerald font-display text-sm md:text-base">{verse.ref}</p>
-          </div>
-        </motion.div>
+      {/* Daily verse — the one emerald band on the page */}
+      <section className="container pb-14 md:pb-24">
+        <div className="rounded-xl border-y-2 border-accent bg-primary px-6 py-12 text-center text-primary-foreground md:px-16 md:py-16">
+          <p className="mb-4 inline-flex items-center gap-2 text-xs font-semibold text-accent-on-emerald">
+            <Calendar className="h-3.5 w-3.5" />
+            آية اليوم • {today}
+          </p>
+          <p className="mx-auto mb-6 max-w-3xl font-quran text-2xl leading-loose md:text-4xl">{verse.text}</p>
+          <p className="text-sm font-semibold text-accent-on-emerald md:text-base">{verse.ref}</p>
+        </div>
       </section>
 
-      {/* Semantic FAQ section matching FAQPage structured data */}
-      <section className="container pb-24" aria-labelledby="home-faq-heading">
-        <div className="max-w-3xl mx-auto">
-          <header className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 text-primary text-sm font-medium mb-2">
+      {/* FAQ — hairline rows, matching the FAQPage structured data */}
+      <section className="container pb-16 md:pb-24" aria-labelledby="home-faq-heading">
+        <div className="max-w-3xl">
+          <header className="mb-8">
+            <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-accent-ink">
               <HelpCircle className="h-4 w-4" />
               <span>معلومات إسلامية تهمّك</span>
-            </div>
-            <h2 id="home-faq-heading" className="text-foreground text-2xl md:text-3xl font-bold">
+            </p>
+            <h2 id="home-faq-heading" className="font-display text-2xl text-foreground md:text-3xl">
               أسئلة شائعة حول الأذكار والأدعية والقرآن الكريم
             </h2>
           </header>
-          <div className="grid gap-4">
+          <div className="border-t border-border">
             {HOME_FAQS.map((faq) => (
-              <article
-                key={faq.question}
-                className="bg-gradient-card border border-border rounded-2xl p-6 shadow-soft"
-              >
-                <h3 className="font-display text-lg font-bold text-foreground mb-2">
-                  {faq.question}
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {faq.answer}
-                </p>
+              <article key={faq.question} className="border-b border-border py-6">
+                <h3 className="mb-2 font-display text-lg font-bold text-foreground">{faq.question}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">{faq.answer}</p>
               </article>
             ))}
           </div>
@@ -339,4 +310,3 @@ const Index = () => {
 };
 
 export default Index;
-
