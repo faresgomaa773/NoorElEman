@@ -33,6 +33,7 @@ fun PlaceholderScreen(
     tag: String,
     themeMode: Int = 0,
     onThemeModeChange: (Int) -> Unit = {},
+    showThemeSwitch: Boolean = false,
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -67,7 +68,9 @@ fun PlaceholderScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                ThemeModeRow(themeMode = themeMode, onThemeModeChange = onThemeModeChange)
+                if (showThemeSwitch) {
+                    ThemeModeRow(themeMode = themeMode, onThemeModeChange = onThemeModeChange)
+                }
             }
         }
     }

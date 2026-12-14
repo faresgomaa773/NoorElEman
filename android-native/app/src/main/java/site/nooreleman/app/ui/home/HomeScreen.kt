@@ -143,13 +143,13 @@ private fun HeroBanner() {
             Text(
                 text = "نور الإيمان",
                 style = MaterialTheme.typography.displayLarge,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = NoorColors.PanelForeground,
             )
 
             Text(
                 text = "أذكار الصباح والمساء، الأدعية المأثورة، والقرآن الكريم، في مكان واحد منظّم.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f),
+                color = NoorColors.PanelForeground.copy(alpha = 0.82f),
             )
 
             Spacer(Modifier.height(NoorSpacing.xs))
@@ -162,7 +162,7 @@ private fun HeroBanner() {
                 shape = RoundedCornerShape(NoorRadius.button),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.secondary,
-                    contentColor = NoorColors.AccentInk,
+                    contentColor = MaterialTheme.colorScheme.onSecondary,
                 ),
             ) {
                 Text(
@@ -180,7 +180,7 @@ private fun HeroBanner() {
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = Color.White.copy(alpha = 0.10f),
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    contentColor = NoorColors.PanelForeground,
                 ),
             ) {
                 Text(

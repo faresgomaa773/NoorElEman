@@ -91,6 +91,7 @@ fun NoorApp(
                     description = "تسجيل الدخول ومزامنة الورد في الخطوة الجاية.",
                     themeMode = themeMode,
                     onThemeModeChange = onThemeModeChange,
+                    showThemeSwitch = true,
                 )
             }
         }
