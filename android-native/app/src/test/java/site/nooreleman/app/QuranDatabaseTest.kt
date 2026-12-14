@@ -184,4 +184,20 @@ class QuranDatabaseTest {
     fun aWordThatDoesNotExistReturnsNothing() {
         assertTrue(db.search("زقزاق بنقنق").isEmpty())
     }
+
+    @Test
+    fun aSingleAyahIsReadByItsNumber() {
+        val ayah = db.ayah(1, 1)
+        assertNotNull(ayah)
+        assertEquals(1, ayah?.surah)
+        assertEquals(1, ayah?.numberInSurah)
+        assertTrue(ayah?.text?.isNotBlank() == true)
+        assertEquals(1, ayah?.juz)
+    }
+
+    @Test
+    fun anAyahThatDoesNotExistIsNull() {
+        assertEquals(null, db.ayah(1, 99))
+        assertEquals(null, db.ayah(115, 1))
+    }
 }

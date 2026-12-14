@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -41,6 +43,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import site.nooreleman.app.data.Ayah
+import site.nooreleman.app.data.Bookmarks
 import site.nooreleman.app.data.ReadingPreferences
 import site.nooreleman.app.data.Surah
 import site.nooreleman.app.ui.theme.MinTouchTarget
@@ -57,6 +60,7 @@ import site.nooreleman.app.ui.theme.QuranTextStyle
 fun ReadingScreen(surahNumber: Int, onBack: () -> Unit, startAyah: Int? = null) {
     val context = LocalContext.current
     val preferences = remember(context) { ReadingPreferences.open(context) }
+    val bookmarks = remember(context) { Bookmarks.open(context) }
     val surah = rememberLoaded("surah-$surahNumber") { QuranData.surah(context, surahNumber) }
     val ayahs = rememberLoaded("ayahs-$surahNumber") { QuranData.ayahs(context, surahNumber) }
 
@@ -113,6 +117,7 @@ fun ReadingScreen(surahNumber: Int, onBack: () -> Unit, startAyah: Int? = null) 
                         listState = listState,
                         ayahStyle = ayahStyle,
                         surahNumber = surahNumber,
+                        bookmarks = bookmarks,
                     )
                 }
             }
@@ -191,6 +196,7 @@ private fun AyahList(
     listState: LazyListState,
     ayahStyle: TextStyle,
     surahNumber: Int,
+    bookmarks: Bookmarks,
 ) {
     LazyColumn(
         state = listState,
@@ -217,7 +223,7 @@ private fun AyahList(
                     color = NoorColors.Ink,
                 )
                 Row(
-                    modifier = Modifier.heightIn(min = 24.dp),
+                    modifier = Modifier.heightIn(min = MinTouchTarget),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
                 ) {
@@ -240,6 +246,8 @@ private fun AyahList(
                         style = MaterialTheme.typography.labelSmall,
                         color = NoorColors.InkMuted,
                     )
+                    Box(modifier = Modifier.weight(1f))
+                    BookmarkButton(ayah = ayah, bookmarks = bookmarks)
                 }
                 Box(
                     modifier = Modifier
@@ -249,5 +257,30 @@ private fun AyahList(
                 )
             }
         }
+    }
+}
+
+/** نجمة الحفظ: ذهبية لو الآية محفوظة، باهتة لو لأ. مساحة اللمس ٤٤. */
+@Composable
+private fun BookmarkButton(ayah: Ayah, bookmarks: Bookmarks) {
+    var saved by remember(ayah.surah, ayah.numberInSurah) {
+        mutableStateOf(bookmarks.isBookmarked(ayah.surah, ayah.numberInSurah))
+    }
+    Box(
+        modifier = Modifier
+            .size(MinTouchTarget)
+            .clip(RoundedCornerShape(NoorRadius.chip))
+            .testTag("bookmark-${ayah.numberInSurah}")
+            .clickable(onClickLabel = if (saved) "شيلها من المحفوظات" else "احفظ الآية") {
+                saved = bookmarks.toggle(ayah.surah, ayah.numberInSurah)
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Star,
+            contentDescription = if (saved) "محفوظة" else "مش محفوظة",
+            tint = if (saved) NoorColors.Gold500 else NoorColors.InkMuted.copy(alpha = 0.35f),
+            modifier = Modifier.size(20.dp),
+        )
     }
 }

@@ -7,7 +7,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import site.nooreleman.app.data.Ayah
 import site.nooreleman.app.data.Juz
+import site.nooreleman.app.data.Bookmarks
 import site.nooreleman.app.data.QuranDatabase
+import site.nooreleman.app.data.SavedAyah
 import site.nooreleman.app.data.SearchHit
 import site.nooreleman.app.data.Surah
 
@@ -31,6 +33,24 @@ object QuranData {
 
     suspend fun search(context: Context, query: String): List<SearchHit> = withContext(Dispatchers.IO) {
         QuranDatabase.open(context).use { it.search(query) }
+    }
+
+    /** المحفوظات كاملة، بترتيب السورة والآية، ومعاها اسم السورة. */
+    suspend fun bookmarks(context: Context): List<SavedAyah> = withContext(Dispatchers.IO) {
+        val ordered = Bookmarks.open(context).ordered()
+        if (ordered.isEmpty()) return@withContext emptyList()
+        QuranDatabase.open(context).use { db ->
+            ordered.mapNotNull { (surahNumber, ayahNumber) ->
+                val ayah = db.ayah(surahNumber, ayahNumber) ?: return@mapNotNull null
+                val surah = db.surah(surahNumber) ?: return@mapNotNull null
+                SavedAyah(
+                    surah = ayah.surah,
+                    surahName = surah.name,
+                    numberInSurah = ayah.numberInSurah,
+                    text = ayah.text,
+                )
+            }
+        }
     }
 }
 
