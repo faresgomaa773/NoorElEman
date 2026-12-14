@@ -1,21 +1,50 @@
 # نتيجة جوب build
 
-- الكوميت: a856fc20c71c1376cff1f6c8e333afc92c0b1c3b
+- الكوميت: 371f8f8d7477481c35aa17fd1e8012df42bd4bf1
 - الفرع: hardening/pass-1
-- وقت التشغيل: 2026-12-14 23:19 UTC
+- وقت التشغيل: 2026-12-14 23:24 UTC
 
 ## أحجام الـAPK
 - android-native/app/build/outputs/apk/debug/app-debug.apk: 18698906 بايت
 
 ## اختبارات الوحدة
+- site.nooreleman.app.ArabicTextTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.AyahAudioTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.BookmarksTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DownloadManagerTest: tests="9" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DownloadPlannerTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DownloadsRepositoryTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DownloadsScreenTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.LoadStateTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.NoorAppNavigationTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.NoorDestinationTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PlaybackQueueTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PlaybackSessionTest: tests="10" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PlayerBarTest: tests="10" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrefsSchemaTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.QuranDatabaseTest: tests="20" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.QuranFlowTest: tests="12" skipped="0" failures="1" errors="0"
+- site.nooreleman.app.ReadingLifecycleTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ReadingPreferencesTest: tests="10" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.RecitationStartTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.SacredTextTruncationTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ThemeTokensTest: tests="9" skipped="0" failures="0" errors="0"
 
 ## lint
 لا يوجد تقرير lint
 
 ## آخر 40 سطر من اللوج
 ```
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:78)
+	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:64)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:104)
+	at org.gradle.internal.execution.steps.ValidateStep$Mutable.execute(ValidateStep.java:64)
+	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.executeMutable(CaptureMutableStateBeforeExecutionStep.java:86)
+	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:65)
+	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:45)
 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeWithNonEmptySources(SkipEmptyMutableWorkStep.java:210)
-	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:85)
+	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:90)
 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:53)
 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
@@ -41,17 +70,9 @@
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeTrackingTaskIdentity(DefaultTaskNodeExecutor.java:332)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeFinalizingProperties(DefaultTaskNodeExecutor.java:318)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingWithNoActions(DefaultTaskNodeExecutor.java:289)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingOnlyIf(DefaultTaskNodeExecutor.java:272)
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeCatchingFailures(DefaultTaskNodeExecutor.java:228)
-	... 20 more
-Caused by: org.gradle.internal.resolve.ModuleVersionNotFoundException: Could not find androidx.compose.ui:ui-test-junit4:.
-Required by:
-    project ':app'
+	... 25 more
 
 
-BUILD FAILED in 2m 29s
-86 actionable tasks: 77 executed, 9 from cache
+BUILD FAILED in 2m 22s
+93 actionable tasks: 84 executed, 9 from cache
 ```
