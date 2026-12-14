@@ -76,6 +76,10 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        panel: {
+          DEFAULT: "hsl(var(--panel))",
+          raised: "hsl(var(--panel-raised))",
+        },
         "panel-foreground": "hsl(var(--panel-foreground))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
@@ -103,7 +107,7 @@ export default {
           foreground: "hsl(var(--accent-foreground))",
           soft: "hsl(var(--accent-soft))",
           // نص ذهبي مقروء على الأسطح الخضراء (4.6:1)
-          onEmerald: "hsl(var(--accent-on-emerald))",
+          "on-emerald": "hsl(var(--accent-on-emerald))",
           // نص ذهبي مقروء على البيج (5.8:1)
           ink: "hsl(var(--accent-ink))",
         },

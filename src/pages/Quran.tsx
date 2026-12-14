@@ -555,7 +555,7 @@ const Quran = () => {
                 : [{ label: "القرآن الكريم" }]
             }
           />
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/20 border border-gold-500/45 text-accent-on-emerald text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/20 border border-gold-500/45 text-accent-on-emerald text-xs font-semibold mb-3">
             <BookOpen className="h-4 w-4" />
             <span>المصحف الشريف • بالرسم العثماني</span>
           </div>

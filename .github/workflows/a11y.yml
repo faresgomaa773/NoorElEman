@@ -38,6 +38,9 @@ jobs:
           done
           curl -sf -o /dev/null http://localhost:3000/ || { cat /tmp/preview.log; exit 1; }
 
+      - name: Dead Tailwind classes (must be zero)
+        run: node scripts/classcheck.mjs
+
       - name: Contrast gate (axe-core + gradients)
         id: gate
         continue-on-error: true

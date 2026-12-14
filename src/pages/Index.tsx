@@ -139,7 +139,7 @@ function CardHeader({
       {to && action && (
         <SmartLink
           to={to}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1 text-[11px] font-semibold text-primary transition-base hover:text-brand-600 hover:underline"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1 text-[11px] font-semibold text-primary transition-colors duration-base hover:text-brand-600 hover:underline"
         >
           {action}
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -156,7 +156,7 @@ function CategoryChip({ to, title, children }: { to: string; title: string; chil
       <SmartLink
         to={to}
         title={title}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-[11px] font-semibold text-ink-soft transition-base hover:border-primary/25 hover:bg-brand-50 hover:text-primary"
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-[11px] font-semibold text-ink-soft transition-colors duration-base hover:border-primary/25 hover:bg-brand-50 hover:text-primary"
       >
         <span aria-hidden="true" className="h-1 w-1 rounded-full bg-gold-500" />
         {children}
@@ -233,9 +233,9 @@ const Index = () => {
                 <SmartLink
                   key={tile.to}
                   to={tile.to}
-                  className="group flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-border bg-surface px-1 py-3 text-center shadow-e1 transition-base hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-e2 md:min-h-[68px] md:flex-row md:justify-center md:gap-2.5 md:px-3"
+                  className="group flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-border bg-surface px-1 py-3 text-center shadow-e1 transition-colors duration-base hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-e2 md:min-h-[68px] md:flex-row md:justify-center md:gap-2.5 md:px-3"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-primary ring-1 ring-inset ring-primary/10 transition-base group-hover:bg-brand-100">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-primary ring-1 ring-inset ring-primary/10 transition-colors duration-base group-hover:bg-brand-100">
                     <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                   </span>
                   <span className="text-[11px] font-semibold leading-tight text-ink-soft md:text-[12px]">
@@ -273,13 +273,13 @@ const Index = () => {
                   >
                     <SmartLink
                       to={feature.to}
-                      className="group flex min-h-[64px] items-center gap-3 px-4 py-3 transition-base hover:bg-brand-50/70 md:px-5"
+                      className="group flex min-h-[64px] items-center gap-3 px-4 py-3 transition-colors duration-base hover:bg-brand-50/70 md:px-5"
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-primary ring-1 ring-inset ring-primary/10 transition-base group-hover:bg-brand-100">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-primary ring-1 ring-inset ring-primary/10 transition-colors duration-base group-hover:bg-brand-100">
                         <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[13px] font-bold text-ink transition-base group-hover:text-primary">
+                        <span className="block text-[13px] font-bold text-ink transition-colors duration-base group-hover:text-primary">
                           {feature.title}
                         </span>
                         <span className="mt-0.5 line-clamp-1 block text-[11px] leading-relaxed text-muted-foreground">
@@ -287,7 +287,7 @@ const Index = () => {
                         </span>
                       </span>
                       <ArrowLeft
-                        className="h-4 w-4 shrink-0 text-border-strong transition-base group-hover:-translate-x-0.5 group-hover:text-primary"
+                        className="h-4 w-4 shrink-0 text-border-strong transition-colors duration-base group-hover:-translate-x-0.5 group-hover:text-primary"
                         aria-hidden="true"
                       />
                     </SmartLink>
@@ -314,9 +314,9 @@ const Index = () => {
                   <SmartLink
                     to={`/quran/${surah.slug}`}
                     title={`قراءة واستماع سورة ${surah.name} مكتوبة كاملة`}
-                    className="group flex min-h-[54px] items-center justify-between gap-2 px-4 py-2 transition-base hover:bg-brand-50/70"
+                    className="group flex min-h-[54px] items-center justify-between gap-2 px-4 py-2 transition-colors duration-base hover:bg-brand-50/70"
                   >
-                    <span className="font-quran text-[1.05rem] font-bold text-ink transition-base group-hover:text-primary">
+                    <span className="font-quran text-[1.05rem] font-bold text-ink transition-colors duration-base group-hover:text-primary">
                       سورة {surah.name}
                     </span>
                     <span className="shrink-0 rounded-full bg-surface-muted px-2 py-0.5 text-[10px] tabular-numbers text-muted-foreground">

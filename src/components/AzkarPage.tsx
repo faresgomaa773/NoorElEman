@@ -148,21 +148,21 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
             {category === "morning" ? (
               <SmartLink
                 to="/evening"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-panel ring-1 ring-inset ring-white/12 hover:bg-panel/90 px-3.5 py-1.5 font-medium text-panel-foreground transition-smooth"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface text-foreground ring-1 ring-inset ring-black/10 hover:bg-surface/90 dark:bg-panel dark:text-panel-foreground dark:ring-white/20 dark:hover:bg-panel/90 px-3.5 py-1.5 font-medium transition-smooth"
               >
                 انتقل إلى أذكار المساء الكاملة
               </SmartLink>
             ) : (
               <SmartLink
                 to="/morning"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-panel ring-1 ring-inset ring-white/12 hover:bg-panel/90 px-3.5 py-1.5 font-medium text-panel-foreground transition-smooth"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface text-foreground ring-1 ring-inset ring-black/10 hover:bg-surface/90 dark:bg-panel dark:text-panel-foreground dark:ring-white/20 dark:hover:bg-panel/90 px-3.5 py-1.5 font-medium transition-smooth"
               >
                 انتقل إلى أذكار الصباح الكاملة
               </SmartLink>
             )}
             <SmartLink
               to="/duas"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-panel ring-1 ring-inset ring-white/12 hover:bg-panel/90 px-3.5 py-1.5 font-medium text-panel-foreground transition-smooth"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface text-foreground ring-1 ring-inset ring-black/10 hover:bg-surface/90 dark:bg-panel dark:text-panel-foreground dark:ring-white/20 dark:hover:bg-panel/90 px-3.5 py-1.5 font-medium transition-smooth"
             >
               تصفّح الأدعية المأثورة من القرآن والسنة
             </SmartLink>

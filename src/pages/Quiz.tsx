@@ -280,7 +280,7 @@ const Quiz = () => {
             className="text-center bg-gradient-card border border-border rounded-2xl p-10 shadow-medium"
           >
             <div className="inline-flex h-20 w-20 items-center justify-center rounded-full bg-gradient-gold shadow-gold mb-4">
-              <Trophy className="h-10 w-10 text-gold-700-foreground" />
+              <Trophy className="h-10 w-10 text-accent-ink" />
             </div>
             <h2 className="font-display text-3xl font-bold mb-2">أحسنت!</h2>
             <p className="text-muted-foreground mb-6">حصلت على</p>
