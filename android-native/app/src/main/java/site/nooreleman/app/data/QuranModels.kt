@@ -33,3 +33,11 @@ data class SearchHit(
     val juz: Int,
     val page: Int,
 )
+
+/** آية محفوظة: النص واسم السورة، عشان قائمة المحفوظات تتعرض من غير بحث. */
+data class SavedAyah(
+    val surah: Int,
+    val surahName: String,
+    val numberInSurah: Int,
+    val text: String,
+)

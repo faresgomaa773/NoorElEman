@@ -149,4 +149,28 @@ class QuranFlowTest {
         rule.waitForIdle()
         rule.onNodeWithTag("surah-list").assertIsDisplayed()
     }
+
+    @Test
+    fun theBookmarksTabStartsWithAnEmptyState() {
+        openQuran()
+        rule.onNodeWithTag("tab-bookmarks").performClick()
+        awaitTag("bookmarks-empty")
+        rule.onNodeWithTag("bookmarks-empty").assertIsDisplayed()
+    }
+
+    @Test
+    fun savingAnAyahShowsItInTheBookmarksTab() {
+        openQuran()
+        rule.onNodeWithTag("surah-1").performClick()
+        rule.waitForIdle()
+        awaitTag("bookmark-1")
+        rule.onNodeWithTag("bookmark-1").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("reading-back").performClick()
+        rule.waitForIdle()
+        awaitTag("tab-bookmarks")
+        rule.onNodeWithTag("tab-bookmarks").performClick()
+        awaitTag("saved-hit-1-1")
+        rule.onNodeWithTag("saved-hit-1-1").assertIsDisplayed()
+    }
 }

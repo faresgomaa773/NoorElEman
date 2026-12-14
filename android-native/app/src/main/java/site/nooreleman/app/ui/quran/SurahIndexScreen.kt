@@ -23,7 +23,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import site.nooreleman.app.data.Juz
 import site.nooreleman.app.data.SearchHit
+import site.nooreleman.app.data.SavedAyah
 import site.nooreleman.app.data.Surah
 import site.nooreleman.app.ui.theme.QuranTextStyle
 import site.nooreleman.app.ui.theme.MinTouchTarget
@@ -50,6 +53,7 @@ private const val MIN_QUERY = 2
 private enum class IndexTab(val label: String) {
     Surahs("السور"),
     Juz("الأجزاء"),
+    Bookmarks("المحفوظات"),
 }
 
 /** فهرس القرآن: السور والأجزاء، من قاعدة البيانات المحلية. */
@@ -63,6 +67,14 @@ fun SurahIndexScreen(
     var query by remember { mutableStateOf("") }
     val surahs = rememberLoaded("surahs") { QuranData.surahs(context) }
     val juz = rememberLoaded("juz") { QuranData.juz(context) }
+    var bookmarksLoad by remember { mutableIntStateOf(0) }
+    LaunchedEffect(tab) {
+        // بنعيد التحميل كل مرة يرجع للتبويب، عشان اللي حفظه في شاشة القراءة يبان.
+        if (tab == IndexTab.Bookmarks) bookmarksLoad += 1
+    }
+    val saved = rememberLoaded("bookmarks-$bookmarksLoad") {
+        if (tab == IndexTab.Bookmarks) QuranData.bookmarks(context) else emptyList()
+    }
     val trimmed = query.trim()
     val results = rememberLoaded("search-$trimmed") {
         if (trimmed.length < MIN_QUERY) emptyList() else QuranData.search(context, trimmed)
@@ -117,6 +129,11 @@ fun SurahIndexScreen(
                     IndexTab.Juz -> when (val state = juz) {
                         is LoadState.Loading -> LoadingRow()
                         is LoadState.Ready -> JuzList(state.value, onOpenSurah)
+                    }
+
+                    IndexTab.Bookmarks -> when (val state = saved) {
+                        is LoadState.Loading -> LoadingRow()
+                        is LoadState.Ready -> BookmarkList(state.value, onOpenAyah)
                     }
                 }
             }
@@ -310,6 +327,60 @@ private fun SearchResults(state: LoadState<List<SearchHit>>, onOpenAyah: (Int, I
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/** المحفوظات: الآيات اللي علّم عليها، بترتيب السورة والآية. */
+@Composable
+private fun BookmarkList(saved: List<SavedAyah>, onOpenAyah: (Int, Int) -> Unit) {
+    if (saved.isEmpty()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("bookmarks-empty"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "لسه مفيش آيات محفوظة. اضغط النجمة جنب أي آية.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = NoorColors.InkMuted,
+            )
+        }
+        return
+    }
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("bookmarks-list"),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            start = NoorSpacing.screen,
+            end = NoorSpacing.screen,
+            bottom = NoorSpacing.xxl,
+        ),
+    ) {
+        items(saved, key = { "${it.surah}-${it.numberInSurah}" }) { ayah ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onOpenAyah(ayah.surah, ayah.numberInSurah) }
+                    .testTag("saved-hit-${ayah.surah}-${ayah.numberInSurah}")
+                    .padding(vertical = NoorSpacing.md),
+                verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+            ) {
+                Text(
+                    text = ayah.text,
+                    style = QuranTextStyle,
+                    color = NoorColors.Ink,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = "${ayah.surahName} · آية ${ayah.numberInSurah}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = NoorColors.InkMuted,
+                )
             }
         }
     }

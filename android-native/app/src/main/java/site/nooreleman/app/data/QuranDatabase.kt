@@ -52,6 +52,25 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
             }
         }
 
+    /** آية واحدة بالرقم، للمحفوظات. */
+    fun ayah(surah: Int, numberInSurah: Int): Ayah? =
+        db.rawQuery(
+            "SELECT surah, number_in_surah, text, juz, page FROM ayahs WHERE surah = ? AND number_in_surah = ?",
+            arrayOf(surah.toString(), numberInSurah.toString()),
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) {
+                null
+            } else {
+                Ayah(
+                    surah = cursor.getInt(0),
+                    numberInSurah = cursor.getInt(1),
+                    text = cursor.getString(2),
+                    juz = cursor.getInt(3),
+                    page = cursor.getInt(4),
+                )
+            }
+        }
+
     fun juz(): List<Juz> =
         db.rawQuery(
             "SELECT number, start_surah, start_ayah, ayah_count FROM juz ORDER BY number",
