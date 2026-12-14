@@ -1,8 +1,8 @@
 # نتيجة جوب build
 
-- الكوميت: 7f926079c291240337a79a3788926f7e3b1fac34
+- الكوميت: a856fc20c71c1376cff1f6c8e333afc92c0b1c3b
 - الفرع: hardening/pass-1
-- وقت التشغيل: 2026-12-14 22:38 UTC
+- وقت التشغيل: 2026-12-14 23:19 UTC
 
 ## أحجام الـAPK
 - android-native/app/build/outputs/apk/debug/app-debug.apk: 18698906 بايت
@@ -46,12 +46,12 @@
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingWithNoActions(DefaultTaskNodeExecutor.java:289)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingOnlyIf(DefaultTaskNodeExecutor.java:272)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeCatchingFailures(DefaultTaskNodeExecutor.java:228)
-	... 50 more
+	... 20 more
 Caused by: org.gradle.internal.resolve.ModuleVersionNotFoundException: Could not find androidx.compose.ui:ui-test-junit4:.
 Required by:
     project ':app'
 
 
-BUILD FAILED in 3m 20s
+BUILD FAILED in 2m 29s
 86 actionable tasks: 77 executed, 9 from cache
 ```
