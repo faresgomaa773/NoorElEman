@@ -99,7 +99,7 @@ fun SurahIndexScreen(
                 Text(
                     text = "القرآن الكريم",
                     style = MaterialTheme.typography.displayLarge,
-                    color = NoorColors.Ink,
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
                 OutlinedTextField(
                     value = query,
@@ -150,7 +150,7 @@ private fun IndexTabs(selected: IndexTab, onSelect: (IndexTab) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(NoorRadius.button))
-            .background(NoorColors.SurfaceMuted)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(4.dp)
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -162,7 +162,7 @@ private fun IndexTabs(selected: IndexTab, onSelect: (IndexTab) -> Unit) {
                     .weight(1f)
                     .heightIn(min = MinTouchTarget)
                     .clip(RoundedCornerShape(NoorRadius.chip))
-                    .background(if (active) NoorColors.Surface else NoorColors.SurfaceMuted)
+                    .background(if (active) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant)
                     .testTag("tab-${entry.name.lowercase()}")
                     .selectable(selected = active, onClick = { onSelect(entry) }, role = Role.Tab),
                 contentAlignment = Alignment.Center,
@@ -170,7 +170,7 @@ private fun IndexTabs(selected: IndexTab, onSelect: (IndexTab) -> Unit) {
                 Text(
                     text = entry.label,
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (active) NoorColors.Emerald500 else NoorColors.InkMuted,
+                    color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -196,25 +196,25 @@ private fun SurahList(surahs: List<Surah>, onOpenSurah: (Int) -> Unit) {
                         .size(32.dp)
                         .clip(RoundedCornerShape(NoorRadius.chip))
                         .background(NoorColors.Emerald50)
-                        .border(1.dp, NoorColors.Emerald500.copy(alpha = 0.12f), RoundedCornerShape(NoorRadius.chip)),
+                        .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(NoorRadius.chip)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = surah.number.toString(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = NoorColors.Emerald500,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "سورة ${surah.name}",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = NoorColors.Ink,
+                        color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
                         text = "${surah.ayahCount} آية · ${if (surah.revelationType == "Meccan") "مكية" else "مدنية"}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = NoorColors.InkMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -241,25 +241,25 @@ private fun JuzList(juz: List<Juz>, onOpenSurah: (Int) -> Unit) {
                         .size(32.dp)
                         .clip(RoundedCornerShape(NoorRadius.chip))
                         .background(NoorColors.Gold50)
-                        .border(1.dp, NoorColors.Gold500.copy(alpha = 0.2f), RoundedCornerShape(NoorRadius.chip)),
+                        .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f), RoundedCornerShape(NoorRadius.chip)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = item.number.toString(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = NoorColors.Gold700,
+                        color = MaterialTheme.colorScheme.tertiary,
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "الجزء ${item.number}",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = NoorColors.Ink,
+                        color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
                         text = "يبدأ من سورة ${item.startSurah} · آية ${item.startAyah}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = NoorColors.InkMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -273,7 +273,7 @@ private fun LoadingRow() {
         Text(
             text = "بنجهّز الفهرس…",
             style = MaterialTheme.typography.bodyMedium,
-            color = NoorColors.InkMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -294,7 +294,7 @@ private fun SearchResults(state: LoadState<List<SearchHit>>, onOpenAyah: (Int, I
                 Text(
                     text = "مفيش آية فيها الكلمة دي.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = NoorColors.InkMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         } else {
@@ -320,14 +320,14 @@ private fun SearchResults(state: LoadState<List<SearchHit>>, onOpenAyah: (Int, I
                         Text(
                             text = hit.text,
                             style = QuranTextStyle,
-                            color = NoorColors.Ink,
+                            color = MaterialTheme.colorScheme.onBackground,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = "${hit.surahName} · آية ${hit.numberInSurah}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = NoorColors.InkMuted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -349,7 +349,7 @@ private fun BookmarkList(saved: List<SavedAyah>, onOpenAyah: (Int, Int) -> Unit)
             Text(
                 text = "لسه مفيش آيات محفوظة. اضغط النجمة جنب أي آية.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = NoorColors.InkMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         return
@@ -376,14 +376,14 @@ private fun BookmarkList(saved: List<SavedAyah>, onOpenAyah: (Int, Int) -> Unit)
                 Text(
                     text = ayah.text,
                     style = QuranTextStyle,
-                    color = NoorColors.Ink,
+                    color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = "${ayah.surahName} · آية ${ayah.numberInSurah}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = NoorColors.InkMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -402,7 +402,7 @@ private fun FailedRow() {
         Text(
             text = "مش قادرين نفتح الفهرس دلوقتي. اقفل التطبيق وافتحه تاني.",
             style = MaterialTheme.typography.bodyMedium,
-            color = NoorColors.InkMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

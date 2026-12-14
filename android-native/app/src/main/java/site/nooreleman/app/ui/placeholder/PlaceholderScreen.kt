@@ -36,26 +36,26 @@ fun PlaceholderScreen(title: String, description: String, tag: String) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.displayLarge,
-                color = NoorColors.Ink,
+                color = MaterialTheme.colorScheme.onBackground,
             )
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(NoorRadius.card))
-                    .background(NoorColors.Surface)
-                    .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.card))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(NoorRadius.card))
                     .padding(NoorSpacing.lg),
                 verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
             ) {
                 Text(
                     text = "قيد البناء",
                     style = MaterialTheme.typography.labelSmall,
-                    color = NoorColors.Gold700,
+                    color = MaterialTheme.colorScheme.tertiary,
                 )
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = NoorColors.InkMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
