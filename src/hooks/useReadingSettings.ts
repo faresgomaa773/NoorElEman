@@ -58,6 +58,9 @@ export const BG_THEME_OPTIONS: {
   swatchClass: string;
   cardStyle: string;
   sectionStyle: string;
+  darkCardStyle?: string;
+  darkSectionStyle?: string;
+  darkSwatchClass?: string;
 }[] = [
   {
     id: "default",
@@ -72,6 +75,10 @@ export const BG_THEME_OPTIONS: {
     swatchClass: "bg-[#FBF6E9] border-[#E2D6B5]",
     cardStyle: "bg-[#FBF6E9] border-[#E2D6B5] text-[#262118]",
     sectionStyle: "bg-[#F6EFE0]/70",
+    // النسخة الليلية: نفس الصبغة الكريمية بس غامقة وآمنة للعين
+    darkCardStyle: "bg-[#1E1A12] border-[#3A3222] text-[#EAE2D2]",
+    darkSectionStyle: "bg-[#181510]/70",
+    darkSwatchClass: "bg-[#1E1A12] border-[#3A3222]",
   },
   {
     id: "sepia",
@@ -79,6 +86,9 @@ export const BG_THEME_OPTIONS: {
     swatchClass: "bg-[#F3E7CE] border-[#D8C59E]",
     cardStyle: "bg-[#F3E7CE] border-[#D8C59E] text-[#2C2216]",
     sectionStyle: "bg-[#EDE0C4]/65",
+    darkCardStyle: "bg-[#1F1A13] border-[#3B3225] text-[#EAE2D4]",
+    darkSectionStyle: "bg-[#191510]/70",
+    darkSwatchClass: "bg-[#1F1A13] border-[#3B3225]",
   },
   {
     id: "sage",
@@ -86,6 +96,9 @@ export const BG_THEME_OPTIONS: {
     swatchClass: "bg-[#ECF4EE] border-[#C4DEC9]",
     cardStyle: "bg-[#ECF4EE] border-[#C4DEC9] text-[#172A20]",
     sectionStyle: "bg-[#E3EFE7]/65",
+    darkCardStyle: "bg-[#111C16] border-[#26382E] text-[#E7EFE8]",
+    darkSectionStyle: "bg-[#0E1712]/70",
+    darkSwatchClass: "bg-[#111C16] border-[#26382E]",
   },
 ];
 
@@ -209,8 +222,17 @@ export function useReadingSettings() {
     updateSettings(DEFAULT_READING_SETTINGS);
   }, [updateSettings]);
 
-  const activeTheme =
+  const baseTheme =
     BG_THEME_OPTIONS.find((t) => t.id === settings.bgTheme) ?? BG_THEME_OPTIONS[0];
+  // في الوضع الليلي بنستخدم النسخة الليلية من نفس الثيم، فالاختيار بيفضل محسوس
+  const activeTheme = nightMode
+    ? {
+        ...baseTheme,
+        cardStyle: baseTheme.darkCardStyle ?? baseTheme.cardStyle,
+        sectionStyle: baseTheme.darkSectionStyle ?? baseTheme.sectionStyle,
+        swatchClass: baseTheme.darkSwatchClass ?? baseTheme.swatchClass,
+      }
+    : baseTheme;
 
   return {
     settings: { ...settings, nightMode },
