@@ -310,7 +310,7 @@ private fun AyahList(
                     .padding(vertical = NoorSpacing.md)
                     .background(
                         if (playerState.surah == ayah.surah && playerState.ayah == ayah.numberInSurah) {
-                            NoorColors.Gold50
+                            MaterialTheme.colorScheme.secondaryContainer
                         } else {
                             Color.Transparent
                         },
@@ -332,14 +332,14 @@ private fun AyahList(
                         modifier = Modifier
                             .size(28.dp)
                             .clip(RoundedCornerShape(999.dp))
-                            .background(NoorColors.Emerald50)
-                            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), RoundedCornerShape(999.dp)),
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), RoundedCornerShape(999.dp)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             text = ayah.numberInSurah.toString(),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
                     Text(

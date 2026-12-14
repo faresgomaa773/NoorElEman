@@ -195,14 +195,14 @@ private fun SurahList(surahs: List<Surah>, onOpenSurah: (Int) -> Unit) {
                     modifier = Modifier
                         .size(32.dp)
                         .clip(RoundedCornerShape(NoorRadius.chip))
-                        .background(NoorColors.Emerald50)
-                        .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(NoorRadius.chip)),
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.55f), RoundedCornerShape(NoorRadius.chip)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = surah.number.toString(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
@@ -240,14 +240,14 @@ private fun JuzList(juz: List<Juz>, onOpenSurah: (Int) -> Unit) {
                     modifier = Modifier
                         .size(32.dp)
                         .clip(RoundedCornerShape(NoorRadius.chip))
-                        .background(NoorColors.Gold50)
-                        .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f), RoundedCornerShape(NoorRadius.chip)),
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f), RoundedCornerShape(NoorRadius.chip)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = item.number.toString(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.tertiary,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {

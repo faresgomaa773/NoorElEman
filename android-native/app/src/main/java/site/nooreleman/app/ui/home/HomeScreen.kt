@@ -223,14 +223,14 @@ private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier = Mod
             modifier = Modifier
                 .size(36.dp)
                 .clip(RoundedCornerShape(NoorRadius.chip))
-                .background(NoorColors.Emerald50)
-                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(NoorRadius.chip)),
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f), RoundedCornerShape(NoorRadius.chip)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(18.dp),
             )
         }

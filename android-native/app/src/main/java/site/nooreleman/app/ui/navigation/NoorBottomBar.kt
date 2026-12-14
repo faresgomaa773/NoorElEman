@@ -99,13 +99,13 @@ private fun NoorTab(
                 .padding(top = NoorSpacing.xs)
                 .size(36.dp)
                 .clip(RoundedCornerShape(NoorRadius.chip))
-                .background(if (selected) NoorColors.Emerald50 else MaterialTheme.colorScheme.surface),
+                .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = destination.icon,
                 contentDescription = destination.label,
-                tint = tint,
+                tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else tint,
                 modifier = Modifier.size(18.dp),
             )
         }
