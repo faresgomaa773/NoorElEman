@@ -286,9 +286,11 @@ private fun AyahList(
             bottom = NoorSpacing.xxl,
         ),
     ) {
-        if (reserveBottom) {
-            // مساحة مساوية لشريط المشغّل، عشان آخر آية ما تتخبّاش تحته.
-            item(key = "player-space") { Box(Modifier.height(PlayerBarHeight)) }
+        // مساحة شريط المشغّل موجودة دايمًا كعنصر واحد بارتفاع متغيّر:
+        // لو ظهر واختفى كعنصر، عدد عناصر القائمة بيتغيّر أثناء القياس وده
+        // بيرمي استثناء جوه LazyColumn على الأجهزة البطيئة.
+        item(key = "player-space") {
+            Box(Modifier.height(if (reserveBottom) PlayerBarHeight else 0.dp))
         }
         items(ayahs, key = { "${it.surah}-${it.numberInSurah}" }) { ayah ->
             Column(
