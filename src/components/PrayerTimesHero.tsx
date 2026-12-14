@@ -6,7 +6,6 @@ import { dhikrWindow } from "@/lib/dhikr-window";
 import { toArabicNumerals } from "@/lib/quranAndQuizUtils";
 import { IconMosque } from "@tabler/icons-react";
 import {
-  Clock,
   MapPin,
   Sun,
   Sunrise,
@@ -16,6 +15,7 @@ import {
   RefreshCw,
   Calendar,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const PRAYERS: { key: PrayerKey; ar: string; icon: typeof Sun }[] = [
   { key: "Fajr", ar: "الفجر", icon: Sunrise },
@@ -167,29 +167,30 @@ export function PrayerTimesHero() {
     : 0;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
-      className="relative overflow-hidden rounded-3xl bg-gradient-emerald p-1 shadow-glow"
-    >
-      <div className="rounded-[calc(1.5rem-4px)] bg-card p-6 md:p-10">
-        {/* Header */}
-        <div className="flex items-center justify-between gap-4 flex-wrap mb-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-emerald shadow-glow">
-              <IconMosque className="h-6 w-6 text-primary-foreground" stroke={1.7} />
-            </div>
+    <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald text-primary-foreground shadow-emerald">
+      {/* إطار ذهبي رفيع جوه البطاقة بدل الإطار الأخضر القديم */}
+      <div
+        className="pointer-events-none absolute inset-1.5 rounded-[1.45rem] border border-gold-500/20"
+        aria-hidden="true"
+      />
+      <div className="absolute inset-0 pattern-arabesque opacity-[0.08]" aria-hidden="true" />
+
+      <div className="relative px-5 pt-5 md:px-8 md:pt-7">
+        {/* رأس البطاقة: المكان والتاريخ، والمدينة */}
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-inset ring-gold-500/30">
+              <IconMosque className="h-5 w-5 text-accent-on-emerald" stroke={1.6} />
+            </span>
             <div>
-              <h2 className="font-display text-xl md:text-2xl font-bold text-foreground leading-tight mb-0">
+              <h2 className="mb-0 font-display text-base font-bold leading-tight text-primary-foreground">
                 مواقيت الصلاة
               </h2>
-              <p className="text-xs md:text-sm text-muted-foreground flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+              <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-primary-foreground/70">
+                <MapPin className="h-3 w-3 shrink-0" />
                 <span className="font-medium">{location.name}</span>
-                <span className="opacity-40">•</span>
-                <Calendar className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <span aria-hidden="true" className="opacity-40">•</span>
+                <Calendar className="h-3 w-3 shrink-0" />
                 <span className="whitespace-nowrap">{formatHijri(now, false, location.zone)}</span>
               </p>
             </div>
@@ -202,11 +203,11 @@ export function PrayerTimesHero() {
               id="prayer-city"
               value={cityId}
               onChange={(e) => selectCity(e.target.value)}
-              className="h-11 min-w-[9rem] rounded-xl border border-border bg-muted/50 px-3 text-xs font-medium text-foreground hover:bg-muted transition-smooth"
+              className="h-11 min-w-[8.5rem] rounded-xl border border-white/20 bg-white/10 px-2.5 text-[11px] font-medium text-primary-foreground transition-fast hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-gold-400"
             >
-              <option value="">موقعي الحالي</option>
+              <option value="" className="text-foreground">موقعي الحالي</option>
               {CITIES.map((c) => (
-                <option key={c.id} value={c.id}>
+                <option key={c.id} value={c.id} className="text-foreground">
                   {c.name}
                 </option>
               ))}
@@ -214,178 +215,154 @@ export function PrayerTimesHero() {
             <button
               onClick={requestLocation}
               disabled={loading}
-              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-border bg-muted/50 px-3 text-xs font-medium text-foreground hover:bg-muted transition-smooth"
+              aria-label="استخدم موقعي في مواقيت الصلاة"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-primary-foreground transition-fast hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-gold-400"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-              استخدم موقعي
+              <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
             </button>
           </div>
         </div>
 
-        <p className="mb-4 text-xs text-muted-foreground">مواقيت تقريبية محسوبة على جهازك بطريقة أم القرى. راجع توقيت مسجدك المحلي.</p>
-        {locationError && <p role="status" className="mb-4 text-sm text-muted-foreground">تعذّر تحديد موقعك. تقدر تختار مدينتك من القائمة.</p>}
+        {/* العدّاد التنازلي: قلب البطاقة */}
         {!data ? (
-          <div className="text-center py-12">
-            <p className="text-destructive mb-4 text-sm">تعذّر حساب المواقيت للموقع المحدد</p>
+          <div className="py-10 text-center">
+            <p className="mb-4 text-sm text-primary-foreground/85">تعذّر حساب المواقيت للموقع المحدد</p>
             <button
               onClick={requestLocation}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/15 px-4 text-sm font-semibold text-primary-foreground ring-1 ring-inset ring-white/25 transition-fast hover:bg-white/20"
             >
               <RefreshCw className="h-4 w-4" /> إعادة المحاولة
             </button>
           </div>
         ) : data && next ? (
-          <>
-            {/* Countdown hero */}
-            <div className="relative rounded-3xl bg-gradient-emerald text-primary-foreground p-7 md:p-10 mb-8 shadow-medium overflow-hidden">
-              <div className="absolute inset-0 pattern-arabesque opacity-10" />
-              <div className="relative text-center">
-                <p className="text-[11px] md:text-xs uppercase tracking-[0.2em] opacity-90 mb-2">
-                  الصلاة القادمة
-                </p>
-                <AnimatePresence mode="wait">
-                  <motion.p
-                    key={next.key}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    className="font-display text-4xl md:text-5xl font-bold mb-2"
-                  >
-                    {next.ar}
-                  </motion.p>
-                </AnimatePresence>
-                <p className="text-accent-on-emerald font-semibold text-lg md:text-xl mb-6">
-                  {fmt(prayerClock(next.time, location.zone))}
-                </p>
+          <div className="mt-6 text-center">
+            <p className="eyebrow eyebrow-on-emerald">الصلاة القادمة</p>
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={next.key}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18 }}
+                className="mb-0 mt-1 font-display text-3xl font-bold leading-tight md:text-4xl"
+              >
+                {next.ar}
+              </motion.p>
+            </AnimatePresence>
+            <p className="mt-1 text-lg font-semibold tabular-numbers text-accent-on-emerald">
+              {fmt(prayerClock(next.time, location.zone))}
+            </p>
 
-                {/* Live countdown */}
-                <div
-                  className="flex items-center justify-center gap-2 md:gap-3 mb-6"
-                  dir="ltr"
-                >
-                  {[
-                    { v: hh, l: "ساعة" },
-                    { v: mm, l: "دقيقة" },
-                    { v: ss, l: "ثانية" },
-                  ].map((u, i) => (
-                    <div key={i} className="flex items-center gap-2 md:gap-3">
-                      <div className="flex flex-col items-center">
-                        <div className="min-w-[3.75rem] md:min-w-[5rem] rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 px-3 py-3 md:py-4 font-mono text-3xl md:text-4xl font-bold tabular-nums shadow-soft">
-                          {pad(u.v)}
-                        </div>
-                        <span className="text-[10px] md:text-xs mt-2 opacity-85 tracking-wider">
-                          {u.l}
-                        </span>
-                      </div>
-                      {i < 2 && (
-                        <span className="text-3xl md:text-4xl font-bold opacity-50 -mt-6">
-                          :
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                {/* Progress bar */}
-                <div className="mx-auto max-w-md">
-                  <div className="h-1.5 rounded-full bg-white/15 overflow-hidden">
-                    <motion.div
-                      className="h-full bg-accent rounded-full"
-                      initial={{ width: 0 }}
-                      animate={{ width: `${progress}%` }}
-                      transition={{ duration: 0.5, ease: "easeOut" }}
-                    />
+            <div className="mt-4 flex items-center justify-center gap-2 md:gap-3" dir="ltr">
+              {[
+                { v: hh, l: "ساعة" },
+                { v: mm, l: "دقيقة" },
+                { v: ss, l: "ثانية" },
+              ].map((u, i) => (
+                <div key={u.l} className="flex items-center gap-2 md:gap-3">
+                  <div className="flex min-w-[3.5rem] flex-col items-center rounded-xl bg-white/10 px-3 py-2 ring-1 ring-inset ring-white/20 md:min-w-[4.25rem]">
+                    <span className="font-display text-2xl font-bold tabular-numbers md:text-3xl">
+                      {pad(u.v)}
+                    </span>
+                    <span className="mt-0.5 text-[10px] text-primary-foreground/70">{u.l}</span>
                   </div>
-                  <p className="text-[10px] md:text-xs opacity-75 mt-2">
-                    {Math.round(progress)}% من الوقت بين الصلاتين
-                  </p>
+                  {i < 2 && <span className="text-xl font-bold text-primary-foreground/40">:</span>}
                 </div>
-              </div>
+              ))}
             </div>
 
-            {/* أذكار وقتها: من نفس مواقيت الصلاة، من غير أي محتوى جديد */}
-            {(() => {
-              const window = dhikrWindow(data.timings, prayerClock(now, location.zone));
-              if (!window) return null;
-              return (
+            <div className="mx-auto mt-4 max-w-sm">
+              <div className="h-1 overflow-hidden rounded-full bg-white/15">
                 <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4 }}
-                  className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-primary/5 p-4"
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">{window.label}</p>
-                    <p className="text-xs text-muted-foreground">
-                      لحد {toArabicNumerals(window.endsAt)} — باقي {toArabicNumerals(window.minutesLeft)} دقيقة
-                    </p>
-                  </div>
-                  <Link
-                    to={window.href}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-smooth hover:bg-primary/90"
-                  >
-                    افتح الأذكار
-                  </Link>
-                </motion.div>
-              );
-            })()}
-
-            {/* All prayers grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              {PRAYERS.map((p, idx) => {
-                const Icon = p.icon;
-                const active = next.key === p.key;
-                return (
-                  <motion.div
-                    key={p.key}
-                    initial={{ opacity: 0, y: 15 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.35, delay: idx * 0.05 }}
-                    className={`relative rounded-2xl p-4 transition-smooth border ${
-                      active
-                        ? "bg-primary/10 border-primary/40 shadow-medium"
-                        : "bg-muted/40 border-transparent hover:bg-muted/70 hover:border-border"
-                    }`}
-                  >
-                    {active && (
-                      <span className="absolute top-2 left-2 inline-flex h-2 w-2">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                      </span>
-                    )}
-                    <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-xl mb-3 ${
-                        active
-                          ? "bg-gradient-emerald text-primary-foreground shadow-soft"
-                          : "bg-background text-primary"
-                      }`}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <p
-                      className={`font-display text-sm font-bold mb-1 ${
-                        active ? "text-primary" : "text-foreground"
-                      }`}
-                    >
-                      {p.ar}
-                    </p>
-                    <p
-                      className={`text-sm font-mono tabular-nums ${
-                        active ? "text-primary" : "text-muted-foreground"
-                      }`}
-                    >
-                      {fmt(data.timings[p.key])}
-                    </p>
-                  </motion.div>
-                );
-              })}
+                  className="h-full rounded-full bg-gold-400"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progress}%` }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                />
+              </div>
+              <p className="mt-2 text-[10px] text-primary-foreground/65">
+                {toArabicNumerals(Math.round(progress))}% من الوقت بين الصلاتين
+              </p>
             </div>
-
-
-          </>
+          </div>
         ) : null}
       </div>
-    </motion.div>
+
+      {/* شريط الصلوات الست: سطح كريمي عائم على البطاقة الخضراء */}
+      {data && next && (
+        <div className="relative mx-2 mb-2 mt-6 rounded-[1.35rem] bg-surface p-2 shadow-e2 md:mx-3 md:mb-3">
+          <div className="grid grid-cols-3 gap-1 md:grid-cols-6">
+            {PRAYERS.map((p) => {
+              const Icon = p.icon;
+              const active = next.key === p.key;
+              return (
+                <div
+                  key={p.key}
+                  aria-current={active ? "true" : undefined}
+                  className={cn(
+                    "relative flex min-h-[64px] flex-col items-center justify-center rounded-xl px-1 py-2 text-center transition-base",
+                    active ? "bg-brand-50 ring-1 ring-inset ring-brand-500/25" : "hover:bg-surface-muted"
+                  )}
+                >
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 top-1.5 mx-auto h-0.5 w-5 rounded-full bg-gold-500"
+                    />
+                  )}
+                  <Icon
+                    className={cn("mb-1 h-4 w-4", active ? "text-primary" : "text-gold-600/80")}
+                    aria-hidden="true"
+                  />
+                  <p
+                    className={cn(
+                      "mb-0 text-[11px] font-semibold leading-tight",
+                      active ? "text-primary" : "text-ink-soft"
+                    )}
+                  >
+                    {p.ar}
+                  </p>
+                  <p
+                    className={cn(
+                      "mb-0 text-[11px] leading-tight tabular-numbers",
+                      active ? "font-semibold text-primary" : "text-muted-foreground"
+                    )}
+                  >
+                    {fmt(data.timings[p.key])}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* أذكار وقتها: من نفس المواقيت، من غير أي محتوى جديد */}
+          {(() => {
+            const window = dhikrWindow(data.timings, prayerClock(now, location.zone));
+            if (!window) return null;
+            return (
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-50 px-3 py-2 ring-1 ring-inset ring-brand-500/15">
+                <div className="min-w-0">
+                  <p className="mb-0 text-xs font-bold text-primary">{window.label}</p>
+                  <p className="mb-0 text-[11px] text-muted-foreground">
+                    لحد {toArabicNumerals(window.endsAt)} — باقي {toArabicNumerals(window.minutesLeft)} دقيقة
+                  </p>
+                </div>
+                <Link
+                  to={window.href}
+                  className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-primary px-3 text-[11px] font-semibold text-primary-foreground transition-fast hover:bg-brand-600"
+                >
+                  افتح الأذكار
+                </Link>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
+      <p className="relative px-5 pb-4 text-[10px] leading-relaxed text-primary-foreground/55 md:px-8">
+        مواقيت تقريبية محسوبة على جهازك بطريقة أم القرى. راجع توقيت مسجدك المحلي.
+        {locationError && <span role="status" className="block text-primary-foreground/80">تعذّر تحديد موقعك. تقدر تختار مدينتك من القائمة.</span>}
+      </p>
+    </div>
   );
 }
