@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- نفس توكنز الويب: emerald 800 للخلفية، وbackground الكريمي -->
+    <color name="ic_launcher_background">#113125</color>
+    <color name="noor_background">#F6F1EA</color>
+</resources>
