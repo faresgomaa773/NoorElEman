@@ -22,7 +22,11 @@ import site.nooreleman.app.ui.quran.SurahIndexScreen
  * بتاع النظام، والمساحات الآمنة متعالجة في الشريط والشاشات.
  */
 @Composable
-fun NoorApp(modifier: Modifier = Modifier) {
+fun NoorApp(
+    modifier: Modifier = Modifier,
+    themeMode: Int = 0,
+    onThemeModeChange: (Int) -> Unit = {},
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = NoorDestination.fromRoute(backStackEntry?.destination?.route)
@@ -81,7 +85,13 @@ fun NoorApp(modifier: Modifier = Modifier) {
                 PlaceholderScreen(tag = "screen-prayer", title = "مواقيت الصلاة", description = "المواقيت والإشعارات في الخطوة الجاية.")
             }
             composable(NoorDestination.Profile.route) {
-                PlaceholderScreen(tag = "screen-profile", title = "حسابي", description = "تسجيل الدخول ومزامنة الورد في الخطوة الجاية.")
+                PlaceholderScreen(
+                    tag = "screen-profile",
+                    title = "حسابي",
+                    description = "تسجيل الدخول ومزامنة الورد في الخطوة الجاية.",
+                    themeMode = themeMode,
+                    onThemeModeChange = onThemeModeChange,
+                )
             }
         }
     }

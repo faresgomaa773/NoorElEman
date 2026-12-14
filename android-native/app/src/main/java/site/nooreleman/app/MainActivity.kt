@@ -32,7 +32,13 @@ class MainActivity : ComponentActivity() {
                 else -> isSystemInDarkTheme()
             }
             NoorTheme(darkTheme = darkTheme) {
-                NoorApp()
+                NoorApp(
+                    themeMode = themeMode,
+                    onThemeModeChange = { mode ->
+                        preferences.themeMode = mode
+                        themeMode = mode
+                    },
+                )
             }
         }
     }
