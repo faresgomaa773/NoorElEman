@@ -97,7 +97,7 @@ const Tasbih = () => {
   return (
     <Layout>
       <SEO />
-      <section className="relative overflow-hidden hero-scrim bg-gradient-to-br from-amber-600 via-orange-600 to-rose-700 text-panel-foreground py-16">
+      <section className="relative overflow-hidden hero-scrim bg-gradient-warm text-panel-foreground py-16">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb items={[{ label: "السبحة الإلكترونية" }]} className="mb-5 text-panel-foreground/80" />

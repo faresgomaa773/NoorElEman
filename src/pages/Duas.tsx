@@ -166,7 +166,7 @@ const Duas = () => {
             : [{ name: "الأدعية المأثورة", path: "/duas" }]
         }
       />
-      <section className="relative overflow-hidden hero-scrim bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 text-panel-foreground py-16">
+      <section className="relative overflow-hidden hero-scrim bg-gradient-hero text-panel-foreground py-16">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb
