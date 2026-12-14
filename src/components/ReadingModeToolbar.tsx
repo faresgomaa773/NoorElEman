@@ -47,8 +47,8 @@ export function ReadingModeToolbar({
       )}
     >
       {/* Top primary row */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <Button
             type="button"
             size="sm"
