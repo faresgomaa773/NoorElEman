@@ -1,0 +1,121 @@
+package site.nooreleman.app
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import site.nooreleman.app.data.QuranDatabase
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+
+/**
+ * حراسة قاعدة بيانات القرآن المحلية: الأعداد الثابتة، والترتيب، وأول آية،
+ * وبداية الأجزاء. أي انحراف في المولّد بيكسّر الاختبار ده.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class QuranDatabaseTest {
+
+    private lateinit var db: QuranDatabase
+
+    @Before
+    fun setUp() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        db = QuranDatabase.open(context)
+    }
+
+    @After
+    fun tearDown() {
+        db.close()
+    }
+
+    @Test
+    fun shipsAll114SurahsInOrder() {
+        val surahs = db.surahs()
+        assertEquals(114, surahs.size)
+        assertEquals((1..114).toList(), surahs.map { it.number })
+        assertEquals("الفاتحة", surahs.first().name)
+        assertEquals("الناس", surahs.last().name)
+    }
+
+    @Test
+    fun ships6236Ayahs() {
+        assertEquals(6236, db.ayahCount())
+    }
+
+    @Test
+    fun firstSurahHasSevenAyahsAndOpensWithBasmala() {
+        val ayahs = db.ayahs(1)
+        assertEquals(7, ayahs.size)
+        assertTrue(ayahs.first().text.contains("بِسْمِ"))
+        assertEquals((1..7).toList(), ayahs.map { it.numberInSurah })
+    }
+
+    @Test
+    fun ayahCountsMatchTheSurahMetadata() {
+        db.surahs().forEach { surah ->
+            assertEquals("سورة ${surah.number}", surah.ayahCount, db.ayahs(surah.number).size)
+        }
+    }
+
+    @Test
+    fun shipsThirtyJuzWithKnownStarts() {
+        val juz = db.juz()
+        assertEquals(30, juz.size)
+        assertEquals(1, juz.first().number)
+        assertEquals(1, juz.first().startSurah)
+        assertEquals(1, juz.first().startAyah)
+        assertEquals(148, juz.first().ayahCount)
+        assertEquals(2, juz[1].number)
+        assertEquals(2, juz[1].startSurah)
+        assertEquals(142, juz[1].startAyah)
+        assertEquals(30, juz.last().number)
+    }
+
+    @Test
+    fun surahLookupReturnsNullForUnknownNumber() {
+        assertNotNull(db.surah(2))
+        assertEquals("البقرة", db.surah(2)?.name)
+        assertEquals(286, db.surah(2)?.ayahCount)
+        assertEquals(null, db.surah(115))
+    }
+
+    @Test
+    fun everyAyahCarriesJuzAndPage() {
+        db.ayahs(2).forEach { ayah ->
+            assertTrue("juz ${ayah.surah}:${ayah.numberInSurah}", ayah.juz in 1..30)
+            assertTrue("page ${ayah.surah}:${ayah.numberInSurah}", ayah.page in 1..604)
+            assertTrue(ayah.text.isNotBlank())
+        }
+    }
+
+    /**
+     * الفهرس والأجزاء بيتحملوا مع بعض في نفس الشاشة، فبيحصل أكتر من فتح
+     * للقاعدة في نفس اللحظة وأول نسخ للـassets لسه ما خلصش. الاختبار ده
+     * بيفتح 8 مرات متوازية من غير أي تحمية، وكلها لازم ترجع 114 سورة.
+     */
+    @Test
+    fun parallelOpensDoNotRaceOnTheFirstCopy() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getDatabasePath("quran.db").delete()
+        val pool = Executors.newFixedThreadPool(8)
+        try {
+            val tasks = (1..8).map {
+                pool.submit(Callable { QuranDatabase.open(context).use { db -> db.surahs().size } })
+            }
+            tasks.forEach { task ->
+                assertEquals(114, task.get(60, TimeUnit.SECONDS))
+            }
+        } finally {
+            pool.shutdownNow()
+        }
+    }
+}

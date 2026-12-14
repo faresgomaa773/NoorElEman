@@ -28,6 +28,8 @@ enum class NoorDestination(
         val START = Home
 
         fun fromRoute(route: String?): NoorDestination =
-            entries.firstOrNull { it.route == route } ?: START
+            entries.firstOrNull { it.route == route }
+                ?: entries.firstOrNull { !route.isNullOrBlank() && route.startsWith(it.route + "/") }
+                ?: START
     }
 }

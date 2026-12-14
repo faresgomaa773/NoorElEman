@@ -11,7 +11,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import site.nooreleman.app.ui.home.HomeScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import site.nooreleman.app.ui.placeholder.PlaceholderScreen
+import site.nooreleman.app.ui.quran.ReadingScreen
+import site.nooreleman.app.ui.quran.SurahIndexScreen
 
 /**
  * هيكل التطبيق: شريط سفلي + مساحة للشاشات. الرجوع بيتمشي في الـback stack
@@ -48,7 +52,16 @@ fun NoorApp(modifier: Modifier = Modifier) {
         ) {
             composable(NoorDestination.Home.route) { HomeScreen() }
             composable(NoorDestination.Quran.route) {
-                PlaceholderScreen(tag = "screen-quran", title = "القرآن الكريم", description = "فهرس السور والقراءة بخط أميري في الخطوة الجاية.")
+                SurahIndexScreen(onOpenSurah = { surah -> navController.navigate("quran/$surah") })
+            }
+            composable(
+                route = "quran/{surah}",
+                arguments = listOf(navArgument("surah") { type = NavType.IntType }),
+            ) { entry ->
+                ReadingScreen(
+                    surahNumber = entry.arguments?.getInt("surah") ?: 1,
+                    onBack = { navController.popBackStack() },
+                )
             }
             composable(NoorDestination.Adhkar.route) {
                 PlaceholderScreen(tag = "screen-adhkar", title = "الأذكار", description = "أذكار الصباح والمساء بعدّادات محلية في الخطوة الجاية.")
