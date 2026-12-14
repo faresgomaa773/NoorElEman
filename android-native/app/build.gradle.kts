@@ -37,7 +37,7 @@ android {
             // اختبارات Compose بتشتغل على الـJVM عن طريق Robolectric،
             // فمحتاجة الموارد والمانيفست.
             isIncludeAndroidResources = true
-            all { it.maxHeapSize = "640m" }
+            all { it.maxHeapSize = "2048m" }
         }
     }
 }

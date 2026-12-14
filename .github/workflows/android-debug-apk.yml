@@ -9,6 +9,10 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+  pull-requests: write
+
 concurrency:
   group: android-debug-${{ github.ref }}
   cancel-in-progress: true
@@ -42,7 +46,23 @@ jobs:
         working-directory: android-native
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest --stacktrace
+          set -o pipefail
+          ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee /tmp/unit-tests.log
+
+      # لو الاختبارات وقعت، الفشل بيتكتب كومنت في الـPR عشان يبان من غير
+      # ما حد يفتح الـlogs.
+      - name: Publish the failing tests on the PR
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "## الاختبارات وقعت"
+            echo '```'
+            grep -E "FAILED|AssertionError|Exception|error:" /tmp/unit-tests.log 2>/dev/null | head -40 || true
+            echo '```'
+          } > /tmp/comment.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/comment.md
 
       - name: Build the debug APK
         working-directory: android-native
