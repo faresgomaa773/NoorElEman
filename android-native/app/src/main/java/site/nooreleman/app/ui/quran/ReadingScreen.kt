@@ -54,7 +54,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 import site.nooreleman.app.audio.AyahAudio
-import site.nooreleman.app.audio.ExoRecitationController
+import site.nooreleman.app.audio.SessionRecitationController
 import site.nooreleman.app.audio.PlaybackReadiness
 import site.nooreleman.app.audio.PlayerState
 import site.nooreleman.app.audio.RecitationController
@@ -95,7 +95,7 @@ fun ReadingScreen(
     val ayahs = rememberLoaded("ayahs-$surahNumber") { QuranData.ayahs(context, surahNumber) }
 
     // المشغّل: بنعمله مرة واحدة، وبنقفله لما الشاشة تقفل (إلا لو الاختبار مرّر بديل).
-    val recitation = remember { controller ?: ExoRecitationController(context) }
+    val recitation = remember { controller ?: SessionRecitationController(context) }
     DisposableEffect(controller) {
         onDispose { if (controller == null) recitation.release() }
     }
@@ -449,7 +449,7 @@ private fun PlayerBar(
                 text = buildString {
                     append(if (surahName != null) "سورة $surahName" else "سورة ${state.surah}")
                     append(" · آية ${state.ayah}")
-                    if (state.isLoading) append(" · بيحمّل…")
+                    if (state.hasError) append(" · تعذّر التشغيل") else if (state.isLoading) append(" · بيحمّل…")
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = NoorColors.Ink,
@@ -477,6 +477,11 @@ private fun PlayerBar(
             }
             PlayerButton(tag = "player-next", label = "الآية اللي بعدها", onClick = { controller.next() }) {
                 Text(text = "›", style = MaterialTheme.typography.titleMedium, color = NoorColors.InkSoft)
+            }
+            if (state.hasError) {
+                PlayerButton(tag = "player-retry", label = "حاول تاني", onClick = { controller.retry() }) {
+                    Text(text = "↻", style = MaterialTheme.typography.titleMedium, color = NoorColors.Emerald500)
+                }
             }
             PlayerButton(
                 tag = "player-toggle",

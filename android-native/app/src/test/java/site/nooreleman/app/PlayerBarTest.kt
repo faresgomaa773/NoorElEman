@@ -42,6 +42,7 @@ class PlayerBarTest {
         override var state by mutableStateOf(PlayerState())
         var lastQueue: List<Track> = emptyList()
         var playCalls = 0
+        var retryCalls = 0
 
         override fun play(queue: List<Track>, startIndex: Int) {
             playCalls += 1
@@ -64,6 +65,11 @@ class PlayerBarTest {
 
         override fun cycleSpeed() {
             state = state.copy(options = state.options.copy(speed = PlaybackOptions.nextSpeed(state.options.speed)))
+        }
+
+        override fun retry() {
+            retryCalls += 1
+            state = state.copy(hasError = false, isLoading = true)
         }
 
         override fun release() = Unit
@@ -202,5 +208,21 @@ class PlayerBarTest {
         awaitTag("player-speed")
         rule.onNodeWithTag("player-speed").performClick()
         assertEquals(1.25f, controller.state.options.speed, 0.001f)
+    }
+
+    @Test
+    fun anErrorIsSaidOutLoudAndCanBeRetried() {
+        // خطأ شبكة: الشريط ما يفضلش «بيحمّل» للأبد ولا يدّعي إنه شغال.
+        val controller = FakeController()
+        openReading(controller, globalStart = 1)
+        rule.onNodeWithTag("play-1").performClick()
+        rule.waitForIdle()
+        awaitTag("player-status")
+        controller.state = controller.state.copy(hasError = true, isLoading = false, isPlaying = false)
+        rule.waitForIdle()
+        rule.onNodeWithTag("player-status").assertTextContains("تعذّر التشغيل", substring = true)
+        rule.onNodeWithTag("player-retry").performClick()
+        rule.waitForIdle()
+        assertEquals(1, controller.retryCalls)
     }
 }
