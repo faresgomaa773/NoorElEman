@@ -46,6 +46,7 @@ data class LicenseEntry(
     val usage: String,
     val url: String,
     val copyright: String? = null,
+    val credits: String? = null,
 )
 
 val appLicenses: List<LicenseEntry> = listOf(
@@ -68,9 +69,10 @@ val appLicenses: List<LicenseEntry> = listOf(
         name = "Fustat",
         licenseId = "OFL-1.1",
         licenseName = "SIL Open Font License 1.1",
-        usage = "خط واجهة التطبيق. تصميم Mohamed Gaber, Laura Garcia Mut, Khaled Hosny.",
+        usage = "خط واجهة التطبيق.",
         url = "https://github.com/Kief-Type-Foundry/Fustat",
         copyright = "Copyright 2024 The Fustat Project Authors",
+        credits = "Mohamed Gaber, Laura Garcia Mut, Khaled Hosny",
     ),
     LicenseEntry(
         name = "Compose UI",
@@ -200,7 +202,7 @@ fun LicensesScreen(modifier: Modifier = Modifier) {
                     ) {
                         LatinText(
                             text = entry.name,
-                            style = MaterialTheme.typography.headlineSmall,
+                            style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f),
                         )
@@ -226,6 +228,13 @@ fun LicensesScreen(modifier: Modifier = Modifier) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    entry.credits?.let {
+                        LatinText(
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     entry.copyright?.let {
                         LatinText(
                             text = it,
