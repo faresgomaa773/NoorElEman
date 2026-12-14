@@ -118,4 +118,27 @@ class QuranDatabaseTest {
             pool.shutdownNow()
         }
     }
+
+    /**
+     * نفس اللحظة اللي الملف فيها بيتنسخ من الـassets، فيه قراءات بتبدأ.
+     * أي واحد منهم لازم يلاقي قاعدة كاملة، مش ملف نصه.
+     */
+    @Test
+    fun readsWhileTheFirstCopyIsInFlightAreSafe() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getDatabasePath("quran.db").delete()
+        val pool = Executors.newFixedThreadPool(9)
+        try {
+            val copier = pool.submit(Callable { QuranDatabase.open(context).use { it.ayahCount() } })
+            val readers = (1..8).map { index ->
+                pool.submit(Callable { QuranDatabase.open(context).use { it.surah(index + 1)?.number ?: -1 } })
+            }
+            assertEquals(6236, copier.get(60, TimeUnit.SECONDS))
+            readers.forEachIndexed { index, task ->
+                assertEquals(index + 2, task.get(60, TimeUnit.SECONDS))
+            }
+        } finally {
+            pool.shutdownNow()
+        }
+    }
 }
