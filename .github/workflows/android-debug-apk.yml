@@ -39,6 +39,9 @@ jobs:
       - name: Design tokens are generated, not hand-edited
         run: node scripts/generate-design-tokens.mjs --check
 
+      - name: The shipped Quran database matches its source
+        run: node scripts/build-quran-db.mjs --check
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -61,6 +64,16 @@ jobs:
             echo '```'
             grep -E "FAILED|AssertionError|Exception|error:" /tmp/unit-tests.log 2>/dev/null | head -40 || true
             echo '```'
+            echo
+            echo '<details><summary>Stack traces</summary>'
+            echo
+            echo '```'
+            for f in android-native/app/build/test-results/testDebugUnitTest/TEST-*.xml; do
+              [ -e "$f" ] || continue
+              awk '/<(failure|error)/{flag=1} flag{print} /<\/(failure|error)>/{flag=0}' "$f" | head -40 || true
+            done
+            echo '```'
+            echo '</details>'
           } > /tmp/comment.md
           gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/comment.md
 
