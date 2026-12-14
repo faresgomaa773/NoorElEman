@@ -47,14 +47,12 @@ describe("design tokens", () => {
     }
   });
 
-  // ملاحظة: القيم في src/index.css بتتغير لما PR #55 يتدمج، فالمقارنة
-  // الصارمة مع الـCSS هتتفعّل في الخطوة اللي بعد الدمج. دلوقتي بنتأكد
-  // إن اللي موجود في CSS لسه بصيغة HSL صالحة، والتوليد في التطبيق متحرس.
-  it("keeps the web CSS tokens in HSL form", () => {
-    const mapped = Object.values(tokens.colors).filter((token) => token.cssVar && css.includes(`${token.cssVar}:`));
-    expect(mapped.length).toBeGreaterThanOrEqual(5);
-    for (const token of mapped) {
-      expect(css, token.cssVar).toMatch(new RegExp(`${token.cssVar}:\\s*[\\d.]+\\s+[\\d.]+%\\s+[\\d.]+%`));
+  // من بعد دمج #55 قيم الـCSS هي نفسها قيم design/tokens.json،
+  // فالمقارنة بقت صارمة قيمة بقيمة.
+  it("keeps every mapped colour in src/index.css identical to design/tokens.json", () => {
+    for (const [name, token] of Object.entries(tokens.colors)) {
+      if (!token.cssVar) continue;
+      expect(css, `${name} -> ${token.cssVar}`).toContain(`${token.cssVar}: ${token.hsl};`);
     }
   });
 

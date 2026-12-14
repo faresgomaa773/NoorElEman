@@ -31,6 +31,15 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        unitTests {
+            // اختبارات Compose بتشتغل على الـJVM عن طريق Robolectric،
+            // فمحتاجة الموارد والمانيفست.
+            isIncludeAndroidResources = true
+            all { it.maxHeapSize = "640m" }
+        }
+    }
 }
 
 kotlin {
@@ -47,6 +56,12 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons.core)
+    implementation(libs.navigation.compose)
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }
