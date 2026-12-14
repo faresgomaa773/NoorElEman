@@ -31,7 +31,7 @@ object NoorColors {
     val Gold500 = Color(0xFFD4AF35) // الذهبي الأساسي
     val Gold700 = Color(0xFF846315) // نص ذهبي على الكريمي
     val AccentOnEmerald = Color(0xFFF5E2A3) // نص ذهبي على الأخضر
-    val AccentInk = Color(0xFF755F15)
+    val AccentInk = Color(0xFF392C05)
     val PrimaryForeground = Color(0xFFFCF8F3)
     val Error = Color(0xFFDA2F35)
     val PanelForeground = Color(0xFFFCF8F3)
