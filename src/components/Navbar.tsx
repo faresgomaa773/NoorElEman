@@ -35,7 +35,7 @@ export function Navbar() {
           className="flex min-h-11 items-center gap-2 rounded-lg font-display text-xl font-bold text-primary"
         >
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-emerald shadow-glow">
-            <Sparkles className="h-5 w-5 text-primary-foreground" />
+            <Sparkles className="h-5 w-5 text-panel-foreground" />
           </div>
           <span>نور الإيمان</span>
         </Link>

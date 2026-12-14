@@ -73,8 +73,24 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
+/** نسخة ما بترميش لو مفيش Provider (بتستخدم في الاختبارات وهوكس مستقلة). */
+export function useThemeOptional(): ThemeContextValue | null {
+  return useContext(ThemeContext);
+}
+
 export function useTheme(): ThemeContextValue {
   const context = useContext(ThemeContext);
-  if (!context) throw new Error("useTheme must be used inside ThemeProvider");
-  return context;
+  if (context) return context;
+  // احتياطي لو الكومبوننت اترسم بره الـProvider (اختبارات أو شجرة مستقلة):
+  // بنقرأ كلاس dark من <html> وبنقلبه مباشرة.
+  const dark = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
+  return {
+    choice: dark ? "dark" : "light",
+    resolved: dark ? "dark" : "light",
+    setChoice: (next) => {
+      const resolved = next === "system" ? (systemPrefersDark() ? "dark" : "light") : next;
+      apply(resolved);
+    },
+    toggle: () => apply(dark ? "light" : "dark"),
+  };
 }

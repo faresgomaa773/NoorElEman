@@ -355,7 +355,7 @@ const Index = () => {
 
         {/* آية اليوم */}
         <section>
-          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald px-6 py-8 text-center text-primary-foreground shadow-emerald md:px-12 md:py-12">
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald px-6 py-8 text-center text-panel-foreground shadow-emerald md:px-12 md:py-12">
             <div className="absolute inset-0 pattern-arabesque opacity-[0.08]" aria-hidden="true" />
             <div
               className="pointer-events-none absolute inset-1.5 rounded-[1.45rem] border border-gold-500/20"

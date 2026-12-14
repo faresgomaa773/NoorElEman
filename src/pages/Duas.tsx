@@ -166,7 +166,7 @@ const Duas = () => {
             : [{ name: "الأدعية المأثورة", path: "/duas" }]
         }
       />
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 text-primary-foreground py-16">
+      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 text-panel-foreground py-16">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb
@@ -183,7 +183,7 @@ const Duas = () => {
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">
             {activeCategoryMeta ? `الأدعية المأثورة — ${activeCategoryMeta.category}` : "الأدعية المأثورة"}
           </h1>
-          <p className="text-primary-foreground/85 max-w-2xl mx-auto">
+          <p className="text-panel-foreground/85 max-w-2xl mx-auto">
             {activeCategoryMeta?.description ?? "جوامع الدعاء من القرآن الكريم والسنة النبوية الصحيحة مصنّفة ومكتوبة بالتشكيل"}
           </p>
         </div>
@@ -256,7 +256,7 @@ const Duas = () => {
                 className={cn(
                   "rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums",
                   filter === "all"
-                    ? "bg-white/20 text-primary-foreground"
+                    ? "bg-white/20 text-panel-foreground"
                     : "bg-background/80 text-muted-foreground"
                 )}
               >
@@ -283,7 +283,7 @@ const Duas = () => {
                   className={cn(
                     "rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums",
                     filter === cat
-                      ? "bg-white/20 text-primary-foreground"
+                      ? "bg-white/20 text-panel-foreground"
                       : "bg-background/80 text-muted-foreground"
                   )}
                 >

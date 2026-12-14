@@ -24,7 +24,7 @@ export function PageBreadcrumb({
       className={cn(
         "flex items-center justify-center flex-wrap gap-1.5 text-xs sm:text-sm mb-4",
         variant === "hero"
-          ? "text-primary-foreground/80"
+          ? "text-panel-foreground/80"
           : "text-muted-foreground",
         className
       )}
@@ -46,7 +46,7 @@ export function PageBreadcrumb({
             className={cn(
               "inline-flex min-h-11 items-center gap-1 transition-colors hover:underline underline-offset-4",
               variant === "hero"
-                ? "hover:text-primary-foreground"
+                ? "hover:text-panel-foreground"
                 : "hover:text-primary"
             )}
           >
@@ -75,7 +75,7 @@ export function PageBreadcrumb({
                   className={cn(
                     "inline-flex min-h-11 items-center transition-colors hover:underline underline-offset-4",
                     variant === "hero"
-                      ? "hover:text-primary-foreground"
+                      ? "hover:text-panel-foreground"
                       : "hover:text-primary"
                   )}
                 >

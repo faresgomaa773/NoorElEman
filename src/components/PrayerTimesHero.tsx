@@ -268,7 +268,7 @@ export function PrayerTimesHero() {
                     </span>
                     <span className="mt-0.5 text-[10px] text-panel-foreground/70">{u.l}</span>
                   </div>
-                  {i < 2 && <span className="text-xl font-bold text-panel-foreground/40">:</span>}
+                  {i < 2 && <span className="text-xl font-bold text-panel-foreground/70">:</span>}
                 </div>
               ))}
             </div>

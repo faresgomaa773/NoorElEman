@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useTheme } from "@/hooks/use-theme";
+import { useThemeOptional } from "@/hooks/use-theme";
 
 export type ReadingFontSize = "sm" | "md" | "lg" | "xl";
 export type ReadingBgTheme = "default" | "parchment" | "sepia" | "sage";
@@ -123,8 +123,16 @@ function loadSettings(): ReadingSettings {
 
 export function useReadingSettings() {
   const [settings, setSettingsState] = useState<ReadingSettings>(loadSettings);
-  const { resolved, setChoice } = useTheme();
-  const nightMode = resolved === "dark";
+  const theme = useThemeOptional();
+  // لو مفيش ThemeProvider (اختبارات أو شجرة مستقلة) بنستخدم القيمة المخزنة،
+  // وبنطبّق كلاس dark على <html> بنفسه.
+  const nightMode = theme ? theme.resolved === "dark" : settings.nightMode;
+  const setChoice = theme ? theme.setChoice : () => {};
+
+  useEffect(() => {
+    if (theme || typeof document === "undefined") return;
+    document.documentElement.classList.toggle("dark", settings.nightMode);
+  }, [theme, settings.nightMode]);
 
   useEffect(() => {
     const onSync = () => {
@@ -159,9 +167,13 @@ export function useReadingSettings() {
   }, [updateSettings]);
 
   const toggleNightMode = useCallback(() => {
-    setChoice(nightMode ? "light" : "dark");
-    updateSettings((prev) => ({ ...prev, readingMode: true }));
-  }, [setChoice, nightMode, updateSettings]);
+    if (theme) {
+      setChoice(nightMode ? "light" : "dark");
+      updateSettings((prev) => ({ ...prev, readingMode: true }));
+      return;
+    }
+    updateSettings((prev) => ({ ...prev, readingMode: true, nightMode: !prev.nightMode }));
+  }, [theme, setChoice, nightMode, updateSettings]);
 
   const setFontSize = useCallback(
     (fontSize: ReadingFontSize) => {

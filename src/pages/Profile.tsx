@@ -103,7 +103,7 @@ const Profile = () => {
         <div className="container py-20">
           <div className="max-w-md mx-auto text-center bg-gradient-card border border-border rounded-2xl p-10 shadow-medium">
             <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-emerald shadow-glow mb-5">
-              <UserIcon className="h-8 w-8 text-primary-foreground" />
+              <UserIcon className="h-8 w-8 text-panel-foreground" />
             </div>
             <h1 className="font-display text-2xl font-bold mb-3">سجّل دخولك أولاً</h1>
             <p className="text-muted-foreground mb-6">سجّل دخولك لعرض نقاطك ومتابعة تقدمك في الاختبارات.</p>
@@ -136,7 +136,7 @@ const Profile = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="bg-gradient-emerald rounded-3xl p-8 md:p-10 text-primary-foreground shadow-glow mb-8 relative overflow-hidden"
+          className="bg-gradient-emerald rounded-3xl p-8 md:p-10 text-panel-foreground shadow-glow mb-8 relative overflow-hidden"
         >
           <div className="absolute inset-0 pattern-arabesque opacity-20" />
           <div className="relative flex flex-col md:flex-row items-center gap-6">
@@ -144,17 +144,17 @@ const Profile = () => {
               <UserIcon className="h-10 w-10 text-accent" />
             </div>
             <div className="text-center md:text-right flex-1">
-              <div className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1 text-xs font-medium text-primary-foreground mb-2">
+              <div className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1 text-xs font-medium text-panel-foreground mb-2">
                 {isAdmin ? <Shield className="h-3.5 w-3.5 text-accent" /> : <UserIcon className="h-3.5 w-3.5 text-accent" />}
                 <span>{isAdmin ? "مدير الموقع" : "حساب مستخدم"}</span>
               </div>
               <h1 className="font-display text-3xl md:text-4xl font-bold">{displayName}</h1>
-              <p className="text-primary-foreground/80 text-sm mt-1">{user.email}</p>
+              <p className="text-panel-foreground/80 text-sm mt-1">{user.email}</p>
             </div>
             <div className="text-center bg-accent/20 border border-accent/30 rounded-2xl px-6 py-4">
               <Trophy className="h-6 w-6 text-accent mx-auto mb-1" />
               <div className="font-display text-3xl font-bold text-accent">{profile?.total_points ?? 0}</div>
-              <div className="text-xs text-primary-foreground/80">نقطة</div>
+              <div className="text-xs text-panel-foreground/80">نقطة</div>
             </div>
           </div>
         </motion.div>

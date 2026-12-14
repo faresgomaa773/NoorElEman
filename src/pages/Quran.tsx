@@ -555,11 +555,11 @@ const Quran = () => {
                 : [{ label: "القرآن الكريم" }]
             }
           />
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/20 border border-gold-500/45 text-[#F3D478] text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/20 border border-gold-500/45 text-gold-ink text-xs font-semibold mb-3">
             <BookOpen className="h-4 w-4" />
             <span>المصحف الشريف • بالرسم العثماني</span>
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-card leading-relaxed mb-2">
+          <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-panel-foreground leading-relaxed mb-2">
             {selected ? `سورة ${cleanSurahName}` : "القرآن الكريم"}
           </h1>
           <p className="text-[#E6DEC8] text-sm sm:text-base">
@@ -836,7 +836,7 @@ const Quran = () => {
                       <h2
                         className={cn(
                           "font-quran text-3xl sm:text-4xl md:text-5xl font-bold leading-[1.85]",
-                          "text-[#4A3208]"
+                          "text-gold-700"
                         )}
                       >
                         سورة {cleanSurahName}
@@ -872,7 +872,7 @@ const Quran = () => {
                     <p
                       className={cn(
                         "inline-block font-quran text-2xl sm:text-3xl md:text-4xl px-6 py-2.5 rounded-full border leading-[1.8]",
-                        "text-[#4A3208] border-gold-500/45 bg-[#F7EED6]/60"
+                        "text-gold-700 border-gold-500/45 bg-[#F7EED6]/60"
                       )}
                     >
                       بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
@@ -951,7 +951,7 @@ const Quran = () => {
                       onClick={() => openSurah(prevSurahObj, reciter)}
                       className={cn(
                         "inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold px-3.5 py-2 rounded-lg border transition-colors",
-                        "border-[#B8892E]/45 bg-[#F6EBD0] text-[#5C3E09] hover:bg-[#EFE0BA]"
+                        "border-[#B8892E]/45 bg-[#F6EBD0] text-gold-700 hover:bg-[#EFE0BA]"
                       )}
                     >
                       <ChevronRight className="h-4 w-4" />
@@ -964,7 +964,7 @@ const Quran = () => {
                   <div
                     className={cn(
                       "inline-flex items-center gap-2 px-4 py-1 rounded-full border text-xs sm:text-sm font-display font-bold",
-                      "border-[#B8892E]/45 bg-[#F6EBD0] text-[#5C3E09]"
+                      "border-[#B8892E]/45 bg-[#F6EBD0] text-gold-700"
                     )}
                   >
                     <span>۞</span>
@@ -979,7 +979,7 @@ const Quran = () => {
                       onClick={() => openSurah(nextSurahObj, reciter)}
                       className={cn(
                         "inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold px-3.5 py-2 rounded-lg border transition-colors",
-                        "border-[#B8892E]/45 bg-[#F6EBD0] text-[#5C3E09] hover:bg-[#EFE0BA]"
+                        "border-[#B8892E]/45 bg-[#F6EBD0] text-gold-700 hover:bg-[#EFE0BA]"
                       )}
                     >
                       <span>سورة {formatSurahUiName(nextSurahObj.name)}</span>
@@ -1023,7 +1023,7 @@ const Quran = () => {
                   <h2
                     className={cn(
                       "font-display text-xl sm:text-2xl font-bold",
-                      "text-[#4A3208]"
+                      "text-gold-700"
                     )}
                   >
                     فهرس السور • المصحف الشريف
@@ -1069,8 +1069,8 @@ const Quran = () => {
                         className={cn(
                           "inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
                           revelationFilter === tab.id
-                            ? "bg-gold-700 text-card"
-                            : "text-[#5C3E09] hover:bg-[#EFE2BE]"
+                            ? "bg-gold-500 text-accent-foreground"
+                            : "text-gold-700 hover:bg-surface-muted"
                         )}
                       >
                         {tab.label}
@@ -1147,7 +1147,7 @@ const Quran = () => {
                       <span
                         className={cn(
                           "relative font-display font-bold text-sm tabular-nums",
-                          "text-[#5C3E09]"
+                          "text-gold-700"
                         )}
                       >
                         {toArabicNumerals(s.number)}
@@ -1157,7 +1157,7 @@ const Quran = () => {
                       <h3
                         className={cn(
                           "font-quran text-xl transition-smooth truncate",
-                          "text-[#2B1E08] group-hover:text-primary"
+                          "text-ink group-hover:text-primary"
                         )}
                       >
                         {s.name}

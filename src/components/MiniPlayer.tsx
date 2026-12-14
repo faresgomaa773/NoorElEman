@@ -18,7 +18,7 @@ export function MiniPlayer() {
         >
           <div className="rounded-2xl bg-card/95 backdrop-blur-xl border border-border shadow-glow p-3 flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-emerald shrink-0">
-              <BookOpen className="h-5 w-5 text-primary-foreground" />
+              <BookOpen className="h-5 w-5 text-panel-foreground" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="font-display font-bold text-sm text-foreground truncate">سورة {current.surahName}</p>

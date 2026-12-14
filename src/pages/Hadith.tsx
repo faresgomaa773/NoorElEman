@@ -451,7 +451,7 @@ const Hadith = () => {
       />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-800 via-teal-800 to-amber-900 text-primary-foreground py-16">
+      <section className="relative overflow-hidden bg-gradient-emerald text-panel-foreground py-16">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb
@@ -470,14 +470,14 @@ const Hadith = () => {
             }
           />
           <ScrollText className="h-12 w-12 mx-auto mb-4 text-accent" />
-          <h1 className="font-display text-4xl md:text-5xl font-bold mb-3 text-primary-foreground">
+          <h1 className="font-display text-4xl md:text-5xl font-bold mb-3 text-panel-foreground">
             {selectedBook
               ? `${selectedBook.title} كاملاً`
               : activeCategoryMeta
                 ? `الأحاديث النبوية — ${activeCategoryMeta.category}`
                 : "موسوعة مجموعات كتب الحديث الشريف الكاملة"}
           </h1>
-          <p className="text-primary-foreground/85 max-w-2xl mx-auto">
+          <p className="text-panel-foreground/85 max-w-2xl mx-auto">
             {selectedBook
               ? `${selectedBook.fullTitle} — ${selectedBook.author} (${selectedBook.deathHijri})`
               : activeCategoryMeta?.description ??
@@ -683,7 +683,7 @@ const Hadith = () => {
                         className={cn(
                           "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
                           activeSectionNumber === "all"
-                            ? "bg-white/20 text-primary-foreground"
+                            ? "bg-background/60 text-primary-foreground"
                             : "bg-background/80 text-muted-foreground"
                         )}
                       >
@@ -720,7 +720,7 @@ const Hadith = () => {
                               className={cn(
                                 "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
                                 isActive
-                                  ? "bg-white/20 text-primary-foreground"
+                                  ? "bg-background/60 text-primary-foreground"
                                   : "bg-background/80 text-muted-foreground"
                               )}
                             >
@@ -1153,7 +1153,7 @@ const Hadith = () => {
                     "relative rounded-2xl border p-5 sm:p-7 mb-10 overflow-hidden",
                     nightMode
                       ? "bg-[#14251F] border-[#2C473D] text-foreground"
-                      : "bg-gradient-to-br from-amber-50/80 via-background to-emerald-50/60 border-amber-500/30 shadow-soft"
+                      : "bg-gradient-card border-border shadow-soft"
                   )}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -1252,7 +1252,7 @@ const Hadith = () => {
                       className={cn(
                         "rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums",
                         filter === "all"
-                          ? "bg-white/20 text-primary-foreground"
+                          ? "bg-background/60 text-primary-foreground"
                           : "bg-background/80 text-muted-foreground"
                       )}
                     >
@@ -1279,7 +1279,7 @@ const Hadith = () => {
                         className={cn(
                           "rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums",
                           filter === cat
-                            ? "bg-white/20 text-primary-foreground"
+                            ? "bg-background/60 text-primary-foreground"
                             : "bg-background/80 text-muted-foreground"
                         )}
                       >

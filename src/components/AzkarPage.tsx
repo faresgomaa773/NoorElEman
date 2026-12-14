@@ -137,32 +137,32 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
 
   return (
     <Layout>
-      <section className={`relative overflow-hidden bg-gradient-to-br ${gradient} text-primary-foreground py-16`}>
+      <section className={`relative overflow-hidden bg-gradient-to-br ${gradient} text-panel-foreground py-16`}>
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
-          <PageBreadcrumb items={[{ label: title }]} className="mb-5 text-primary-foreground/80" />
+          <PageBreadcrumb items={[{ label: title }]} className="mb-5 text-panel-foreground/80" />
           <Icon className="h-12 w-12 mx-auto mb-4 text-accent" />
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">{title}</h1>
-          <p className="text-primary-foreground/85 max-w-xl mx-auto mb-5">{subtitle}</p>
+          <p className="text-panel-foreground/85 max-w-xl mx-auto mb-5">{subtitle}</p>
           <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
             {category === "morning" ? (
               <SmartLink
                 to="/evening"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-panel-foreground transition-smooth"
               >
                 انتقل إلى أذكار المساء الكاملة
               </SmartLink>
             ) : (
               <SmartLink
                 to="/morning"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-panel-foreground transition-smooth"
               >
                 انتقل إلى أذكار الصباح الكاملة
               </SmartLink>
             )}
             <SmartLink
               to="/duas"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-panel-foreground transition-smooth"
             >
               تصفّح الأدعية المأثورة من القرآن والسنة
             </SmartLink>
@@ -349,7 +349,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                             "relative h-12 w-12 sm:h-14 sm:w-14 md:h-16 md:w-16 rounded-2xl font-display font-extrabold text-lg sm:text-xl md:text-2xl transition-spring shadow-soft tabular-nums",
                             done
                               ? "bg-success text-success-foreground"
-                              : "bg-gradient-emerald text-primary-foreground hover:scale-105 hover:shadow-glow active:scale-95"
+                              : "bg-gradient-emerald text-panel-foreground hover:scale-105 hover:shadow-glow active:scale-95"
                           )}
                         >
                           {done ? <Check className="h-5 w-5 sm:h-6 sm:w-6 mx-auto" /> : remaining}

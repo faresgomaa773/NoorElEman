@@ -16,7 +16,7 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent/10 hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         hero: "bg-gradient-gold text-accent-foreground hover:opacity-90 shadow-gold font-display font-semibold",
-        emerald: "bg-gradient-emerald text-primary-foreground hover:opacity-95 shadow-glow font-display",
+        emerald: "bg-gradient-emerald text-panel-foreground hover:opacity-95 shadow-glow font-display",
         gold: "bg-accent text-accent-foreground hover:bg-accent/90 shadow-gold font-semibold",
       },
       size: {

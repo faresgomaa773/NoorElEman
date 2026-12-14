@@ -34,4 +34,5 @@ object NoorColors {
     val AccentInk = Color(0xFF755F15)
     val PrimaryForeground = Color(0xFFFCF8F3)
     val Error = Color(0xFFDA2F35)
+    val PanelForeground = Color(0xFFFCF8F3)
 }

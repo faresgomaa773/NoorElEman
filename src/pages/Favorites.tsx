@@ -102,12 +102,12 @@ const Favorites = () => {
         keywords="مفضلتك, المفضلة, أذكار محفوظة, أدعية محفوظة, أحاديث محفوظة, نور الإيمان"
       />
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-800 via-teal-700 to-emerald-900 text-primary-foreground py-16">
+      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-800 via-teal-700 to-emerald-900 text-panel-foreground py-16">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <Heart className="h-12 w-12 mx-auto mb-4 text-accent fill-accent/20" />
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">مفضلتك</h1>
-          <p className="text-primary-foreground/85 max-w-xl mx-auto">
+          <p className="text-panel-foreground/85 max-w-xl mx-auto">
             الأذكار والأدعية والأحاديث التي اخترتها لتكون قريبة منك في كل وقت
           </p>
         </div>
@@ -398,7 +398,7 @@ const Favorites = () => {
                               "relative h-12 w-12 sm:h-14 sm:w-14 rounded-2xl font-display font-extrabold text-lg sm:text-xl transition-spring shadow-soft tabular-nums",
                               done
                                 ? "bg-success text-success-foreground"
-                                : "bg-gradient-emerald text-primary-foreground hover:scale-105 active:scale-95"
+                                : "bg-gradient-emerald text-panel-foreground hover:scale-105 active:scale-95"
                             )}
                           >
                             {done ? <Check className="h-5 w-5 mx-auto" /> : remaining}
