@@ -256,7 +256,7 @@ const Duas = () => {
                 className={cn(
                   "rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums",
                   filter === "all"
-                    ? "bg-white/20 text-panel-foreground"
+                    ? "bg-primary text-primary-foreground"
                     : "bg-background/80 text-muted-foreground"
                 )}
               >
@@ -283,7 +283,7 @@ const Duas = () => {
                   className={cn(
                     "rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums",
                     filter === cat
-                      ? "bg-white/20 text-panel-foreground"
+                      ? "bg-primary text-primary-foreground"
                       : "bg-background/80 text-muted-foreground"
                   )}
                 >

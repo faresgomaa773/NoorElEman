@@ -1252,7 +1252,7 @@ const Hadith = () => {
                       className={cn(
                         "rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums",
                         filter === "all"
-                          ? "bg-background/60 text-primary-foreground"
+                          ? "bg-primary text-primary-foreground"
                           : "bg-background/80 text-muted-foreground"
                       )}
                     >
@@ -1279,7 +1279,7 @@ const Hadith = () => {
                         className={cn(
                           "rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums",
                           filter === cat
-                            ? "bg-background/60 text-primary-foreground"
+                            ? "bg-primary text-primary-foreground"
                             : "bg-background/80 text-muted-foreground"
                         )}
                       >
