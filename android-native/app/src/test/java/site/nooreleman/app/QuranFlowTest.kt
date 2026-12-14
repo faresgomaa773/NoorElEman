@@ -173,4 +173,14 @@ class QuranFlowTest {
         awaitTag("saved-hit-1-1")
         rule.onNodeWithTag("saved-hit-1-1").assertIsDisplayed()
     }
+
+    @Test
+    fun aWordWrittenTheModernWayStillFindsTheUthmaniSpelling() {
+        // «الصلاة» مكتوبة «الصلوة» في الرسم العثماني: البحث الصارم ما بيلاقيهاش،
+        // فالخطة التانية (من غير همزة وحروف مد) هي اللي بتلاقيها.
+        openQuran()
+        rule.onNodeWithTag("quran-search").performTextInput("الصلاة")
+        awaitTag("search-results")
+        assertTrue(rule.onAllNodesWithTag("search-results").fetchSemanticsNodes().isNotEmpty())
+    }
 }

@@ -208,4 +208,20 @@ class QuranDatabaseTest {
         assertEquals(8, db.globalAyahNumber(2, 1))
         assertEquals(6236, db.globalAyahNumber(114, 6))
     }
+
+    @Test
+    fun theLooseColumnFindsTheUthmaniSpelling() {
+        // «الصلاة» مش موجودة حرفيًا في الرسم العثماني (مكتوبة «الصلوة»).
+        assertTrue(db.search("الصلاة").isEmpty())
+        assertEquals(62, db.searchLoose("الصلاة", limit = 500).size)
+        assertEquals(79, db.searchLoose("صلاة", limit = 500).size)
+        assertEquals(29, db.searchLoose("الزكاة", limit = 500).size)
+        assertEquals(73, db.searchLoose("إبراهيم", limit = 500).size)
+    }
+
+    @Test
+    fun aShortQueryNeverUsesTheLooseColumn() {
+        assertTrue(db.searchLoose("موسى").isEmpty())
+        assertTrue(db.searchLoose("دم").isEmpty())
+    }
 }
