@@ -200,4 +200,12 @@ class QuranDatabaseTest {
         assertEquals(null, db.ayah(1, 99))
         assertEquals(null, db.ayah(115, 1))
     }
+
+    @Test
+    fun theGlobalAyahNumberCountsFromTheStartOfTheBook() {
+        assertEquals(1, db.globalAyahNumber(1, 1))
+        assertEquals(7, db.globalAyahNumber(1, 7))
+        assertEquals(8, db.globalAyahNumber(2, 1))
+        assertEquals(6236, db.globalAyahNumber(114, 6))
+    }
 }

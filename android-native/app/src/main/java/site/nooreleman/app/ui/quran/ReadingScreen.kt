@@ -1,5 +1,11 @@
 package site.nooreleman.app.ui.quran
 
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import site.nooreleman.app.data.QuranDatabase
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,8 +16,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,10 +47,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import site.nooreleman.app.data.Ayah
+import site.nooreleman.app.audio.AyahAudio
+import site.nooreleman.app.audio.ExoRecitationController
+import site.nooreleman.app.audio.PlaybackQueue
+import site.nooreleman.app.audio.PlayerState
+import site.nooreleman.app.audio.RecitationController
+import site.nooreleman.app.audio.RepeatMode
 import site.nooreleman.app.data.Bookmarks
 import site.nooreleman.app.data.ReadingPreferences
 import site.nooreleman.app.data.Surah
@@ -57,10 +73,27 @@ import site.nooreleman.app.ui.theme.QuranTextStyle
  * ويفتح على الآية اللي وقف عندها، وحجم الخط بيتحفظ بعد ما يقفله.
  */
 @Composable
-fun ReadingScreen(surahNumber: Int, onBack: () -> Unit, startAyah: Int? = null) {
+fun ReadingScreen(
+    surahNumber: Int,
+    onBack: () -> Unit,
+    startAyah: Int? = null,
+    controller: RecitationController? = null,
+) {
     val context = LocalContext.current
     val preferences = remember(context) { ReadingPreferences.open(context) }
     val bookmarks = remember(context) { Bookmarks.open(context) }
+    // المشغّل: بنعمله مرة واحدة، وبنقفله لما الشاشة تقفل (إلا لو الاختبار مرّر بديل).
+    val recitation = remember { controller ?: ExoRecitationController(context) }
+    DisposableEffect(controller) {
+        onDispose { if (controller == null) recitation.release() }
+    }
+    var globalStart by remember(surahNumber) { mutableIntStateOf(0) }
+    LaunchedEffect(surahNumber) {
+        globalStart = withContext(Dispatchers.IO) {
+            QuranDatabase.open(context).use { it.globalAyahNumber(surahNumber, 1) - 1 }
+        }
+    }
+    val playerState = recitation.state
     val surah = rememberLoaded("surah-$surahNumber") { QuranData.surah(context, surahNumber) }
     val ayahs = rememberLoaded("ayahs-$surahNumber") { QuranData.ayahs(context, surahNumber) }
 
@@ -112,12 +145,27 @@ fun ReadingScreen(surahNumber: Int, onBack: () -> Unit, startAyah: Int? = null) 
                                 }
                             }
                     }
+                    if (playerState.hasTrack) {
+                        PlayerBar(state = playerState, controller = recitation)
+                    }
                     AyahList(
                         ayahs = state.value,
                         listState = listState,
                         ayahStyle = ayahStyle,
                         surahNumber = surahNumber,
                         bookmarks = bookmarks,
+                        playerState = playerState,
+                        onPlay = { ayahNumber ->
+                            val count = (surah as? LoadState.Ready)?.value?.ayahCount ?: 0
+                            val queue = PlaybackQueue.from(
+                                surah = surahNumber,
+                                startAyah = ayahNumber,
+                                ayahCount = count,
+                                globalStart = globalStart,
+                                reciterId = AyahAudio.DEFAULT_RECITER,
+                            )
+                            recitation.play(queue, 0)
+                        },
                     )
                 }
             }
@@ -197,6 +245,8 @@ private fun AyahList(
     ayahStyle: TextStyle,
     surahNumber: Int,
     bookmarks: Bookmarks,
+    playerState: PlayerState,
+    onPlay: (Int) -> Unit,
 ) {
     LazyColumn(
         state = listState,
@@ -214,6 +264,13 @@ private fun AyahList(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = NoorSpacing.md)
+                    .background(
+                        if (playerState.surah == ayah.surah && playerState.ayah == ayah.numberInSurah) {
+                            NoorColors.Gold50
+                        } else {
+                            Color.Transparent
+                        },
+                    )
                     .testTag("ayah-${ayah.numberInSurah}"),
                 verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
             ) {
@@ -247,6 +304,11 @@ private fun AyahList(
                         color = NoorColors.InkMuted,
                     )
                     Box(modifier = Modifier.weight(1f))
+                    PlayButton(
+                        ayah = ayah,
+                        isPlaying = playerState.isPlaying && playerState.ayah == ayah.numberInSurah,
+                        onPlay = onPlay,
+                    )
                     BookmarkButton(ayah = ayah, bookmarks = bookmarks)
                 }
                 Box(
@@ -282,5 +344,134 @@ private fun BookmarkButton(ayah: Ayah, bookmarks: Bookmarks) {
             tint = if (saved) NoorColors.Gold500 else NoorColors.InkMuted.copy(alpha = 0.35f),
             modifier = Modifier.size(20.dp),
         )
+    }
+}
+
+/** زر تشغيل الآية: مساحة اللمس ٤٤. */
+@Composable
+private fun PlayButton(ayah: Ayah, isPlaying: Boolean, onPlay: (Int) -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(MinTouchTarget)
+            .clip(RoundedCornerShape(NoorRadius.chip))
+            .testTag("play-${ayah.numberInSurah}")
+            .clickable(onClickLabel = "شغّل الآية") { onPlay(ayah.numberInSurah) },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (isPlaying) {
+            PauseGlyph(color = NoorColors.Emerald500, description = "إيقاف")
+        } else {
+            Icon(
+                imageVector = Icons.Filled.PlayArrow,
+                contentDescription = "تشغيل",
+                tint = NoorColors.InkMuted,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
+
+/** شريط المشغّل: اللي بيتشغّل، تشغيل/إيقاف، التالي، التكرار، والسرعة. */
+@Composable
+private fun PlayerBar(state: PlayerState, controller: RecitationController) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("player-bar"),
+        color = NoorColors.SurfaceMuted,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+        ) {
+            Text(
+                text = "سورة ${state.surah} · آية ${state.ayah}",
+                style = MaterialTheme.typography.labelSmall,
+                color = NoorColors.Ink,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("player-status"),
+            )
+            PlayerButton(
+                tag = "player-repeat",
+                label = "غيّر التكرار",
+                onClick = { controller.cycleRepeat() },
+            ) {
+                Text(
+                    text = when (state.options.repeat) {
+                        RepeatMode.Off -> "تكرار"
+                        RepeatMode.Ayah -> "آية"
+                        RepeatMode.Surah -> "سورة"
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = NoorColors.InkSoft,
+                )
+            }
+            PlayerButton(tag = "player-speed", label = "غيّر السرعة", onClick = { controller.cycleSpeed() }) {
+                Text(
+                    text = "${state.options.speed}×",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = NoorColors.InkSoft,
+                )
+            }
+            PlayerButton(tag = "player-next", label = "الآية اللي بعدها", onClick = { controller.next() }) {
+                Text(text = "›", style = MaterialTheme.typography.titleMedium, color = NoorColors.InkSoft)
+            }
+            PlayerButton(
+                tag = "player-toggle",
+                label = if (state.isPlaying) "إيقاف مؤقت" else "تشغيل",
+                onClick = { controller.toggle() },
+            ) {
+                if (state.isPlaying) {
+                    PauseGlyph(color = NoorColors.Emerald500, description = "إيقاف مؤقت")
+                } else {
+                    Icon(
+                        imageVector = Icons.Filled.PlayArrow,
+                        contentDescription = "تشغيل",
+                        tint = NoorColors.Emerald500,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerButton(tag: String, label: String, onClick: () -> Unit, content: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(MinTouchTarget)
+            .clip(RoundedCornerShape(NoorRadius.chip))
+            .testTag(tag)
+            .clickable(onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
+    }
+}
+
+/** أيقونة الإيقاف المؤقت مرسومة بإيدينا، لأن مجموعة أيقونات Compose الأساسية مفيهاش Pause. */
+@Composable
+private fun PauseGlyph(color: Color, description: String) {
+    Row(
+        modifier = Modifier
+            .size(20.dp)
+            .semantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(2) {
+            Box(
+                modifier = Modifier
+                    .width(5.dp)
+                    .height(14.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(color),
+            )
+        }
     }
 }
