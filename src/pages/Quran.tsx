@@ -171,7 +171,7 @@ function MushafAyahMedallion({
           cx="22"
           cy="22"
           r="11.5"
-          fill={"#FFFDF7"}
+          fill="hsl(var(--card))"
           stroke="currentColor"
           strokeWidth="1.4"
         />
@@ -562,7 +562,7 @@ const Quran = () => {
           <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-panel-foreground leading-relaxed mb-2">
             {selected ? `سورة ${cleanSurahName}` : "القرآن الكريم"}
           </h1>
-          <p className="text-[#E6DEC8] text-sm sm:text-base">
+          <p className="text-panel-foreground/85 text-sm sm:text-base">
             {selected
               ? `${surahTypeAr} • ${selected.numberOfAyahs} آية • مصحف التلاوة برواية حفص عن عاصم`
               : "مصحف التلاوة برواية حفص عن عاصم"}
@@ -763,7 +763,7 @@ const Quran = () => {
               <div
                 className={cn(
                   "relative rounded-xl border-4 border-double px-4 py-6 sm:px-8 sm:py-8 md:px-12 md:py-10",
-                  "border-[#B8892E]/50 bg-[#FDF9F0]/80"
+                  "border-gold-500/50 bg-card/80"
                 )}
               >
                 {/* Four Corner Geometric Arabesques */}
@@ -796,7 +796,7 @@ const Quran = () => {
                 <div
                   className={cn(
                     "flex items-center justify-between gap-2 pb-3 mb-5 border-b text-xs sm:text-sm font-display",
-                    "border-gold-500/40 text-[#7A5915]"
+                    "border-gold-500/40 text-gold-700"
                   )}
                 >
                   <span className="font-bold">
@@ -815,7 +815,7 @@ const Quran = () => {
                   data-testid="mushaf-surah-banner"
                   className={cn(
                     "relative overflow-hidden rounded-xl border-2 mb-6 px-4 py-6 sm:px-6 sm:py-7 text-center shadow-sm",
-                    "border-[#B8892E]/65 bg-gradient-to-r from-[#F4E7C5] via-[#FBF3DC] to-[#F4E7C5]"
+                    "border-gold-500/65 bg-gradient-to-r from-gold-100 via-gold-50 to-gold-100"
                   )}
                 >
                   <div className="absolute inset-0 pattern-arabesque opacity-15 pointer-events-none" />
@@ -824,7 +824,7 @@ const Quran = () => {
                     <div
                       className={cn(
                         "hidden sm:flex flex-col items-center justify-center px-3.5 py-2 rounded-lg border text-xs font-display font-semibold shrink-0",
-                        "border-[#B8892E]/50 bg-card/90 text-gold-700"
+                        "border-gold-500/50 bg-card/90 text-gold-700"
                       )}
                     >
                       <span>ترتيبها</span>
@@ -855,7 +855,7 @@ const Quran = () => {
                     <div
                       className={cn(
                         "hidden sm:flex flex-col items-center justify-center px-3.5 py-2 rounded-lg border text-xs font-display font-semibold shrink-0",
-                        "border-[#B8892E]/50 bg-card/90 text-gold-700"
+                        "border-gold-500/50 bg-card/90 text-gold-700"
                       )}
                     >
                       <span>آياتها</span>
@@ -872,7 +872,7 @@ const Quran = () => {
                     <p
                       className={cn(
                         "inline-block font-quran text-2xl sm:text-3xl md:text-4xl px-6 py-2.5 rounded-full border leading-[1.8]",
-                        "text-gold-700 border-gold-500/45 bg-[#F7EED6]/60"
+                        "text-gold-700 border-gold-500/45 bg-gold-50/60"
                       )}
                     >
                       بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
@@ -951,7 +951,7 @@ const Quran = () => {
                       onClick={() => openSurah(prevSurahObj, reciter)}
                       className={cn(
                         "inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold px-3.5 py-2 rounded-lg border transition-colors",
-                        "border-[#B8892E]/45 bg-[#F6EBD0] text-gold-700 hover:bg-[#EFE0BA]"
+                        "border-gold-500/45 bg-gold-100 text-gold-700 hover:bg-gold-200"
                       )}
                     >
                       <ChevronRight className="h-4 w-4" />
@@ -964,7 +964,7 @@ const Quran = () => {
                   <div
                     className={cn(
                       "inline-flex items-center gap-2 px-4 py-1 rounded-full border text-xs sm:text-sm font-display font-bold",
-                      "border-[#B8892E]/45 bg-[#F6EBD0] text-gold-700"
+                      "border-gold-500/45 bg-gold-100 text-gold-700"
                     )}
                   >
                     <span>۞</span>
@@ -979,7 +979,7 @@ const Quran = () => {
                       onClick={() => openSurah(nextSurahObj, reciter)}
                       className={cn(
                         "inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold px-3.5 py-2 rounded-lg border transition-colors",
-                        "border-[#B8892E]/45 bg-[#F6EBD0] text-gold-700 hover:bg-[#EFE0BA]"
+                        "border-gold-500/45 bg-gold-100 text-gold-700 hover:bg-gold-200"
                       )}
                     >
                       <span>سورة {formatSurahUiName(nextSurahObj.name)}</span>
@@ -1038,7 +1038,7 @@ const Quran = () => {
                     <Search
                       className={cn(
                         "h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none",
-                        "text-[#7A5915]"
+                        "text-gold-700"
                       )}
                     />
                     <input
@@ -1049,7 +1049,7 @@ const Quran = () => {
                       aria-label="ابحث باسم السورة أو رقمها"
                       className={cn(
                         "h-11 w-full rounded-xl border pr-9 pl-3 text-sm focus:outline-none focus:ring-2",
-                        "bg-card border-gold-500/45 text-foreground placeholder:text-[#8A7248] focus:ring-[#B8892E]/40"
+                        "bg-card border-gold-500/45 text-foreground placeholder:text-gold-700/80 focus:ring-gold-500/40"
                       )}
                     />
                   </div>
@@ -1106,8 +1106,8 @@ const Quran = () => {
                     className={cn(
                       "group relative flex items-center gap-4 border-2 rounded-xl p-4 text-right transition-smooth overflow-hidden",
                       activeTheme.id !== "default"
-                          ? cn(activeTheme.cardStyle, "hover:border-[#B8892E]/60 shadow-soft")
-                          : "bg-card border-gold-500/40 hover:border-[#B8892E] shadow-soft hover:shadow-medium text-foreground"
+                          ? cn(activeTheme.cardStyle, "hover:border-gold-500/60 shadow-soft")
+                          : "bg-card border-gold-500/40 hover:border-gold-500 shadow-soft hover:shadow-medium text-foreground"
                     )}
                   >
                     {/* Ornate 8-Pointed Rub el Hizb Surah Number Medallion */}

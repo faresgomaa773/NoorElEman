@@ -288,7 +288,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                     <div
                       className={cn(
                         "absolute top-0 inset-x-0 h-1 rounded-t-2xl overflow-hidden",
-                        nightMode ? "bg-[#24332D]" : "bg-muted"
+                        nightMode ? "bg-surface-muted" : "bg-muted"
                       )}
                     >
                       <div
@@ -322,7 +322,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                               ? "text-emerald-300 bg-emerald-950/40"
                               : "text-success/90 bg-success/10"
                             : nightMode
-                              ? "text-foreground hover:bg-[#1F2F29] active:bg-[#263932] focus-visible:outline-none"
+                              ? "text-foreground hover:bg-surface-muted active:bg-border focus-visible:outline-none"
                               : "text-inherit hover:bg-accent/15 active:bg-accent/25 focus-visible:bg-accent/15 focus-visible:outline-none"
                         )}
                       >

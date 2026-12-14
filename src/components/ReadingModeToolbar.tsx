@@ -41,7 +41,7 @@ export function ReadingModeToolbar({
       className={cn(
         "rounded-2xl border transition-colors duration-200 p-3.5 sm:p-4 mb-6",
         nightMode
-          ? "bg-[#17221E] border-border text-foreground"
+          ? "bg-card border-border text-foreground"
           : "bg-card border-border text-foreground shadow-soft",
         className
       )}
@@ -70,7 +70,7 @@ export function ReadingModeToolbar({
             aria-label="تفعيل وضع الراحة للعين"
             className={cn(
               "h-11 gap-2 whitespace-nowrap shrink-0",
-              nightMode && "bg-gold-400 text-[#141A17] hover:bg-[#DFBE4F]"
+              nightMode && "bg-gold-400 text-background hover:bg-gold-400"
             )}
           >
             {nightMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}

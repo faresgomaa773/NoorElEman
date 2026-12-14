@@ -282,7 +282,7 @@ const Favorites = () => {
                       <div
                         className={cn(
                           "absolute top-0 inset-x-0 h-1 rounded-t-2xl overflow-hidden",
-                          nightMode ? "bg-[#24332D]" : "bg-muted"
+                          nightMode ? "bg-surface-muted" : "bg-muted"
                         )}
                       >
                         <div
@@ -370,7 +370,7 @@ const Favorites = () => {
                                 ? "text-emerald-300 bg-emerald-950/40"
                                 : "text-success/90 bg-success/10"
                               : nightMode
-                                ? "text-foreground hover:bg-[#1F2F29]"
+                                ? "text-foreground hover:bg-surface-muted"
                                 : "text-inherit hover:bg-accent/15"
                           )}
                         >

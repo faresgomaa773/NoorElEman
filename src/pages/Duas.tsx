@@ -246,7 +246,7 @@ const Duas = () => {
                 filter === "all"
                   ? "bg-primary text-primary-foreground shadow-soft"
                   : nightMode
-                    ? "bg-card text-foreground border border-border hover:bg-[#1E332C]"
+                    ? "bg-card text-foreground border border-border hover:bg-surface-muted"
                     : "bg-muted text-foreground hover:bg-muted/70"
               )}
             >
@@ -273,7 +273,7 @@ const Duas = () => {
                   filter === cat
                     ? "bg-primary text-primary-foreground shadow-soft"
                     : nightMode
-                      ? "bg-card text-foreground border border-border hover:bg-[#1E332C]"
+                      ? "bg-card text-foreground border border-border hover:bg-surface-muted"
                       : "bg-muted text-foreground hover:bg-muted/70"
                 )}
               >

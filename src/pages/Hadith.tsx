@@ -517,7 +517,7 @@ const Hadith = () => {
                 className={cn(
                   "rounded-2xl border p-5 sm:p-6",
                   nightMode
-                    ? "bg-[#14251F] border-[#2C473D] text-foreground"
+                    ? "bg-card border-border text-foreground"
                     : "bg-gradient-card border-border shadow-soft"
                 )}
               >
@@ -604,7 +604,7 @@ const Hadith = () => {
                           isCurrent
                             ? "bg-primary text-primary-foreground shadow-soft"
                             : nightMode
-                              ? "bg-card text-foreground border border-border hover:bg-[#1E332C]"
+                              ? "bg-card text-foreground border border-border hover:bg-surface-muted"
                               : "bg-muted text-foreground hover:bg-muted/70"
                         )}
                       >
@@ -622,7 +622,7 @@ const Hadith = () => {
                   className={cn(
                     "rounded-2xl border p-4 sm:p-5",
                     nightMode
-                      ? "bg-[#14251F] border-[#2C473D]"
+                      ? "bg-card border-border"
                       : "bg-card border-border shadow-soft"
                   )}
                 >
@@ -673,7 +673,7 @@ const Hadith = () => {
                         activeSectionNumber === "all"
                           ? "bg-primary text-primary-foreground shadow-soft"
                           : nightMode
-                            ? "bg-card text-foreground border border-border hover:bg-[#1E332C]"
+                            ? "bg-card text-foreground border border-border hover:bg-surface-muted"
                             : "bg-muted text-foreground hover:bg-muted/70"
                       )}
                     >
@@ -706,7 +706,7 @@ const Hadith = () => {
                             isActive
                               ? "bg-primary text-primary-foreground shadow-soft"
                               : nightMode
-                                ? "bg-card text-foreground border border-border hover:bg-[#1E332C]"
+                                ? "bg-card text-foreground border border-border hover:bg-surface-muted"
                                 : "bg-muted text-foreground hover:bg-muted/70"
                           )}
                         >
@@ -1152,7 +1152,7 @@ const Hadith = () => {
                   className={cn(
                     "relative rounded-2xl border p-5 sm:p-7 mb-10 overflow-hidden",
                     nightMode
-                      ? "bg-[#14251F] border-[#2C473D] text-foreground"
+                      ? "bg-card border-border text-foreground"
                       : "bg-gradient-card border-border shadow-soft"
                   )}
                 >
@@ -1242,7 +1242,7 @@ const Hadith = () => {
                       filter === "all"
                         ? "bg-primary text-primary-foreground shadow-soft"
                         : nightMode
-                          ? "bg-card text-foreground border border-border hover:bg-[#1E332C]"
+                          ? "bg-card text-foreground border border-border hover:bg-surface-muted"
                           : "bg-muted text-foreground hover:bg-muted/70"
                     )}
                   >
@@ -1269,7 +1269,7 @@ const Hadith = () => {
                         filter === cat
                           ? "bg-primary text-primary-foreground shadow-soft"
                           : nightMode
-                            ? "bg-card text-foreground border border-border hover:bg-[#1E332C]"
+                            ? "bg-card text-foreground border border-border hover:bg-surface-muted"
                             : "bg-muted text-foreground hover:bg-muted/70"
                       )}
                     >
