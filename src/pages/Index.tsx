@@ -22,7 +22,6 @@ import { DailyDhikrCard } from "@/components/DailyDhikrCard";
 import { WirdCard } from "@/components/WirdCard";
 import { PrayerTimesHero } from "@/components/PrayerTimesHero";
 import { SmartLink } from "@/components/SmartLink";
-import { MobileTabBar } from "@/components/MobileTabBar";
 
 const features = [
   { to: "/morning", title: "أذكار الصباح", desc: "احفظ يومك بأذكار الصباح المباركة مكتوبة كاملة من حصن المسلم", icon: Sun },
@@ -177,7 +176,7 @@ const Index = () => {
   });
 
   return (
-    <Layout bottomBar={<MobileTabBar />}>
+    <Layout>
       <SEO faqs={HOME_FAQS} />
       <div className="container space-y-4 pb-2 pt-3 md:space-y-5 md:pt-6">
         {/* البانر: تاريخ، آية، اسم الموقع، وفعلين */}
