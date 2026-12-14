@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import site.nooreleman.app.ui.home.HomeScreen
+import site.nooreleman.app.ui.navigation.NoorApp
 import site.nooreleman.app.ui.theme.NoorTheme
 
 class MainActivity : ComponentActivity() {
@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             NoorTheme {
-                HomeScreen()
+                NoorApp()
             }
         }
     }
