@@ -1,5 +1,8 @@
 package site.nooreleman.app
 
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -33,6 +36,33 @@ class AccessibilityInstrumentedTest {
                 config.contains(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription),
             )
         }
+    }
+
+
+    /** كل عنصر قابل للضغط في الشاشات الرئيسية لازم يكون له اسم: نص أو contentDescription. */
+    @Test
+    fun everyClickableNodeHasANameOnEveryMainScreen() {
+        val routes = listOf("home", "quran", "adhkar", "prayer", "profile")
+        val unnamed = mutableListOf<String>()
+
+        routes.forEach { route ->
+            rule.onNodeWithTag("tab-$route").performClick()
+            rule.waitForIdle()
+            val clickables = rule.onAllNodes(
+                SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick),
+                useUnmergedTree = true,
+            )
+            clickables.fetchSemanticsNodes().forEachIndexed { index, node ->
+                val config = node.config
+                val hasText = config.contains(SemanticsProperties.Text) &&
+                    config[SemanticsProperties.Text].any { it.text.isNotBlank() }
+                val hasLabel = config.contains(SemanticsProperties.ContentDescription) &&
+                    config[SemanticsProperties.ContentDescription].any { it.isNotBlank() }
+                if (!hasText && !hasLabel) unnamed += "$route#$index"
+            }
+        }
+
+        assertTrue("عناصر قابلة للضغط بدون اسم: ${unnamed.joinToString(", ")}", unnamed.isEmpty())
     }
 
     @Test
