@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-verify-${{ github.ref }}
@@ -63,6 +63,59 @@ jobs:
             echo "لا يوجد تقرير lint"
           fi
 
+
+      - name: Write the build results into the repo
+        if: always()
+        run: |
+          mkdir -p ci-results
+          {
+            echo "# نتيجة جوب build"
+            echo
+            echo "- الكوميت: ${{ github.sha }}"
+            echo "- الفرع: ${{ github.head_ref || github.ref_name }}"
+            echo "- وقت التشغيل: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo
+            echo "## أحجام الـAPK"
+            for f in android-native/app/build/outputs/apk/debug/*.apk android-native/app/build/outputs/apk/release/*.apk; do
+              [ -e "$f" ] || continue
+              echo "- $f: $(stat -c%s "$f") بايت"
+            done
+            echo
+            echo "## اختبارات الوحدة"
+            total=0
+            for f in android-native/app/build/test-results/testDebugUnitTest/TEST-*.xml; do
+              [ -e "$f" ] || continue
+              echo "- $(basename "$f" .xml | sed 's/^TEST-//'): $(grep -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' "$f" | head -1)"
+            done
+            echo
+            echo "## lint"
+            report=android-native/app/build/reports/lint-results-debug.txt
+            if [ -e "$report" ]; then
+              echo '```'
+              tail -2 "$report"
+              echo '```'
+              echo
+              echo "### الأخطاء"
+              grep -E ": Error:" "$report" | head -40 || echo "لا يوجد"
+              echo
+              echo "### التحذيرات"
+              grep -E ": Warning:" "$report" | head -40 || echo "لا يوجد"
+            else
+              echo "لا يوجد تقرير lint"
+            fi
+            echo
+            echo "## آخر 40 سطر من اللوج"
+            echo '```'
+            tail -40 /tmp/verify.log 2>/dev/null || echo "لا يوجد لوج"
+            echo '```'
+          } > ci-results/build.md
+          git config user.name "noor-ci"
+          git config user.email "ci@nooreleman.site"
+          git add ci-results/build.md
+          git commit -m "ci: نتيجة جوب build [skip ci]" || echo "لا تغيير في النتيجة"
+          git pull --rebase --autostash origin "${{ github.head_ref || github.ref_name }}" || true
+          git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
+
       - name: Upload the APKs
         uses: actions/upload-artifact@v4
         with:
@@ -115,6 +168,36 @@ jobs:
           script: |
             chmod +x gradlew
             ./gradlew connectedDebugAndroidTest --stacktrace
+
+
+      - name: Write the instrumented results into the repo
+        if: always()
+        run: |
+          mkdir -p ci-results
+          {
+            echo "# نتيجة جوب instrumented"
+            echo
+            echo "- الكوميت: ${{ github.sha }}"
+            echo "- وقت التشغيل: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo
+            echo "## الاختبارات"
+            found=0
+            for f in android-native/app/build/outputs/androidTest-results/connected/**/*.xml android-native/app/build/outputs/androidTest-results/connected/*.xml; do
+              [ -e "$f" ] || continue
+              found=1
+              echo "- $(basename "$f"): $(grep -o 'tests="[0-9]*" failures="[0-9]*" errors="[0-9]*" skipped="[0-9]*"' "$f" | head -1)"
+            done
+            [ "$found" = "1" ] || echo "لا توجد نتائج اختبارات (الجوب فشل قبل التشغيل)"
+            echo
+            echo "## الاختبارات الفاشلة"
+            grep -rh -A 20 "<failure" android-native/app/build/outputs/androidTest-results 2>/dev/null | head -80 || echo "لا يوجد"
+          } > ci-results/instrumented.md
+          git config user.name "noor-ci"
+          git config user.email "ci@nooreleman.site"
+          git add ci-results/instrumented.md
+          git commit -m "ci: نتيجة جوب instrumented [skip ci]" || echo "لا تغيير في النتيجة"
+          git pull --rebase --autostash origin "${{ github.head_ref || github.ref_name }}" || true
+          git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
 
       - name: Upload the test reports
         if: always()
