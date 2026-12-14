@@ -246,8 +246,8 @@ const Duas = () => {
                 filter === "all"
                   ? "bg-primary text-primary-foreground shadow-soft"
                   : nightMode
-                    ? "bg-card text-foreground border border-border hover:bg-surface-muted"
-                    : "bg-muted text-foreground hover:bg-muted/70"
+                    ? "bg-card text-foreground border border-border ring-1 ring-inset ring-[hsl(var(--ink)/0.5)] hover:bg-surface-muted"
+                    : "bg-muted text-foreground ring-1 ring-inset ring-[hsl(var(--ink)/0.5)] hover:bg-muted/70"
               )}
             >
               <span>الكل</span>
@@ -273,8 +273,8 @@ const Duas = () => {
                   filter === cat
                     ? "bg-primary text-primary-foreground shadow-soft"
                     : nightMode
-                      ? "bg-card text-foreground border border-border hover:bg-surface-muted"
-                      : "bg-muted text-foreground hover:bg-muted/70"
+                      ? "bg-card text-foreground border border-border ring-1 ring-inset ring-[hsl(var(--ink)/0.5)] hover:bg-surface-muted"
+                      : "bg-muted text-foreground ring-1 ring-inset ring-[hsl(var(--ink)/0.5)] hover:bg-muted/70"
                 )}
               >
                 <span>{cat}</span>

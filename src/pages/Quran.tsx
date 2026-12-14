@@ -1069,7 +1069,7 @@ const Quran = () => {
                         className={cn(
                           "inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
                           revelationFilter === tab.id
-                            ? "bg-gold-500 text-accent-foreground"
+                            ? "bg-gold-500 text-accent-foreground ring-1 ring-inset ring-[hsl(var(--gold-700))]"
                             : "text-gold-700 hover:bg-surface-muted"
                         )}
                       >
