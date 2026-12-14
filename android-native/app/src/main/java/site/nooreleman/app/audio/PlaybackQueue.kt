@@ -42,7 +42,12 @@ data class PlaybackOptions(
 
 object PlaybackQueue {
 
-    /** من الآية المختارة لآخر السورة، بترتيب المصحف. */
+    /**
+     * من الآية المختارة لآخر السورة، بترتيب المصحف.
+     *
+     * [globalStart] هو رقم أول آية في السورة في المصحف كله (الفاتحة ١،
+     * البقرة ٨، الناس ٦٢٣١)، فالآية رقم ن في السورة = globalStart + ن - ١.
+     */
     fun from(
         surah: Int,
         startAyah: Int,

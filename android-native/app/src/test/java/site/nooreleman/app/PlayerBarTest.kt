@@ -7,7 +7,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -103,11 +102,16 @@ class PlayerBarTest {
         rule.onNodeWithTag("play-1").performClick()
         rule.waitForIdle()
         awaitTag("player-toggle")
-        rule.onAllNodesWithContentDescription("إيقاف مؤقت").assertCountEquals(1)
+        assertEquals(true, controller.state.isPlaying)
         rule.onNodeWithTag("player-toggle").performClick()
         rule.waitForIdle()
-        rule.onAllNodesWithContentDescription("تشغيل").assertCountEquals(1)
         assertEquals(false, controller.state.isPlaying)
+        // الشريط لسه مكانه، والآية لسه مختارة
+        rule.onNodeWithTag("player-bar").assertIsDisplayed()
+        assertEquals(1, controller.state.ayah)
+        rule.onNodeWithTag("player-toggle").performClick()
+        rule.waitForIdle()
+        assertEquals(true, controller.state.isPlaying)
     }
 
     @Test

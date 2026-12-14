@@ -14,7 +14,7 @@ class PlaybackQueueTest {
     @Test
     fun theQueueRunsFromTheChosenAyahToTheEndOfTheSurah() {
         // الفاتحة: ٧ آيات، وأول آية فيها رقمها ١ في المصحف كله.
-        val queue = PlaybackQueue.from(surah = 1, startAyah = 1, ayahCount = 7, globalStart = 0, reciterId = "ar.husary")
+        val queue = PlaybackQueue.from(surah = 1, startAyah = 1, ayahCount = 7, globalStart = 1, reciterId = "ar.husary")
         assertEquals(7, queue.size)
         assertEquals(1, queue.first().ayah)
         assertEquals(7, queue.last().ayah)
@@ -26,22 +26,22 @@ class PlaybackQueueTest {
     @Test
     fun startingFromTheMiddleSkipsWhatCameBefore() {
         // البقرة: أول آية فيها رقمها ٨ في المصحف كله.
-        val queue = PlaybackQueue.from(surah = 2, startAyah = 142, ayahCount = 286, globalStart = 7, reciterId = "ar.husary")
+        val queue = PlaybackQueue.from(surah = 2, startAyah = 142, ayahCount = 286, globalStart = 8, reciterId = "ar.husary")
         assertEquals(286 - 142 + 1, queue.size)
         assertEquals(142, queue.first().ayah)
-        assertEquals(148, queue.first().globalAyahNumber)
+        assertEquals(149, queue.first().globalAyahNumber)
     }
 
     @Test
     fun anImpossibleStartIsClamped() {
-        val queue = PlaybackQueue.from(surah = 1, startAyah = 99, ayahCount = 7, globalStart = 0, reciterId = "ar.husary")
+        val queue = PlaybackQueue.from(surah = 1, startAyah = 99, ayahCount = 7, globalStart = 1, reciterId = "ar.husary")
         assertEquals(1, queue.size)
         assertEquals(7, queue.last().ayah)
     }
 
     @Test
     fun anEmptySurahGivesAnEmptyQueue() {
-        assertTrue(PlaybackQueue.from(1, 1, 0, 0, "ar.husary").isEmpty())
+        assertTrue(PlaybackQueue.from(1, 1, 0, 1, "ar.husary").isEmpty())
     }
 
     @Test

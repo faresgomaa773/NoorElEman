@@ -90,7 +90,7 @@ fun ReadingScreen(
     var globalStart by remember(surahNumber) { mutableIntStateOf(0) }
     LaunchedEffect(surahNumber) {
         globalStart = withContext(Dispatchers.IO) {
-            QuranDatabase.open(context).use { it.globalAyahNumber(surahNumber, 1) - 1 }
+            QuranDatabase.open(context).use { it.globalAyahNumber(surahNumber, 1) }
         }
     }
     val playerState = recitation.state
