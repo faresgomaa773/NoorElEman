@@ -24,7 +24,7 @@ export function PageBreadcrumb({
       className={cn(
         "flex items-center justify-center flex-wrap gap-1.5 text-xs sm:text-sm mb-4",
         variant === "hero"
-          ? "text-panel-foreground/80"
+          ? "text-panel-foreground"
           : "text-muted-foreground",
         className
       )}
@@ -88,7 +88,7 @@ export function PageBreadcrumb({
                   className={cn(
                     "font-semibold",
                     variant === "hero"
-                      ? "text-accent"
+                      ? "text-panel-foreground"
                       : "text-foreground"
                   )}
                 >
