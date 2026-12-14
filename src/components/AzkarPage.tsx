@@ -202,7 +202,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                 aria-label="ابحث في الأذكار"
                 className={cn(
                   "pr-9 pl-9 h-10 rounded-xl",
-                  nightMode && "bg-card border-border text-foreground placeholder:text-muted-foreground"
+                  nightMode && "bg-card border-control text-foreground placeholder:text-muted-foreground"
                 )}
               />
               {searchQuery && (
@@ -221,8 +221,8 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
               className={cn(
                 "flex items-center justify-between sm:justify-end gap-3 rounded-xl border px-3.5 py-2 text-xs sm:text-sm shrink-0",
                 nightMode
-                  ? "bg-card border-border text-foreground"
-                  : "bg-muted/60 border-border text-foreground"
+                  ? "bg-card border-control text-foreground"
+                  : "bg-muted/60 border-control text-foreground"
               )}
               data-testid="azkar-progress-summary"
             >

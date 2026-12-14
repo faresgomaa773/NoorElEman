@@ -763,7 +763,7 @@ const Quran = () => {
               <div
                 className={cn(
                   "relative rounded-xl border-4 border-double px-4 py-6 sm:px-8 sm:py-8 md:px-12 md:py-10",
-                  "border-gold-500/50 bg-card/80"
+                  "border-control bg-card/80"
                 )}
               >
                 {/* Four Corner Geometric Arabesques */}
@@ -1069,7 +1069,7 @@ const Quran = () => {
                         className={cn(
                           "inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
                           revelationFilter === tab.id
-                            ? "bg-gold-500 text-accent-foreground ring-2 ring-inset ring-[#5a4310] dark:ring-[hsl(var(--ink)/0.85)]"
+                            ? "bg-gold-500 text-accent-foreground border-2 border-[#5a4310] dark:border-[hsl(var(--ink)/0.85)]"
                             : "text-gold-700 hover:bg-surface-muted"
                         )}
                       >

@@ -221,7 +221,7 @@ const Duas = () => {
               aria-label="ابحث في الأدعية"
               className={cn(
                 "pr-10 pl-10 h-11 rounded-xl",
-                nightMode && "bg-card border-border text-foreground placeholder:text-muted-foreground"
+                nightMode && "bg-card border-control text-foreground placeholder:text-muted-foreground"
               )}
             />
             {searchQuery && (
@@ -367,7 +367,7 @@ const Duas = () => {
                             "gap-1.5 h-8 whitespace-nowrap shrink-0",
                             fav
                               ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
-                              : nightMode && "bg-card border-border text-foreground hover:bg-surface-muted"
+                              : nightMode && "bg-card border-control text-foreground hover:bg-surface-muted"
                           )}
                         >
                           <Heart className={cn("h-3.5 w-3.5", fav && "fill-current")} />

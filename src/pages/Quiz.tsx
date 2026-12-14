@@ -362,13 +362,13 @@ const Quiz = () => {
                     const isSelected = selected === opt.key;
                     const isCorrect = correctAnswer !== null && opt.key === correctAnswer;
                     let cls =
-                      "border-border bg-card hover:border-primary/40 hover:bg-primary/5";
+                      "border-control bg-card hover:border-primary hover:bg-primary/5";
                     if (revealed) {
                       if (isCorrect)
                         cls = "border-success bg-success/10 text-foreground shadow-soft";
                       else if (isSelected)
                         cls = "border-destructive bg-destructive/10 text-foreground";
-                      else cls = "border-border bg-card opacity-50";
+                      else cls = "border-control bg-card opacity-50";
                     } else if (isSelected) {
                       cls = "border-primary bg-primary/5";
                     }

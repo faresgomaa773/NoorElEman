@@ -156,7 +156,7 @@ function CategoryChip({ to, title, children }: { to: string; title: string; chil
       <SmartLink
         to={to}
         title={title}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-[11px] font-semibold text-ink-soft transition-colors duration-base hover:border-primary/25 hover:bg-brand-50 hover:text-primary"
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-control bg-surface px-3 text-[11px] font-semibold text-ink-soft transition-colors duration-base hover:border-primary/25 hover:bg-brand-50 hover:text-primary"
       >
         <span aria-hidden="true" className="h-1 w-1 rounded-full bg-gold-500" />
         {children}
@@ -233,7 +233,7 @@ const Index = () => {
                 <SmartLink
                   key={tile.to}
                   to={tile.to}
-                  className="group flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-border bg-surface px-1 py-3 text-center shadow-e1 transition-colors duration-base hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-e2 md:min-h-[68px] md:flex-row md:justify-center md:gap-2.5 md:px-3"
+                  className="group flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-control bg-surface px-1 py-3 text-center shadow-e1 transition-colors duration-base hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-e2 md:min-h-[68px] md:flex-row md:justify-center md:gap-2.5 md:px-3"
                 >
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-primary ring-1 ring-inset ring-primary/10 transition-colors duration-base group-hover:bg-brand-100">
                     <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
