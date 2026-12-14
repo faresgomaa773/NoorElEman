@@ -151,6 +151,17 @@ fun ReadingScreen(
                         )
                     }
 
+                    is LoadState.Failed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = "مش قادرين نفتح السورة دلوقتي. اقفل التطبيق وافتحه تاني.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = NoorColors.InkMuted,
+                            modifier = Modifier
+                                .padding(NoorSpacing.screen)
+                                .testTag("reading-failed"),
+                        )
+                    }
+
                     is LoadState.Ready -> {
                         // كل وقفة على آية بتتحفظ، فالرجوع بيفتح على نفس المكان.
                         LaunchedEffect(listState, state.value) {

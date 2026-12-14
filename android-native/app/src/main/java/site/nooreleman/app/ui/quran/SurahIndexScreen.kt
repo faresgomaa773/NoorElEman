@@ -123,16 +123,19 @@ fun SurahIndexScreen(
                 when (tab) {
                     IndexTab.Surahs -> when (val state = surahs) {
                         is LoadState.Loading -> LoadingRow()
+                        is LoadState.Failed -> FailedRow()
                         is LoadState.Ready -> SurahList(state.value, onOpenSurah)
                     }
 
                     IndexTab.Juz -> when (val state = juz) {
                         is LoadState.Loading -> LoadingRow()
+                        is LoadState.Failed -> FailedRow()
                         is LoadState.Ready -> JuzList(state.value, onOpenSurah)
                     }
 
                     IndexTab.Bookmarks -> when (val state = saved) {
                         is LoadState.Loading -> LoadingRow()
+                        is LoadState.Failed -> FailedRow()
                         is LoadState.Ready -> BookmarkList(state.value, onOpenAyah)
                     }
                 }
@@ -280,6 +283,7 @@ private fun LoadingRow() {
 private fun SearchResults(state: LoadState<List<SearchHit>>, onOpenAyah: (Int, Int) -> Unit) {
     when (state) {
         is LoadState.Loading -> LoadingRow()
+        is LoadState.Failed -> FailedRow()
         is LoadState.Ready -> if (state.value.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -383,5 +387,22 @@ private fun BookmarkList(saved: List<SavedAyah>, onOpenAyah: (Int, Int) -> Unit)
                 )
             }
         }
+    }
+}
+
+/** رسالة الفشل بدل تحميل أبدي لو القاعدة ما اتفتحتش. */
+@Composable
+private fun FailedRow() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("index-failed"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = "مش قادرين نفتح الفهرس دلوقتي. اقفل التطبيق وافتحه تاني.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = NoorColors.InkMuted,
+        )
     }
 }
