@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -128,5 +129,24 @@ class QuranFlowTest {
         awaitTag("reading-font-value")
         rule.onNodeWithTag("reading-font-value").assertTextEquals("100%")
         assertEquals(0, ReadingPreferences.open(ApplicationProvider.getApplicationContext()).fontStep)
+    }
+
+    @Test
+    fun searchingTheTextOpensTheAyahHePicked() {
+        openQuran()
+        rule.onNodeWithTag("quran-search").performTextInput("الرحمن")
+        awaitTag("search-results")
+        rule.onNodeWithTag("search-hit-1-1").performClick()
+        rule.waitForIdle()
+        awaitTag("screen-reading-1")
+        rule.onNodeWithTag("ayah-1").assertIsDisplayed()
+    }
+
+    @Test
+    fun oneLetterKeepsTheIndexInsteadOfSearching() {
+        openQuran()
+        rule.onNodeWithTag("quran-search").performTextInput("ا")
+        rule.waitForIdle()
+        rule.onNodeWithTag("surah-list").assertIsDisplayed()
     }
 }

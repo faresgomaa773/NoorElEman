@@ -19,6 +19,29 @@ import { SURAH_META } from "./surahs.mjs";
 
 const DB_PATH = join(process.cwd(), "android-native/app/src/main/assets/quran.db");
 
+/**
+ * تطبيع النص للبحث: بيشيل التشكيل والعلامات القرآنية، ويوحّد الألف والهمزات
+ * والتاء المربوطة والياء، ويقصّر المسافات.
+ *
+ * نفس القواعد دي مكتوبة بالكوتلن في data/ArabicText.kt — أي تغيير هنا لازم
+ * يتغير هناك، والاختبارات على الجهتين بتحرس ده.
+ */
+export function normalizeArabic(input) {
+  return input
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06E4\u06E7-\u06ED\u0640]/g, "")
+    // الواو والياء الصغيرة (ۥ ۦ) حروف مش علامات: «إِبْرَٰهِۦمَ» لازم تلاقيها
+    // لما يكتب «ابراهيم».
+    .replace(/\u06E5/g, "\u0648")
+    .replace(/\u06E6/g, "\u064A")
+    .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
+    .replace(/\u0649/g, "\u064A")
+    .replace(/\u0626/g, "\u064A")
+    .replace(/\u0624/g, "\u0648")
+    .replace(/\u0629/g, "\u0647")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 const SCHEMA = `
 CREATE TABLE surahs (
   number INTEGER PRIMARY KEY,
@@ -35,6 +58,7 @@ CREATE TABLE ayahs (
   text TEXT NOT NULL,
   juz INTEGER NOT NULL,
   page INTEGER NOT NULL,
+  search_text TEXT NOT NULL,
   PRIMARY KEY (surah, number_in_surah)
 );
 
@@ -67,7 +91,7 @@ async function build(targetPath) {
     "INSERT INTO surahs (number, name, english_name, ayah_count, revelation_type, slug) VALUES (?, ?, ?, ?, ?, ?)",
   );
   const insertAyah = db.prepare(
-    "INSERT INTO ayahs (surah, number_in_surah, text, juz, page) VALUES (?, ?, ?, ?, ?)",
+    "INSERT INTO ayahs (surah, number_in_surah, text, juz, page, search_text) VALUES (?, ?, ?, ?, ?, ?)",
   );
 
   let ayahTotal = 0;
@@ -92,7 +116,7 @@ async function build(targetPath) {
     }
 
     for (const ayah of surah.ayahs) {
-      insertAyah.run(meta.number, ayah.numberInSurah, ayah.text, ayah.juz, ayah.page);
+      insertAyah.run(meta.number, ayah.numberInSurah, ayah.text, ayah.juz, ayah.page, normalizeArabic(ayah.text));
       ayahTotal += 1;
       if (!juzStarts.has(ayah.juz)) juzStarts.set(ayah.juz, { surah: meta.number, ayah: ayah.numberInSurah });
       juzCounts.set(ayah.juz, (juzCounts.get(ayah.juz) ?? 0) + 1);

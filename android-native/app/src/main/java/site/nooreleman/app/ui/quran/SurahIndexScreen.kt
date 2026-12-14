@@ -19,6 +19,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,13 +33,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import site.nooreleman.app.data.Juz
+import site.nooreleman.app.data.SearchHit
 import site.nooreleman.app.data.Surah
+import site.nooreleman.app.ui.theme.QuranTextStyle
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorColors
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
+
+/** أقل عدد حروف قبل ما البحث يشتغل، عشان ما نبحثش بحرف واحد. */
+private const val MIN_QUERY = 2
 
 private enum class IndexTab(val label: String) {
     Surahs("السور"),
@@ -47,11 +54,19 @@ private enum class IndexTab(val label: String) {
 
 /** فهرس القرآن: السور والأجزاء، من قاعدة البيانات المحلية. */
 @Composable
-fun SurahIndexScreen(onOpenSurah: (Int) -> Unit) {
+fun SurahIndexScreen(
+    onOpenSurah: (Int) -> Unit,
+    onOpenAyah: (Int, Int) -> Unit = { surah, _ -> onOpenSurah(surah) },
+) {
     val context = LocalContext.current
     var tab by remember { mutableStateOf(IndexTab.Surahs) }
+    var query by remember { mutableStateOf("") }
     val surahs = rememberLoaded("surahs") { QuranData.surahs(context) }
     val juz = rememberLoaded("juz") { QuranData.juz(context) }
+    val trimmed = query.trim()
+    val results = rememberLoaded("search-$trimmed") {
+        if (trimmed.length < MIN_QUERY) emptyList() else QuranData.search(context, trimmed)
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -74,18 +89,35 @@ fun SurahIndexScreen(onOpenSurah: (Int) -> Unit) {
                     style = MaterialTheme.typography.displayLarge,
                     color = NoorColors.Ink,
                 )
-                IndexTabs(selected = tab, onSelect = { tab = it })
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("quran-search"),
+                    singleLine = true,
+                    placeholder = {
+                        Text(text = "ابحث في النص", style = MaterialTheme.typography.bodyMedium)
+                    },
+                )
+                if (trimmed.length < MIN_QUERY) {
+                    IndexTabs(selected = tab, onSelect = { tab = it })
+                }
             }
 
-            when (tab) {
-                IndexTab.Surahs -> when (val state = surahs) {
-                    is LoadState.Loading -> LoadingRow()
-                    is LoadState.Ready -> SurahList(state.value, onOpenSurah)
-                }
+            if (trimmed.length >= MIN_QUERY) {
+                SearchResults(results, onOpenAyah)
+            } else {
+                when (tab) {
+                    IndexTab.Surahs -> when (val state = surahs) {
+                        is LoadState.Loading -> LoadingRow()
+                        is LoadState.Ready -> SurahList(state.value, onOpenSurah)
+                    }
 
-                IndexTab.Juz -> when (val state = juz) {
-                    is LoadState.Loading -> LoadingRow()
-                    is LoadState.Ready -> JuzList(state.value, onOpenSurah)
+                    IndexTab.Juz -> when (val state = juz) {
+                        is LoadState.Loading -> LoadingRow()
+                        is LoadState.Ready -> JuzList(state.value, onOpenSurah)
+                    }
                 }
             }
         }
@@ -223,5 +255,62 @@ private fun LoadingRow() {
             style = MaterialTheme.typography.bodyMedium,
             color = NoorColors.InkMuted,
         )
+    }
+}
+
+/** نتايج البحث: الآية، واسم السورة ورقمها، والضغط بيفتح السورة على الآية دي. */
+@Composable
+private fun SearchResults(state: LoadState<List<SearchHit>>, onOpenAyah: (Int, Int) -> Unit) {
+    when (state) {
+        is LoadState.Loading -> LoadingRow()
+        is LoadState.Ready -> if (state.value.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("search-empty"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "مفيش آية فيها الكلمة دي.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = NoorColors.InkMuted,
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("search-results"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = NoorSpacing.screen,
+                    end = NoorSpacing.screen,
+                    bottom = NoorSpacing.xxl,
+                ),
+            ) {
+                items(state.value, key = { "${it.surah}-${it.numberInSurah}" }) { hit ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenAyah(hit.surah, hit.numberInSurah) }
+                            .testTag("search-hit-${hit.surah}-${hit.numberInSurah}")
+                            .padding(vertical = NoorSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+                    ) {
+                        Text(
+                            text = hit.text,
+                            style = QuranTextStyle,
+                            color = NoorColors.Ink,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = "${hit.surahName} · آية ${hit.numberInSurah}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = NoorColors.InkMuted,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
