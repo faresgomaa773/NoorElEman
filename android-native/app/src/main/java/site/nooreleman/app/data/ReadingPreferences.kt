@@ -83,7 +83,10 @@ class ReadingPreferences(private val prefs: SharedPreferences) {
         /** وصف تباعد الأسطر للعرض. */
         fun lineLabel(scale: Float): String = "تباعد ${(scale * 100).roundToInt()}%"
 
-        fun open(context: Context): ReadingPreferences =
-            ReadingPreferences(context.getSharedPreferences("reading", Context.MODE_PRIVATE))
+        fun open(context: Context): ReadingPreferences {
+            val prefs = context.getSharedPreferences("reading", Context.MODE_PRIVATE)
+            PrefsSchema.migrate(prefs)
+            return ReadingPreferences(prefs)
+        }
     }
 }

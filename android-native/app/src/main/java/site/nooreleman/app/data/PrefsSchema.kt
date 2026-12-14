@@ -1,0 +1,60 @@
+package site.nooreleman.app.data
+
+import android.content.SharedPreferences
+
+/**
+ * ترحيل بيانات المستخدم بين إصدارات التطبيق.
+ *
+ * كل ملف تفضيلات بيحمل رقم إصدار في schema_version. لو الرقم أقدم من الحالي،
+ * بنرقّي البيانات خطوة خطوة بدل ما نمسحها. ممنوع أي ترحيل يمسح بيانات المستخدم.
+ */
+object PrefsSchema {
+
+    const val CURRENT_VERSION = 1
+    const val KEY_VERSION = "schema_version"
+
+    fun migrate(prefs: SharedPreferences): Int {
+        // مستخدم عنده بيانات من إصدار قبل ما نضيف الرقم: بياناته بالشكل
+        // الحالي، فبنسجّل نسخة 1 بدل ما نعامله كملف فاضي.
+        val existingData = prefs.all.keys.any { it != KEY_VERSION }
+        var version = prefs.getInt(KEY_VERSION, if (existingData) CURRENT_VERSION else 0)
+        if (version >= CURRENT_VERSION) {
+            if (!prefs.contains(KEY_VERSION)) prefs.edit().putInt(KEY_VERSION, version).commit()
+            return version
+        }
+
+        val editor = prefs.edit()
+        if (version < 1) {
+            migrateToV1(prefs, editor)
+            version = 1
+        }
+        editor.putInt(KEY_VERSION, version)
+        editor.commit()
+        return version
+    }
+
+    private fun migrateToV1(prefs: SharedPreferences, editor: SharedPreferences.Editor) {
+        prefs.getStringSet(Bookmarks.KEY, null)?.let { stored ->
+            val normalised = stored.mapNotNull { normaliseBookmarkKey(it) }.toSet()
+            if (normalised != stored) editor.putStringSet(Bookmarks.KEY, normalised)
+        }
+        val fontStep = prefs.getInt("font_step", ReadingPreferences.DEFAULT_FONT_STEP)
+        if (fontStep !in ReadingPreferences.FONT_STEPS.indices) {
+            editor.putInt("font_step", fontStep.coerceIn(0, ReadingPreferences.FONT_STEPS.lastIndex))
+        }
+        val lineStep = prefs.getInt("line_step", 0)
+        if (lineStep !in ReadingPreferences.LINE_STEPS.indices) {
+            editor.putInt("line_step", lineStep.coerceIn(0, ReadingPreferences.LINE_STEPS.lastIndex))
+        }
+    }
+
+    /** "2-255" أو "2:255" بيبقوا "2:255"، وأي شكل تاني بيترمى. */
+    fun normaliseBookmarkKey(raw: String): String? {
+        val parts = raw.trim().split(':', '-', '_')
+        if (parts.size != 2) return null
+        val surah = parts[0].trim().toIntOrNull() ?: return null
+        val ayah = parts[1].trim().toIntOrNull() ?: return null
+        if (surah !in 1..114 || ayah < 1) return null
+        return "$surah:$ayah"
+    }
+}

@@ -36,7 +36,10 @@ class TasbihCounter(private val prefs: SharedPreferences) {
         private const val KEY_COUNT = "tasbih_count"
         private const val KEY_HAPTICS = "tasbih_haptics"
 
-        fun open(context: Context): TasbihCounter =
-            TasbihCounter(context.getSharedPreferences("tasbih", Context.MODE_PRIVATE))
+        fun open(context: Context): TasbihCounter {
+            val prefs = context.getSharedPreferences("tasbih", Context.MODE_PRIVATE)
+            PrefsSchema.migrate(prefs)
+            return TasbihCounter(prefs)
+        }
     }
 }
