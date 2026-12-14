@@ -154,6 +154,8 @@ export function PrayerTimesHero() {
       return { timings: Object.fromEntries(PRAYERS.map(({ key }) => [key, prayerClock(times[key], location.zone)])),
         schedule: days.flatMap((day) => COUNTABLE.map((prayer) => ({ ...prayer, time: day[prayer.key] }))) };
     } catch { return null; }
+    // dayKey تبعية حقيقية: الحساب بيتجدّد لما اليوم يتغيّر، والقاعدة مش شايفاها.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dayKey, location]);
   const nextIndex = data?.schedule.findIndex(({ time }) => time.getTime() > now.getTime()) ?? -1;
   const next = nextIndex >= 0 ? data?.schedule[nextIndex] : null;

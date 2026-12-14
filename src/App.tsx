@@ -15,6 +15,7 @@ const Duas = lazy(() => import("./pages/Duas.tsx"));
 const Hadith = lazy(() => import("./pages/Hadith.tsx"));
 const Favorites = lazy(() => import("./pages/Favorites.tsx"));
 const Tasbih = lazy(() => import("./pages/Tasbih.tsx"));
+const Qibla = lazy(() => import("./pages/Qibla.tsx"));
 const Quran = lazy(() => import("./pages/Quran.tsx"));
 const Quiz = lazy(() => import("./pages/Quiz.tsx"));
 const Profile = lazy(() => import("./pages/Profile.tsx"));
@@ -75,6 +76,10 @@ const App = () => {
                 {/* Tasbih & descriptive aliases */}
                 <Route path="/tasbih" element={<Tasbih />} />
                 <Route path="/electronic-tasbih" element={<Tasbih />} />
+
+                {/* Qibla */}
+                <Route path="/qibla" element={<Qibla />} />
+                <Route path="/qibla-direction" element={<Qibla />} />
 
                 {/* Quran, Surah descriptive URLs & aliases */}
                 <Route path="/quran" element={<Quran />} />
