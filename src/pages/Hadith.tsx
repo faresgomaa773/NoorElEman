@@ -830,7 +830,7 @@ const Hadith = () => {
                   لا توجد أحاديث مطابقة لبحثك في {selectedBook.title}.
                 </div>
               ) : (
-                <div className="grid gap-4">
+                <div className="grid gap-4 min-w-0">
                   {paginatedBookHadiths.map((entry) => {
                     const favKey = `${selectedBook.edition}-${entry.hadithnumber}`;
                     const fav = isFavorite("hadith", favKey);
@@ -840,7 +840,7 @@ const Hadith = () => {
                       <article
                         key={favKey}
                         className={cn(
-                          "rounded-2xl border p-5 sm:p-6 transition-smooth",
+                          "rounded-2xl border p-5 sm:p-6 transition-smooth min-w-0",
                           nightMode
                             ? NIGHT_MODE_STYLES.cardStyle
                             : cn(
@@ -850,7 +850,7 @@ const Hadith = () => {
                         )}
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                          <div className="min-w-[12rem] flex-1">
+                          <div className="min-w-0 flex-1 basis-[12rem]">
                             <div className="flex flex-wrap items-center gap-2 mb-1">
                               <span
                                 className={cn(
@@ -883,7 +883,7 @@ const Hadith = () => {
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                             <Button
                               type="button"
                               variant="ghost"
@@ -1322,7 +1322,7 @@ const Hadith = () => {
                           )}
                         >
                           <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                            <div className="min-w-[12rem] flex-1">
+                            <div className="min-w-0 flex-1 basis-[12rem]">
                               <div className="flex items-center gap-2.5 mb-1">
                                 <span
                                   className={cn(
@@ -1356,7 +1356,7 @@ const Hadith = () => {
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-1.5 shrink-0">
+                            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                               <Button
                                 type="button"
                                 variant="ghost"

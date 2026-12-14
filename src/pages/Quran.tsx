@@ -1156,7 +1156,7 @@ const Quran = () => {
                     <div className="flex-1 min-w-0">
                       <h3
                         className={cn(
-                          "font-quran text-xl transition-smooth truncate",
+                          "font-quran text-xl transition-smooth truncate leading-[1.7] py-0.5",
                           "text-ink group-hover:text-primary"
                         )}
                       >
