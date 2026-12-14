@@ -26,7 +26,7 @@ export function Footer() {
               </span>
               نور الإيمان
             </Link>
-            <p className="text-[13px] leading-relaxed text-panel-foreground/70">
+            <p className="text-[13px] leading-relaxed text-panel-foreground">
               منصة شاملة للأذكار والأدعية والقرآن الكريم، نسأل الله أن يجعلها في موازين حسناتنا.
             </p>
           </div>
@@ -39,7 +39,7 @@ export function Footer() {
                   <Link
                     to={item.to}
                     title={item.title}
-                    className="inline-flex min-h-[44px] items-center py-1 text-panel-foreground/80 underline-offset-4 transition-fast hover:text-accent-on-emerald hover:underline"
+                    className="inline-flex min-h-[44px] items-center py-1 text-panel-foreground underline-offset-4 transition-fast hover:text-accent-on-emerald hover:underline"
                   >
                     {item.label}
                   </Link>
@@ -50,13 +50,13 @@ export function Footer() {
 
           <div>
             <h3 className="eyebrow eyebrow-on-emerald mb-2">دعاء</h3>
-            <p className="font-quran text-[1.05rem] leading-[2] text-gold-ink/90">
+            <p className="font-quran text-[1.05rem] leading-[2] text-accent-on-emerald">
               "اللَّهُمَّ تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ"
             </p>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center gap-2 border-t border-white/10 pt-5 text-[11px] text-panel-foreground/60">
+        <div className="mt-8 flex flex-col items-center gap-2 border-t border-white/10 pt-5 text-[11px] text-panel-foreground/85">
           <div className="flex items-center justify-center gap-1.5">
             صُنع بـ <Heart className="h-3 w-3 fill-gold-400 text-gold-400" aria-hidden="true" /> لخدمة الإسلام والمسلمين
           </div>
