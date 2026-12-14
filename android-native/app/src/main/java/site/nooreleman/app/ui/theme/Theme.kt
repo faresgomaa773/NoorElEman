@@ -3,7 +3,9 @@ package site.nooreleman.app.ui.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
@@ -34,6 +36,33 @@ private val NoorColorScheme = lightColorScheme(
     onError = Color.White,
 )
 
+/**
+ * نفس الأدوار، قيم ليلية من نفس التوكنز. مفيش لون مكتوب بالإيد هنا.
+ */
+private val NoorDarkColorScheme = darkColorScheme(
+    primary = NoorDarkColors.Primary,
+    onPrimary = NoorDarkColors.PrimaryForeground,
+    primaryContainer = NoorDarkColors.Emerald200,
+    onPrimaryContainer = NoorDarkColors.Emerald800,
+    secondary = NoorDarkColors.Gold500,
+    onSecondary = NoorDarkColors.AccentForeground,
+    secondaryContainer = NoorDarkColors.Gold200,
+    onSecondaryContainer = NoorDarkColors.Gold800,
+    tertiary = NoorDarkColors.Gold700,
+    onTertiary = NoorDarkColors.Gold50,
+    background = NoorDarkColors.Background,
+    onBackground = NoorDarkColors.Foreground,
+    surface = NoorDarkColors.Surface,
+    onSurface = NoorDarkColors.Foreground,
+    surfaceVariant = NoorDarkColors.SurfaceMuted,
+    onSurfaceVariant = NoorDarkColors.MutedForeground,
+    surfaceTint = NoorDarkColors.Primary,
+    outline = NoorDarkColors.Border,
+    outlineVariant = NoorDarkColors.BorderStrong,
+    error = NoorDarkColors.Destructive,
+    onError = NoorDarkColors.DestructiveForeground,
+)
+
 private val NoorShapes = Shapes(
     extraSmall = RoundedCornerShape(NoorRadius.chip),
     small = RoundedCornerShape(NoorRadius.button),
@@ -47,9 +76,12 @@ private val NoorShapes = Shapes(
  * عشان مفيش شاشة تنسى.
  */
 @Composable
-fun NoorTheme(content: @Composable () -> Unit) {
+fun NoorTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
     MaterialTheme(
-        colorScheme = NoorColorScheme,
+        colorScheme = if (darkTheme) NoorDarkColorScheme else NoorColorScheme,
         typography = NoorTypography,
         shapes = NoorShapes,
     ) {

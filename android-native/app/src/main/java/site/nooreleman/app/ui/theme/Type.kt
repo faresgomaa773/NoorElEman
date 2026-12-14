@@ -40,7 +40,7 @@ val NoorTypography = Typography(
         fontFamily = Fustat,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
-        lineHeight = 25.sp,
+        lineHeight = 24.sp,
     ),
     bodySmall = TextStyle(
         fontFamily = Fustat,
@@ -61,5 +61,5 @@ val QuranTextStyle = TextStyle(
     fontFamily = Amiri,
     fontWeight = FontWeight.Normal,
     fontSize = 21.sp,
-    lineHeight = 44.sp,
+    lineHeight = 43.sp,
 )

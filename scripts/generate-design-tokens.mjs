@@ -33,6 +33,19 @@ const colorLines = Object.entries(tokens.colors)
   })
   .join("\n");
 
+const darkVars = tokens.darkMode?.cssVars ?? {};
+const darkLines = Object.entries(darkVars)
+  .filter(([, value]) => /^\d+(\.\d+)? \d+(\.\d+)?% \d+(\.\d+)?%$/.test(String(value).trim()))
+  .map(([key, value]) => {
+    const name = key
+      .replace(/^--/, "")
+      .split("-")
+      .map((part, index) => (index === 0 ? part : pascal(part)))
+      .join("");
+    return `    val ${pascal(name)} = Color(${argb(value)})`;
+  })
+  .join("\n");
+
 const colorKt = `package site.nooreleman.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
@@ -43,6 +56,14 @@ import androidx.compose.ui.graphics.Color
  */
 object NoorColors {
 ${colorLines}
+}
+
+/**
+ * قيم الوضع الليلي، مولّدة من design/tokens.json قسم darkMode.cssVars.
+ * نفس أسماء الأدوار، فالمخططين بيطلعوا من مصدر واحد.
+ */
+object NoorDarkColors {
+${darkLines}
 }
 `;
 
