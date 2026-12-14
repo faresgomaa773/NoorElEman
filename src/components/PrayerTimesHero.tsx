@@ -205,7 +205,7 @@ export function PrayerTimesHero() {
               id="prayer-city"
               value={cityId}
               onChange={(e) => selectCity(e.target.value)}
-              className="h-11 min-w-[8.5rem] rounded-xl border border-white/20 bg-black/20 px-2.5 text-[11px] font-medium text-panel-foreground transition-colors duration-fast hover:bg-black/25 focus-visible:ring-2 focus-visible:ring-gold-400"
+              className="h-11 min-w-[8.5rem] rounded-xl border border-white/60 bg-black/20 px-2.5 text-[11px] font-medium text-panel-foreground transition-colors duration-fast hover:bg-black/25 focus-visible:ring-2 focus-visible:ring-gold-400"
             >
               <option value="" className="text-foreground">موقعي الحالي</option>
               {CITIES.map((c) => (
@@ -218,7 +218,7 @@ export function PrayerTimesHero() {
               onClick={requestLocation}
               disabled={loading}
               aria-label="استخدم موقعي في مواقيت الصلاة"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-black/20 text-panel-foreground transition-colors duration-fast hover:bg-black/25 focus-visible:ring-2 focus-visible:ring-gold-400"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/60 bg-black/20 text-panel-foreground transition-colors duration-fast hover:bg-black/25 focus-visible:ring-2 focus-visible:ring-gold-400"
             >
               <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
             </button>
@@ -231,7 +231,7 @@ export function PrayerTimesHero() {
             <p className="mb-4 text-sm text-panel-foreground">تعذّر حساب المواقيت للموقع المحدد</p>
             <button
               onClick={requestLocation}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-black/25 px-4 text-sm font-semibold text-panel-foreground ring-1 ring-inset ring-white/25 transition-colors duration-fast hover:bg-black/30"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-black/25 px-4 text-sm font-semibold text-panel-foreground ring-1 ring-inset ring-white/60 transition-colors duration-fast hover:bg-black/30"
             >
               <RefreshCw className="h-4 w-4" /> إعادة المحاولة
             </button>
@@ -262,7 +262,7 @@ export function PrayerTimesHero() {
                 { v: ss, l: "ثانية" },
               ].map((u, i) => (
                 <div key={u.l} className="flex items-center gap-2 md:gap-3">
-                  <div className="flex min-w-[3.5rem] flex-col items-center rounded-xl bg-black/20 px-3 py-2 ring-1 ring-inset ring-white/20 md:min-w-[4.25rem]">
+                  <div className="flex min-w-[3.5rem] flex-col items-center rounded-xl bg-black/20 px-3 py-2 ring-1 ring-inset ring-white/55 md:min-w-[4.25rem]">
                     <span className="font-display text-2xl font-bold tabular-numbers md:text-3xl">
                       {pad(u.v)}
                     </span>

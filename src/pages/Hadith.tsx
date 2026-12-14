@@ -1050,7 +1050,7 @@ const Hadith = () => {
                       }}
                       aria-label={`تصفّح ${book.title} كاملاً`}
                       className={cn(
-                        "group cursor-pointer rounded-2xl border p-5 sm:p-6 flex flex-col justify-between transition-smooth text-right",
+                        "group cursor-pointer rounded-2xl border p-5 sm:p-6 flex flex-col justify-between transition-smooth text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--control-border))] focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                         nightMode
                           ? cn(NIGHT_MODE_STYLES.cardStyle, "hover:border-gold-ink/50")
                           : cn(

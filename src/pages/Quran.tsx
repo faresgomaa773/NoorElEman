@@ -1104,10 +1104,10 @@ const Quran = () => {
                     type="button"
                     onClick={() => openSurah(s, reciter)}
                     className={cn(
-                      "group relative flex items-center gap-4 border-2 rounded-xl p-4 text-right transition-smooth overflow-hidden",
+                      "group relative flex items-center gap-4 border-2 rounded-xl p-4 text-right transition-smooth overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--control-border))] focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                       activeTheme.id !== "default"
                           ? cn(activeTheme.cardStyle, "hover:border-gold-500/60 shadow-soft")
-                          : "bg-card border-gold-500/40 hover:border-gold-500 shadow-soft hover:shadow-medium text-foreground"
+                          : "bg-card border-gold-500/40 hover:border-gold-500 hover:bg-surface-muted shadow-soft hover:shadow-medium text-foreground"
                     )}
                   >
                     {/* Ornate 8-Pointed Rub el Hizb Surah Number Medallion */}

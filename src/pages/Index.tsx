@@ -215,7 +215,7 @@ const Index = () => {
                 <Button
                   asChild
                   variant="outline"
-                  className="h-12 w-full rounded-xl border-white/25 bg-black/20 text-[13px] text-panel-foreground hover:bg-black/30 hover:text-panel-foreground"
+                  className="h-12 w-full rounded-xl border border-white/60 bg-black/20 text-[13px] text-panel-foreground hover:bg-black/30 hover:text-panel-foreground"
                 >
                   <Link to="/quran">تصفح المصحف الشريف</Link>
                 </Button>
