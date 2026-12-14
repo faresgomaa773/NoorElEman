@@ -21,7 +21,7 @@
     --emerald-700: 156 46% 82%;
     --emerald-800: 157 48% 87%;
     --emerald-900: 158 50% 91%;
-    --primary: 150 34% 45%;
+    --primary: 150 34% 50%;
     --primary-foreground: 158 30% 8%;
     --panel: 157 39% 6%;
     --panel-raised: 161 44% 14%;
@@ -40,13 +40,13 @@
     --gold-600: 44 68% 57%;
     --gold-700: 42 72% 70%;
     --gold-800: 40 70% 76%;
-    --gold-ink: 42 45% 60%;
+    --gold-ink: 42 50% 68%;
     --accent: 42 42% 50%;
     --accent-foreground: 158 30% 8%;
     --accent-soft: 42 22% 18%;
-    --accent-on-emerald: 42 45% 62%;
+    --accent-on-emerald: 42 50% 72%;
     --accent-ink: 42 40% 58%;
-    --destructive: 6 58% 40%;
+    --destructive: 6 70% 60%;
     --destructive-foreground: 0 0% 98%;
     --success: 150 32% 42%;
     --success-foreground: 158 30% 8%;
