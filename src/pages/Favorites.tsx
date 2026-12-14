@@ -102,7 +102,7 @@ const Favorites = () => {
         keywords="مفضلتك, المفضلة, أذكار محفوظة, أدعية محفوظة, أحاديث محفوظة, نور الإيمان"
       />
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-800 via-teal-700 to-emerald-900 text-panel-foreground py-16">
+      <section className="relative overflow-hidden hero-scrim bg-gradient-to-br from-emerald-800 via-teal-700 to-emerald-900 text-panel-foreground py-16">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <Heart className="h-12 w-12 mx-auto mb-4 text-accent fill-accent/20" />

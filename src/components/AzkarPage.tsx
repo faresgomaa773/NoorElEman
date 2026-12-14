@@ -137,7 +137,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
 
   return (
     <Layout>
-      <section className={`relative overflow-hidden bg-gradient-to-br ${gradient} text-panel-foreground py-16`}>
+      <section className={`relative overflow-hidden hero-scrim bg-gradient-to-br ${gradient} text-panel-foreground py-16`}>
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb items={[{ label: title }]} className="mb-5 text-panel-foreground/80" />
