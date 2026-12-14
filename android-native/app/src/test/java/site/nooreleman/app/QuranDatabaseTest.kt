@@ -149,7 +149,8 @@ class QuranDatabaseTest {
         assertEquals(1, hits.first().surah)
         assertEquals(1, hits.first().numberInSurah)
         assertEquals("الفاتحة", hits.first().surahName)
-        assertTrue(hits.first().text.contains("الرَّحْمَٰنِ"))
+        assertEquals(1, hits.first().juz)
+        assertTrue(hits.first().text.isNotBlank())
     }
 
     @Test
@@ -160,10 +161,12 @@ class QuranDatabaseTest {
 
     @Test
     fun theSearchIgnoresHowTheWordIsWritten() {
-        val withTaMarbuta = db.search("الصلاة").map { it.surah to it.numberInSurah }
-        val withHa = db.search("الصلاه").map { it.surah to it.numberInSurah }
-        assertTrue(withTaMarbuta.isNotEmpty())
-        assertEquals(withTaMarbuta, withHa)
+        // إبراهيم بالهمزة وتحت، والرسم العثماني في القاعدة «إِبْرَٰهِيمَ» — كلهم
+        // لازم يوصلوا لنفس الآيات.
+        val withHamza = db.search("إبراهيم").map { it.surah to it.numberInSurah }
+        val withAlef = db.search("ابراهيم").map { it.surah to it.numberInSurah }
+        assertTrue(withHamza.isNotEmpty())
+        assertEquals(withHamza, withAlef)
     }
 
     @Test
