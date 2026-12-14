@@ -84,6 +84,41 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
             }
         }
 
+    /**
+     * بحث في نص القرآن كله، بيتجاهل التشكيل واختلاف رسم الألف والياء
+     * والتاء المربوطة، عشان «الرحمن» تلاقيها سواء كتبت بالتشكيل أو لأ.
+     */
+    fun search(query: String, limit: Int = DEFAULT_SEARCH_LIMIT): List<SearchHit> {
+        val normalized = ArabicText.normalize(query)
+        if (normalized.isEmpty()) return emptyList()
+        return db.rawQuery(
+            """
+            SELECT a.surah, s.name, a.number_in_surah, a.text, a.juz, a.page
+            FROM ayahs a
+            JOIN surahs s ON s.number = a.surah
+            WHERE a.search_text LIKE ?
+            ORDER BY a.surah, a.number_in_surah
+            LIMIT ?
+            """.trimIndent(),
+            arrayOf("%$normalized%", limit.toString()),
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(
+                        SearchHit(
+                            surah = cursor.getInt(0),
+                            surahName = cursor.getString(1),
+                            numberInSurah = cursor.getInt(2),
+                            text = cursor.getString(3),
+                            juz = cursor.getInt(4),
+                            page = cursor.getInt(5),
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
     fun ayahCount(): Int = db.rawQuery("SELECT COUNT(*) FROM ayahs", null).use { cursor ->
         if (cursor.moveToFirst()) cursor.getInt(0) else 0
     }
@@ -91,6 +126,9 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
     override fun close() = db.close()
 
     companion object {
+        /** حد النتائج: البحث بيعرض أول ٥٠ آية، والباقي بيتضيّق بالكلمة. */
+        const val DEFAULT_SEARCH_LIMIT = 50
+
         private const val ASSET_NAME = "quran.db"
         private const val DB_NAME = "quran.db"
 

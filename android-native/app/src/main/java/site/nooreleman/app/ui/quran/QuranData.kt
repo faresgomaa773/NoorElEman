@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 import site.nooreleman.app.data.Ayah
 import site.nooreleman.app.data.Juz
 import site.nooreleman.app.data.QuranDatabase
+import site.nooreleman.app.data.SearchHit
 import site.nooreleman.app.data.Surah
 
 /** تحميل الفهرس والنص بعيد عن الـmain thread. */
@@ -26,6 +27,10 @@ object QuranData {
 
     suspend fun ayahs(context: Context, surah: Int): List<Ayah> = withContext(Dispatchers.IO) {
         QuranDatabase.open(context).use { it.ayahs(surah) }
+    }
+
+    suspend fun search(context: Context, query: String): List<SearchHit> = withContext(Dispatchers.IO) {
+        QuranDatabase.open(context).use { it.search(query) }
     }
 }
 

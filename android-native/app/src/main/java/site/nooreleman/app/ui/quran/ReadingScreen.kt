@@ -54,7 +54,7 @@ import site.nooreleman.app.ui.theme.QuranTextStyle
  * ويفتح على الآية اللي وقف عندها، وحجم الخط بيتحفظ بعد ما يقفله.
  */
 @Composable
-fun ReadingScreen(surahNumber: Int, onBack: () -> Unit) {
+fun ReadingScreen(surahNumber: Int, onBack: () -> Unit, startAyah: Int? = null) {
     val context = LocalContext.current
     val preferences = remember(context) { ReadingPreferences.open(context) }
     val surah = rememberLoaded("surah-$surahNumber") { QuranData.surah(context, surahNumber) }
@@ -64,8 +64,9 @@ fun ReadingScreen(surahNumber: Int, onBack: () -> Unit) {
     val ayahStyle = QuranTextStyle.scaled(ReadingPreferences.FONT_STEPS[fontStep])
 
     // الموضع اللي وقف عنده، بيتقرأ مرة واحدة عند الفتح.
-    val startIndex = remember(surahNumber) {
-        (preferences.lastAyah(surahNumber) - 1).coerceAtLeast(0)
+    // لو جاي من نتيجة بحث، بيفتح على الآية اللي دوّر عليها.
+    val startIndex = remember(surahNumber, startAyah) {
+        ((startAyah ?: preferences.lastAyah(surahNumber)) - 1).coerceAtLeast(0)
     }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = startIndex)
 

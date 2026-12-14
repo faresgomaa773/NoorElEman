@@ -52,15 +52,26 @@ fun NoorApp(modifier: Modifier = Modifier) {
         ) {
             composable(NoorDestination.Home.route) { HomeScreen() }
             composable(NoorDestination.Quran.route) {
-                SurahIndexScreen(onOpenSurah = { surah -> navController.navigate("quran/$surah") })
+                SurahIndexScreen(
+                    onOpenSurah = { surah -> navController.navigate("quran/$surah") },
+                    onOpenAyah = { surah, ayah -> navController.navigate("quran/$surah?ayah=$ayah") },
+                )
             }
             composable(
-                route = "quran/{surah}",
-                arguments = listOf(navArgument("surah") { type = NavType.IntType }),
+                route = "quran/{surah}?ayah={ayah}",
+                arguments = listOf(
+                    navArgument("surah") { type = NavType.IntType },
+                    navArgument("ayah") {
+                        type = NavType.IntType
+                        defaultValue = 0
+                    },
+                ),
             ) { entry ->
+                val ayah = entry.arguments?.getInt("ayah") ?: 0
                 ReadingScreen(
                     surahNumber = entry.arguments?.getInt("surah") ?: 1,
                     onBack = { navController.popBackStack() },
+                    startAyah = ayah.takeIf { it > 0 },
                 )
             }
             composable(NoorDestination.Adhkar.route) {

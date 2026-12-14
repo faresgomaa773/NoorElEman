@@ -23,3 +23,13 @@ data class Ayah(
     val juz: Int,
     val page: Int,
 )
+
+/** نتيجة بحث: الآية والسورة اللي هي فيها. */
+data class SearchHit(
+    val surah: Int,
+    val surahName: String,
+    val numberInSurah: Int,
+    val text: String,
+    val juz: Int,
+    val page: Int,
+)

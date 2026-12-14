@@ -141,4 +141,44 @@ class QuranDatabaseTest {
             pool.shutdownNow()
         }
     }
+
+    @Test
+    fun searchingFindsAyahsAcrossTheWholeQuran() {
+        val hits = db.search("الرحمن")
+        assertTrue("عدد النتايج: ${hits.size}", hits.size > 100)
+        assertEquals(1, hits.first().surah)
+        assertEquals(1, hits.first().numberInSurah)
+        assertEquals("الفاتحة", hits.first().surahName)
+        assertTrue(hits.first().text.contains("الرَّحْمَٰنِ"))
+    }
+
+    @Test
+    fun theBasmalaIsFoundInTheFirstThreeSurahs() {
+        val hits = db.search("بسم الله الرحمن الرحيم")
+        assertEquals(listOf(1, 2, 3), hits.take(3).map { it.surah })
+    }
+
+    @Test
+    fun theSearchIgnoresHowTheWordIsWritten() {
+        val withTaMarbuta = db.search("الصلاة").map { it.surah to it.numberInSurah }
+        val withHa = db.search("الصلاه").map { it.surah to it.numberInSurah }
+        assertTrue(withTaMarbuta.isNotEmpty())
+        assertEquals(withTaMarbuta, withHa)
+    }
+
+    @Test
+    fun anEmptySearchReturnsNothing() {
+        assertTrue(db.search("").isEmpty())
+        assertTrue(db.search("   ").isEmpty())
+    }
+
+    @Test
+    fun theSearchRespectsTheLimit() {
+        assertEquals(5, db.search("الرحمن", limit = 5).size)
+    }
+
+    @Test
+    fun aWordThatDoesNotExistReturnsNothing() {
+        assertTrue(db.search("زقزاق بنقنق").isEmpty())
+    }
 }
