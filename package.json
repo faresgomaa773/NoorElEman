@@ -12,9 +12,15 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "content:sql": "node scripts/export-content-sql.mjs --out content-seed.sql",
-    "seed:questions": "node scripts/generate-question-seed.mjs"
+    "seed:questions": "node scripts/generate-question-seed.mjs",
+    "cap:sync": "cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/splash-screen": "9.0.2",
+    "@capacitor/status-bar": "9.0.2",
     "@fontsource-variable/fustat": "^5.3.1",
     "@fontsource-variable/noto-naskh-arabic": "^5.3.1",
     "@fontsource/amiri": "^5.3.1",
@@ -66,6 +72,7 @@
     "valibot": "^1.6.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "9.2.0",
     "@eslint/js": "^9.32.0",
     "@tailwindcss/typography": "^0.5.16",
     "@testing-library/jest-dom": "^6.6.0",
