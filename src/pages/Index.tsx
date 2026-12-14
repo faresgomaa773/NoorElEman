@@ -181,7 +181,7 @@ const Index = () => {
       <div className="container space-y-4 pb-2 pt-3 md:space-y-5 md:pt-6">
         {/* البانر: تاريخ، آية، اسم الموقع، وفعلين */}
         <section>
-          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald text-primary-foreground shadow-emerald">
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald text-panel-foreground shadow-emerald">
             <div className="absolute inset-0 pattern-arabesque opacity-[0.08]" aria-hidden="true" />
             <div
               className="pointer-events-none absolute inset-1.5 rounded-[1.45rem] border border-gold-500/20"
@@ -196,13 +196,13 @@ const Index = () => {
                 <p className="mb-0 mt-4 font-quran text-[1.15rem] leading-[2] text-accent-on-emerald md:text-[1.35rem]">
                   ﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾
                 </p>
-                <h1 className="mb-0 mt-2 font-display text-[2.1rem] font-bold leading-[1.15] text-primary-foreground md:text-[2.6rem]">
+                <h1 className="mb-0 mt-2 font-display text-[2.1rem] font-bold leading-[1.15] text-panel-foreground md:text-[2.6rem]">
                   نور الإيمان
                 </h1>
                 <p className="sr-only">
                   نور الإيمان (نور الايمان) — موقع الأذكار والأدعية والأحاديث النبوية والقرآن الكريم
                 </p>
-                <p className="mb-0 mt-2 max-w-md text-[13px] leading-relaxed text-primary-foreground/75 md:text-sm">
+                <p className="mb-0 mt-2 max-w-md text-[13px] leading-relaxed text-panel-foreground/75 md:text-sm">
                   أذكار الصباح والمساء، الأدعية المأثورة، والقرآن الكريم، في مكان واحد منظّم.
                 </p>
               </div>
@@ -215,7 +215,7 @@ const Index = () => {
                 <Button
                   asChild
                   variant="outline"
-                  className="h-12 w-full rounded-xl border-white/25 bg-white/10 text-[13px] text-primary-foreground hover:bg-white/20 hover:text-primary-foreground"
+                  className="h-12 w-full rounded-xl border-white/25 bg-white/10 text-[13px] text-panel-foreground hover:bg-white/20 hover:text-panel-foreground"
                 >
                   <Link to="/quran">تصفح المصحف الشريف</Link>
                 </Button>
