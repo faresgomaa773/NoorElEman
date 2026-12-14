@@ -54,7 +54,7 @@ val appLicenses: List<LicenseEntry> = listOf(
         name = "Tanzil Quran Text",
         licenseId = "CC BY 3.0",
         licenseName = "Creative Commons Attribution 3.0",
-        usage = "نص القرآن الكريم داخل قاعدة البيانات المحلية \u2066quran.db\u2069. الترخيص بيشترط ذكر المصدر والرابط، وده اللي بنعمله هنا.",
+        usage = "نص القرآن من مشروع تنزيل \u2066Tanzil.net\u2069، محفوظ محليًا في قاعدة البيانات \u2066quran.db\u2069. النص مرخّص بموجب \u2066CC BY 3.0\u2069، وهذا الترخيص يشترط ذكر المصدر والرابط.",
         url = "https://tanzil.net",
     ),
     LicenseEntry(
@@ -63,7 +63,7 @@ val appLicenses: List<LicenseEntry> = listOf(
         licenseName = "SIL Open Font License 1.1",
         usage = "خط نص الآيات.",
         url = "https://github.com/aliftype/amiri",
-        copyright = "Copyright 2010-2022 The Amiri Project Authors.",
+        copyright = "Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri).",
     ),
     LicenseEntry(
         name = "Fustat",
@@ -71,7 +71,7 @@ val appLicenses: List<LicenseEntry> = listOf(
         licenseName = "SIL Open Font License 1.1",
         usage = "خط واجهة التطبيق.",
         url = "https://github.com/Kief-Type-Foundry/Fustat",
-        copyright = "Copyright 2024 The Fustat Project Authors",
+        copyright = "Copyright 2024 The Fustat Project Authors (https://github.com/Kief-Type-Foundry/Fustat)",
         credits = "Mohamed Gaber, Laura Garcia Mut, Khaled Hosny",
     ),
     LicenseEntry(
@@ -113,21 +113,21 @@ val appLicenses: List<LicenseEntry> = listOf(
         name = "Kotlin Stdlib",
         licenseId = "Apache-2.0",
         licenseName = "Apache-2.0",
-        usage = "لغة التطبيق والمكتبة القياسية.",
+        usage = "لغة التطبيق ومكتبته القياسية.",
         url = "https://kotlinlang.org/",
     ),
     LicenseEntry(
         name = "robolectric",
         licenseId = "MIT",
         licenseName = "The MIT License",
-        usage = "اختبارات الواجهة على الكمبيوتر (مش بتتشحن في التطبيق).",
+        usage = "اختبارات الواجهة على الحاسوب، ولا تُشحن داخل التطبيق.",
         url = "https://robolectric.org",
     ),
     LicenseEntry(
         name = "JUnit",
         licenseId = "EPL-1.0",
         licenseName = "Eclipse Public License 1.0",
-        usage = "الاختبارات (مش بتتشحن في التطبيق).",
+        usage = "الاختبارات، ولا تُشحن داخل التطبيق.",
         url = "https://junit.org/junit4",
     ),
 )
@@ -176,7 +176,7 @@ fun LicensesScreen(modifier: Modifier = Modifier) {
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = "كل مكوّن خارجي في التطبيق، بترخيصه ومصدره. اضغط على السطر تفتح المصدر الأصلي.",
+                        text = "كل مكوّن خارجي في التطبيق، بترخيصه ومصدره. اضغط على السطر لتفتح المصدر الأصلي.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
