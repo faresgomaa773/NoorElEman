@@ -141,7 +141,7 @@ const Favorites = () => {
                 className={cn(
                   "inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border",
                   nightMode
-                    ? "bg-[#101815] border-[#283932]"
+                    ? "bg-card border-border"
                     : "bg-muted/50 border-border"
                 )}
               >
@@ -161,10 +161,10 @@ const Favorites = () => {
                         "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums",
                         active
                           ? nightMode
-                            ? "bg-[#283932] text-[#E5C158] shadow-sm"
+                            ? "bg-border text-gold-ink shadow-sm"
                             : "bg-primary text-primary-foreground shadow-sm"
                           : nightMode
-                            ? "text-[#A7B8B0] hover:text-[#EAE3D2]"
+                            ? "text-muted-foreground hover:text-foreground"
                             : "text-muted-foreground hover:text-foreground"
                       )}
                     >
@@ -181,7 +181,7 @@ const Favorites = () => {
                 onClick={handleClearAll}
                 className={cn(
                   "gap-1.5 text-destructive border-destructive/30 hover:bg-destructive/10 whitespace-nowrap shrink-0",
-                  nightMode && "bg-[#101815] border-red-900/50 text-red-400 hover:bg-red-950/40"
+                  nightMode && "bg-card border-red-900/50 text-red-400 hover:bg-red-950/40"
                 )}
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -271,7 +271,7 @@ const Favorites = () => {
                       "group relative rounded-2xl border p-4 sm:p-6 transition-smooth",
                       nightMode
                         ? done
-                          ? "bg-[#152920] border-emerald-600/50 text-[#EAE3D2]"
+                          ? "bg-card border-emerald-600/50 text-foreground"
                           : NIGHT_MODE_STYLES.cardStyle
                         : done
                           ? "border-success/40 bg-success/5"
@@ -303,7 +303,7 @@ const Favorites = () => {
                         <span
                           className={cn(
                             "font-bold",
-                            nightMode ? "text-[#E5C158]" : "text-primary"
+                            nightMode ? "text-gold-ink" : "text-primary"
                           )}
                         >
                           {item.title || categoryLabel}
@@ -327,7 +327,7 @@ const Favorites = () => {
                           aria-label="نسخ النص"
                           className={cn(
                             "h-8 px-2.5 text-xs gap-1",
-                            nightMode && "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
+                            nightMode && "text-muted-foreground hover:text-foreground hover:bg-surface-muted"
                           )}
                         >
                           {copiedId === item.id ? (
@@ -370,7 +370,7 @@ const Favorites = () => {
                                 ? "text-emerald-300 bg-emerald-950/40"
                                 : "text-success/90 bg-success/10"
                               : nightMode
-                                ? "text-[#EAE3D2] hover:bg-[#1F2F29]"
+                                ? "text-foreground hover:bg-[#1F2F29]"
                                 : "text-inherit hover:bg-accent/15"
                           )}
                         >
@@ -451,7 +451,7 @@ const Favorites = () => {
                         className={cn(
                           "text-[11px] sm:text-xs mt-2 pt-2 border-t",
                           nightMode
-                            ? cn(NIGHT_MODE_STYLES.mutedText, "border-[#283932]")
+                            ? cn(NIGHT_MODE_STYLES.mutedText, "border-border")
                             : "text-muted-foreground border-border/60"
                         )}
                       >

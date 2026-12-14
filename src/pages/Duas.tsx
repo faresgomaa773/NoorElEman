@@ -221,7 +221,7 @@ const Duas = () => {
               aria-label="ابحث في الأدعية"
               className={cn(
                 "pr-10 pl-10 h-11 rounded-xl",
-                nightMode && "bg-[#15241F] border-[#263B33] text-[#EAE3D2] placeholder:text-[#8FA39A]"
+                nightMode && "bg-card border-border text-foreground placeholder:text-muted-foreground"
               )}
             />
             {searchQuery && (
@@ -246,7 +246,7 @@ const Duas = () => {
                 filter === "all"
                   ? "bg-primary text-primary-foreground shadow-soft"
                   : nightMode
-                    ? "bg-[#15241F] text-[#EAE3D2] border border-[#263B33] hover:bg-[#1E332C]"
+                    ? "bg-card text-foreground border border-border hover:bg-[#1E332C]"
                     : "bg-muted text-foreground hover:bg-muted/70"
               )}
             >
@@ -273,7 +273,7 @@ const Duas = () => {
                   filter === cat
                     ? "bg-primary text-primary-foreground shadow-soft"
                     : nightMode
-                      ? "bg-[#15241F] text-[#EAE3D2] border border-[#263B33] hover:bg-[#1E332C]"
+                      ? "bg-card text-foreground border border-border hover:bg-[#1E332C]"
                       : "bg-muted text-foreground hover:bg-muted/70"
                 )}
               >
@@ -325,7 +325,7 @@ const Duas = () => {
                         <h3
                           className={cn(
                             "font-display text-lg sm:text-xl font-bold mb-1",
-                            nightMode ? "text-[#E5C158]" : "text-primary"
+                            nightMode ? "text-gold-ink" : "text-primary"
                           )}
                         >
                           {d.title}
@@ -334,7 +334,7 @@ const Duas = () => {
                           className={cn(
                             "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium",
                             nightMode
-                              ? "bg-[#24362F] text-[#A7B8B0]"
+                              ? "bg-surface-muted text-muted-foreground"
                               : "bg-primary/10 text-primary"
                           )}
                         >
@@ -350,7 +350,7 @@ const Duas = () => {
                           aria-label="نسخ الدعاء"
                           className={cn(
                             "h-8 px-2.5 gap-1 text-xs",
-                            nightMode && "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
+                            nightMode && "text-muted-foreground hover:text-foreground hover:bg-surface-muted"
                           )}
                         >
                           {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
@@ -367,7 +367,7 @@ const Duas = () => {
                             "gap-1.5 h-8 whitespace-nowrap shrink-0",
                             fav
                               ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
-                              : nightMode && "bg-[#15241F] border-[#263B33] text-[#EAE3D2] hover:bg-[#24362F]"
+                              : nightMode && "bg-card border-border text-foreground hover:bg-surface-muted"
                           )}
                         >
                           <Heart className={cn("h-3.5 w-3.5", fav && "fill-current")} />
@@ -379,7 +379,7 @@ const Duas = () => {
                       className={cn(
                         "font-quran leading-loose mb-4",
                         fontClass,
-                        nightMode ? "text-[#EAE3D2]" : "text-foreground"
+                        nightMode ? "text-foreground" : "text-foreground"
                       )}
                     >
                       {d.text}
@@ -389,7 +389,7 @@ const Duas = () => {
                         className={cn(
                           "text-xs border-t pt-3",
                           nightMode
-                            ? "border-[#263B33] text-[#8FA39A]"
+                            ? "border-border text-muted-foreground"
                             : "border-border text-muted-foreground"
                         )}
                       >

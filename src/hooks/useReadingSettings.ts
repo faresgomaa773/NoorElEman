@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useTheme } from "@/hooks/use-theme";
 
 export type ReadingFontSize = "sm" | "md" | "lg" | "xl";
 export type ReadingBgTheme = "default" | "parchment" | "sepia" | "sage";
@@ -88,12 +89,13 @@ export const BG_THEME_OPTIONS: {
   },
 ];
 
+// الوضع الليلي للقراءة بقى هو نفس وضع الموقع: نفس التوكنز، مفيش لوحة ألوان تانية.
 export const NIGHT_MODE_STYLES = {
-  sectionStyle: "bg-[#0F1714] text-[#EAE3D2] rounded-3xl transition-colors duration-300",
-  cardStyle: "bg-[#17221E] border-[#283932] text-[#EAE3D2] shadow-none",
-  mutedText: "text-[#A7B8B0]",
-  virtueBox: "bg-[#1E2D27] border-[#31473E] text-[#DCE6E0]",
-  virtueLabel: "text-[#E5C158]",
+  sectionStyle: "bg-card text-foreground rounded-3xl transition-colors duration-300",
+  cardStyle: "bg-card border-border text-foreground shadow-none",
+  mutedText: "text-muted-foreground",
+  virtueBox: "bg-surface-muted border-border text-foreground",
+  virtueLabel: "text-gold-ink",
 };
 
 function loadSettings(): ReadingSettings {
@@ -121,6 +123,8 @@ function loadSettings(): ReadingSettings {
 
 export function useReadingSettings() {
   const [settings, setSettingsState] = useState<ReadingSettings>(loadSettings);
+  const { resolved, setChoice } = useTheme();
+  const nightMode = resolved === "dark";
 
   useEffect(() => {
     const onSync = () => {
@@ -155,12 +159,9 @@ export function useReadingSettings() {
   }, [updateSettings]);
 
   const toggleNightMode = useCallback(() => {
-    updateSettings((prev) => ({
-      ...prev,
-      readingMode: true,
-      nightMode: !prev.nightMode,
-    }));
-  }, [updateSettings]);
+    setChoice(nightMode ? "light" : "dark");
+    updateSettings((prev) => ({ ...prev, readingMode: true }));
+  }, [setChoice, nightMode, updateSettings]);
 
   const setFontSize = useCallback(
     (fontSize: ReadingFontSize) => {
@@ -186,12 +187,8 @@ export function useReadingSettings() {
 
   const setBgTheme = useCallback(
     (bgTheme: ReadingBgTheme) => {
-      updateSettings((prev) => ({
-        ...prev,
-        readingMode: true,
-        bgTheme,
-        nightMode: false,
-      }));
+      setChoice("light");
+      updateSettings((prev) => ({ ...prev, readingMode: true, bgTheme }));
     },
     [updateSettings]
   );
@@ -204,7 +201,7 @@ export function useReadingSettings() {
     BG_THEME_OPTIONS.find((t) => t.id === settings.bgTheme) ?? BG_THEME_OPTIONS[0];
 
   return {
-    settings,
+    settings: { ...settings, nightMode },
     activeTheme,
     toggleReadingMode,
     toggleNightMode,

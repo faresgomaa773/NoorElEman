@@ -202,7 +202,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                 aria-label="ابحث في الأذكار"
                 className={cn(
                   "pr-9 pl-9 h-10 rounded-xl",
-                  nightMode && "bg-[#15241F] border-[#263B33] text-[#EAE3D2] placeholder:text-[#8FA39A]"
+                  nightMode && "bg-card border-border text-foreground placeholder:text-muted-foreground"
                 )}
               />
               {searchQuery && (
@@ -221,7 +221,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
               className={cn(
                 "flex items-center justify-between sm:justify-end gap-3 rounded-xl border px-3.5 py-2 text-xs sm:text-sm shrink-0",
                 nightMode
-                  ? "bg-[#15241F] border-[#263B33] text-[#EAE3D2]"
+                  ? "bg-card border-border text-foreground"
                   : "bg-muted/60 border-border text-foreground"
               )}
               data-testid="azkar-progress-summary"
@@ -277,7 +277,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                       "group relative rounded-2xl border p-3 sm:p-4 md:p-5 transition-smooth",
                       nightMode
                         ? done
-                          ? "bg-[#152920] border-emerald-600/50 text-[#EAE3D2]"
+                          ? "bg-card border-emerald-600/50 text-foreground"
                           : NIGHT_MODE_STYLES.cardStyle
                         : done
                           ? "border-success/40 bg-success/5"
@@ -303,7 +303,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                         className={cn(
                           "hidden sm:flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold shrink-0 mt-1 tabular-nums",
                           nightMode
-                            ? "bg-[#24362F] text-[#E5C158]"
+                            ? "bg-surface-muted text-gold-ink"
                             : "bg-primary/10 text-primary"
                         )}
                       >
@@ -322,7 +322,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                               ? "text-emerald-300 bg-emerald-950/40"
                               : "text-success/90 bg-success/10"
                             : nightMode
-                              ? "text-[#EAE3D2] hover:bg-[#1F2F29] active:bg-[#263932] focus-visible:outline-none"
+                              ? "text-foreground hover:bg-[#1F2F29] active:bg-[#263932] focus-visible:outline-none"
                               : "text-inherit hover:bg-accent/15 active:bg-accent/25 focus-visible:bg-accent/15 focus-visible:outline-none"
                         )}
                       >
@@ -330,7 +330,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                           className={cn(
                             "sm:hidden inline-flex items-center justify-center h-6 w-6 me-2 rounded-full text-[11px] font-bold align-middle tabular-nums",
                             nightMode
-                              ? "bg-[#24362F] text-[#E5C158]"
+                              ? "bg-surface-muted text-gold-ink"
                               : "bg-primary/10 text-primary"
                           )}
                         >
@@ -375,7 +375,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                               fav
                                 ? "text-rose-500 hover:text-rose-600"
                                 : nightMode
-                                  ? "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
+                                  ? "text-muted-foreground hover:text-foreground hover:bg-surface-muted"
                                   : "text-muted-foreground hover:text-foreground"
                             )}
                           >
@@ -389,7 +389,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                             className={cn(
                               "h-11 w-10",
                               nightMode
-                                ? "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
+                                ? "text-muted-foreground hover:text-foreground hover:bg-surface-muted"
                                 : "text-muted-foreground hover:text-foreground"
                             )}
                             aria-label="إعادة"

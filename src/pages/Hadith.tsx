@@ -517,7 +517,7 @@ const Hadith = () => {
                 className={cn(
                   "rounded-2xl border p-5 sm:p-6",
                   nightMode
-                    ? "bg-[#14251F] border-[#2C473D] text-[#EAE3D2]"
+                    ? "bg-[#14251F] border-[#2C473D] text-foreground"
                     : "bg-gradient-card border-border shadow-soft"
                 )}
               >
@@ -529,7 +529,7 @@ const Hadith = () => {
                     onClick={() => navigate("/hadith")}
                     className={cn(
                       "gap-1.5 rounded-xl",
-                      nightMode && "bg-[#15241F] border-[#263B33] text-[#EAE3D2] hover:bg-[#24362F]"
+                      nightMode && "bg-card border-border text-foreground hover:bg-surface-muted"
                     )}
                   >
                     <ArrowRight className="h-4 w-4" />
@@ -568,7 +568,7 @@ const Hadith = () => {
                 <h2
                   className={cn(
                     "font-display text-2xl sm:text-3xl font-bold mb-1",
-                    nightMode ? "text-[#E5C158]" : "text-primary"
+                    nightMode ? "text-gold-ink" : "text-primary"
                   )}
                 >
                   {selectedBook.title}
@@ -576,7 +576,7 @@ const Hadith = () => {
                 <p
                   className={cn(
                     "text-xs sm:text-sm mb-3",
-                    nightMode ? "text-[#A7B8B0]" : "text-muted-foreground"
+                    nightMode ? "text-muted-foreground" : "text-muted-foreground"
                   )}
                 >
                   {selectedBook.author} ({selectedBook.deathHijri}) · {selectedBook.gradeSummary}
@@ -584,7 +584,7 @@ const Hadith = () => {
                 <p
                   className={cn(
                     "text-sm leading-relaxed mb-4",
-                    nightMode ? "text-[#EAE3D2]/90" : "text-foreground/90"
+                    nightMode ? "text-foreground/90" : "text-foreground/90"
                   )}
                 >
                   {selectedBook.description}
@@ -604,7 +604,7 @@ const Hadith = () => {
                           isCurrent
                             ? "bg-primary text-primary-foreground shadow-soft"
                             : nightMode
-                              ? "bg-[#15241F] text-[#EAE3D2] border border-[#263B33] hover:bg-[#1E332C]"
+                              ? "bg-card text-foreground border border-border hover:bg-[#1E332C]"
                               : "bg-muted text-foreground hover:bg-muted/70"
                         )}
                       >
@@ -645,7 +645,7 @@ const Hadith = () => {
                         className={cn(
                           "h-9 pr-9 pl-8 text-xs rounded-xl",
                           nightMode &&
-                            "bg-[#15241F] border-[#263B33] text-[#EAE3D2] placeholder:text-[#8FA39A]"
+                            "bg-card border-border text-foreground placeholder:text-muted-foreground"
                         )}
                       />
                       {chapterSearchQuery && (
@@ -673,7 +673,7 @@ const Hadith = () => {
                         activeSectionNumber === "all"
                           ? "bg-primary text-primary-foreground shadow-soft"
                           : nightMode
-                            ? "bg-[#15241F] text-[#EAE3D2] border border-[#263B33] hover:bg-[#1E332C]"
+                            ? "bg-card text-foreground border border-border hover:bg-[#1E332C]"
                             : "bg-muted text-foreground hover:bg-muted/70"
                       )}
                     >
@@ -706,7 +706,7 @@ const Hadith = () => {
                             isActive
                               ? "bg-primary text-primary-foreground shadow-soft"
                               : nightMode
-                                ? "bg-[#15241F] text-[#EAE3D2] border border-[#263B33] hover:bg-[#1E332C]"
+                                ? "bg-card text-foreground border border-border hover:bg-[#1E332C]"
                                 : "bg-muted text-foreground hover:bg-muted/70"
                           )}
                         >
@@ -774,7 +774,7 @@ const Hadith = () => {
                   className={cn(
                     "pr-10 pl-10 h-11 rounded-xl",
                     nightMode &&
-                      "bg-[#15241F] border-[#263B33] text-[#EAE3D2] placeholder:text-[#8FA39A]"
+                      "bg-card border-border text-foreground placeholder:text-muted-foreground"
                   )}
                 />
                 {bookSearchQuery && (
@@ -856,7 +856,7 @@ const Hadith = () => {
                                 className={cn(
                                   "inline-flex h-8 min-w-8 px-2 items-center justify-center rounded-full text-xs font-bold shrink-0 tabular-nums",
                                   nightMode
-                                    ? "bg-[#24362F] text-[#E5C158]"
+                                    ? "bg-surface-muted text-gold-ink"
                                     : "bg-primary/10 text-primary"
                                 )}
                               >
@@ -865,7 +865,7 @@ const Hadith = () => {
                               <h3
                                 className={cn(
                                   "font-display text-base sm:text-lg font-bold",
-                                  nightMode ? "text-[#E5C158]" : "text-primary"
+                                  nightMode ? "text-gold-ink" : "text-primary"
                                 )}
                               >
                                 {entry.sectionTitle}
@@ -874,7 +874,7 @@ const Hadith = () => {
                             <div
                               className={cn(
                                 "flex flex-wrap items-center gap-2 text-xs",
-                                nightMode ? "text-[#A7B8B0]" : "text-muted-foreground"
+                                nightMode ? "text-muted-foreground" : "text-muted-foreground"
                               )}
                             >
                               <span>{selectedBook.title}</span>
@@ -893,7 +893,7 @@ const Hadith = () => {
                               className={cn(
                                 "h-8 px-2.5 gap-1 text-xs whitespace-nowrap shrink-0",
                                 nightMode &&
-                                  "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
+                                  "text-muted-foreground hover:text-foreground hover:bg-surface-muted"
                               )}
                             >
                               {copied ? (
@@ -908,7 +908,7 @@ const Hadith = () => {
                               text={entry.text}
                               reference={`${selectedBook.title} • حديث ${toArabicNumerals(entry.hadithnumber)}`}
                               kind="hadith"
-                              className={nightMode ? "bg-[#15241F] border-[#263B33] text-[#EAE3D2] hover:bg-[#24362F]" : undefined}
+                              className={nightMode ? "bg-card border-border text-foreground hover:bg-surface-muted" : undefined}
                             />
 
                             <Button
@@ -923,7 +923,7 @@ const Hadith = () => {
                                 fav
                                   ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
                                   : nightMode &&
-                                      "bg-[#15241F] border-[#263B33] text-[#EAE3D2] hover:bg-[#24362F]"
+                                      "bg-card border-border text-foreground hover:bg-surface-muted"
                               )}
                             >
                               <Heart className={cn("h-3.5 w-3.5", fav && "fill-current")} />
@@ -936,7 +936,7 @@ const Hadith = () => {
                           className={cn(
                             "font-quran leading-loose mb-4",
                             fontClass,
-                            nightMode ? "text-[#EAE3D2]" : "text-foreground"
+                            nightMode ? "text-foreground" : "text-foreground"
                           )}
                         >
                           {entry.text}
@@ -946,7 +946,7 @@ const Hadith = () => {
                           className={cn(
                             "flex flex-wrap items-center justify-between gap-2 text-xs border-t pt-3",
                             nightMode
-                              ? "border-[#263B33] text-[#8FA39A]"
+                              ? "border-border text-muted-foreground"
                               : "border-border text-muted-foreground"
                           )}
                         >
@@ -1052,7 +1052,7 @@ const Hadith = () => {
                       className={cn(
                         "group cursor-pointer rounded-2xl border p-5 sm:p-6 flex flex-col justify-between transition-smooth text-right",
                         nightMode
-                          ? cn(NIGHT_MODE_STYLES.cardStyle, "hover:border-[#E5C158]/50")
+                          ? cn(NIGHT_MODE_STYLES.cardStyle, "hover:border-gold-ink/50")
                           : cn(
                               activeTheme.cardStyle,
                               "shadow-soft hover:shadow-medium hover:border-primary/40"
@@ -1065,7 +1065,7 @@ const Hadith = () => {
                             className={cn(
                               "inline-flex h-11 w-11 items-center justify-center rounded-xl shrink-0",
                               nightMode
-                                ? "bg-[#24362F] text-[#E5C158]"
+                                ? "bg-surface-muted text-gold-ink"
                                 : "bg-primary/10 text-primary"
                             )}
                           >
@@ -1074,7 +1074,7 @@ const Hadith = () => {
                           <span
                             className={cn(
                               "text-xs font-medium",
-                              nightMode ? "text-[#A7B8B0]" : "text-muted-foreground"
+                              nightMode ? "text-muted-foreground" : "text-muted-foreground"
                             )}
                           >
                             {book.collectionGroup}
@@ -1084,7 +1084,7 @@ const Hadith = () => {
                         <h3
                           className={cn(
                             "font-display text-xl font-bold mb-1 group-hover:text-primary transition-smooth",
-                            nightMode ? "text-[#E5C158]" : "text-foreground"
+                            nightMode ? "text-gold-ink" : "text-foreground"
                           )}
                         >
                           {book.title}
@@ -1093,7 +1093,7 @@ const Hadith = () => {
                         <p
                           className={cn(
                             "text-xs mb-3",
-                            nightMode ? "text-[#A7B8B0]" : "text-muted-foreground"
+                            nightMode ? "text-muted-foreground" : "text-muted-foreground"
                           )}
                         >
                           {book.author} ({book.deathHijri})
@@ -1102,7 +1102,7 @@ const Hadith = () => {
                         <p
                           className={cn(
                             "text-xs sm:text-sm leading-relaxed mb-4 line-clamp-3",
-                            nightMode ? "text-[#EAE3D2]/85" : "text-muted-foreground"
+                            nightMode ? "text-foreground/85" : "text-muted-foreground"
                           )}
                         >
                           {book.description}
@@ -1112,13 +1112,13 @@ const Hadith = () => {
                       <div
                         className={cn(
                           "pt-3 border-t flex items-center justify-between gap-2 text-xs",
-                          nightMode ? "border-[#263B33]" : "border-border"
+                          nightMode ? "border-border" : "border-border"
                         )}
                       >
                         <div
                           className={cn(
                             "flex items-center gap-1.5 font-medium",
-                            nightMode ? "text-[#A7B8B0]" : "text-muted-foreground"
+                            nightMode ? "text-muted-foreground" : "text-muted-foreground"
                           )}
                         >
                           <span>
@@ -1133,7 +1133,7 @@ const Hadith = () => {
                         <span
                           className={cn(
                             "inline-flex items-center gap-1 font-bold",
-                            nightMode ? "text-[#E5C158]" : "text-primary"
+                            nightMode ? "text-gold-ink" : "text-primary"
                           )}
                         >
                           <span>تصفّح الكتاب كاملاً</span>
@@ -1152,7 +1152,7 @@ const Hadith = () => {
                   className={cn(
                     "relative rounded-2xl border p-5 sm:p-7 mb-10 overflow-hidden",
                     nightMode
-                      ? "bg-[#14251F] border-[#2C473D] text-[#EAE3D2]"
+                      ? "bg-[#14251F] border-[#2C473D] text-foreground"
                       : "bg-gradient-to-br from-amber-50/80 via-background to-emerald-50/60 border-amber-500/30 shadow-soft"
                   )}
                 >
@@ -1171,7 +1171,7 @@ const Hadith = () => {
                     className={cn(
                       "font-quran leading-loose mb-3",
                       fontClass,
-                      nightMode ? "text-[#EAE3D2]" : "text-foreground"
+                      nightMode ? "text-foreground" : "text-foreground"
                     )}
                   >
                     {dailyHadith.text}
@@ -1179,13 +1179,13 @@ const Hadith = () => {
                   <p
                     className={cn(
                       "text-xs sm:text-sm leading-relaxed",
-                      nightMode ? "text-[#A7B8B0]" : "text-muted-foreground"
+                      nightMode ? "text-muted-foreground" : "text-muted-foreground"
                     )}
                   >
                     <strong
                       className={cn(
                         "font-semibold",
-                        nightMode ? "text-[#E5C158]" : "text-primary"
+                        nightMode ? "text-gold-ink" : "text-primary"
                       )}
                     >
                       من فوائد الحديث:{" "}
@@ -1217,7 +1217,7 @@ const Hadith = () => {
                     className={cn(
                       "pr-10 pl-10 h-11 rounded-xl",
                       nightMode &&
-                        "bg-[#15241F] border-[#263B33] text-[#EAE3D2] placeholder:text-[#8FA39A]"
+                        "bg-card border-border text-foreground placeholder:text-muted-foreground"
                     )}
                   />
                   {searchQuery && (
@@ -1242,7 +1242,7 @@ const Hadith = () => {
                       filter === "all"
                         ? "bg-primary text-primary-foreground shadow-soft"
                         : nightMode
-                          ? "bg-[#15241F] text-[#EAE3D2] border border-[#263B33] hover:bg-[#1E332C]"
+                          ? "bg-card text-foreground border border-border hover:bg-[#1E332C]"
                           : "bg-muted text-foreground hover:bg-muted/70"
                     )}
                   >
@@ -1269,7 +1269,7 @@ const Hadith = () => {
                         filter === cat
                           ? "bg-primary text-primary-foreground shadow-soft"
                           : nightMode
-                            ? "bg-[#15241F] text-[#EAE3D2] border border-[#263B33] hover:bg-[#1E332C]"
+                            ? "bg-card text-foreground border border-border hover:bg-[#1E332C]"
                             : "bg-muted text-foreground hover:bg-muted/70"
                       )}
                     >
@@ -1328,7 +1328,7 @@ const Hadith = () => {
                                   className={cn(
                                     "inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold shrink-0 tabular-nums",
                                     nightMode
-                                      ? "bg-[#24362F] text-[#E5C158]"
+                                      ? "bg-surface-muted text-gold-ink"
                                       : "bg-primary/10 text-primary"
                                   )}
                                 >
@@ -1337,7 +1337,7 @@ const Hadith = () => {
                                 <h3
                                   className={cn(
                                     "font-display text-lg sm:text-xl font-bold",
-                                    nightMode ? "text-[#E5C158]" : "text-primary"
+                                    nightMode ? "text-gold-ink" : "text-primary"
                                   )}
                                 >
                                   {h.title}
@@ -1347,7 +1347,7 @@ const Hadith = () => {
                               <div
                                 className={cn(
                                   "flex flex-wrap items-center gap-2 text-xs",
-                                  nightMode ? "text-[#A7B8B0]" : "text-muted-foreground"
+                                  nightMode ? "text-muted-foreground" : "text-muted-foreground"
                                 )}
                               >
                                 <span>عن {h.narrator}</span>
@@ -1366,7 +1366,7 @@ const Hadith = () => {
                                 className={cn(
                                   "h-8 px-2.5 gap-1 text-xs whitespace-nowrap shrink-0",
                                   nightMode &&
-                                    "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
+                                    "text-muted-foreground hover:text-foreground hover:bg-surface-muted"
                                 )}
                               >
                                 {copied ? (
@@ -1389,7 +1389,7 @@ const Hadith = () => {
                                   fav
                                     ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
                                     : nightMode &&
-                                        "bg-[#15241F] border-[#263B33] text-[#EAE3D2] hover:bg-[#24362F]"
+                                        "bg-card border-border text-foreground hover:bg-surface-muted"
                                 )}
                               >
                                 <Heart className={cn("h-3.5 w-3.5", fav && "fill-current")} />
@@ -1402,7 +1402,7 @@ const Hadith = () => {
                             className={cn(
                               "font-quran leading-loose mb-4",
                               fontClass,
-                              nightMode ? "text-[#EAE3D2]" : "text-foreground"
+                              nightMode ? "text-foreground" : "text-foreground"
                             )}
                           >
                             {h.text}
@@ -1447,7 +1447,7 @@ const Hadith = () => {
                             className={cn(
                               "flex flex-wrap items-center justify-between gap-2 text-xs border-t pt-3",
                               nightMode
-                                ? "border-[#263B33] text-[#8FA39A]"
+                                ? "border-border text-muted-foreground"
                                 : "border-border text-muted-foreground"
                             )}
                           >
