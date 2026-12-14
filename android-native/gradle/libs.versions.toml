@@ -1,4 +1,5 @@
 [versions]
+media3 = "1.11.1"
 # كل الإصدارات مثبّتة بأرقام صريحة، من غير نطاقات.
 agp = "9.5.3"
 kotlin = "2.5.0"
@@ -11,6 +12,7 @@ androidxTestCore = "1.6.1"
 androidxTestJunit = "1.2.1"
 
 [libraries]
+androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-ui = { module = "androidx.compose.ui:ui" }

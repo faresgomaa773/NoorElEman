@@ -52,6 +52,18 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
             }
         }
 
+    /**
+     * رقم الآية في المصحف كله (١..٦٢٣٦)، وده اللي روابط الصوت بتستخدمه.
+     * بيتحسب من عدد آيات السور اللي قبله، مش مكتوب بالإيد.
+     */
+    fun globalAyahNumber(surah: Int, numberInSurah: Int): Int {
+        val before = db.rawQuery(
+            "SELECT COALESCE(SUM(ayah_count), 0) FROM surahs WHERE number < ?",
+            arrayOf(surah.toString()),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
+        return before + numberInSurah
+    }
+
     /** آية واحدة بالرقم، للمحفوظات. */
     fun ayah(surah: Int, numberInSurah: Int): Ayah? =
         db.rawQuery(

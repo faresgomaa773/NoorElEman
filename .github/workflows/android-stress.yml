@@ -13,6 +13,10 @@ concurrency:
   group: stress-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   repeat:
     name: run ${{ matrix.run }}
@@ -36,10 +40,17 @@ jobs:
       - name: Unit tests (repeat ${{ matrix.run }} of 20)
         working-directory: android-native
         run: ./gradlew testDebugUnitTest --rerun-tasks --console=plain
-      - name: Show what failed
-        if: failure()
+      - name: Post the failing test names
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          for f in android-native/app/build/test-results/testDebugUnitTest/TEST-*.xml; do
-            [ -e "$f" ] || continue
-            awk '/<(failure|error)/{flag=1} flag{print} /<\/(failure|error)>/{flag=0}' "$f" | head -30
-          done
+          {
+            echo "## فشل في تشغيل الضغط رقم ${{ matrix.run }}"
+            echo '```'
+            grep -l "<failure\|<error" android-native/app/build/test-results/testDebugUnitTest/TEST-*.xml 2>/dev/null | while read -r f; do
+              awk '/<testcase/{name=$0} /<(failure|error)/{print name; print; exit}' "$f"
+            done | head -40
+            echo '```'
+          } > /tmp/stress-failure.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/stress-failure.md
