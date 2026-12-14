@@ -18,6 +18,9 @@ class AyahStore(private val root: File) {
 
     fun partFile(item: DownloadItem): File = File(root, DownloadPlanner.fileName(item) + PART_SUFFIX)
 
+    /** ملف آية برقمها في المصحف كله، من غير ما نعرف سورتها. */
+    fun fileForGlobal(globalAyahNumber: Int): File = File(root, "$globalAyahNumber$MP3_SUFFIX")
+
     fun has(item: DownloadItem): Boolean {
         val file = file(item)
         return file.isFile && file.length() > 0
