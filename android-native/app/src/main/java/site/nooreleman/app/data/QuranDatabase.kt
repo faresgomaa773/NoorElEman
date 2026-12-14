@@ -150,6 +150,48 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
         }
     }
 
+    /** عدد صفوف تخطيط الصفحات (كلمة بكلمة). */
+    fun pageLineCount(): Int = db.rawQuery("SELECT COUNT(*) FROM page_lines", null).use { cursor ->
+        if (cursor.moveToFirst()) cursor.getInt(0) else 0
+    }
+
+    fun pageLinePageCount(): Int =
+        db.rawQuery("SELECT COUNT(DISTINCT page) FROM page_lines", null).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        }
+
+    /** عدد الآيات اللي ليها مكان في الصفحات. */
+    fun pageLineAyahCount(): Int =
+        db.rawQuery("SELECT COUNT(*) FROM (SELECT DISTINCT surah, ayah FROM page_lines)", null).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        }
+
+    fun linesOnPage(page: Int): Int =
+        db.rawQuery("SELECT COUNT(DISTINCT line) FROM page_lines WHERE page = ?", arrayOf(page.toString())).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        }
+
+    /** السطور اللي آية معيّنة بتاخدها في صفحتها. */
+    fun linesOf(surah: Int, ayah: Int): List<Int> =
+        db.rawQuery(
+            "SELECT DISTINCT line FROM page_lines WHERE surah = ? AND ayah = ? ORDER BY line",
+            arrayOf(surah.toString(), ayah.toString()),
+        ).use { cursor ->
+            buildList { while (cursor.moveToNext()) add(cursor.getInt(0)) }
+        }
+
+    fun pageOf(surah: Int, ayah: Int): Int =
+        db.rawQuery(
+            "SELECT page FROM page_lines WHERE surah = ? AND ayah = ? LIMIT 1",
+            arrayOf(surah.toString(), ayah.toString()),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
+
+    fun firstPage(): Int =
+        db.rawQuery("SELECT MIN(page) FROM page_lines", null).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+
+    fun lastPage(): Int =
+        db.rawQuery("SELECT MAX(page) FROM page_lines", null).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+
     fun ayahCount(): Int = db.rawQuery("SELECT COUNT(*) FROM ayahs", null).use { cursor ->
         if (cursor.moveToFirst()) cursor.getInt(0) else 0
     }

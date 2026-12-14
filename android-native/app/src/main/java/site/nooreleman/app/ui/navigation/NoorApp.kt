@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import site.nooreleman.app.ui.home.HomeScreen
+import site.nooreleman.app.ui.licenses.LicensesScreen
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import site.nooreleman.app.ui.placeholder.PlaceholderScreen
@@ -81,7 +82,10 @@ fun NoorApp(modifier: Modifier = Modifier) {
                 PlaceholderScreen(tag = "screen-prayer", title = "مواقيت الصلاة", description = "المواقيت والإشعارات في الخطوة الجاية.")
             }
             composable(NoorDestination.Profile.route) {
-                PlaceholderScreen(tag = "screen-profile", title = "حسابي", description = "تسجيل الدخول ومزامنة الورد في الخطوة الجاية.")
+                PlaceholderScreen(
+                    onOpenLicenses = { navController.navigate("licenses") },
+                    tag = "screen-profile",
+                    title = "حسابي", description = "تسجيل الدخول ومزامنة الورد في الخطوة الجاية.")
             }
         }
     }

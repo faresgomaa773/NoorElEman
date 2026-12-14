@@ -1,5 +1,8 @@
 package site.nooreleman.app.ui.placeholder
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import site.nooreleman.app.ui.theme.MinTouchTarget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +26,13 @@ import site.nooreleman.app.ui.theme.NoorSpacing
 
 /** شاشة مؤقتة بنفس التوكنز، لحد ما الشاشة الحقيقية تتبني في خطوتها. */
 @Composable
-fun PlaceholderScreen(title: String, description: String, tag: String) {
+fun PlaceholderScreen(
+    title: String,
+    description: String,
+    tag: String,
+    /** لو موجودة، بتظهر هنا عشان «مصادر وتراخيص» متبقاش مدفونة. */
+    onOpenLicenses: (() -> Unit)? = null,
+) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier
@@ -57,6 +66,18 @@ fun PlaceholderScreen(title: String, description: String, tag: String) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = NoorColors.InkMuted,
                 )
+                if (onOpenLicenses != null) {
+                    Text(
+                        text = "مصادر وتراخيص",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = NoorColors.Emerald500,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = MinTouchTarget)
+                            .clickable(onClick = onOpenLicenses)
+                            .testTag("open-licenses"),
+                    )
+                }
             }
         }
     }
