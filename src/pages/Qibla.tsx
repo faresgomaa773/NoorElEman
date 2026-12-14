@@ -121,7 +121,7 @@ const Qibla = () => {
 
       <section className="container py-12 max-w-2xl">
         {loading && (
-          <div className="flex flex-col items-center justify-center py-20 gap-3 text-muted-foreground">
+          <div className="flex flex-col items-center justify-center py-20 gap-3 text-ink-soft">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
             <p>جارٍ تحديد موقعك...</p>
           </div>
