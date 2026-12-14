@@ -16,8 +16,10 @@ object PrefsSchema {
     fun migrate(prefs: SharedPreferences): Int {
         // مستخدم عنده بيانات من إصدار قبل ما نضيف الرقم: بياناته بالشكل
         // الحالي، فبنسجّل نسخة 1 بدل ما نعامله كملف فاضي.
-        val existingData = prefs.all.keys.any { it != KEY_VERSION }
-        var version = prefs.getInt(KEY_VERSION, if (existingData) CURRENT_VERSION else 0)
+        // ملف قديم من غير رقم إصدار = نسخة 0، عشان خطوات الترقية تشتغل عليه
+        // وتصلّح قيمه (مفاتيح محفوظات قديمة، خطوات خط بره المدى). الترقية
+        // مش بتمسح حاجة، فتشغيلها على بيانات قديمة آمن.
+        var version = prefs.getInt(KEY_VERSION, 0)
         if (version >= CURRENT_VERSION) {
             if (!prefs.contains(KEY_VERSION)) prefs.edit().putInt(KEY_VERSION, version).commit()
             return version
