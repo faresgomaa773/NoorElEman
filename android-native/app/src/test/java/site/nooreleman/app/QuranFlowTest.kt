@@ -1,10 +1,17 @@
 package site.nooreleman.app
 
 import androidx.activity.ComponentActivity
+import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import site.nooreleman.app.data.ReadingPreferences
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -66,5 +73,42 @@ class QuranFlowTest {
         rule.onNodeWithTag("reading-back").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("screen-quran").assertIsDisplayed()
+    }
+
+    @Test
+    fun theSurahOpensWhereHeLeftIt() {
+        ReadingPreferences.open(ApplicationProvider.getApplicationContext<Context>()).savePosition(1, 5)
+        openQuran()
+        rule.onNodeWithTag("surah-1").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("ayah-5").assertIsDisplayed()
+        rule.onNodeWithTag("ayah-1").assertDoesNotExist()
+    }
+
+    @Test
+    fun scrollingSavesThePosition() {
+        openQuran()
+        rule.onNodeWithTag("surah-1").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("ayah-list").performScrollToIndex(3)
+        rule.waitForIdle()
+        val saved = ReadingPreferences.open(ApplicationProvider.getApplicationContext()).lastAyah(1)
+        assertTrue("الموضع المحفوظ: $saved", saved in 3..5)
+    }
+
+    @Test
+    fun theFontButtonsChangeTheSizeAndRememberIt() {
+        openQuran()
+        rule.onNodeWithTag("surah-1").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("100%")
+        rule.onNodeWithTag("reading-font-up").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("115%")
+        rule.onNodeWithTag("reading-font-down").performClick()
+        rule.onNodeWithTag("reading-font-down").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("100%")
+        assertEquals(0, ReadingPreferences.open(ApplicationProvider.getApplicationContext()).fontStep)
     }
 }
