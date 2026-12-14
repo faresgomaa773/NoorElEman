@@ -77,6 +77,23 @@ jobs:
           } > /tmp/comment.md
           gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/comment.md
 
+      - name: Post the test totals on the PR
+        if: success() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "## الاختبارات عدّت"
+            echo '```'
+            for f in android-native/app/build/test-results/testDebugUnitTest/TEST-*.xml; do
+              [ -e "$f" ] || continue
+              printf '%s: ' "$(basename "$f" .xml | sed 's/^TEST-//')"
+              grep -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' "$f" | head -1
+            done
+            echo '```'
+          } > /tmp/pass.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/pass.md
+
       - name: Build the debug APK
         working-directory: android-native
         run: ./gradlew assembleDebug --stacktrace

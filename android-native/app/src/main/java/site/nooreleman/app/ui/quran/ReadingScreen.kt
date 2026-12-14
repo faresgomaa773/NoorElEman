@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -24,13 +26,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.distinctUntilChanged
 import site.nooreleman.app.data.Ayah
+import site.nooreleman.app.data.ReadingPreferences
 import site.nooreleman.app.data.Surah
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorColors
@@ -38,12 +49,29 @@ import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 import site.nooreleman.app.ui.theme.QuranTextStyle
 
-/** قراءة سورة: النص من قاعدة البيانات المحلية بخط أميري. */
+/**
+ * قراءة سورة: النص من قاعدة البيانات المحلية بخط أميري، بتمرير أصلي،
+ * ويفتح على الآية اللي وقف عندها، وحجم الخط بيتحفظ بعد ما يقفله.
+ */
 @Composable
 fun ReadingScreen(surahNumber: Int, onBack: () -> Unit) {
     val context = LocalContext.current
+    val preferences = remember(context) { ReadingPreferences.open(context) }
     val surah = rememberLoaded("surah-$surahNumber") { QuranData.surah(context, surahNumber) }
     val ayahs = rememberLoaded("ayahs-$surahNumber") { QuranData.ayahs(context, surahNumber) }
+
+    var fontStep by remember(surahNumber) { mutableIntStateOf(preferences.fontStep) }
+    val ayahStyle = QuranTextStyle.scaled(ReadingPreferences.FONT_STEPS[fontStep])
+
+    // الموضع اللي وقف عنده، بيتقرأ مرة واحدة عند الفتح.
+    val startIndex = remember(surahNumber) {
+        (preferences.lastAyah(surahNumber) - 1).coerceAtLeast(0)
+    }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = startIndex)
+
+    LaunchedEffect(surahNumber) {
+        preferences.savePosition(surahNumber, startIndex + 1)
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -54,7 +82,10 @@ fun ReadingScreen(surahNumber: Int, onBack: () -> Unit) {
         ) {
             ReadingHeader(
                 surah = (surah as? LoadState.Ready)?.value,
+                fontLabel = ReadingPreferences.label(ReadingPreferences.FONT_STEPS[fontStep]),
                 onBack = onBack,
+                onLargerFont = { fontStep = preferences.largerFont() },
+                onSmallerFont = { fontStep = preferences.smallerFont() },
             )
             when (val state = ayahs) {
                 is LoadState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -65,14 +96,41 @@ fun ReadingScreen(surahNumber: Int, onBack: () -> Unit) {
                     )
                 }
 
-                is LoadState.Ready -> AyahList(state.value)
+                is LoadState.Ready -> {
+                    // كل وقفة على آية بتتحفظ، فالرجوع بيفتح على نفس المكان.
+                    LaunchedEffect(listState, state.value) {
+                        snapshotFlow { listState.firstVisibleItemIndex }
+                            .distinctUntilChanged()
+                            .collect { index ->
+                                state.value.getOrNull(index)?.let { ayah ->
+                                    preferences.savePosition(surahNumber, ayah.numberInSurah)
+                                }
+                            }
+                    }
+                    AyahList(
+                        ayahs = state.value,
+                        listState = listState,
+                        ayahStyle = ayahStyle,
+                        surahNumber = surahNumber,
+                    )
+                }
             }
         }
     }
 }
 
+/** بيوسّع حجم النص وسطر السطر بنفس النسبة، عشان المسافات تفضل متناسبة. */
+private fun TextStyle.scaled(scale: Float): TextStyle =
+    copy(fontSize = fontSize * scale, lineHeight = lineHeight * scale)
+
 @Composable
-private fun ReadingHeader(surah: Surah?, onBack: () -> Unit) {
+private fun ReadingHeader(
+    surah: Surah?,
+    fontLabel: String,
+    onBack: () -> Unit,
+    onLargerFont: () -> Unit,
+    onSmallerFont: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -80,16 +138,7 @@ private fun ReadingHeader(surah: Surah?, onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
     ) {
-        Box(
-            modifier = Modifier
-                .size(MinTouchTarget)
-                .clip(RoundedCornerShape(NoorRadius.button))
-                .background(NoorColors.Surface)
-                .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.button))
-                .testTag("reading-back")
-                .clickable(onClick = onBack),
-            contentAlignment = Alignment.Center,
-        ) {
+        RoundButton(tag = "reading-back", label = "رجوع", onClick = onBack) {
             Icon(
                 imageVector = Icons.Filled.ArrowBack,
                 contentDescription = "رجوع",
@@ -103,20 +152,47 @@ private fun ReadingHeader(surah: Surah?, onBack: () -> Unit) {
                 style = MaterialTheme.typography.headlineSmall,
                 color = NoorColors.Ink,
             )
-            if (surah != null) {
-                Text(
-                    text = "${surah.ayahCount} آية",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = NoorColors.InkMuted,
-                )
-            }
+            Text(
+                text = fontLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = NoorColors.InkMuted,
+                modifier = Modifier.testTag("reading-font-value"),
+            )
+        }
+        RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) {
+            Text(text = "أ-", style = MaterialTheme.typography.titleMedium, color = NoorColors.InkSoft)
+        }
+        RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = onLargerFont) {
+            Text(text = "أ+", style = MaterialTheme.typography.titleMedium, color = NoorColors.InkSoft)
         }
     }
 }
 
 @Composable
-private fun AyahList(ayahs: List<Ayah>) {
+private fun RoundButton(tag: String, label: String, onClick: () -> Unit, content: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(MinTouchTarget)
+            .clip(RoundedCornerShape(NoorRadius.button))
+            .background(NoorColors.Surface)
+            .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.button))
+            .testTag(tag)
+            .clickable(onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun AyahList(
+    ayahs: List<Ayah>,
+    listState: LazyListState,
+    ayahStyle: TextStyle,
+    surahNumber: Int,
+) {
     LazyColumn(
+        state = listState,
         modifier = Modifier
             .fillMaxSize()
             .testTag("ayah-list"),
@@ -136,7 +212,7 @@ private fun AyahList(ayahs: List<Ayah>) {
             ) {
                 Text(
                     text = ayah.text,
-                    style = QuranTextStyle,
+                    style = ayahStyle,
                     color = NoorColors.Ink,
                 )
                 Row(

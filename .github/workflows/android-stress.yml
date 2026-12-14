@@ -1,0 +1,45 @@
+name: Android stress
+
+# البوابة اللي فارس طلبها: نفس الكوميت 20 مرة، كل مرة في job منفصل وJVM جديد.
+# لو فيه تذبذب في أي اختبار، واحد من العشرين هيقع.
+on:
+  pull_request:
+    paths:
+      - "android-native/**"
+      - ".github/workflows/android-stress.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: stress-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repeat:
+    name: run ${{ matrix.run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests (repeat ${{ matrix.run }} of 20)
+        working-directory: android-native
+        run: ./gradlew testDebugUnitTest --rerun-tasks --console=plain
+      - name: Show what failed
+        if: failure()
+        run: |
+          for f in android-native/app/build/test-results/testDebugUnitTest/TEST-*.xml; do
+            [ -e "$f" ] || continue
+            awk '/<(failure|error)/{flag=1} flag{print} /<\/(failure|error)>/{flag=0}' "$f" | head -30
+          done
