@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">نور الإيمان</string>
+    <string name="playback_channel_name">تشغيل التلاوة</string>
+    <string name="playback_notification_title">نور الإيمان</string>
 </resources>
