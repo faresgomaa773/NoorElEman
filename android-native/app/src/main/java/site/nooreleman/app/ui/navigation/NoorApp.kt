@@ -10,6 +10,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import site.nooreleman.app.ui.downloads.DownloadsScreen
 import site.nooreleman.app.ui.home.HomeScreen
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -51,8 +52,12 @@ fun NoorApp(modifier: Modifier = Modifier) {
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(NoorDestination.Home.route) { HomeScreen() }
+            composable("downloads") {
+                DownloadsScreen(onBack = { navController.popBackStack() })
+            }
             composable(NoorDestination.Quran.route) {
                 SurahIndexScreen(
+                    onOpenDownloads = { navController.navigate("downloads") },
                     onOpenSurah = { surah -> navController.navigate("quran/$surah") },
                     onOpenAyah = { surah, ayah -> navController.navigate("quran/$surah?ayah=$ayah") },
                 )

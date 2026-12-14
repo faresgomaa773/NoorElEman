@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 import site.nooreleman.app.audio.AyahAudio
 import site.nooreleman.app.audio.SessionRecitationController
+import site.nooreleman.app.offline.OfflineAudio
 import site.nooreleman.app.audio.PlaybackReadiness
 import site.nooreleman.app.audio.PlayerState
 import site.nooreleman.app.audio.RecitationController
@@ -95,7 +96,12 @@ fun ReadingScreen(
     val ayahs = rememberLoaded("ayahs-$surahNumber") { QuranData.ayahs(context, surahNumber) }
 
     // المشغّل: بنعمله مرة واحدة، وبنقفله لما الشاشة تقفل (إلا لو الاختبار مرّر بديل).
-    val recitation = remember { controller ?: SessionRecitationController(context) }
+    val recitation = remember {
+        controller ?: SessionRecitationController(
+            context = context,
+            localSource = { global -> OfflineAudio.localUri(context, global) },
+        )
+    }
     DisposableEffect(controller) {
         onDispose { if (controller == null) recitation.release() }
     }
