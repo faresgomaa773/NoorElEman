@@ -244,7 +244,7 @@ const Quiz = () => {
   return (
     <Layout>
       <SEO />
-      <section className="relative overflow-hidden hero-scrim hero-scrim-40 bg-gradient-sun text-panel-foreground py-16">
+      <section className="relative overflow-hidden bg-gradient-sun text-panel-foreground py-16">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb items={[{ label: "الاختبار الديني" }]} className="mb-5 text-panel-foreground/80" />

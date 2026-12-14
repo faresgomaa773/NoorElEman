@@ -110,7 +110,7 @@ const Qibla = () => {
         description="حدّد اتجاه القبلة من موقعك الحالي ببوصلة تفاعلية دقيقة، مع حساب المسافة إلى الكعبة المشرّفة."
         keywords="اتجاه القبلة, بوصلة القبلة, الكعبة, مكة, نور الإيمان"
       />
-      <section className="relative overflow-hidden hero-scrim bg-gradient-hero text-panel-foreground py-16">
+      <section className="relative overflow-hidden bg-gradient-hero text-panel-foreground py-16">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <IconCompassFilled className="h-12 w-12 mx-auto mb-4 text-accent" />

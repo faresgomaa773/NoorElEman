@@ -55,7 +55,6 @@
     /* اللون الرئيسي - أخضر ترابي هادئ #2D6A4F */
     --primary: 154 41% 30%;
     --primary-foreground: 38 56% 97%;
-    --hero-scrim: 0;
     --panel: 158 47% 11%;
     --panel-raised: 157 47% 20%;
     --panel-foreground: 44 48% 94%;      /* نص السطح الأخضر الغامق (الهيرو وبطاقة المواقيت) */
@@ -256,20 +255,6 @@
 }
 
 @layer utilities {
-  /* طبقة تغميق فوق أي هيرو متدرج: شفافة في النهار، ومغمّقة في الليلي
-     بنسبة --hero-scrim عشان النص الكريمي والذهبي يفضلوا مقروءين. */
-  .hero-scrim { position: relative; isolation: isolate; }
-  /* هيرو بألوان فاتحة (أصفر/برتقالي) محتاج تغميق في النهار كمان. */
-  .hero-scrim-40 { --hero-scrim: 40%; }
-  .hero-scrim::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background: hsl(0 0% 0% / var(--hero-scrim, 0));
-  }
-  .hero-scrim > * { position: relative; z-index: 1; }
   .bg-gradient-hero {
     background: var(--gradient-hero);
   }
