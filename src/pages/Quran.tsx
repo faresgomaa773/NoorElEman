@@ -1049,7 +1049,7 @@ const Quran = () => {
                       aria-label="ابحث باسم السورة أو رقمها"
                       className={cn(
                         "h-11 w-full rounded-xl border pr-9 pl-3 text-sm focus:outline-none focus:ring-2",
-                        "bg-card border-gold-500/45 text-foreground placeholder:text-gold-700/80 focus:ring-gold-500/40"
+                        "bg-card border-control text-foreground placeholder:text-gold-700/80 focus:ring-gold-500/40"
                       )}
                     />
                   </div>
@@ -1069,7 +1069,7 @@ const Quran = () => {
                         className={cn(
                           "inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
                           revelationFilter === tab.id
-                            ? "bg-gold-500 text-accent-foreground border-2 border-[#5a4310] dark:border-[hsl(var(--ink)/0.85)]"
+                            ? "bg-gold-500 text-accent-foreground border-2 border-[#6f5410] dark:border-[hsl(var(--ink)/0.85)]"
                             : "text-gold-700 hover:bg-surface-muted"
                         )}
                       >
