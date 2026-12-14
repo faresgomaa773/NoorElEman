@@ -54,16 +54,31 @@ object QuranData {
     }
 }
 
-/** حالة تحميل بسيطة للفهرس. */
+/**
+ * حالة تحميل بسيطة للفهرس.
+ *
+ * [Failed] موجودة لأن فتح القاعدة ممكن يفشل فعلًا: الملف اتلف، أو المساحة
+ * خلصت وقت نسخ الـassets، أو الملف اتمسح. قبل كده كان الاستثناء بيتوه جوه
+ * الكوروتين والشاشة تفضل «بنفتح…» للأبد من غير أي رسالة.
+ */
 sealed interface LoadState<out T> {
     data object Loading : LoadState<Nothing>
     data class Ready<T>(val value: T) : LoadState<T>
+    data class Failed(val reason: String) : LoadState<Nothing>
 }
+
+/** بيحوّل نتيجة التحميل لحالة، وأي استثناء بيبقى Failed مش تحميل أبدي. */
+suspend fun <T> loadState(load: suspend () -> T): LoadState<T> =
+    try {
+        LoadState.Ready(load())
+    } catch (error: Throwable) {
+        LoadState.Failed(error.message ?: error::class.simpleName ?: "خطأ غير معروف")
+    }
 
 @Composable
 fun <T> rememberLoaded(key: Any?, load: suspend () -> T): LoadState<T> {
     val state = produceState<LoadState<T>>(initialValue = LoadState.Loading, key1 = key) {
-        value = LoadState.Ready(load())
+        value = loadState(load)
     }
     return state.value
 }
