@@ -122,6 +122,11 @@
       "source": "/islamic-quiz",
       "destination": "/quiz",
       "permanent": true
+    },
+    {
+      "source": "/qibla-direction",
+      "destination": "/qibla",
+      "permanent": true
     }
   ],
   "rewrites": [
