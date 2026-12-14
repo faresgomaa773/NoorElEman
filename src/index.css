@@ -89,7 +89,7 @@
     /* الذهبي للنص: 12.2:1 على البيج و6.5:1 على الذهبي — القيمة القديمة كانت 2.9:1 على الذهبي */
     --accent-ink: 46 85% 12%;
 
-    --destructive: 358 70% 52%;
+    --destructive: 358 65% 49%;
     --destructive-foreground: 0 0% 98%;
 
     --success: 154 45% 38%;
@@ -189,9 +189,13 @@
     margin-bottom: 0.75rem;
   }
 
+  /* العناوين بتاخد اللون بالوراثة: text-foreground هنا كانت بتغلب لون
+     السكشن فالعنوان يطلع غامق على هيرو غامق. body نفسه text-foreground
+     فالعناوين العادية مش هتتغير. */
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Fustat', 'Cairo', 'Cairo Fallback', system-ui, sans-serif;
-    @apply tracking-tight text-foreground;
+    @apply tracking-tight;
+    color: inherit;
     font-weight: 700;
   }
 
