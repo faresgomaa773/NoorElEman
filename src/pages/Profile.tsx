@@ -149,12 +149,12 @@ const Profile = () => {
                 <span>{isAdmin ? "مدير الموقع" : "حساب مستخدم"}</span>
               </div>
               <h1 className="font-display text-3xl md:text-4xl font-bold">{displayName}</h1>
-              <p className="text-panel-foreground/80 text-sm mt-1">{user.email}</p>
+              <p className="text-panel-foreground text-sm mt-1">{user.email}</p>
             </div>
             <div className="text-center bg-accent/20 border border-accent/30 rounded-2xl px-6 py-4">
               <Trophy className="h-6 w-6 text-accent mx-auto mb-1" />
               <div className="font-display text-3xl font-bold text-accent">{profile?.total_points ?? 0}</div>
-              <div className="text-xs text-panel-foreground/80">نقطة</div>
+              <div className="text-xs text-panel-foreground">نقطة</div>
             </div>
           </div>
         </motion.div>

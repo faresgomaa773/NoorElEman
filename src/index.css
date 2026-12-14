@@ -107,7 +107,7 @@
     --gradient-card: linear-gradient(180deg, hsl(var(--surface)) 0%, hsl(38 40% 97%) 100%);
     --gradient-gold: linear-gradient(135deg, hsl(46 65% 50%) 0%, hsl(42 72% 62%) 100%);
     --gradient-warm: linear-gradient(135deg, hsl(28 70% 32%) 0%, hsl(20 72% 38%) 55%, hsl(345 65% 34%) 100%);
-    --gradient-sun: linear-gradient(135deg, hsl(45 70% 30%) 0%, hsl(35 72% 36%) 55%, hsl(24 72% 34%) 100%);
+    --gradient-sun: linear-gradient(135deg, hsl(45 70% 30%) 0%, hsl(35 72% 29%) 55%, hsl(24 72% 34%) 100%);
     --gradient-cool: linear-gradient(135deg, hsl(250 45% 30%) 0%, hsl(265 48% 34%) 55%, hsl(275 50% 30%) 100%);
     --gradient-emerald: linear-gradient(150deg, hsl(var(--emerald-800)) 0%, hsl(var(--emerald-600)) 55%, hsl(153 34% 32%) 100%);
 

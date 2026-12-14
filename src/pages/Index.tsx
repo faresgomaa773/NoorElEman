@@ -189,7 +189,7 @@ const Index = () => {
             />
             <div className="relative px-5 py-6 md:flex md:items-center md:justify-between md:gap-10 md:px-9 md:py-10">
               <div className="md:max-w-xl">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-500/25 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-accent-on-emerald">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-500/25 bg-black/20 px-2.5 py-1 text-[11px] font-medium text-accent-on-emerald">
                   <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
                   <span>{hijriToday}</span>
                 </span>
@@ -202,7 +202,7 @@ const Index = () => {
                 <p className="sr-only">
                   نور الإيمان (نور الايمان) — موقع الأذكار والأدعية والأحاديث النبوية والقرآن الكريم
                 </p>
-                <p className="mb-0 mt-2 max-w-md text-[13px] leading-relaxed text-panel-foreground/75 md:text-sm">
+                <p className="mb-0 mt-2 max-w-md text-[13px] leading-relaxed text-panel-foreground md:text-sm">
                   أذكار الصباح والمساء، الأدعية المأثورة، والقرآن الكريم، في مكان واحد منظّم.
                 </p>
               </div>
@@ -215,7 +215,7 @@ const Index = () => {
                 <Button
                   asChild
                   variant="outline"
-                  className="h-12 w-full rounded-xl border-white/25 bg-white/10 text-[13px] text-panel-foreground hover:bg-white/20 hover:text-panel-foreground"
+                  className="h-12 w-full rounded-xl border-white/25 bg-black/20 text-[13px] text-panel-foreground hover:bg-black/30 hover:text-panel-foreground"
                 >
                   <Link to="/quran">تصفح المصحف الشريف</Link>
                 </Button>

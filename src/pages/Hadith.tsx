@@ -477,7 +477,7 @@ const Hadith = () => {
                 ? `الأحاديث النبوية — ${activeCategoryMeta.category}`
                 : "موسوعة مجموعات كتب الحديث الشريف الكاملة"}
           </h1>
-          <p className="text-panel-foreground/85 max-w-2xl mx-auto">
+          <p className="text-panel-foreground max-w-2xl mx-auto">
             {selectedBook
               ? `${selectedBook.fullTitle} — ${selectedBook.author} (${selectedBook.deathHijri})`
               : activeCategoryMeta?.description ??

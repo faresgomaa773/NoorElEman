@@ -555,14 +555,14 @@ const Quran = () => {
                 : [{ label: "القرآن الكريم" }]
             }
           />
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/20 border border-gold-500/45 text-gold-ink text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/20 border border-gold-500/45 text-accent-on-emerald text-xs font-semibold mb-3">
             <BookOpen className="h-4 w-4" />
             <span>المصحف الشريف • بالرسم العثماني</span>
           </div>
           <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-panel-foreground leading-relaxed mb-2">
             {selected ? `سورة ${cleanSurahName}` : "القرآن الكريم"}
           </h1>
-          <p className="text-panel-foreground/85 text-sm sm:text-base">
+          <p className="text-panel-foreground text-sm sm:text-base">
             {selected
               ? `${surahTypeAr} • ${selected.numberOfAyahs} آية • مصحف التلاوة برواية حفص عن عاصم`
               : "مصحف التلاوة برواية حفص عن عاصم"}
@@ -802,7 +802,7 @@ const Quran = () => {
                   <span className="font-bold">
                     ۞ سُورَةُ {cleanSurahName}
                   </span>
-                  <span className="hidden sm:inline text-xs opacity-85">
+                  <span className="hidden sm:inline text-xs">
                     المُصْحَفُ الشَّرِيفُ • رِوَايَةُ حَفْصٍ عَنْ عَاصِمٍ
                   </span>
                   <span className="font-semibold">

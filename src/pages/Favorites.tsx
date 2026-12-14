@@ -107,7 +107,7 @@ const Favorites = () => {
         <div className="container relative text-center">
           <Heart className="h-12 w-12 mx-auto mb-4 text-accent fill-accent/20" />
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">مفضلتك</h1>
-          <p className="text-panel-foreground/85 max-w-xl mx-auto">
+          <p className="text-panel-foreground max-w-xl mx-auto">
             الأذكار والأدعية والأحاديث التي اخترتها لتكون قريبة منك في كل وقت
           </p>
         </div>

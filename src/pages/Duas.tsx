@@ -183,7 +183,7 @@ const Duas = () => {
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">
             {activeCategoryMeta ? `الأدعية المأثورة — ${activeCategoryMeta.category}` : "الأدعية المأثورة"}
           </h1>
-          <p className="text-panel-foreground/85 max-w-2xl mx-auto">
+          <p className="text-panel-foreground max-w-2xl mx-auto">
             {activeCategoryMeta?.description ?? "جوامع الدعاء من القرآن الكريم والسنة النبوية الصحيحة مصنّفة ومكتوبة بالتشكيل"}
           </p>
         </div>

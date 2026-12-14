@@ -209,7 +209,7 @@ const Admin = () => {
             <Shield className="h-7 w-7 text-accent" />
             <h1 className="font-display text-3xl md:text-4xl font-bold">لوحة التحكم</h1>
           </div>
-          <p className="text-panel-foreground/85">إدارة المستخدمين والمحتوى والأسئلة</p>
+          <p className="text-panel-foreground">إدارة المستخدمين والمحتوى والأسئلة</p>
         </div>
       </section>
 
