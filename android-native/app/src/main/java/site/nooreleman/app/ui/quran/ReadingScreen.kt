@@ -169,7 +169,7 @@ fun ReadingScreen(
                             bookmarks = bookmarks,
                             playerState = playerState,
                             canPlay = canPlay,
-                            barSpace = if (playerState.hasTrack) PlayerBarHeight else 0.dp,
+                            reserveBottom = playerState.hasTrack,
                             onPlay = { ayahNumber ->
                                 // نفس شرط الجاهزية اللي الزر بيعتمد عليه.
                                 val queue = RecitationStart.queue(
@@ -272,7 +272,7 @@ private fun AyahList(
     bookmarks: Bookmarks,
     playerState: PlayerState,
     canPlay: Boolean,
-    barSpace: androidx.compose.ui.unit.Dp,
+    reserveBottom: Boolean,
     onPlay: (Int) -> Unit,
 ) {
     LazyColumn(
@@ -283,9 +283,13 @@ private fun AyahList(
         contentPadding = PaddingValues(
             start = NoorSpacing.screen,
             end = NoorSpacing.screen,
-            bottom = NoorSpacing.xxl + barSpace,
+            bottom = NoorSpacing.xxl,
         ),
     ) {
+        if (reserveBottom) {
+            // مساحة مساوية لشريط المشغّل، عشان آخر آية ما تتخبّاش تحته.
+            item(key = "player-space") { Box(Modifier.height(PlayerBarHeight)) }
+        }
         items(ayahs, key = { "${it.surah}-${it.numberInSurah}" }) { ayah ->
             Column(
                 modifier = Modifier
