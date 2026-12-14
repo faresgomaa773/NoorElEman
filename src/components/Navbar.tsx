@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
-import { Moon, Sun, BookOpen, Sparkles, Trophy, BookMarked, ScrollText, LogIn, LogOut, Shield, Menu, X, User, CircleDot, Heart } from "lucide-react";
+import { Moon, Sun, MoonStar, BookOpen, Sparkles, Trophy, BookMarked, ScrollText, LogIn, LogOut, Shield, Menu, X, User, CircleDot, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/useAuth";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ const navItems = [
 export function Navbar() {
   const location = useLocation();
   const { user, isAdmin, signOut } = useAuth();
+  const { resolved, toggle } = useTheme();
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -61,6 +63,17 @@ export function Navbar() {
         </nav>
 
         <div className="hidden lg:flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggle}
+            aria-label={resolved === "dark" ? "الوضع النهاري" : "الوضع الليلي"}
+            title={resolved === "dark" ? "الوضع النهاري" : "الوضع الليلي"}
+            className="h-11 w-11"
+            data-testid="theme-toggle-desktop"
+          >
+            {resolved === "dark" ? <Sun className="h-5 w-5" /> : <MoonStar className="h-5 w-5" />}
+          </Button>
           {isAdmin && (
             <Button asChild variant="outline" size="sm">
               <Link to="/admin">
@@ -93,6 +106,17 @@ export function Navbar() {
         </div>
 
         <div className="lg:hidden flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggle}
+            aria-label={resolved === "dark" ? "الوضع النهاري" : "الوضع الليلي"}
+            title={resolved === "dark" ? "الوضع النهاري" : "الوضع الليلي"}
+            className="h-11 w-11"
+            data-testid="theme-toggle"
+          >
+            {resolved === "dark" ? <Sun className="h-5 w-5" /> : <MoonStar className="h-5 w-5" />}
+          </Button>
           <button
             ref={menuButtonRef}
             className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted"

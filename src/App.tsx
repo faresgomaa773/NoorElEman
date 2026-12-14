@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ThemeProvider } from "@/hooks/use-theme";
 import { QuranAudioProvider } from "@/contexts/QuranAudioContext";
 import { MiniPlayer } from "@/components/MiniPlayer";
 import { prefetchPriorityRoutes } from "@/lib/route-prefetch";
@@ -38,6 +39,7 @@ const App = () => {
   }, []);
 
   return (
+    <ThemeProvider>
     <QueryClientProvider client={queryClient}>
       <QuranAudioProvider>
         <TooltipProvider>
@@ -102,6 +104,7 @@ const App = () => {
         </TooltipProvider>
       </QuranAudioProvider>
     </QueryClientProvider>
+    </ThemeProvider>
   );
 };
 

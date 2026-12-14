@@ -1,3 +1,5 @@
+@import './styles/dark-tokens.css';
+
 /* Fonts are preloaded in index.html for faster first paint (no @import here) */
 
 /* Size-adjusted system-font fallback to minimize FOUT layout shift while Cairo loads */
