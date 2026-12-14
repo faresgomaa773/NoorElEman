@@ -28,7 +28,11 @@ const DB_PATH = join(process.cwd(), "android-native/app/src/main/assets/quran.db
  */
 export function normalizeArabic(input) {
   return input
-    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06E4\u06E7-\u06ED\u0640]/g, "")
+    // الواو والياء الصغيرة (ۥ ۦ) حروف مش علامات: «إِبْرَٰهِۦمَ» لازم تلاقيها
+    // لما يكتب «ابراهيم».
+    .replace(/\u06E5/g, "\u0648")
+    .replace(/\u06E6/g, "\u064A")
     .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
     .replace(/\u0649/g, "\u064A")
     .replace(/\u0626/g, "\u064A")
