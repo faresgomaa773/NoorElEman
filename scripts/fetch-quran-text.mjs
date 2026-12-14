@@ -22,7 +22,13 @@ export async function loadQuranText({ force = false } = {}) {
     const json = await response.json();
     const surahs = json.data.surahs.map((surah) => ({
       number: surah.number,
-      ayahs: surah.ayahs.map((ayah) => ({ numberInSurah: ayah.numberInSurah, text: ayah.text })),
+      ayahs: surah.ayahs.map((ayah) => ({
+        numberInSurah: ayah.numberInSurah,
+        text: ayah.text,
+        // الجزء والصفحة بيتحفظوا كمان عشان التطبيق يبني فهرس الأجزاء من نفس المصدر.
+        juz: ayah.juz,
+        page: ayah.page,
+      })),
     }));
     const payload = { fetchedAt: new Date().toISOString(), source: SOURCE, surahs };
     mkdirSync(dirname(CACHE_PATH), { recursive: true });

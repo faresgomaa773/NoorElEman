@@ -26,6 +26,12 @@ class NoorDestinationTest {
     }
 
     @Test
+    fun nestedRoutesKeepTheirTabSelected() {
+        assertEquals(NoorDestination.Quran, NoorDestination.fromRoute("quran/2"))
+        assertEquals(NoorDestination.Quran, NoorDestination.fromRoute("quran/114"))
+    }
+
+    @Test
     fun everyRouteMapsBackToItsDestination() {
         NoorDestination.entries.forEach { destination ->
             assertEquals(destination, NoorDestination.fromRoute(destination.route))

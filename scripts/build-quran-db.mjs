@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+/**
+ * بيبني قاعدة بيانات القرآن اللي بتتشحن مع تطبيق أندرويد.
+ *
+ * المصدر هو نفس المصدر اللي الموقع بيستخدمه: scripts/fetch-quran-text.mjs
+ * (api.alquran.cloud/quran/quran-uthmani) مع بيانات السور من scripts/surahs.mjs.
+ * يعني التطبيق والموقع ما يقدروش يختلفوا في النص.
+ *
+ * الاستخدام:
+ *   node scripts/build-quran-db.mjs           يبني الملف
+ *   node scripts/build-quran-db.mjs --check   يتأكد إن الملف الموجود مطابق للمصدر
+ */
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { loadQuranText } from "./fetch-quran-text.mjs";
+import { SURAH_META } from "./surahs.mjs";
+
+const DB_PATH = join(process.cwd(), "android-native/app/src/main/assets/quran.db");
+
+const SCHEMA = `
+CREATE TABLE surahs (
+  number INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  english_name TEXT NOT NULL,
+  ayah_count INTEGER NOT NULL,
+  revelation_type TEXT NOT NULL,
+  slug TEXT NOT NULL
+);
+
+CREATE TABLE ayahs (
+  surah INTEGER NOT NULL,
+  number_in_surah INTEGER NOT NULL,
+  text TEXT NOT NULL,
+  juz INTEGER NOT NULL,
+  page INTEGER NOT NULL,
+  PRIMARY KEY (surah, number_in_surah)
+);
+
+CREATE INDEX ayahs_juz ON ayahs (juz);
+
+CREATE TABLE juz (
+  number INTEGER PRIMARY KEY,
+  start_surah INTEGER NOT NULL,
+  start_ayah INTEGER NOT NULL,
+  ayah_count INTEGER NOT NULL
+);
+
+CREATE TABLE meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+`;
+
+async function build(targetPath) {
+  const payload = await loadQuranText();
+  if (!payload?.surahs?.length) throw new Error("Quran text source is unavailable");
+
+  mkdirSync(dirname(targetPath), { recursive: true });
+  rmSync(targetPath, { force: true });
+
+  const db = new DatabaseSync(targetPath);
+  db.exec(SCHEMA);
+
+  const insertSurah = db.prepare(
+    "INSERT INTO surahs (number, name, english_name, ayah_count, revelation_type, slug) VALUES (?, ?, ?, ?, ?, ?)",
+  );
+  const insertAyah = db.prepare(
+    "INSERT INTO ayahs (surah, number_in_surah, text, juz, page) VALUES (?, ?, ?, ?, ?)",
+  );
+
+  let ayahTotal = 0;
+  const juzStarts = new Map();
+  const juzCounts = new Map();
+
+  db.exec("BEGIN");
+  for (const meta of SURAH_META) {
+    insertSurah.run(
+      meta.number,
+      meta.name,
+      meta.englishName,
+      meta.ayahs,
+      meta.revelationType,
+      meta.slug,
+    );
+
+    const surah = payload.surahs.find((item) => item.number === meta.number);
+    if (!surah) throw new Error(`surah ${meta.number} is missing from the source`);
+    if (surah.ayahs.length !== meta.ayahs) {
+      throw new Error(`surah ${meta.number}: ${surah.ayahs.length} ayahs in the source, ${meta.ayahs} expected`);
+    }
+
+    for (const ayah of surah.ayahs) {
+      insertAyah.run(meta.number, ayah.numberInSurah, ayah.text, ayah.juz, ayah.page);
+      ayahTotal += 1;
+      if (!juzStarts.has(ayah.juz)) juzStarts.set(ayah.juz, { surah: meta.number, ayah: ayah.numberInSurah });
+      juzCounts.set(ayah.juz, (juzCounts.get(ayah.juz) ?? 0) + 1);
+    }
+  }
+  db.exec("COMMIT");
+
+  const insertJuz = db.prepare(
+    "INSERT INTO juz (number, start_surah, start_ayah, ayah_count) VALUES (?, ?, ?, ?)",
+  );
+  db.exec("BEGIN");
+  for (const juzNumber of [...juzStarts.keys()].sort((a, b) => a - b)) {
+    const start = juzStarts.get(juzNumber);
+    insertJuz.run(juzNumber, start.surah, start.ayah, juzCounts.get(juzNumber));
+  }
+  db.exec("COMMIT");
+
+  const insertMeta = db.prepare("INSERT INTO meta (key, value) VALUES (?, ?)");
+  insertMeta.run("source", payload.source ?? "api.alquran.cloud");
+  insertMeta.run("surah_count", String(SURAH_META.length));
+  insertMeta.run("ayah_count", String(ayahTotal));
+  insertMeta.run("juz_count", String(juzStarts.size));
+
+  db.close();
+  return { ayahTotal, juzCount: juzStarts.size };
+}
+
+function fingerprint(path) {
+  const bytes = readFileSync(path);
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+const check = process.argv.includes("--check");
+const tempPath = join(process.cwd(), "scripts/cache/quran-check.db");
+const result = await build(check ? tempPath : DB_PATH);
+
+if (check) {
+  if (!existsSync(DB_PATH)) {
+    rmSync(tempPath, { force: true });
+    console.error("quran.db is missing. Run: node scripts/build-quran-db.mjs");
+    process.exit(1);
+  }
+  const shipped = fingerprint(DB_PATH);
+  const fresh = fingerprint(tempPath);
+  rmSync(tempPath, { force: true });
+  if (shipped !== fresh) {
+    console.error("quran.db does not match its source. Run: node scripts/build-quran-db.mjs");
+    process.exit(1);
+  }
+  console.log(`quran.db is in sync (${result.ayahTotal} ayahs, ${result.juzCount} juz)`);
+} else {
+  const size = statSync(DB_PATH).size;
+  console.log(
+    `wrote ${DB_PATH} (${(size / 1024).toFixed(0)} KB, ${result.ayahTotal} ayahs, ${result.juzCount} juz)`,
+  );
+}
