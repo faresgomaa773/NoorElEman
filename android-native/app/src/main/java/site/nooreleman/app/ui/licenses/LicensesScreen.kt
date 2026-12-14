@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,92 +18,138 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 
 /**
  * سجل واحد لكل مكوّن خارجي دخل التطبيق.
- * الترخيص مكتوب هنا وفي NOTICE، والرابط هو مصدر النص الأصلي.
+ * كل اسم وترخيص وسطر copyright مكتوب حرفيًا زي ما هو في المصدر (pom أو صفحة
+ * الترخيص)، ومتعزول اتجاهيًا عند العرض عشان ما يتعكسش ولا يتكسر في واجهة RTL.
  */
 data class LicenseEntry(
     val name: String,
+    val licenseId: String,
+    val licenseName: String,
     val usage: String,
-    val license: String,
     val url: String,
-    val attribution: String? = null,
+    val copyright: String? = null,
 )
 
 val appLicenses: List<LicenseEntry> = listOf(
     LicenseEntry(
-        name = "نص المصحف الشريف",
-        usage = "نص القرآن الكريم داخل قاعدة البيانات المحلية quran.db",
-        license = "CC BY 3.0",
+        name = "Tanzil Quran Text",
+        licenseId = "CC BY 3.0",
+        licenseName = "Creative Commons Attribution 3.0",
+        usage = "نص القرآن الكريم داخل قاعدة البيانات المحلية \u2066quran.db\u2069. الترخيص بيشترط ذكر المصدر والرابط، وده اللي بنعمله هنا.",
         url = "https://tanzil.net",
-        attribution = "المصدر: مشروع تنزيل (Tanzil.net). النص بترخيص Creative Commons Attribution 3.0، والاستخدام يتطلب ذكر المصدر والرابط، وده اللي بنعمله هنا.",
     ),
     LicenseEntry(
-        name = "خط أميري (Amiri)",
-        usage = "خط نص الآيات",
-        license = "SIL Open Font License 1.1",
+        name = "Amiri",
+        licenseId = "OFL-1.1",
+        licenseName = "SIL Open Font License 1.1",
+        usage = "خط نص الآيات.",
         url = "https://github.com/aliftype/amiri",
-        attribution = "Copyright 2010-2022 The Amiri Project Authors. استخدام حر مع ذكر الترخيص، وممنوع بيع الخط لوحده.",
+        copyright = "Copyright 2010-2022 The Amiri Project Authors.",
     ),
     LicenseEntry(
-        name = "خط فسطاط (Fustat)",
-        usage = "خط واجهة التطبيق",
-        license = "SIL Open Font License 1.1",
+        name = "Fustat",
+        licenseId = "OFL-1.1",
+        licenseName = "SIL Open Font License 1.1",
+        usage = "خط واجهة التطبيق. تصميم Mohamed Gaber, Laura Garcia Mut, Khaled Hosny.",
         url = "https://github.com/Kief-Type-Foundry/Fustat",
-        attribution = "Copyright 2024 The Fustat Project Authors. تصميم Mohamed Gaber وLaura Garcia Mut وKhaled Hosny.",
+        copyright = "Copyright 2024 The Fustat Project Authors",
     ),
     LicenseEntry(
-        name = "Jetpack Compose وMaterial 3",
-        usage = "بناء الواجهات",
-        license = "Apache License 2.0",
+        name = "Compose UI",
+        licenseId = "Apache-2.0",
+        licenseName = "The Apache Software License, Version 2.0",
+        usage = "بناء واجهات التطبيق.",
         url = "https://developer.android.com/jetpack/androidx",
-        attribution = "Copyright The Android Open Source Project.",
     ),
     LicenseEntry(
-        name = "Kotlin وCoroutines",
-        usage = "لغة التطبيق",
-        license = "Apache License 2.0",
-        url = "https://kotlinlang.org",
-        attribution = "Copyright JetBrains s.r.o.",
+        name = "Compose Material3 Components",
+        licenseId = "Apache-2.0",
+        licenseName = "The Apache Software License, Version 2.0",
+        usage = "مكوّنات الواجهة الجاهزة.",
+        url = "https://developer.android.com/jetpack/androidx",
     ),
     LicenseEntry(
-        name = "AndroidX Media3",
-        usage = "تشغيل الصوت في الخلفية",
-        license = "Apache License 2.0",
+        name = "Compose Navigation",
+        licenseId = "Apache-2.0",
+        licenseName = "The Apache Software License, Version 2.0",
+        usage = "التنقل بين الشاشات.",
+        url = "https://developer.android.com/jetpack/androidx",
+    ),
+    LicenseEntry(
+        name = "Activity Compose",
+        licenseId = "Apache-2.0",
+        licenseName = "The Apache Software License, Version 2.0",
+        usage = "ربط الواجهة بنشاط أندرويد.",
+        url = "https://developer.android.com/jetpack/androidx",
+    ),
+    LicenseEntry(
+        name = "Media3 ExoPlayer module",
+        licenseId = "Apache-2.0",
+        licenseName = "The Apache Software License, Version 2.0",
+        usage = "تشغيل الصوت في الخلفية.",
         url = "https://github.com/androidx/media",
-        attribution = "Copyright The Android Open Source Project.",
     ),
     LicenseEntry(
-        name = "Navigation Compose",
-        usage = "التنقل بين الشاشات",
-        license = "Apache License 2.0",
-        url = "https://developer.android.com/jetpack/androidx/releases/navigation",
-        attribution = "Copyright The Android Open Source Project.",
+        name = "Kotlin Stdlib",
+        licenseId = "Apache-2.0",
+        licenseName = "Apache-2.0",
+        usage = "لغة التطبيق والمكتبة القياسية.",
+        url = "https://kotlinlang.org/",
     ),
     LicenseEntry(
-        name = "Robolectric",
-        usage = "اختبارات الواجهة على الكمبيوتر (مش بيتشحن في التطبيق)",
-        license = "MIT License",
+        name = "robolectric",
+        licenseId = "MIT",
+        licenseName = "The MIT License",
+        usage = "اختبارات الواجهة على الكمبيوتر (مش بتتشحن في التطبيق).",
         url = "https://robolectric.org",
     ),
     LicenseEntry(
-        name = "JUnit 4 وAndroidX Test",
-        usage = "الاختبارات (مش بتتشحن في التطبيق)",
-        license = "Eclipse Public License 1.0 / Apache License 2.0",
+        name = "JUnit",
+        licenseId = "EPL-1.0",
+        licenseName = "Eclipse Public License 1.0",
+        usage = "الاختبارات (مش بتتشحن في التطبيق).",
         url = "https://junit.org/junit4",
     ),
 )
+
+@Composable
+private fun LatinText(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+    maxLines: Int = 1,
+) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Text(
+            text = "\u2066$text\u2069",
+            style = style,
+            color = color,
+            modifier = modifier,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Start,
+        )
+    }
+}
 
 /** شاشة «مصادر وتراخيص» — شرط كل ترخيص بنستخدمه. */
 @Composable
@@ -117,7 +164,7 @@ fun LicensesScreen(modifier: Modifier = Modifier) {
                 .statusBarsPadding()
                 .padding(horizontal = NoorSpacing.screen),
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = NoorSpacing.lg),
+            contentPadding = PaddingValues(vertical = NoorSpacing.lg),
         ) {
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
@@ -148,19 +195,17 @@ fun LicensesScreen(modifier: Modifier = Modifier) {
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
+                        LatinText(
                             text = entry.name,
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
                         Text(
-                            text = entry.license,
+                            text = entry.licenseId,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             maxLines = 1,
@@ -171,25 +216,30 @@ fun LicensesScreen(modifier: Modifier = Modifier) {
                                 .padding(horizontal = NoorSpacing.sm, vertical = 2.dp),
                         )
                     }
+                    LatinText(
+                        text = entry.licenseName,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Text(
                         text = entry.usage,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    entry.attribution?.let {
-                        Text(
+                    entry.copyright?.let {
+                        LatinText(
                             text = it,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
                         )
                     }
-                    Text(
+                    LatinText(
                         text = entry.url,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = NoorSpacing.xs)
                             .clickable { opener.openUri(entry.url) }
                             .padding(vertical = NoorSpacing.xs),
                     )
