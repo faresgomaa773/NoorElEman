@@ -48,16 +48,16 @@ fun NoorApp(modifier: Modifier = Modifier) {
         ) {
             composable(NoorDestination.Home.route) { HomeScreen() }
             composable(NoorDestination.Quran.route) {
-                PlaceholderScreen(title = "القرآن الكريم", description = "فهرس السور والقراءة بخط أميري في الخطوة الجاية.")
+                PlaceholderScreen(tag = "screen-quran", title = "القرآن الكريم", description = "فهرس السور والقراءة بخط أميري في الخطوة الجاية.")
             }
             composable(NoorDestination.Adhkar.route) {
-                PlaceholderScreen(title = "الأذكار", description = "أذكار الصباح والمساء بعدّادات محلية في الخطوة الجاية.")
+                PlaceholderScreen(tag = "screen-adhkar", title = "الأذكار", description = "أذكار الصباح والمساء بعدّادات محلية في الخطوة الجاية.")
             }
             composable(NoorDestination.Prayer.route) {
-                PlaceholderScreen(title = "مواقيت الصلاة", description = "المواقيت والإشعارات في الخطوة الجاية.")
+                PlaceholderScreen(tag = "screen-prayer", title = "مواقيت الصلاة", description = "المواقيت والإشعارات في الخطوة الجاية.")
             }
             composable(NoorDestination.Profile.route) {
-                PlaceholderScreen(title = "حسابي", description = "تسجيل الدخول ومزامنة الورد في الخطوة الجاية.")
+                PlaceholderScreen(tag = "screen-profile", title = "حسابي", description = "تسجيل الدخول ومزامنة الورد في الخطوة الجاية.")
             }
         }
     }

@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import site.nooreleman.app.ui.theme.NoorColors
 import site.nooreleman.app.ui.theme.NoorRadius
@@ -22,11 +23,12 @@ import site.nooreleman.app.ui.theme.NoorSpacing
 
 /** شاشة مؤقتة بنفس التوكنز، لحد ما الشاشة الحقيقية تتبني في خطوتها. */
 @Composable
-fun PlaceholderScreen(title: String, description: String) {
+fun PlaceholderScreen(title: String, description: String, tag: String) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .testTag(tag)
                 .statusBarsPadding()
                 .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.lg),

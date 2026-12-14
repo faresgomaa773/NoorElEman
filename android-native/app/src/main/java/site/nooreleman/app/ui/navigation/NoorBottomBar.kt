@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import site.nooreleman.app.ui.theme.MinTouchTarget
@@ -80,6 +81,7 @@ private fun NoorTab(
     Column(
         modifier = modifier
             .heightIn(min = MinTouchTarget + 12.dp)
+            .testTag("tab-${destination.route}")
             .selectable(selected = selected, onClick = onClick, role = Role.Tab)
             .padding(vertical = NoorSpacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
