@@ -1,8 +1,8 @@
 # نتيجة جوب build
 
-- الكوميت: a427ccfd942ff63a6aeab5f613d45e5722d37b34
+- الكوميت: c17df4f100346a7891bc08212dd9396bbd5922a0
 - الفرع: design/web-dark-mode
-- وقت التشغيل: 2026-12-15 05:55 UTC
+- وقت التشغيل: 2026-12-15 06:10 UTC
 
 ## أحجام الـAPK
 - android-native/app/build/outputs/apk/debug/app-debug.apk: 18732359 بايت
@@ -104,11 +104,11 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/ja
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797313947793.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797314882077.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 41s
+BUILD SUCCESSFUL in 2m 16s
 94 actionable tasks: 65 executed, 29 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
 ```
