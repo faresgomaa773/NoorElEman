@@ -79,7 +79,18 @@ jobs:
             "$(grep -oP 'إجمالي الفحوصات: \K[0-9]+' ci-results/a11y.md | head -1)" \
             "$(grep -oP 'إجمالي العقد النصية المخالفة: \K[0-9]+' ci-results/a11y.md | head -1)")
           git diff --staged --quiet || git commit -m "$MSG"
-          git push
+          # الفرع بيتحرك من بوتات تانية (build.md / stress.md) وقت التشغيل،
+          # فالدفع المباشر بيترفض non-fast-forward. rebase + إعادة محاولة.
+          BRANCH="${GITHUB_REF_NAME}"
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin "$BRANCH" || true
+            if git push origin "HEAD:$BRANCH"; then
+              echo "اتدفع في المحاولة $attempt"
+              break
+            fi
+            echo "الدفع فشل (محاولة $attempt) — إعادة محاولة"
+            sleep 5
+          done
 
       - name: Fail when violations exist
         if: steps.gate.outcome == 'failure'
