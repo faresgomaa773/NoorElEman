@@ -61,6 +61,29 @@ Makkah until the user picks a city, and the picker is one tap away in the header
 differ by up to about 20 minutes between cities in the same zone, which is why the city name
 is always visible on the screen.
 
+## Date line: one clock, and the Hijri date comes from the device calendar
+
+The card prints three date fields: the weekday, the Hijri date and the Gregorian date, plus
+the countdown to the next prayer. All four are built inside `PrayerUi.state(location, now)`
+from the same `now` and the same city zone, so no field can come from a second clock. A test
+pins an instant whose UTC date differs from the Makkah date (22:30 UTC on 15 Dec = 01:30 on
+16 Dec) and requires all three fields to describe the same day.
+
+- Weekday names come from `HijriDates.WEEKDAYS`, indexed by `LocalDate.dayOfWeek.value`, so the
+  table starts at Monday. `HijriReferenceTest` checks the name against the weekday AlAdhan
+  returns for each reference row, and `PrayerFormatTest` checks 400 consecutive days against
+  `java.time.DayOfWeek` without doing any index arithmetic of its own.
+- The Hijri date is `java.time.chrono.HijrahDate` (the Umm al-Qura variant that ships with the
+  JDK/Android), so it is computed on the device with no network. `test/resources/hijri-reference.tsv`
+  holds `date.hijri` from AlAdhan for nine dates (including 1 Rajab 1448 = 10 Dec 2026,
+  6 Rajab 1448 = 15 Dec 2026 and the 30 Sha'ban / 1 Ramadan 1448 boundary), each with the request
+  URL, and `HijriReferenceTest` compares day, month and year against them.
+- The Hijri line goes through `PrayerFormat.hijri`, so it uses Arabic-Indic digits like the rest
+  of the screen. Without that call the line renders `6 رجب 1448` in Latin digits next to a
+  Gregorian date in Arabic-Indic digits.
+- Sunrise is not a prayer: its row has no prayer dot, a smaller label and a dimmer colour, and
+  it stays out of the countdown (`Prayer.isPrayer`).
+
 ## Gates
 
 Every gate below must be shown to fail on a planted defect before it counts, then pass again
@@ -78,3 +101,8 @@ prayer.
 | High latitude stays ordered | `PrayerCalculatorTest.highLatitudeFallsBackToHalfTheNightAndStaysOrdered` | drop the half-night fallback |
 | Next prayer and countdown | `PrayerScheduleTest` | count Sunrise as a prayer, or read the day after tomorrow |
 | Screen content and city switching | `PrayerScreenTest` | render the previous prayer as the next one |
+| Weekday name follows the calendar | `PrayerFormatTest.everyWeekdayNameMatchesItsDate`, `PrayerFormatTest.weekdayNameAgreesWithTheJdkCalendarEveryDay`, `HijriReferenceTest.weekdayNameMatchesTheExternalReference` | shift the weekday table by one (`WEEKDAYS[date.dayOfWeek.value % 7]`) |
+| Hijri date matches the external reference | `HijriReferenceTest.hijriDateMatchesTheExternalReference`, `HijriReferenceTest.hijriLabelMatchesTheExternalReference` | add a day to the Hijrah date before printing it |
+| The date line uses Arabic-Indic digits | `PrayerScreenTest.theDateLineShowsTheHijriDateInArabicDigits` | bypass `PrayerFormat.hijri` and print `HijriDates.label` directly |
+| All date fields come from one clock | `PrayerFormatTest.theThreeDateFieldsStayOnOneDayWhenUtcAndLocalDatesDiffer`, `PrayerScreenRenderTest` | build the Gregorian date from `today.plusDays(1)` |
+| Sunrise has no prayer dot | `PrayerScreenTest.sunriseHasNoPrayerDotAndIsNotStyledLikeAPrayer` | give every row a dot |

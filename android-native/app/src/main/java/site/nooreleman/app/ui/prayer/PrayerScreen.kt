@@ -61,7 +61,13 @@ data class PrayerUiState(
     val hijri: String?,
     val gregorian: String,
     val weekday: String,
-)
+) {
+    /**
+     * سطر التاريخ في الكارت: اليوم والهجري. لو التقويم الهجري مش متاح على
+     * الجهاز بيفضل اسم اليوم لوحده، والميلادي مطبوع في سطر تحته على أي حال.
+     */
+    val dateLine: String get() = hijri?.let { "$weekday · $it" } ?: weekday
+}
 
 object PrayerUi {
 
@@ -69,6 +75,11 @@ object PrayerUi {
      * حالة الشاشة للحظة معيّنة. بترجع null لو الشمس مش بتشرق ولا تغرب في المكان
      * ده (جوه الدائرة القطبية)، عشان الشاشة تقول إن المواقيت مش متاحة بدل ما
      * تعرض أرقام غلط.
+     *
+     * كل حقول الحالة — اليوم الميلادي، التاريخ الهجري، اسم اليوم، والصلاة القادمة
+     * والعدّاد — بتتكوّن من نفس `now` ومن نفس المنطقة الزمنية بتاعة المدينة.
+     * مفيش حقل هنا بياخد وقته من ساعة تانية، عشان مايحصلش تناقض بين اليوم
+     * الميلادي والهجري واسم اليوم.
      */
     fun state(location: PrayerLocation, now: Instant): PrayerUiState? {
         val today = now.atZone(location.zone).toLocalDate()
@@ -78,7 +89,7 @@ object PrayerUi {
             location = location,
             day = day,
             next = PrayerSchedule.next(days, now),
-            hijri = HijriDates.label(today),
+            hijri = PrayerFormat.hijri(HijriDates.label(today)),
             gregorian = PrayerFormat.gregorian(today),
             weekday = PrayerFormat.weekday(today),
         )
@@ -171,7 +182,7 @@ private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) 
                 )
                 Spacer(Modifier.height(NoorSpacing.xs))
                 Text(
-                    text = "${state.weekday} · ${state.hijri ?: state.gregorian}",
+                    text = state.dateLine,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f),
                     modifier = Modifier.testTag("prayer-hijri"),
@@ -270,6 +281,18 @@ private fun PrayerRowsCard(state: PrayerUiState) {
 
 @Composable
 private fun PrayerRow(prayer: Prayer, clock: String, active: Boolean) {
+    val isPrayer = prayer.isPrayer
+    // الشروق مش صلاة: أصغر وأهدى، ومن غير نقطة الصلاة.
+    val nameColor = if (isPrayer) {
+        MaterialTheme.colorScheme.onSurface
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+    }
+    val clockColor = when {
+        active -> MaterialTheme.colorScheme.onPrimaryContainer
+        isPrayer -> MaterialTheme.colorScheme.onSurfaceVariant
+        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -282,25 +305,28 @@ private fun PrayerRow(prayer: Prayer, clock: String, active: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(6.dp)
-                    .clip(CircleShape)
-                    .background(if (active) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline),
-            )
-            Spacer(Modifier.width(NoorSpacing.sm))
+            if (isPrayer) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(if (active) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline)
+                        .testTag("prayer-dot-${prayer.name.lowercase()}"),
+                )
+                Spacer(Modifier.width(NoorSpacing.sm))
+            }
             Text(
                 text = PrayerFormat.name(prayer),
-                style = MaterialTheme.typography.bodyLarge,
+                style = if (isPrayer) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
                 fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = nameColor,
             )
         }
         Text(
             text = clock,
-            style = MaterialTheme.typography.bodyLarge,
+            style = if (isPrayer) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
             fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-            color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = clockColor,
         )
     }
 }
