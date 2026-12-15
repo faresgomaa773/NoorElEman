@@ -37,7 +37,13 @@ class UxScreensRenderTest {
     fun homeScreen() {
         // ساعة مثبتة: ٢٠٢٦-١٢-١٥ = الثلاثاء ٦ رجب ١٤٤٨. قبل الإصلاح كان
         // السطر بيطبع «٦ يوليو ١٤٤٨» (شهر ميلادي مع يوم هجري).
-        render("ux-home.png") { HomeScreen(today = java.time.LocalDate.parse("2026-12-15")) }
+        render("ux-home.png") {
+            HomeScreen(
+                today = java.time.LocalDate.parse("2026-12-15"),
+                now = java.time.Instant.parse("2026-12-15T10:07:42Z"),
+                city = site.nooreleman.app.prayer.PrayerCities.byId("makkah")!!,
+            )
+        }
         rule.onNodeWithText("الثلاثاء، ٦ رجب ١٤٤٨ هـ", substring = true).assertExists()
     }
 
