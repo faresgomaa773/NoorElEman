@@ -63,6 +63,41 @@ class UxScreensRenderTest {
         }
     }
 
+    @Test
+    fun prayerScreen() {
+        render("ux-prayer.png") {
+            val city = site.nooreleman.app.prayer.PrayerCities.byId("makkah")!!
+            site.nooreleman.app.ui.prayer.PrayerScreen(
+                state = site.nooreleman.app.ui.prayer.PrayerUi.state(
+                    city,
+                    java.time.Instant.parse("2026-12-15T10:07:42Z"),
+                )!!,
+                selected = city,
+                onSelectCity = {},
+            )
+        }
+    }
+
+    @Test
+    fun tasbihCard() {
+        render("ux-tasbih.png") {
+            val prefs = rule.activity.getSharedPreferences("ux-shots", android.content.Context.MODE_PRIVATE)
+            site.nooreleman.app.ui.tasbih.TasbihCounterCard(
+                counter = site.nooreleman.app.data.TasbihCounter(prefs),
+            )
+        }
+    }
+
+    @Test
+    fun bottomBar() {
+        render("ux-bottom-bar.png") {
+            site.nooreleman.app.ui.navigation.NoorBottomBar(
+                current = site.nooreleman.app.ui.navigation.NoorDestination.Home,
+                onSelect = {},
+            )
+        }
+    }
+
     private fun render(fileName: String, content: @androidx.compose.runtime.Composable () -> Unit) {
         rule.setContent {
             NoorTheme {

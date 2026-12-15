@@ -12,9 +12,14 @@ const tokens = JSON.parse(readFileSync("design/tokens.json", "utf8")) as {
   type: Record<string, { sizeSp: number; lineHeightSp: number }>;
   spacing: Record<string, number>;
   touchTargetDp: number;
+  touchTargetDpAndroid: number;
 };
 
 const css = readFileSync("src/index.css", "utf8");
+const kotlinDimens = readFileSync(
+  "android-native/app/src/main/java/site/nooreleman/app/ui/theme/Dimens.kt",
+  "utf8",
+);
 const kotlinColors = readFileSync(
   "android-native/app/src/main/java/site/nooreleman/app/ui/theme/Color.kt",
   "utf8",
@@ -69,5 +74,10 @@ describe("design tokens", () => {
     expect(steps).toEqual([...steps].sort((a, b) => a - b));
     expect(new Set(steps).size).toBe(steps.length);
     expect(tokens.touchTargetDp).toBeGreaterThanOrEqual(44);
+
+    // الانحراف بين المنصتين مقصود: 44px للويب و48dp لأندرويد.
+    // الاختبار ده بيمنع إن توليد جديد يرجع التطبيق لـ44dp من غير ما حد ياخد باله.
+    expect(tokens.touchTargetDpAndroid).toBeGreaterThanOrEqual(48);
+    expect(kotlinDimens).toContain(`val MinTouchTarget = ${tokens.touchTargetDpAndroid}.dp`);
   });
 });

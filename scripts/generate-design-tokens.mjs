@@ -66,8 +66,12 @@ object NoorRadius {
 ${radiusLines}
 }
 
-/** أقل مساحة لمس، زي الويب. */
-val MinTouchTarget = ${tokens.touchTargetDp}.dp
+/**
+ * أقل مساحة لمس في التطبيق. الانحراف عن الويب مقصود وموثّق:
+ * الويب بيستخدم touchTargetDp = 44px (إرشاد الويب)، وأندرويد بيطلب 48dp
+ * كحد أدنى لإمكانية الوصول، فالتطبيق بياخد touchTargetDpAndroid.
+ */
+val MinTouchTarget = ${Number(tokens.touchTargetDpAndroid)}.dp
 `;
 
 
