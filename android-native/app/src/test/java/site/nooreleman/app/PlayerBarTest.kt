@@ -7,7 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -35,6 +35,8 @@ import site.nooreleman.app.ui.theme.NoorTheme
 @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-xxhdpi")
 class PlayerBarTest {
 
+    // v2 queues coroutine continuations on the test scheduler instead of
+    // resuming composition inline on the database I/O worker during layout.
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
@@ -80,7 +82,6 @@ class PlayerBarTest {
     private fun awaitNode(description: String, exists: () -> Boolean) {
         val deadline = System.nanoTime() + 10_000_000_000L
         do {
-            rule.mainClock.advanceTimeByFrame()
             rule.waitForIdle()
             if (exists()) return
         } while (System.nanoTime() < deadline)

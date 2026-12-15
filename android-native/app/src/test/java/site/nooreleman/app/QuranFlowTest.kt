@@ -5,7 +5,7 @@ import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -28,6 +28,8 @@ import site.nooreleman.app.ui.theme.NoorTheme
 @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-xxhdpi")
 class QuranFlowTest {
 
+    // v2 queues coroutine continuations on the test scheduler instead of
+    // resuming composition inline on the database I/O worker during layout.
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
