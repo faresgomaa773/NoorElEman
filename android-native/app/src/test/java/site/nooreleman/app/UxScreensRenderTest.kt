@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import org.junit.Rule
 import org.junit.Test
@@ -34,7 +35,10 @@ class UxScreensRenderTest {
 
     @Test
     fun homeScreen() {
-        render("ux-home.png") { HomeScreen() }
+        // ساعة مثبتة: ٢٠٢٦-١٢-١٥ = الثلاثاء ٦ رجب ١٤٤٨. قبل الإصلاح كان
+        // السطر بيطبع «٦ يوليو ١٤٤٨» (شهر ميلادي مع يوم هجري).
+        render("ux-home.png") { HomeScreen(today = java.time.LocalDate.parse("2026-12-15")) }
+        rule.onNodeWithText("الثلاثاء، ٦ رجب ١٤٤٨ هـ", substring = true).assertExists()
     }
 
     @Test

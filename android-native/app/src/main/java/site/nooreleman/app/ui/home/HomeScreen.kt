@@ -50,6 +50,9 @@ import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorColors
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
+import site.nooreleman.app.ui.theme.arabicDigits
+import site.nooreleman.app.prayer.HijriDates
+import java.time.LocalDate
 import site.nooreleman.app.ui.theme.QuranTextStyle
 import java.util.Date
 
@@ -58,7 +61,7 @@ import java.util.Date
  * الغرض منها إثبات إن البناء شغال على تليفونه قبل أي شاشة حقيقية.
  */
 @Composable
-fun HomeScreen() {
+fun HomeScreen(today: LocalDate = LocalDate.now()) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
@@ -72,17 +75,16 @@ fun HomeScreen() {
                 .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.md),
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.lg),
         ) {
-            HeroBanner()
+            HeroBanner(today)
             QuickTiles()
-            NextStepCard()
             Spacer(Modifier.height(NoorSpacing.xl))
         }
     }
 }
 
 @Composable
-private fun HeroBanner() {
-    val hijri = remember { hijriToday() }
+private fun HeroBanner(today: LocalDate) {
+    val hijri = remember(today) { hijriLine(today) }
 
     Box(
         modifier = Modifier
@@ -244,71 +246,16 @@ private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier = Mod
     }
 }
 
-@Composable
-private fun NextStepCard() {
-    val steps = listOf(
-        "الصوت في الخلفية مع تحكم من شاشة القفل",
-        "نص المصحف والفهرس أوفلاين",
-        "إشعارات مواقيت الصلاة",
-        "شاشات الأذكار والقرآن بنفس الثيم",
-    )
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(NoorRadius.card))
-            .background(NoorColors.Surface)
-            .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.card))
-            .padding(NoorSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
-    ) {
-        Text(
-            text = "الخطوة الجاية",
-            style = MaterialTheme.typography.labelSmall,
-            color = NoorColors.Gold700,
-        )
-        Text(
-            text = "السكيليتون ده بيختبر البناء على تليفونك",
-            style = MaterialTheme.typography.headlineSmall,
-            color = NoorColors.Ink,
-        )
-        steps.forEach { step ->
-            Row(
-                modifier = Modifier.padding(top = NoorSpacing.xs),
-                horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .padding(top = 7.dp)
-                        .size(5.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(NoorColors.Gold500),
-                )
-                Text(
-                    text = step,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = NoorColors.InkMuted,
-                )
-            }
-        }
-        Spacer(Modifier.height(NoorSpacing.xs))
-        Text(
-            text = "نسخة 0.1.0",
-            style = MaterialTheme.typography.labelSmall,
-            color = NoorColors.InkMuted,
-        )
-    }
-}
 
 /** التاريخ الهجري بأم القرى، بيتحسب على الجهاز. */
-private fun hijriToday(): String = try {
-    val hijri = IslamicCalendar(TimeZone.getDefault(), ULocale("ar", "SA")).apply {
-        setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA)
-    }
-    val formatter = SimpleDateFormat("EEEE، d MMMM yyyy هـ", ULocale("ar", "SA"))
-    formatter.calendar = hijri
-    formatter.format(Date())
-} catch (t: Throwable) {
-    ""
+/**
+ * سطر التاريخ الهجري: «الثلاثاء، ٦ رجب ١٤٤٨ هـ».
+ *
+ * قبل كده كان SimpleDateFormat بـar-SA مع IslamicCalendar، وده بيرجع لأسماء
+ * الشهور الميلادية فيطبع «٦ يوليو ١٤٤٨». دلوقتي بنستخدم نفس أسماء الشهور
+ * والأيام اللي شاشة المواقيت بتستخدمها، وهي متأكدة ضد مرجع خارجي.
+ */
+internal fun hijriLine(today: LocalDate): String {
+    val label = HijriDates.label(today) ?: return ""
+    return "${HijriDates.weekday(today)}، ${arabicDigits(label)} هـ"
 }
