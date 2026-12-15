@@ -35,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,10 +51,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -283,32 +286,36 @@ private fun ReaderMushaf(
     val data = (state as? LoadState.Ready)?.value
     val currentPage = data?.page?.takeIf { requested == 0 || it == requested }
     Column(modifier.fillMaxWidth().navigationBarsPadding().testTag("screen-mushaf-reader")) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = NoorSpacing.sm),
-            horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RoundButton(tag = "mushaf-close", label = "عرض الآيات", onClick = onClose) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "عرض الآيات", modifier = Modifier.size(18.dp))
+        // The app can be hosted by an LTR activity. The toolbar still starts on
+        // the right and the auto-mirrored Android icon must point right.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = NoorSpacing.sm).testTag("mushaf-toolbar"),
+                horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RoundButton(tag = "mushaf-close", label = "عرض الآيات", onClick = onClose) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "عرض الآيات", modifier = Modifier.size(18.dp))
+                }
+                RoundButton(
+                    tag = "mushaf-previous", label = "الصفحة السابقة",
+                    enabled = currentPage != null && currentPage > 1,
+                    onClick = { currentPage?.let { selectedPage = it - 1 } },
+                ) { Text("السابق", maxLines = 1) }
+                RoundButton(
+                    tag = "mushaf-next", label = "الصفحة التالية",
+                    enabled = currentPage != null && currentPage < 604,
+                    onClick = { currentPage?.let { selectedPage = it + 1 } },
+                ) { Text("التالي", maxLines = 1) }
+                Text(
+                    text = arabicDigits(ReadingPreferences.label(fontScale)),
+                    modifier = Modifier.weight(1f).testTag("reading-font-value"),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                )
+                RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) { Text("أ-") }
+                RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = onLargerFont) { Text("أ+") }
             }
-            RoundButton(
-                tag = "mushaf-previous", label = "الصفحة السابقة",
-                enabled = currentPage != null && currentPage > 1,
-                onClick = { currentPage?.let { selectedPage = it - 1 } },
-            ) { Text("السابق", maxLines = 1) }
-            RoundButton(
-                tag = "mushaf-next", label = "الصفحة التالية",
-                enabled = currentPage != null && currentPage < 604,
-                onClick = { currentPage?.let { selectedPage = it + 1 } },
-            ) { Text("التالي", maxLines = 1) }
-            Text(
-                text = arabicDigits(ReadingPreferences.label(fontScale)),
-                modifier = Modifier.weight(1f).testTag("reading-font-value"),
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1,
-            )
-            RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) { Text("أ-") }
-            RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = onLargerFont) { Text("أ+") }
         }
         when (state) {
             LoadState.Loading -> Text("بنفتح صفحة المصحف…")

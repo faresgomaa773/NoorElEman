@@ -2,6 +2,9 @@ package site.nooreleman.app
 
 import androidx.activity.ComponentActivity
 import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
@@ -34,10 +37,11 @@ class QuranFlowTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun openQuran() {
+    private fun openQuran(forceLtr: Boolean = false) {
         rule.setContent {
             NoorTheme {
-                NoorApp()
+                if (forceLtr) CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { NoorApp() }
+                else NoorApp()
             }
         }
         rule.waitForIdle()
@@ -60,13 +64,19 @@ class QuranFlowTest {
     }
 
     @Test
-    @Config(qualifiers = "ar-rSA-ldrtl-w360dp-h780dp-xxhdpi")
+    @Config(qualifiers = "en-rUS-ldltr-w360dp-h780dp-xxhdpi")
     fun readingOpensMushafChangesPagesAndSharesTheFontControl() {
-        openQuran()
+        openQuran(forceLtr = true)
         rule.onNodeWithTag("surah-1").performClick()
         awaitTag("ayah-1")
         rule.onNodeWithTag("reading-open-mushaf").performClick()
         awaitTag("mushaf-page-number-1")
+        val toolbarEdges = listOf("mushaf-close", "mushaf-previous", "mushaf-next", "reading-font-value",
+            "reading-font-down", "reading-font-up").map { tag ->
+            rule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        }
+        assertTrue("Mushaf tools must run right to left even in an LTR host: $toolbarEdges",
+            toolbarEdges.zipWithNext().all { (right, left) -> right.left >= left.right })
         val viewport = rule.onNodeWithTag("mushaf-viewport", useUnmergedTree = true).fetchSemanticsNode()
         assertEquals(0f, viewport.config[SemanticsProperties.HorizontalScrollAxisRange].maxValue(), 0.1f)
         assertEquals(0f, viewport.config[SemanticsProperties.VerticalScrollAxisRange].maxValue(), 0.1f)
