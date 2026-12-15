@@ -57,6 +57,8 @@ import java.time.ZoneId
 data class PrayerUiState(
     val location: PrayerLocation,
     val day: PrayerDay,
+    /** اليوم اللي الصلاة القادمة بتقع فيه — ممكن يكون بكرة (بعد العشاء) أو النهارده. */
+    val nextDay: PrayerDay?,
     val next: NextPrayer?,
     val hijri: String?,
     val gregorian: String,
@@ -85,10 +87,18 @@ object PrayerUi {
         val today = now.atZone(location.zone).toLocalDate()
         val days = PrayerCalculator.days(location, today.minusDays(1), 3)
         val day = days.firstOrNull { it.date == today } ?: return null
+        val next = PrayerSchedule.next(days, now)
+        // اليوم بيتحدد من لحظة الصلاة نفسها، مش من «النهارده»: بعد العشاء الصلاة
+        // القادمة فجر بكرة، ولو الليلة دي فيها تغيير توقيت فالساعة بتتغيّر معاها.
+        val nextDay = next?.let { upcoming ->
+            val date = upcoming.at.atZone(location.zone).toLocalDate()
+            days.firstOrNull { it.date == date }
+        }
         return PrayerUiState(
             location = location,
             day = day,
-            next = PrayerSchedule.next(days, now),
+            nextDay = nextDay,
+            next = next,
             hijri = PrayerFormat.hijri(HijriDates.label(today)),
             gregorian = PrayerFormat.gregorian(today),
             weekday = PrayerFormat.weekday(today),
@@ -217,7 +227,9 @@ private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) 
                     modifier = Modifier.testTag("prayer-next-name"),
                 )
                 Text(
-                    text = PrayerFormat.clock(state.day.localTime(next.prayer, state.location.zone)),
+                    text = PrayerFormat.clock(
+                        (state.nextDay ?: state.day).localTime(next.prayer, state.location.zone),
+                    ),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onPrimary,

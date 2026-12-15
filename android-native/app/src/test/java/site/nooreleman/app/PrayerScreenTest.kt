@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,10 +21,12 @@ import site.nooreleman.app.prayer.Prayer
 import site.nooreleman.app.prayer.PrayerCities
 import site.nooreleman.app.prayer.PrayerLocation
 import site.nooreleman.app.ui.prayer.PrayerRoute
+import site.nooreleman.app.ui.prayer.PrayerFormat
 import site.nooreleman.app.ui.prayer.PrayerScreen
 import site.nooreleman.app.ui.prayer.PrayerUi
 import site.nooreleman.app.ui.theme.NoorTheme
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 /**
@@ -135,5 +138,23 @@ class PrayerScreenTest {
             rule.onNodeWithTag("prayer-dot-${prayer.name.lowercase()}").assertExists()
         }
         rule.onNodeWithTag("prayer-dot-sunrise").assertDoesNotExist()
+    }
+
+    @Test
+    fun afterIshaAcrossADstChangeTheCardShowsTheClockOfThePrayersOwnDay() {
+        val cairo = PrayerCities.byId("cairo")!!
+        // ٢٠:٣٠ بتوقيت القاهرة يوم ٢٩ أبريل ٢٠٢٧: بعد العشاء، والصلاة الجاية فجر
+        // ٣٠ أبريل — الليلة اللي بيبدأ فيها التوقيت الصيفي في مصر.
+        val state = PrayerUi.state(cairo, Instant.parse("2027-04-29T18:30:00Z"))!!
+        assertEquals(Prayer.Fajr, state.next!!.prayer)
+        assertEquals(LocalDate.parse("2027-04-30"), state.nextDay!!.date)
+
+        val expected = PrayerFormat.clock(state.nextDay!!.localTime(Prayer.Fajr, cairo.zone))
+        val todayFajr = PrayerFormat.clock(state.day.localTime(Prayer.Fajr, cairo.zone))
+        assertNotEquals("الاختبار مش هيقيس حاجة لو فجر بكرة بنفس ساعة فجر النهارده", todayFajr, expected)
+
+        rule.setContent { NoorTheme { PrayerScreen(state = state, selected = cairo, onSelectCity = {}) } }
+        rule.waitForIdle()
+        rule.onNodeWithTag("prayer-next-time").assertTextEquals(expected)
     }
 }
