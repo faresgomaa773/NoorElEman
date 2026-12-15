@@ -139,11 +139,15 @@ jobs:
           git config user.email "ci@nooreleman.site"
           git add -A ci-results
           git commit -m "ci: نتيجة جوب build [skip ci]" || echo "لا تغيير في النتيجة"
-          git pull --rebase --autostash origin "${{ github.head_ref || github.ref_name }}" || true
-          git push origin "HEAD:${{ github.head_ref || github.ref_name }}" || true
-          # نسخة مضمونة من نتائج الـCI (فيه لقطات المواقيت) على فرع لوحده،
-          # عشان تعارض دفعتين على نفس الفرع ما يضيّعش الصور.
-          git push --force origin "HEAD:refs/heads/ci-artifacts"
+          # النتائج مش بترجع على فرع الـPR: الكوميت-باك كان بيخلي كل PR متعارض
+          # في ci-results، والدفع كان متلفّف في || true فبيفشل في صمت والدليل
+          # بيفضل قديم. النتائج بتروح على ci-artifacts بس، وأي فشل هنا بيفشّل الجوب.
+          git fetch origin ci-artifacts
+          if ! git merge --no-edit origin/ci-artifacts -m "ci: دمج نتائج ci-artifacts (build)"; then
+            echo "::error::تعارض مع ci-artifacts — مش هندفع فوق شغل جوب تاني"
+            exit 1
+          fi
+          git push origin "HEAD:refs/heads/ci-artifacts"
 
       - name: Upload the APKs
         uses: actions/upload-artifact@v4
@@ -252,13 +256,22 @@ jobs:
               adb shell getprop sys.boot_completed 2>&1 || true
             } > "../ci-results/adb-diag.txt" 2>&1
             set +e
+            # اللوج كامل في ci-results/instrumented.log: من غيره سبب الفشل كان
+            # مستخبي ورا "sh exit code 2" ومحتاج توثيق أدمن عشان يتقرأ.
+            # set -x كمان عشان لو السكربت نفسه وقع، السطر اللي وقع يبان.
+            set -x
             ./gradlew connectedDebugAndroidTest \
               -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
               -Pandroid.testInstrumentationRunnerArguments.notClass=site.nooreleman.app.PrayerScreenshotHoldTest \
-              --stacktrace
+              --stacktrace > "../ci-results/instrumented.log" 2>&1
             GRADLE_EXIT=$?
+            set +x
             set -e
             export GRADLE_EXIT
+            echo "gradle_exit=$GRADLE_EXIT"
+            head -20 "../ci-results/instrumented.log" || true
+            echo "--- آخر 20 سطر ---"
+            tail -20 "../ci-results/instrumented.log" || true
             # لقطة شاشة المواقيت من التطبيق الحقيقي: الاختبار بيكتبها في مجلد
             # التطبيق الداخلي، وبنسحبها بـrun-as (التطبيق debug فمسموح).
             # بنخلي الـAPK متسطّب بعد الجوب، وبنفشل لو اللقطة مش موجودة —
@@ -333,8 +346,25 @@ jobs:
           git add -A ci-results
           git status --porcelain ci-results
           git commit -m "ci: نتيجة جوب instrumented [skip ci]" || echo "لا تغيير في النتيجة"
-          git pull --rebase --autostash origin "${{ github.head_ref || github.ref_name }}" || true
-          git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
+          # نفس قاعدة جوب الـbuild: النتائج على ci-artifacts بس، والدفع صاخب.
+          git fetch origin ci-artifacts
+          if ! git merge --no-edit origin/ci-artifacts -m "ci: دمج نتائج ci-artifacts (instrumented)"; then
+            echo "::error::تعارض مع ci-artifacts — مش هندفع فوق شغل جوب تاني"
+            exit 1
+          fi
+          git push origin "HEAD:refs/heads/ci-artifacts"
+
+      - name: Upload the instrumented log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: instrumented-log
+          path: |
+            ci-results/instrumented.log
+            ci-results/adb-diag.txt
+            ci-results/instrument-*.txt
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload the test reports
         if: always()
