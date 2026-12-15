@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.AbsoluteAlignment
@@ -206,6 +207,12 @@ fun MushafPage(
         // Geometry uses physical coordinates, but the text and initial scroll
         // position must follow Arabic reading order even in an LTR app locale.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            val horizontal = rememberScrollState()
+            val vertical = rememberScrollState()
+            LaunchedEffect(page) {
+                horizontal.scrollTo(0)
+                vertical.scrollTo(0)
+            }
             Column(
                 modifier = Modifier
                     .absoluteOffset(
@@ -214,8 +221,8 @@ fun MushafPage(
                     )
                     .width(textWidthDp.dp)
                     .height(textHeightDp.dp)
-                    .horizontalScroll(rememberScrollState())
-                    .verticalScroll(rememberScrollState())
+                    .horizontalScroll(horizontal)
+                    .verticalScroll(vertical)
                     .testTag("mushaf-lines"),
             ) {
                 Column(modifier = Modifier.width(contentWidthDp.dp)) {

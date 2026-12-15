@@ -3,6 +3,7 @@ package site.nooreleman.app.ui.quran
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.produceState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import site.nooreleman.app.data.Ayah
@@ -81,6 +82,8 @@ sealed interface LoadState<out T> {
 suspend fun <T> loadState(load: suspend () -> T): LoadState<T> =
     try {
         LoadState.Ready(load())
+    } catch (cancelled: CancellationException) {
+        throw cancelled
     } catch (error: Throwable) {
         LoadState.Failed(error.message ?: error::class.simpleName ?: "خطأ غير معروف")
     }

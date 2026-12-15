@@ -37,7 +37,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -260,52 +259,55 @@ private fun ReaderMushaf(
 ) {
     val context = LocalContext.current
     var selectedPage by rememberSaveable(surahNumber, ayah) { mutableIntStateOf(0) }
+    // A request for page zero resolves the reading position once. Do not write
+    // the resulting page back into the request, which would load it again and
+    // detach the page layout just as the first result becomes visible.
+    val requested = selectedPage
+    val state = rememberLoaded(requested) {
+        withContext(Dispatchers.IO) {
+            QuranDatabase.open(context).use { db ->
+                val page = if (requested > 0) requested else requireNotNull(db.pageOf(surahNumber, ayah))
+                val words = db.pageWords(page)
+                val first = words.first { !it.isOpeningBasmala }
+                val title = requireNotNull(db.surah(first.surah)).name
+                val juz = requireNotNull(db.ayah(first.surah, first.ayah)).juz
+                ReaderMushafPage(page, title, juz, words)
+            }
+        }
+    }
+    val data = (state as? LoadState.Ready)?.value
+    val currentPage = data?.page?.takeIf { requested == 0 || it == requested }
     Column(modifier.fillMaxWidth().navigationBarsPadding().testTag("screen-mushaf-reader")) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = onClose, modifier = Modifier.testTag("mushaf-close")) { Text("عرض الآيات") }
             TextButton(
-                enabled = selectedPage > 1,
-                onClick = { selectedPage-- },
+                enabled = currentPage != null && currentPage > 1,
+                onClick = { currentPage?.let { selectedPage = it - 1 } },
                 modifier = Modifier.testTag("mushaf-previous"),
             ) { Text("السابق") }
             TextButton(
-                enabled = selectedPage in 1..603,
-                onClick = { selectedPage++ },
+                enabled = currentPage != null && currentPage < 604,
+                onClick = { currentPage?.let { selectedPage = it + 1 } },
                 modifier = Modifier.testTag("mushaf-next"),
             ) { Text("التالي") }
         }
-        key(selectedPage) {
-            val requested = selectedPage
-            when (val state = rememberLoaded(requested) {
-                withContext(Dispatchers.IO) {
-                    QuranDatabase.open(context).use { db ->
-                        val page = if (requested > 0) requested else requireNotNull(db.pageOf(surahNumber, ayah))
-                        val words = db.pageWords(page)
-                        val first = words.first { !it.isOpeningBasmala }
-                        val title = requireNotNull(db.surah(first.surah)).name
-                        val juz = requireNotNull(db.ayah(first.surah, first.ayah)).juz
-                        ReaderMushafPage(page, title, juz, words)
-                    }
-                }
-            }) {
-                LoadState.Loading -> Text("بنفتح صفحة المصحف…")
-                is LoadState.Failed -> Text("تعذّر فتح صفحة المصحف.", modifier = Modifier.testTag("mushaf-load-failed"))
-                is LoadState.Ready -> {
-                    val data = state.value
-                    if (selectedPage == 0) LaunchedEffect(data.page) { selectedPage = data.page }
-                    MushafPage(
-                        page = data.page,
-                        surahName = data.surahName,
-                        juzNumber = data.juz,
-                        hizbNumber = null,
-                        words = data.words,
-                        playingAyah = null,
-                        palette = if (isSystemInDarkTheme()) MushafPalette.Dark else MushafPalette.Light,
-                        onAyahTap = null,
-                        modifier = Modifier.weight(1f),
-                        userFontScale = fontScale,
-                    )
-                }
+        when (state) {
+            LoadState.Loading -> Text("بنفتح صفحة المصحف…")
+            is LoadState.Failed -> Text("تعذّر فتح صفحة المصحف.", modifier = Modifier.testTag("mushaf-load-failed"))
+            is LoadState.Ready -> {
+                val page = state.value
+                MushafPage(
+                    page = page.page,
+                    surahName = page.surahName,
+                    juzNumber = page.juz,
+                    hizbNumber = null,
+                    words = page.words,
+                    playingAyah = null,
+                    palette = if (isSystemInDarkTheme()) MushafPalette.Dark else MushafPalette.Light,
+                    onAyahTap = null,
+                    modifier = Modifier.weight(1f),
+                    userFontScale = fontScale,
+                )
             }
         }
     }

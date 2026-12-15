@@ -50,7 +50,6 @@ class QuranFlowTest {
     private fun awaitTag(tag: String) {
         val deadline = System.nanoTime() + 10_000_000_000L
         do {
-            rule.mainClock.advanceTimeByFrame()
             rule.waitForIdle()
             if (rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()) return
         } while (System.nanoTime() < deadline)
