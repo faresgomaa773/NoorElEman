@@ -23,3 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 scripts/cache/
+
+# لقطات رندر المواقيت: بتتولد في جوب البناء كل مرة، مش بتتكوميت.
+ci-results/prayer-screen.png
+ci-results/prayer-screen-city.png

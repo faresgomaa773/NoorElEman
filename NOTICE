@@ -26,6 +26,15 @@ NoorElEman — إشعارات المصادر والتراخيص
   تصميم: Mohamed Gaber، Laura Garcia Mut، Khaled Hosny.
   الملف: app/src/main/res/font/fustat_variable.ttf
 
+حساب مواقيت الصلاة (Adhan)
+  https://github.com/batoulapps/adhan-js
+  الترخيص: MIT License
+  https://github.com/batoulapps/adhan-js/blob/master/LICENSE
+  Copyright (c) 2016 Batoul Apps.
+  الخوارزمية منقولة إلى Kotlin داخل التطبيق (app/src/main/java/site/nooreleman/app/prayer/)،
+  والمواقيت بتتحسب على الجهاز بدون شبكة. لا تُشحن مكتبة JavaScript نفسها.
+  نص الترخيص الكامل محفوظ في: android-native/app/src/main/assets/licenses/adhan-MIT.txt
+
 Jetpack Compose، Material 3، Navigation Compose، Activity Compose، AndroidX Test
   https://developer.android.com/jetpack/androidx
   الترخيص: Apache License 2.0

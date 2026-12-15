@@ -65,9 +65,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           {
+            echo "## أسماء الاختبارات الفاشلة"
+            echo '```'
+            grep -h -oE '[A-Za-z0-9_.]+ > [A-Za-z0-9_]+ FAILED' /tmp/unit-tests.log 2>/dev/null | sort -u | head -60 || true
+            echo '```'
+            echo
             echo "## الاختبارات وقعت"
             echo '```'
-            grep -E "FAILED|AssertionError|Exception|error:" /tmp/unit-tests.log 2>/dev/null | head -40 || true
+            grep -E "FAILED|AssertionError|Exception|error:|^e: " /tmp/unit-tests.log 2>/dev/null | head -40 || true
             echo '```'
             echo
             echo '<details><summary>Stack traces</summary>'
