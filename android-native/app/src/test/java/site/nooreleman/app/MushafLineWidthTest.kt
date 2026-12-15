@@ -205,6 +205,85 @@ class MushafLineWidthTest {
         }
     }
 
+    /**
+     * التكبير ما بيقصّش: عند أي مقاس (الاتساع · ١٨sp · ٢٤sp) عرض المحتوى
+     * بيبقى = عرض أوسع سطر عند المقاس ده، فكل سطر في الـ٦٠٤ صفحة بيدخل فيه.
+     * ده الفحص الهندسي الكامل؛ الترسيم على عيّنة في `MushafTruncationTest`.
+     */
+    @Test
+    fun everyLineFitsAtAnyUserSizeOnEveryPage() {
+        val m = MushafTypography.Metrics
+        for (width in widths) {
+            val g = geometry(width)
+            val textWidth = g.text.width / density
+            val fit = MushafTypography.fontSizeFor(textWidth, g.lineHeight / density)
+            val base = MushafTypography.defaultSizeSp(fit)
+            val sizes = mapOf(
+                "افتراضي" to MushafTypography.pageSizeSp(fit, 1f),
+                "18sp" to MushafTypography.pageSizeSp(fit, 18f / base),
+                "24sp" to MushafTypography.pageSizeSp(fit, 24f / base),
+                "أقصى تكبير (١٫٦)" to MushafTypography.pageSizeSp(fit, 1.6f),
+            )
+            for ((label, size) in sizes) {
+                val contentWidth = maxOf(textWidth, MushafTypography.requiredWidthDp(size))
+                var worst = Float.MAX_VALUE
+                var where = ""
+                for (page in pages) for ((line, words) in page.lines) {
+                    val chrome = 2f * m.wordPadding.value * words.size +
+                        m.minWordGap.value * (words.size - 1)
+                    val required = lineEm(words) * size + chrome
+                    if (contentWidth - required < worst) {
+                        worst = contentWidth - required
+                        where = "صفحة ${page.page} سطر $line"
+                    }
+                    assertTrue(
+                        "عرض $width · $label (${size}sp): سطر ما بيدخلش — $where يحتاج ${required}dp والمتاح $contentWidth",
+                        required <= contentWidth + 0.01f,
+                    )
+                }
+                println(
+                    "عرض $width · $label: ${size}sp، عرض المحتوى ${contentWidth}dp " +
+                        "(المتاح ${textWidth}dp)، أقل فايض ${worst}dp في $where",
+                )
+            }
+        }
+    }
+
+    /**
+     * المقاس الافتراضي: الاتساع، وإلا الحد المقروء — والتكبير ما ينزلش تحت
+     * الاتساع أبدًا (بيزوّد سحب، مش قصّ).
+     */
+    @Test
+    fun theDefaultSizeIsReadableAndScalingNeverGoesBelowTheFit() {
+        val m = MushafTypography.Metrics
+        val small = 12.07f
+        assertEquals(
+            "الاتساع تحت الحد المقروء لازم يبدأ من ${m.readableStartSp}sp",
+            m.readableStartSp.toDouble(),
+            MushafTypography.defaultSizeSp(small).toDouble(),
+            0.001,
+        )
+        val big = 16.4f
+        assertEquals(
+            "الاتساع فوق الحد المقروء يفضل زي ما هو",
+            big.toDouble(),
+            MushafTypography.defaultSizeSp(big).toDouble(),
+            0.001,
+        )
+        for (scale in listOf(1f, 1.15f, 1.3f, 1.6f)) {
+            assertTrue(
+                "التكبير $scale نزّل المقاس تحت الاتساع",
+                MushafTypography.pageSizeSp(small, scale) >= small,
+            )
+        }
+        assertEquals(
+            "التكبير ١٫٦ لازم يوصل ٢٢٫٤sp من ١٤sp",
+            22.4,
+            MushafTypography.pageSizeSp(small, 1.6f).toDouble(),
+            0.01,
+        )
+    }
+
     @Test
     fun theFontSizeIsOneNumberForTheWholeMushaf() {
         // المقاس مش بيعتمد على الصفحة، بس بنتأكد إنه ما بيكبرش عن سقف التصميم

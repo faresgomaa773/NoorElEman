@@ -3,6 +3,9 @@ package site.nooreleman.app.ui.mushaf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -94,6 +97,11 @@ fun MushafPage(
     onAyahTap: (Int) -> Unit,
     modifier: Modifier = Modifier,
     playerBar: (@Composable () -> Unit)? = null,
+    /**
+     * تكبير المستخدم من تحكم حجم الخط في التطبيق (١٫٠ = الحجم الافتراضي).
+     * التكبير بيوسّع الصفحة وتتسحب أفقيًا — ما بيقصّش كلمة.
+     */
+    userFontScale: Float = 1f,
 ) {
     BoxWithConstraints(
         modifier = modifier
@@ -114,15 +122,27 @@ fun MushafPage(
         val metrics = MushafTypography.Metrics
         val byLine = remember(words) { words.groupBy { it.line } }
 
-        // مقاس خط واحد لكل صفحات المصحف على عرض الشاشة ده: محسوب من أوسع
-        // سطر في الـ٦٠٤ صفحة، فمفيش كلمة بتتقص في أي صفحة. مقسوم على
-        // fontScale عشان إعداد حجم الخط في النظام ما يكسرش الصفحة.
-        val fontSizeSp = remember(geometry.text.width, density, densityObject.fontScale) {
-            MushafTypography.fontSizeFor(
-                textWidthDp = geometry.text.width / density,
-                lineHeightDp = geometry.lineHeight / density,
-            ) / densityObject.fontScale.coerceAtLeast(0.1f)
-        }
+        // مقاس الاتساع: أكبر مقاس بيخلي أوسع سطر يدخل الشاشة من غير قص،
+        // محسوب من أوسع سطر في الـ٦٠٤ صفحة. مقسوم على fontScale بتاع النظام
+        // عشان إعداد حجم الخط في النظام ما يكسرش الصفحة.
+        val systemFontScale = densityObject.fontScale.coerceIn(0.5f, 3f)
+        val textWidthDp = geometry.text.width / density
+        val lineHeightDp = geometry.lineHeight / density
+        val fitSizeSp = MushafTypography.fontSizeFor(
+            textWidthDp = textWidthDp,
+            lineHeightDp = lineHeightDp,
+        ) / systemFontScale
+
+        // مقاس الصفحة = الافتراضي (الاتساع، أو الحد المقروء لو الاتساع صغير)
+        // × تكبير المستخدم. ما بينزلش تحت الاتساع أبدًا.
+        val fontSizeSp = MushafTypography.pageSizeSp(fitSizeSp, userFontScale)
+
+        // الحجم الفعلي اللي هيتحسب بيه العرض والارتفاع (sp × fontScale النظام).
+        val renderedSizeDp = fontSizeSp * systemFontScale
+        val contentWidthDp = maxOf(textWidthDp, MushafTypography.requiredWidthDp(renderedSizeDp))
+        val rowHeightDp = maxOf(lineHeightDp, MushafTypography.lineBoxDp(renderedSizeDp))
+        val textHeightDp = (geometry.text.height / density) - metrics.bandHeight.value
+        val scrollsHorizontally = contentWidthDp > textWidthDp + 0.5f
 
         // الإطار المزدوج: خط خارجي وخيط داخلي.
         Box(
@@ -167,22 +187,27 @@ fun MushafPage(
             )
         }
 
-        // السطور: ١٥ سطر بارتفاع ثابت.
+        // السطور: ١٥ سطر. لو تكبير المستخدم خلّى أوسع سطر أعرض من الشاشة،
+        // المحتوى بياخد عرضه الكامل والصفحة بتتسحب — مش بيتقص.
         Column(
             modifier = Modifier
                 .offset(
                     x = (geometry.text.left / density).dp,
                     y = ((geometry.text.top + metrics.bandHeight.toPx(density)) / density).dp,
                 )
-                .width((geometry.text.width / density).dp)
+                .width(textWidthDp.dp)
+                .height(textHeightDp.dp)
+                .horizontalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState())
                 .testTag("mushaf-lines"),
         ) {
+            Column(modifier = Modifier.width(contentWidthDp.dp)) {
             (1..MushafLineBreaker.LINES_PER_PAGE).forEach { line ->
                 val lineWords = byLine[line].orEmpty()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(metrics.lineHeight)
+                        .height(rowHeightDp.dp)
                         .testTag("mushaf-line-$line"),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
@@ -197,6 +222,7 @@ fun MushafPage(
                         )
                     }
                 }
+            }
             }
         }
 
@@ -226,9 +252,20 @@ fun MushafPage(
                 .width((geometry.footer.width / density).dp)
                 .height(metrics.footerHeight)
                 .testTag("mushaf-footer"),
-            horizontalArrangement = Arrangement.Center,
+            horizontalArrangement = if (scrollsHorizontally) Arrangement.SpaceBetween else Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // سطر صغير مرة واحدة: لما الخط يتكبّر عن عرض الشاشة الصفحة بتتسحب
+            // أفقيًا، مش بتتقص.
+            if (scrollsHorizontally) {
+                Text(
+                    text = "اسحب الصفحة أفقيًا",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.inkSoft,
+                    maxLines = 1,
+                    modifier = Modifier.testTag("mushaf-scroll-hint"),
+                )
+            }
             Text(
                 text = "صفحة $page",
                 style = MaterialTheme.typography.labelSmall,

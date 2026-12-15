@@ -62,6 +62,42 @@ object MushafTypography {
     }
 
     /**
+     * العرض اللي أوسع سطر في المصحف محتاجه عند مقاس معيّن: كلماته + حشوها +
+     * أقل فراغ بينها. لما المستخدم يكبّر الخط، ده العرض اللي بيتسحب عليه
+     * بدل ما الكلمات تتزنق وتتقص.
+     */
+    fun requiredWidthDp(sizeSp: Float): Float {
+        val m = Metrics
+        if (m.widestLineEm <= 0f || m.widestLineWords <= 0) return 0f
+        val words = m.widestLineWords
+        val chrome = 2f * m.wordPadding.value * words + m.minWordGap.value * (words - 1)
+        return m.widestLineEm * sizeSp + chrome
+    }
+
+    /**
+     * المقاس الافتراضي للصفحة: مقاس الاتساع، وإلا الحد المقروء.
+     *
+     * الاتساع على ٣٦٠ بيطلع ١٢٫٠٧sp — مقاس صغير لقرآن بعلامات تشكيل. فلو
+     * الاتساع نزل تحت [Metrics.readableFloorSp] بنبدأ من
+     * [Metrics.readableStartSp] والصفحة بتتسحب أفقيًا، بدل ما نبدأ بخط
+     * ما يتقريش.
+     */
+    fun defaultSizeSp(fitSizeSp: Float): Float =
+        if (fitSizeSp < Metrics.readableFloorSp) Metrics.readableStartSp else fitSizeSp
+
+    /**
+     * المقاس النهائي بعد تكبير المستخدم.
+     *
+     * القاعدة: المقاس ما ينزلش تحت مقاس الاتساع أبدًا — التكبير بيزوّد سحب
+     * أفقي، مش قصّ.
+     */
+    fun pageSizeSp(fitSizeSp: Float, userScale: Float): Float =
+        maxOf(fitSizeSp, defaultSizeSp(fitSizeSp) * userScale.coerceAtLeast(1f))
+
+    /** ارتفاع صندوق السطر عند مقاس معيّن — عشان علامات التشكيل ما تتقصش. */
+    fun lineBoxDp(sizeSp: Float): Float = Metrics.lineBoxEm * sizeSp
+
+    /**
      * مقاسات الصفحة. كلها ثوابت واحدة عشان المسافات تبقى قابلة للقياس
      * والاختبار، مش مضبوطة بالعين.
      */
@@ -120,5 +156,11 @@ object MushafTypography {
          * مسموح قبل ما علامات التشكيل تتقص فوق أو تحت.
          */
         const val lineBoxEm = 2.45f
+
+        /** أقل مقاس نقبله كبداية للقراءة؛ تحته بنبدأ أكبر ونسحب. */
+        const val readableFloorSp = 13f
+
+        /** المقاس اللي بنبدأ بيه الصفحة لما الاتساع يبقى أصغر من الحد المقروء. */
+        const val readableStartSp = 14f
     }
 }
