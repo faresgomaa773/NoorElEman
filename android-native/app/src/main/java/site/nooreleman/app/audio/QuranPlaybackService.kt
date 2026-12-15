@@ -61,8 +61,7 @@ class QuranPlaybackService : MediaSessionService() {
      * لو واقفة، عشان ما تفضلش قاعدة في الخلفية من غير سبب.
      */
     override fun onTaskRemoved(rootIntent: Intent?) {
-        val player = session?.player
-        if (player == null || !player.playWhenReady || player.mediaItemCount == 0) {
+        if (shouldStopOnTaskRemoved(session?.player)) {
             stopSelf()
         }
         super.onTaskRemoved(rootIntent)
@@ -75,5 +74,15 @@ class QuranPlaybackService : MediaSessionService() {
         }
         session = null
         super.onDestroy()
+    }
+
+    companion object {
+        /**
+         * قرار «الخدمة تقفل نفسها لما المهمة تتمسح؟» — مرفوع برّه onTaskRemoved
+         * عشان يتختبر من غير مشغّل حقيقي: مفيش مشغّل، أو مش شغال، أو مفيش عناصر
+         * → تقفل. غير كده تكمّل.
+         */
+        fun shouldStopOnTaskRemoved(player: Player?): Boolean =
+            player == null || !player.playWhenReady || player.mediaItemCount == 0
     }
 }
