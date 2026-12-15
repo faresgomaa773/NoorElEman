@@ -16,7 +16,9 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent/10 hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         hero: "bg-gradient-gold text-accent-foreground border-2 border-[#6f5410] dark:border-[hsl(var(--ink)/0.85)] hover:opacity-90 shadow-gold font-display font-semibold",
-        emerald: "bg-gradient-emerald text-panel-foreground hover:opacity-95 shadow-glow font-display",
+        // border-2 control: التدرّج الأخضر الغامق على كارت غامق كان 1.20:1 في الوضع الليلي
+        // (WCAG 1.4.11 عايز 3:1)، و--control-border بيفلِب مع الوضع: 4.6:1 ليلي و3.3:1 نهاري.
+        emerald: "bg-gradient-emerald text-panel-foreground hover:opacity-95 shadow-glow font-display border-2 border-control",
         gold: "bg-accent text-accent-foreground border-2 border-[#6f5410] dark:border-[hsl(var(--ink)/0.85)] hover:bg-accent/90 shadow-gold font-semibold",
       },
       size: {
