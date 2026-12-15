@@ -85,6 +85,10 @@ describe("quiz RPC surface after every migration", () => {
     }
   });
 
+  it("stops anonymous callers reaching the admin question list", () => {
+    expect(sql).toMatch(/revoke all on function public\.admin_get_questions\(\) from anon;/);
+  });
+
   it("stops anonymous callers probing has_role", () => {
     expect(sql).toMatch(/revoke all on function public\.has_role\(uuid, public\.app_role\) from anon;/);
   });

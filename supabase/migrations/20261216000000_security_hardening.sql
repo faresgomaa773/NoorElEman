@@ -235,6 +235,15 @@ revoke select (id, category, question_text, option_a, option_b, option_c, option
                points, explanation, created_at, updated_at)
   on public.questions from anon, authenticated;
 
+-- 3c) the admin RPC is not callable by guests ------------------------------
+-- On production an anonymous caller currently reaches admin_get_questions and
+-- gets its "Access denied" exception (P0001) instead of a permission error
+-- (42501), so anon holds EXECUTE on it. The function is safe on its own, but a
+-- guest has no business reaching it at all.
+revoke all on function public.admin_get_questions() from anon;
+revoke all on function public.admin_get_questions() from public;
+grant execute on function public.admin_get_questions() to authenticated;
+
 -- 4) S8: has_role is not an anonymous oracle -------------------------------
 revoke all on function public.has_role(uuid, public.app_role) from public;
 revoke all on function public.has_role(uuid, public.app_role) from anon;
