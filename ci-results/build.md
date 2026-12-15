@@ -1,8 +1,8 @@
 # نتيجة جوب build
 
-- الكوميت: c70abe54d94981f28af541ae0bf3c0915b573066
+- الكوميت: 68ca5ade3572925385368077c00e330fc3a1c447
 - الفرع: hardening/pass-1
-- وقت التشغيل: 2026-12-15 01:38 UTC
+- وقت التشغيل: 2026-12-15 03:48 UTC
 
 ## أحجام الـAPK
 - android-native/app/build/outputs/apk/debug/app-debug.apk: 18698906 بايت
@@ -34,17 +34,10 @@
 ## lint
 ```
 
-7 errors, 25 warnings, 2 hints
+0 errors, 25 warnings, 2 hints
 ```
 
 ### الأخطاء
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/audio/QuranPlaybackService.kt:45: Error: This declaration is opt-in and its usage should be marked with @androidx.media3.common.util.UnstableApi or @OptIn(markerClass = androidx.media3.common.util.UnstableApi.class) [UnsafeOptInUsageError from androidx.annotation.experimental]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/audio/QuranPlaybackService.kt:46: Error: This declaration is opt-in and its usage should be marked with @androidx.media3.common.util.UnstableApi or @OptIn(markerClass = androidx.media3.common.util.UnstableApi.class) [UnsafeOptInUsageError from androidx.annotation.experimental]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/audio/QuranPlaybackService.kt:47: Error: This declaration is opt-in and its usage should be marked with @androidx.media3.common.util.UnstableApi or @OptIn(markerClass = androidx.media3.common.util.UnstableApi.class) [UnsafeOptInUsageError from androidx.annotation.experimental]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/audio/QuranPlaybackService.kt:48: Error: This declaration is opt-in and its usage should be marked with @androidx.media3.common.util.UnstableApi or @OptIn(markerClass = androidx.media3.common.util.UnstableApi.class) [UnsafeOptInUsageError from androidx.annotation.experimental]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/audio/QuranPlaybackService.kt:49: Error: This declaration is opt-in and its usage should be marked with @androidx.media3.common.util.UnstableApi or @OptIn(markerClass = androidx.media3.common.util.UnstableApi.class) [UnsafeOptInUsageError from androidx.annotation.experimental]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/audio/QuranPlaybackService.kt:50: Error: This declaration is opt-in and its usage should be marked with @androidx.media3.common.util.UnstableApi or @OptIn(markerClass = androidx.media3.common.util.UnstableApi.class) [UnsafeOptInUsageError from androidx.annotation.experimental]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/audio/QuranPlaybackService.kt:51: Error: This declaration is opt-in and its usage should be marked with @androidx.media3.common.util.UnstableApi or @OptIn(markerClass = androidx.media3.common.util.UnstableApi.class) [UnsafeOptInUsageError from androidx.annotation.experimental]
 
 ### التحذيرات
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/PrefsSchema.kt:24: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
@@ -80,8 +73,8 @@
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
 > Task :app:bundleDebugClassesToCompileJar
-> Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :app:packageDebugUnitTestForUnitTest
 > Task :app:mergeDebugUnitTestManifest
@@ -108,11 +101,11 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/ja
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797298539798.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797306340203.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 27s
+BUILD SUCCESSFUL in 2m 59s
 94 actionable tasks: 85 executed, 9 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
 ```
