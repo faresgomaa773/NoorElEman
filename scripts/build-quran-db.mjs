@@ -42,6 +42,21 @@ export function normalizeArabic(input) {
     .trim();
 }
 
+/**
+ * تطبيع فضفاض لخطة ثانية: زيادة على التطبيع العادي بيشيل الهمزة وحروف المد
+ * (ا و ي)، عشان «الصلوة» في الرسم العثماني تلاقيها لما يكتب «الصلاة»،
+ * و«الحيوة» تلاقي «الحياة».
+ *
+ * ده **بديل** مش الأساس: بيتشغّل بس لما البحث العادي ما يلاقيش حاجة، لأن
+ * شيل الحروف بيعمل ضجيج في الكلمات القصيرة.
+ */
+export function normalizeLoose(input) {
+  return normalizeArabic(input)
+    .replace(/[\u0621\u0627\u0648\u064A]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 const SCHEMA = `
 CREATE TABLE surahs (
   number INTEGER PRIMARY KEY,
@@ -59,6 +74,7 @@ CREATE TABLE ayahs (
   juz INTEGER NOT NULL,
   page INTEGER NOT NULL,
   search_text TEXT NOT NULL,
+  search_loose TEXT NOT NULL,
   PRIMARY KEY (surah, number_in_surah)
 );
 
@@ -91,7 +107,7 @@ async function build(targetPath) {
     "INSERT INTO surahs (number, name, english_name, ayah_count, revelation_type, slug) VALUES (?, ?, ?, ?, ?, ?)",
   );
   const insertAyah = db.prepare(
-    "INSERT INTO ayahs (surah, number_in_surah, text, juz, page, search_text) VALUES (?, ?, ?, ?, ?, ?)",
+    "INSERT INTO ayahs (surah, number_in_surah, text, juz, page, search_text, search_loose) VALUES (?, ?, ?, ?, ?, ?, ?)",
   );
 
   let ayahTotal = 0;
@@ -116,7 +132,7 @@ async function build(targetPath) {
     }
 
     for (const ayah of surah.ayahs) {
-      insertAyah.run(meta.number, ayah.numberInSurah, ayah.text, ayah.juz, ayah.page, normalizeArabic(ayah.text));
+      insertAyah.run(meta.number, ayah.numberInSurah, ayah.text, ayah.juz, ayah.page, normalizeArabic(ayah.text), normalizeLoose(ayah.text));
       ayahTotal += 1;
       if (!juzStarts.has(ayah.juz)) juzStarts.set(ayah.juz, { surah: meta.number, ayah: ayah.numberInSurah });
       juzCounts.set(ayah.juz, (juzCounts.get(ayah.juz) ?? 0) + 1);

@@ -56,6 +56,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 import site.nooreleman.app.audio.AyahAudio
 import site.nooreleman.app.audio.SessionRecitationController
+import site.nooreleman.app.offline.OfflineAudio
 import site.nooreleman.app.audio.PlaybackReadiness
 import site.nooreleman.app.audio.PlayerState
 import site.nooreleman.app.audio.RecitationController
@@ -96,7 +97,12 @@ fun ReadingScreen(
     val ayahs = rememberLoaded("ayahs-$surahNumber") { QuranData.ayahs(context, surahNumber) }
 
     // المشغّل: بنعمله مرة واحدة، وبنقفله لما الشاشة تقفل (إلا لو الاختبار مرّر بديل).
-    val recitation = remember { controller ?: SessionRecitationController(context) }
+    val recitation = remember {
+        controller ?: SessionRecitationController(
+            context = context,
+            localSource = { global -> OfflineAudio.localUri(context, global) },
+        )
+    }
     DisposableEffect(controller) {
         onDispose { if (controller == null) recitation.release() }
     }
@@ -116,7 +122,9 @@ fun ReadingScreen(
     val playerState = recitation.state
 
     var fontStep by remember(surahNumber) { mutableIntStateOf(preferences.fontStep) }
+    var lineStep by remember(surahNumber) { mutableIntStateOf(preferences.lineStep) }
     val ayahStyle = QuranTextStyle.scaled(ReadingPreferences.FONT_STEPS[fontStep])
+        .copy(lineHeight = QuranTextStyle.lineHeight * ReadingPreferences.LINE_STEPS[lineStep])
 
     // الموضع اللي وقف عنده، بيتقرأ مرة واحدة عند الفتح.
     val startIndex = remember(surahNumber, startAyah) {
@@ -142,6 +150,9 @@ fun ReadingScreen(
                     onBack = onBack,
                     onLargerFont = { fontStep = preferences.largerFont() },
                     onSmallerFont = { fontStep = preferences.smallerFont() },
+                    lineLabel = ReadingPreferences.lineLabel(ReadingPreferences.LINE_STEPS[lineStep]),
+                    onWiderLines = { lineStep = preferences.widerLines() },
+                    onTighterLines = { lineStep = preferences.tighterLines() },
                 )
                 when (val state = ayahs) {
                     is LoadState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -222,6 +233,9 @@ private fun ReadingHeader(
     onBack: () -> Unit,
     onLargerFont: () -> Unit,
     onSmallerFont: () -> Unit,
+    lineLabel: String,
+    onWiderLines: () -> Unit,
+    onTighterLines: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -247,11 +261,17 @@ private fun ReadingHeader(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = fontLabel,
+                text = "$fontLabel · $lineLabel",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("reading-font-value"),
             )
+        }
+        RoundButton(tag = "reading-line-down", label = "تقليل تباعد الأسطر", onClick = onTighterLines) {
+            Text(text = "≡-", style = MaterialTheme.typography.titleMedium, color = NoorColors.InkSoft)
+        }
+        RoundButton(tag = "reading-line-up", label = "زيادة تباعد الأسطر", onClick = onWiderLines) {
+            Text(text = "≡+", style = MaterialTheme.typography.titleMedium, color = NoorColors.InkSoft)
         }
         RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) {
             Text(text = "أ-", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

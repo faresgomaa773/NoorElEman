@@ -21,7 +21,11 @@ import com.google.common.util.concurrent.ListenableFuture
  * فتح سورة للقراءة بس مش سبب تربط جلسة صوت. والأوامر اللي تيجي قبل ما
  * الاتصال يخلص بتتنفّذ أول ما يوصل، فمفيش ضغطة بتضيع.
  */
-class SessionRecitationController(context: Context) : RecitationController {
+class SessionRecitationController(
+    context: Context,
+    /** بيرجّع ملف محلي لو الآية متحمّلة — التلاوة بتشتغل من غير نت. */
+    private val localSource: (Int) -> String? = { null },
+) : RecitationController {
 
     private val appContext = context.applicationContext
     private var future: ListenableFuture<MediaController>? = null
@@ -139,7 +143,7 @@ class SessionRecitationController(context: Context) : RecitationController {
         val c = controller ?: return
         val items = tracks.map { track ->
             MediaItem.Builder()
-                .setUri(track.url)
+                .setUri(localSource(track.globalAyahNumber) ?: track.url)
                 .setMediaId(PlaybackSessionConfig.mediaId(track))
                 .build()
         }

@@ -46,4 +46,25 @@ class ArabicTextTest {
         assertEquals("", ArabicText.normalize("   "))
         assertEquals("", ArabicText.normalize("ًٌٍَ"))
     }
+
+    @Test
+    fun theLooseFormDropsHamzaAndMaddLetters() {
+        // الرسم العثماني بيكتب «الصلوة» و«إبرهيم»، والمستخدم بيكتب بالهمزة
+        // والألف. بعد الشيل الاتنين بيتقابلوا.
+        assertEquals("لصله", ArabicText.normalizeLoose("الصلاة"))
+        assertEquals("صله", ArabicText.normalizeLoose("صلاة"))
+        assertEquals("لزكه", ArabicText.normalizeLoose("الزكاة"))
+        assertEquals("برهم", ArabicText.normalizeLoose("إبراهيم"))
+        assertEquals("لرحمن", ArabicText.normalizeLoose("الرحمن"))
+    }
+
+    @Test
+    fun aShortWordIsNotWorthASecondAttempt() {
+        // «موسى» تبقى «مس»: البحث بيها بيرجع مئات الآيات اللي مالهاش علاقة.
+        assertEquals("مس", ArabicText.normalizeLoose("موسى"))
+        assertEquals(false, ArabicText.canSearchLoose("موسى"))
+        assertEquals(false, ArabicText.canSearchLoose("دم"))
+        assertEquals(true, ArabicText.canSearchLoose("صلاة"))
+        assertEquals(true, ArabicText.canSearchLoose("الصلاة"))
+    }
 }

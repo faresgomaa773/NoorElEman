@@ -119,19 +119,31 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
      * بحث في نص القرآن كله، بيتجاهل التشكيل واختلاف رسم الألف والياء
      * والتاء المربوطة، عشان «الرحمن» تلاقيها سواء كتبت بالتشكيل أو لأ.
      */
-    fun search(query: String, limit: Int = DEFAULT_SEARCH_LIMIT): List<SearchHit> {
-        val normalized = ArabicText.normalize(query)
-        if (normalized.isEmpty()) return emptyList()
+    fun search(query: String, limit: Int = DEFAULT_SEARCH_LIMIT): List<SearchHit> =
+        searchIn(column = "search_text", key = ArabicText.normalize(query), limit = limit)
+
+    /**
+     * خطة تانية لما البحث العادي ما يلاقيش حاجة: نفس الاستعلام على العمود
+     * الفضفاض (من غير همزات ولا حروف مد). بترجّع قائمة فاضية لو الكلمة
+     * قصيرة بعد الشيل، عشان ما نغرقش المستخدم في نتايج مالهاش معنى.
+     */
+    fun searchLoose(query: String, limit: Int = DEFAULT_SEARCH_LIMIT): List<SearchHit> {
+        if (!ArabicText.canSearchLoose(query)) return emptyList()
+        return searchIn(column = "search_loose", key = ArabicText.normalizeLoose(query), limit = limit)
+    }
+
+    private fun searchIn(column: String, key: String, limit: Int): List<SearchHit> {
+        if (key.isEmpty()) return emptyList()
         return db.rawQuery(
             """
             SELECT a.surah, s.name, a.number_in_surah, a.text, a.juz, a.page
             FROM ayahs a
             JOIN surahs s ON s.number = a.surah
-            WHERE a.search_text LIKE ?
+            WHERE a.$column LIKE ?
             ORDER BY a.surah, a.number_in_surah
             LIMIT ?
             """.trimIndent(),
-            arrayOf("%$normalized%", limit.toString()),
+            arrayOf("%$key%", limit.toString()),
         ).use { cursor ->
             buildList {
                 while (cursor.moveToNext()) {

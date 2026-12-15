@@ -1,0 +1,52 @@
+NoorElEman — إشعارات المصادر والتراخيص
+=====================================
+
+هذا الملف يسرد كل مكوّن خارجي يدخل الموقع أو التطبيق أو عملية بنائه، وترخيصه ومصدره.
+مسارات الملفات المذكورة تحت app/ هي داخل android-native/.
+نفس القائمة معروضة داخل التطبيق في: حسابي ← مصادر وتراخيص.
+
+نص المصحف الشريف
+  المصدر: مشروع تنزيل — https://tanzil.net
+  الترخيص: Creative Commons Attribution 3.0 (CC BY 3.0)
+  https://creativecommons.org/licenses/by/3.0/
+  شرط الترخيص: ذكر المصدر والرابط، وقد ذُكرا هنا وفي شاشة التطبيق.
+  الملف: app/src/main/assets/quran.db
+
+خط أميري (Amiri)
+  https://github.com/aliftype/amiri
+  الترخيص: SIL Open Font License 1.1
+  https://openfontlicense.org
+  Copyright 2010-2022 The Amiri Project Authors.
+  الملف: app/src/main/res/font/amiri_regular.ttf
+
+خط فسطاط (Fustat)
+  https://github.com/Kief-Type-Foundry/Fustat
+  الترخيص: SIL Open Font License 1.1
+  Copyright 2024 The Fustat Project Authors.
+  تصميم: Mohamed Gaber، Laura Garcia Mut، Khaled Hosny.
+  الملف: app/src/main/res/font/fustat_variable.ttf
+
+Jetpack Compose، Material 3، Navigation Compose، Activity Compose، AndroidX Test
+  https://developer.android.com/jetpack/androidx
+  الترخيص: Apache License 2.0
+  https://www.apache.org/licenses/LICENSE-2.0
+
+Kotlin وKotlin Coroutines
+  https://kotlinlang.org
+  الترخيص: Apache License 2.0
+  Copyright JetBrains s.r.o.
+
+AndroidX Media3 (ExoPlayer وMediaSession)
+  https://github.com/androidx/media
+  الترخيص: Apache License 2.0
+
+Robolectric (اختبارات فقط، لا يُشحن داخل التطبيق)
+  https://robolectric.org
+  الترخيص: MIT License
+  https://github.com/robolectric/robolectric/blob/master/LICENSE
+
+JUnit 4 (اختبارات فقط)
+  https://junit.org/junit4
+  الترخيص: Eclipse Public License 1.0
+
+ملاحظة: التطبيق لا يستخدم أي خط أو بيانات أو مكتبة بترخيص غير مسموح بإعادة التوزيع.

@@ -41,4 +41,26 @@ object ArabicText {
         }
         return out.toString().replace(Regex("\\s+"), " ").trim()
     }
+
+    /**
+     * تطبيع فضفاض: زيادة على [normalize] بيشيل الهمزة وحروف المد (ا و ي).
+     *
+     * السبب: الرسم العثماني بيكتب «الصلوة» و«الحيوة» و«إبرهيم»، فاللي بيكتب
+     * «الصلاة» أو «الحياة» أو «إبراهيم» ما كانش يلاقي حاجة. بعد شيل الحروف
+     * دي الاتنين بيتقابلوا.
+     *
+     * مش أساس: شيل الحروف بيعمل ضجيج في الكلمات القصيرة («موسى» تبقى «مس»
+     * وترجع ٥٣٤ نتيجة)، فبيتستخدم كخطة تانية بس، ولما المفتاح يبقى ٣ حروف
+     * على الأقل ([LOOSE_MIN_LENGTH]).
+     */
+    fun normalizeLoose(input: String): String =
+        normalize(input).filterNot { it in LOOSE_REMOVED }.replace(Regex("\\s+"), " ").trim()
+
+    /** أقل طول لمفتاح البحث الفضفاض بعد شيل الحروف. */
+    const val LOOSE_MIN_LENGTH = 3
+
+    private val LOOSE_REMOVED: Set<Char> = setOf('\u0621', '\u0627', '\u0648', '\u064A')
+
+    /** هل ينفع نستخدم البحث الفضفاض لكلمة المستخدم؟ */
+    fun canSearchLoose(input: String): Boolean = normalizeLoose(input).length >= LOOSE_MIN_LENGTH
 }

@@ -103,7 +103,12 @@ import androidx.compose.ui.unit.sp
 import site.nooreleman.app.R
 
 /** Fustat لواجهة التطبيق، Amiri لنص القرآن. نفس خطوط الويب. */
-val Fustat = FontFamily(Font(R.font.fustat_variable, FontWeight.Normal))
+// فسطاط أساسي وأميري fallback: علامات زي U+06D6 وU+06E1 وU+06ED وU+0610
+// وU+FDFA مش في فسطاط، وبدون fallback بتطلع مربع.
+val Fustat = FontFamily(
+    Font(R.font.fustat_variable, FontWeight.Normal),
+    Font(R.font.amiri_regular, FontWeight.Normal),
+)
 val Amiri = FontFamily(Font(R.font.amiri_regular, FontWeight.Normal))
 
 /**

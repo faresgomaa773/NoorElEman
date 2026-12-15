@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import site.nooreleman.app.R
 
 /**
@@ -85,6 +86,9 @@ object PlaybackSessionConfig {
         return Ui(isPlaying = isPlaying, isLoading = loading, hasError = false)
     }
 
+    // @OptIn مش @UnstableApi: ده بيوطّي التحذير هنا من غير ما يخلي
+    // sessionToken نفسها «غير مستقرة» وتنقل المطلب لكل اللي بينادي عليها.
+    @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
     fun sessionToken(context: Context) = androidx.media3.session.SessionToken(
         context,
         ComponentName(context, QuranPlaybackService::class.java),

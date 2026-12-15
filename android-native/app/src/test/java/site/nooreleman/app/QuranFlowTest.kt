@@ -119,16 +119,34 @@ class QuranFlowTest {
         rule.onNodeWithTag("surah-1").performClick()
         rule.waitForIdle()
         awaitTag("reading-font-value")
-        rule.onNodeWithTag("reading-font-value").assertTextEquals("100%")
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("100% · تباعد 100%")
         rule.onNodeWithTag("reading-font-up").performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("reading-font-value").assertTextEquals("115%")
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("115% · تباعد 100%")
         rule.onNodeWithTag("reading-font-down").performClick()
         rule.onNodeWithTag("reading-font-down").performClick()
         rule.waitForIdle()
         awaitTag("reading-font-value")
-        rule.onNodeWithTag("reading-font-value").assertTextEquals("100%")
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("100% · تباعد 100%")
         assertEquals(0, ReadingPreferences.open(ApplicationProvider.getApplicationContext()).fontStep)
+    }
+
+    @Test
+    fun theLineSpacingButtonsDoNotTouchTheFontSize() {
+        openQuran()
+        rule.onNodeWithTag("surah-1").performClick()
+        rule.waitForIdle()
+        awaitTag("reading-font-value")
+        rule.onNodeWithTag("reading-line-up").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("100% · تباعد 115%")
+        rule.onNodeWithTag("reading-line-down").performClick()
+        rule.onNodeWithTag("reading-line-down").performClick()
+        rule.waitForIdle()
+        awaitTag("reading-font-value")
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("100% · تباعد 100%")
+        assertEquals(0, ReadingPreferences.open(ApplicationProvider.getApplicationContext()).fontStep)
+        assertEquals(0, ReadingPreferences.open(ApplicationProvider.getApplicationContext()).lineStep)
     }
 
     @Test
@@ -172,5 +190,15 @@ class QuranFlowTest {
         rule.onNodeWithTag("tab-bookmarks").performClick()
         awaitTag("saved-hit-1-1")
         rule.onNodeWithTag("saved-hit-1-1").assertIsDisplayed()
+    }
+
+    @Test
+    fun aWordWrittenTheModernWayStillFindsTheUthmaniSpelling() {
+        // «الصلاة» مكتوبة «الصلوة» في الرسم العثماني: البحث الصارم ما بيلاقيهاش،
+        // فالخطة التانية (من غير همزة وحروف مد) هي اللي بتلاقيها.
+        openQuran()
+        rule.onNodeWithTag("quran-search").performTextInput("الصلاة")
+        awaitTag("search-results")
+        assertTrue(rule.onAllNodesWithTag("search-results").fetchSemanticsNodes().isNotEmpty())
     }
 }
