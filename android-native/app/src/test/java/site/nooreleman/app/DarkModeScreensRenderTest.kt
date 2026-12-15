@@ -62,12 +62,12 @@ class DarkModeScreensRenderTest {
 
     @Test
     fun profile_light() = shoot("profile-light", false) {
-        PlaceholderScreen("حسابي", "تسجيل الدخول ومزامنة الورد في الخطوة الجاية.", "screen-profile", 1, {}, true)
+        PlaceholderScreen("حسابي", "تسجيل الدخول ومزامنة الورد في الخطوة الجاية.", "screen-profile")
     }
 
     @Test
     fun profile_dark() = shoot("profile-dark", true) {
-        PlaceholderScreen("حسابي", "تسجيل الدخول ومزامنة الورد في الخطوة الجاية.", "screen-profile", 2, {}, true)
+        PlaceholderScreen("حسابي", "تسجيل الدخول ومزامنة الورد في الخطوة الجاية.", "screen-profile")
     }
 
     @Test
