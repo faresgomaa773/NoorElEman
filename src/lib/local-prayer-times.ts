@@ -29,8 +29,10 @@ export function localPrayerDays(location: PrayerLocation, now: Date) {
     const civil = new Date(year, month - 1, day + delta, 12);
     const params = CalculationMethod.UmmAlQura();
     const hijriMonth = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { month: "numeric" });
-    const nextCivil = new Date(year, month - 1, day + delta + 1, 12);
-    if (hijriMonth.format(nextCivil) === "9") params.ishaInterval = 120;
+    // قاعدة رمضان بتخص اليوم اللي بنحسبه نفسه: أول يوم رمضان ١٢٠ دقيقة، وآخر
+    // يوم قبله وآخر يوم بعده على ٩٠. (قبل كده كانت بتقرا بكرة، فكانت بتقدّم
+    // القاعدة يوم وبتأخّرها يوم.)
+    if (hijriMonth.format(civil) === "9") params.ishaInterval = 120;
     const times = new PrayerTimes(coordinates, civil, params);
     const daily = { Fajr: times.fajr, Sunrise: times.sunrise, Dhuhr: times.dhuhr,
       Asr: times.asr, Maghrib: times.maghrib, Isha: times.isha };
