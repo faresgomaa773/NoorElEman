@@ -23,7 +23,12 @@ import site.nooreleman.app.ui.theme.NoorSpacing
 
 /** شاشة مؤقتة بنفس التوكنز، لحد ما الشاشة الحقيقية تتبني في خطوتها. */
 @Composable
-fun PlaceholderScreen(title: String, description: String, tag: String) {
+fun PlaceholderScreen(
+    title: String,
+    description: String,
+    tag: String,
+    footer: (@Composable () -> Unit)? = null,
+) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier
@@ -58,6 +63,7 @@ fun PlaceholderScreen(title: String, description: String, tag: String) {
                     color = NoorColors.InkMuted,
                 )
             }
+            footer?.invoke()
         }
     }
 }
