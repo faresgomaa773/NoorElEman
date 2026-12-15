@@ -112,9 +112,16 @@ the commit message for the failing test names).
 3. Manifest permissions and the in-app permission walkthrough.
 4. Licence and attribution rows in the licences screen for each bundled sound.
 
-## Open decisions for Fares
+## Decided defaults
+
+- The adhan plays for **all five prayers, at the prayer time itself, with no offset**. Fajr and
+  Isha are not exceptions. An offset (adhan vs iqama) becomes a step 13 setting, not part of
+  this step.
+- The Refaat recording is **not** added by us. If Fares adds it himself, `muezzins.json` gets a
+  row with a written licence; without one the catalogue drops it, which is the behaviour
+  `AdhanCatalogTest` already enforces.
+
+## Open decision for Fares
 
 - Which recording of Sheikh Mohamed Refaat, and under which licence. Until that is written
   down with a source, the file cannot be added, and «تنبيه» stays the default.
-- Whether he wants the adhan for every prayer or a subset, and whether to add a minutes
-  offset (some people want the iqama, not the adhan).
