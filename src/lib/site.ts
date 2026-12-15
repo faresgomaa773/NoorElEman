@@ -518,7 +518,7 @@ export const SITEMAP_FILES = [
 ] as const;
 
 export const SITEMAP_ENTRIES: SitemapEntry[] = [
-  // 1. Main Public Pages (8 routes)
+  // 1. Main Public Pages (9 routes)
   { path: "/", section: "pages", changefreq: "daily", priority: "1.0" },
   { path: "/morning", section: "pages", changefreq: "daily", priority: "0.9" },
   { path: "/evening", section: "pages", changefreq: "daily", priority: "0.9" },
@@ -527,6 +527,7 @@ export const SITEMAP_ENTRIES: SitemapEntry[] = [
   { path: "/quran", section: "pages", changefreq: "weekly", priority: "0.9" },
   { path: "/tasbih", section: "pages", changefreq: "monthly", priority: "0.8" },
   { path: "/quiz", section: "pages", changefreq: "monthly", priority: "0.8" },
+  { path: "/qibla", section: "pages", changefreq: "monthly", priority: "0.8" },
 
   // 2. Complete Hadith Books & Thematic Collections (15 routes)
   ...Object.values(HADITH_CATEGORY_SLUGS).map(
