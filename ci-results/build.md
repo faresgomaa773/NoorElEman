@@ -1,8 +1,8 @@
 # نتيجة جوب build
 
-- الكوميت: 44a4d3fe287e199f3a467faffcd7e037c1fdc3aa
+- الكوميت: 1ce94095e8921464b6e4caa01d524bc64ebc8a59
 - الفرع: app/step-12-prayer-times
-- وقت التشغيل: 2026-12-15 18:16 UTC
+- وقت التشغيل: 2026-12-15 19:07 UTC
 
 ## أحجام الـAPK
 - android-native/app/build/outputs/apk/debug/app-debug.apk: 21231288 بايت
@@ -105,25 +105,25 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/ja
 w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/PrayerScreenTest.kt:155:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PrayerDay'.
 w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/ReadingLifecycleTest.kt:35:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
 
-> Task :app:mergeDexRelease
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:compressDebugUnitTestJavaRes
 > Task :app:extractDebugUnitTestJavaRes
 > Task :app:generateDebugUnitTestConfig
-> Task :app:compileReleaseArtProfile
+> Task :app:mergeDexRelease
 > Task :app:lintVitalAnalyzeRelease
-12-15 18:15:24.962  2618  2715 I HWUI    : Using FreeType backend (prop=Auto)
+12-15 19:07:02.745  2429  2521 I HWUI    : Using FreeType backend (prop=Auto)
 > Task :app:testDebugUnitTest
 > Task :app:lintVitalReportRelease
 > Task :app:lintVitalRelease
+> Task :app:compileReleaseArtProfile
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1797358409518.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1797361514196.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 17s
+BUILD SUCCESSFUL in 2m 9s
 94 actionable tasks: 68 executed, 26 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
 ```
