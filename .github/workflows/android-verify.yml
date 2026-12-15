@@ -157,16 +157,21 @@ jobs:
           } > ci-results/build.md
           git config user.name "noor-ci"
           git config user.email "ci@nooreleman.site"
-          git add -A ci-results
-          git commit -m "ci: نتيجة جوب build [skip ci]" || echo "لا تغيير في النتيجة"
           # النتائج مش بترجع على فرع الـPR: الكوميت-باك كان بيخلي كل PR متعارض
           # في ci-results، والدفع كان متلفّف في || true فبيفشل في صمت والدليل
           # بيفضل قديم. النتائج بتروح على ci-artifacts بس، وأي فشل هنا بيفشّل الجوب.
+          #
+          # بنبني الكوميت فوق آخر حالة على ci-artifacts (مش دمج شجرتين): الدمج
+          # كان بيتعارض بين جوب الـbuild وجوب الـemulator لأن كل واحد عنده نسخة
+          # مختلفة من نفس الملفات. كده كل جوب بيحط ملفاته فوق أحدث نسخة.
+          mkdir -p /tmp/ci-ours
+          cp -a ci-results/. /tmp/ci-ours/
           git fetch origin ci-artifacts
-          if ! git merge --no-edit origin/ci-artifacts -m "ci: دمج نتائج ci-artifacts (build)"; then
-            echo "::error::تعارض مع ci-artifacts — مش هندفع فوق شغل جوب تاني"
-            exit 1
-          fi
+          git checkout -f -B ci-results-push origin/ci-artifacts
+          mkdir -p ci-results
+          cp -a /tmp/ci-ours/. ci-results/
+          git add -A ci-results
+          git commit -m "ci: نتيجة جوب build [skip ci]" || echo "لا تغيير في النتيجة"
           git push origin "HEAD:refs/heads/ci-artifacts"
 
       - name: Upload the APKs
@@ -363,15 +368,16 @@ jobs:
           } > ci-results/instrumented.md
           git config user.name "noor-ci"
           git config user.email "ci@nooreleman.site"
-          git add -A ci-results
-          git status --porcelain ci-results
-          git commit -m "ci: نتيجة جوب instrumented [skip ci]" || echo "لا تغيير في النتيجة"
-          # نفس قاعدة جوب الـbuild: النتائج على ci-artifacts بس، والدفع صاخب.
+          # نفس قاعدة جوب الـbuild: النتائج على ci-artifacts بس، والدفع صاخب،
+          # والكوميت بيتبني فوق أحدث نسخة على الفرع بدل دمج شجرتين.
+          mkdir -p /tmp/ci-ours
+          cp -a ci-results/. /tmp/ci-ours/
           git fetch origin ci-artifacts
-          if ! git merge --no-edit origin/ci-artifacts -m "ci: دمج نتائج ci-artifacts (instrumented)"; then
-            echo "::error::تعارض مع ci-artifacts — مش هندفع فوق شغل جوب تاني"
-            exit 1
-          fi
+          git checkout -f -B ci-results-push origin/ci-artifacts
+          mkdir -p ci-results
+          cp -a /tmp/ci-ours/. ci-results/
+          git add -A ci-results
+          git commit -m "ci: نتيجة جوب instrumented [skip ci]" || echo "لا تغيير في النتيجة"
           git push origin "HEAD:refs/heads/ci-artifacts"
 
       - name: Upload the instrumented log
