@@ -80,6 +80,7 @@ import site.nooreleman.app.ui.theme.NoorColors
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 import site.nooreleman.app.ui.theme.QuranTextStyle
+import site.nooreleman.app.ui.theme.arabicDigits
 
 /** ارتفاع شريط المشغّل، وبيتحجز من تحت القائمة عشان آخر آية ما تتخبّاش تحته. */
 private val PlayerBarHeight = 64.dp
@@ -354,7 +355,7 @@ private fun ReadingHeader(
                 color = NoorColors.Ink,
             )
             Text(
-                text = "$fontLabel · $lineLabel",
+                text = arabicDigits("$fontLabel · $lineLabel"),
                 style = MaterialTheme.typography.labelSmall,
                 color = NoorColors.InkMuted,
                 modifier = Modifier.testTag("reading-font-value"),
@@ -453,13 +454,13 @@ private fun AyahList(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = ayah.numberInSurah.toString(),
+                            text = arabicDigits(ayah.numberInSurah.toString()),
                             style = MaterialTheme.typography.labelSmall,
                             color = NoorColors.Emerald500,
                         )
                     }
                     Text(
-                        text = "الجزء ${ayah.juz} · صفحة ${ayah.page}",
+                        text = arabicDigits("الجزء ${ayah.juz} · صفحة ${ayah.page}"),
                         style = MaterialTheme.typography.labelSmall,
                         color = NoorColors.InkMuted,
                     )
@@ -563,8 +564,8 @@ private fun PlayerBar(
         ) {
             Text(
                 text = buildString {
-                    append(if (surahName != null) "سورة $surahName" else "سورة ${state.surah}")
-                    append(" · آية ${state.ayah}")
+                    append(if (surahName != null) "سورة $surahName" else arabicDigits("سورة ${state.surah}"))
+                    append(arabicDigits(" · آية ${state.ayah}"))
                     if (state.hasError) append(" · تعذّر التشغيل") else if (state.isLoading) append(" · بيحمّل…")
                 },
                 style = MaterialTheme.typography.labelSmall,
@@ -586,7 +587,7 @@ private fun PlayerBar(
             }
             PlayerButton(tag = "player-speed", label = "غيّر السرعة", onClick = { controller.cycleSpeed() }) {
                 Text(
-                    text = "${state.options.speed}×",
+                    text = arabicDigits("${state.options.speed}×"),
                     style = MaterialTheme.typography.labelSmall,
                     color = NoorColors.InkSoft,
                 )

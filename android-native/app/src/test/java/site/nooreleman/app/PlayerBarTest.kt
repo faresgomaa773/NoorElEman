@@ -165,7 +165,7 @@ class PlayerBarTest {
         rule.waitForIdle()
         awaitTag("player-status")
         rule.onNodeWithTag("player-status").assertTextContains("سورة الفاتحة", substring = true)
-        rule.onNodeWithTag("player-status").assertTextContains("آية 1", substring = true)
+        rule.onNodeWithTag("player-status").assertTextContains("آية ١", substring = true)
     }
 
     @Test
@@ -217,6 +217,7 @@ class PlayerBarTest {
         awaitTag("player-speed")
         rule.onNodeWithTag("player-speed").performClick()
         rule.runOnIdle { assertEquals(1.25f, controller.state.options.speed, 0.001f) }
+        rule.onNodeWithTag("player-speed").assertTextContains("١٫٢٥×", substring = true)
     }
 
     @Test

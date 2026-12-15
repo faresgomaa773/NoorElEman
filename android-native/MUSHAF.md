@@ -1,0 +1,5 @@
+# Mushaf page data and checks
+
+- `ayahs.text` is the display text. `page_lines` provides placement only. `scripts/build-mushaf-lines.mjs` preserves the source text, including standalone signs and the opening basmala, and excludes the UTF-8 BOM at the start of the first verse. A sign at the start of a verse remains before the first word. Other standalone signs stay with the preceding word.
+- The live reading view shows the juz from the first verse on the page. Hizb numbering is a data gap: the current shipped source does not carry a verified hizb identifier. The reading view leaves it blank rather than inferring it from the layout or juz number.
+- `node scripts/build-mushaf-lines.mjs --check` reconstructs source text in page and line order. The Android verify workflow reconstructs the rendered text from actual Compose element positions with Robolectric Native, across eight shards and all 604 pages. Ordinary unit builds use a one-page render test in addition to the full 604-page data check.

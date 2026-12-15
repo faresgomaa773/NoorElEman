@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import site.nooreleman.app.ui.theme.NoorColors
+import site.nooreleman.app.ui.theme.arabicDigits
 import site.nooreleman.app.data.QuranDatabase
 
 /** بالِت صفحة المصحف: نهار وليل. الوضع الليلي متصمّم مش معكوس. */
@@ -286,7 +287,7 @@ fun MushafPage(
                 )
             }
             Text(
-                text = "صفحة $page",
+                text = "صفحة ${arabicDigits(page.toString())}",
                 style = MaterialTheme.typography.labelSmall,
                 color = palette.inkSoft,
                 modifier = Modifier
@@ -331,7 +332,7 @@ private fun WordBox(
 /** رقم الجزء/الحزب في ميدالية صغيرة في عمود الهامش — سطر واحد دايمًا. */
 @Composable
 private fun MarginMedallion(number: Int, label: String, palette: MushafPalette, tag: String) {
-    val digits = arabicDigits(number)
+    val digits = arabicDigits(number.toString())
     val fontSize = with(LocalDensity.current) { 9.dp.toSp() }
     Box(
         modifier = Modifier
@@ -350,11 +351,6 @@ private fun MarginMedallion(number: Int, label: String, palette: MushafPalette, 
     }
 }
 
-/** الأرقام العربية الهندية (٠١٢…) — اللي بتتكتب في المصاحف. */
-internal fun arabicDigits(value: Int): String =
-    value.toString().map { digit -> if (digit in '0'..'9') '\u0660' + (digit - '0') else digit }
-        .joinToString("")
-
 /** رقم الآية في دايرة ذهبية — بيتحط بعد آخر كلمة في الآية. */
 @Composable
 fun AyahRosette(number: String, palette: MushafPalette) {
@@ -366,7 +362,7 @@ fun AyahRosette(number: String, palette: MushafPalette) {
             .border(1.dp, palette.gold, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text(number, fontSize = 9.sp, color = palette.gold)
+        Text(arabicDigits(number), fontSize = 9.sp, color = palette.gold)
     }
 }
 
