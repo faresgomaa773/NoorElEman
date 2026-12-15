@@ -3,9 +3,11 @@ package site.nooreleman.app
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -33,7 +35,7 @@ class AccessibilityInstrumentedTest {
             val config = node.fetchSemanticsNode().config
             assertTrue(
                 "تبويب $route مالوش contentDescription",
-                config.contains(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription),
+                config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.isNotBlank() },
             )
         }
     }
@@ -47,18 +49,26 @@ class AccessibilityInstrumentedTest {
 
         routes.forEach { route ->
             rule.onNodeWithTag("tab-$route").performClick()
-            rule.waitForIdle()
+            awaitTag("screen-$route")
+            if (route == "quran") awaitTag("surah-1")
             val clickables = rule.onAllNodes(
                 SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick),
-                useUnmergedTree = true,
+                // Accessibility labels can be supplied by a text/icon child. Test the
+                // merged semantic node exposed by the actionable component.
+                useUnmergedTree = false,
             )
-            clickables.fetchSemanticsNodes().forEachIndexed { index, node ->
+            val nodes = clickables.fetchSemanticsNodes()
+            assertTrue("No actionable nodes to audit on $route", nodes.isNotEmpty())
+            nodes.forEachIndexed { index, node ->
                 val config = node.config
                 val hasText = config.contains(SemanticsProperties.Text) &&
                     config[SemanticsProperties.Text].any { it.text.isNotBlank() }
                 val hasLabel = config.contains(SemanticsProperties.ContentDescription) &&
                     config[SemanticsProperties.ContentDescription].any { it.isNotBlank() }
-                if (!hasText && !hasLabel) unnamed += "$route#$index"
+                if (!hasText && !hasLabel) {
+                    val tag = config.getOrNull(SemanticsProperties.TestTag) ?: "#$index"
+                    unnamed += "$route/$tag"
+                }
             }
         }
 
@@ -68,8 +78,19 @@ class AccessibilityInstrumentedTest {
     @Test
     fun navigatingToQuranShowsSurahList() {
         rule.onNodeWithTag("tab-quran").performClick()
-        rule.waitForIdle()
+        awaitTag("surah-1")
         rule.onNodeWithTag("screen-quran").assertIsDisplayed()
-        assertTrue(rule.onAllNodesWithText("سورة الفاتحة").fetchSemanticsNodes().isNotEmpty())
+        rule.onNodeWithTag("surah-list").assertIsDisplayed()
+        rule.onNodeWithTag("surah-1").assertIsDisplayed().assertTextContains("سورة الفاتحة")
+    }
+
+    private fun awaitTag(tag: String) {
+        val deadline = System.nanoTime() + 10_000_000_000L
+        do {
+            rule.mainClock.advanceTimeByFrame()
+            rule.waitForIdle()
+            if (rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()) return
+        } while (System.nanoTime() < deadline)
+        error("Expected screen content did not load: $tag")
     }
 }

@@ -2,6 +2,8 @@ package site.nooreleman.app
 
 import android.content.Context
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -38,7 +40,7 @@ class TasbihCounterInstrumentedTest {
             rule.onNodeWithTag("tasbih-tap").performClick()
             rule.waitForIdle()
         }
-        rule.onNodeWithTag("tasbih-count").assertTextEquals("5")
+        assertVisibleAndSpokenCount(5)
         val reopened = TasbihCounter(context.getSharedPreferences("tasbih-instrumented", Context.MODE_PRIVATE))
         assertEquals("العدد ضاع بعد إعادة الفتح", 5, reopened.count)
     }
@@ -51,8 +53,17 @@ class TasbihCounterInstrumentedTest {
         rule.waitForIdle()
         rule.onNodeWithTag("tasbih-reset").performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("tasbih-count").assertTextEquals("0")
+        assertVisibleAndSpokenCount(0)
         assertEquals(0, counter.count)
+    }
+
+    private fun assertVisibleAndSpokenCount(expected: Int) {
+        // The clickable card merges its descendants for accessibility. The
+        // visual counter's tag lives on the underlying Text node.
+        rule.onNodeWithTag("tasbih-count", useUnmergedTree = true)
+            .assertIsDisplayed().assertTextEquals(expected.toString())
+        rule.onNodeWithTag("tasbih-tap")
+            .assertContentDescriptionContains("العدد الحالي $expected", substring = true)
     }
 
     @Test
