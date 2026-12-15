@@ -61,6 +61,7 @@ private enum class IndexTab(val label: String) {
 fun SurahIndexScreen(
     onOpenSurah: (Int) -> Unit,
     onOpenAyah: (Int, Int) -> Unit = { surah, _ -> onOpenSurah(surah) },
+    onOpenDownloads: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     var tab by remember { mutableStateOf(IndexTab.Surahs) }
@@ -96,11 +97,26 @@ fun SurahIndexScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
             ) {
-                Text(
-                    text = "القرآن الكريم",
-                    style = MaterialTheme.typography.displayLarge,
-                    color = NoorColors.Ink,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "القرآن الكريم",
+                        style = MaterialTheme.typography.displayLarge,
+                        color = NoorColors.Ink,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (onOpenDownloads != null) {
+                        Text(
+                            text = "التحميلات",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = NoorColors.Emerald500,
+                            modifier = Modifier
+                                .heightIn(min = MinTouchTarget)
+                                .clickable(onClick = onOpenDownloads)
+                                .padding(horizontal = NoorSpacing.sm)
+                                .testTag("open-downloads"),
+                        )
+                    }
+                }
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -321,8 +337,6 @@ private fun SearchResults(state: LoadState<List<SearchHit>>, onOpenAyah: (Int, I
                             text = hit.text,
                             style = QuranTextStyle,
                             color = NoorColors.Ink,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = "${hit.surahName} · آية ${hit.numberInSurah}",
@@ -377,8 +391,6 @@ private fun BookmarkList(saved: List<SavedAyah>, onOpenAyah: (Int, Int) -> Unit)
                     text = ayah.text,
                     style = QuranTextStyle,
                     color = NoorColors.Ink,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = "${ayah.surahName} · آية ${ayah.numberInSurah}",

@@ -52,11 +52,14 @@ class Bookmarks(private val prefs: SharedPreferences) {
         .sortedWith(compareBy({ it.first }, { it.second }))
 
     companion object {
-        private const val KEY = "bookmarks"
+        const val KEY = "bookmarks"
 
         fun key(surah: Int, ayah: Int): String = "$surah:$ayah"
 
-        fun open(context: Context): Bookmarks =
-            Bookmarks(context.getSharedPreferences("bookmarks", Context.MODE_PRIVATE))
+        fun open(context: Context): Bookmarks {
+            val prefs = context.getSharedPreferences("bookmarks", Context.MODE_PRIVATE)
+            PrefsSchema.migrate(prefs)
+            return Bookmarks(prefs)
+        }
     }
 }

@@ -30,8 +30,7 @@ fun PlaceholderScreen(
     title: String,
     description: String,
     tag: String,
-    /** لو موجودة، بتظهر هنا عشان «مصادر وتراخيص» متبقاش مدفونة. */
-    onOpenLicenses: (() -> Unit)? = null,
+    footer: (@Composable () -> Unit)? = null,
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -79,6 +78,7 @@ fun PlaceholderScreen(
                     )
                 }
             }
+            footer?.invoke()
         }
     }
 }

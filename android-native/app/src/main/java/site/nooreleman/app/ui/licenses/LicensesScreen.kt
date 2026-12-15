@@ -1,170 +1,259 @@
 package site.nooreleman.app.ui.licenses
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import site.nooreleman.app.ui.theme.MinTouchTarget
-import site.nooreleman.app.ui.theme.NoorColors
+import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 
 /**
- * مصادر وتراخيص — مش صفحة شكلية.
- *
- * نص القرآن اللي بنشحنه من مشروع تنزيل بشرط في رخصته: ذكر المصدر، ولينك
- * لـtanzil.net، ونص حقوق النشر. الشاشة دي هي الوفاء بالشرط ده، ولازم تفضل
- * متاحة من غير ما المستخدم يدوّر عليها.
- *
- * أي مورد جديد (بيانات تخطيط، خط، ترجمة) بيتسجل هنا بنص رخصته قبل الشحن.
+ * سجل واحد لكل مكوّن خارجي دخل التطبيق.
+ * كل اسم وترخيص وسطر copyright مكتوب حرفيًا زي ما هو في المصدر (pom أو صفحة
+ * الترخيص)، ومتعزول اتجاهيًا عند العرض عشان ما يتعكسش ولا يتكسر في واجهة RTL.
  */
+data class LicenseEntry(
+    val name: String,
+    val licenseId: String,
+    val licenseName: String,
+    val usage: String,
+    val url: String,
+    val copyright: String? = null,
+    val credits: String? = null,
+)
+
+val appLicenses: List<LicenseEntry> = listOf(
+    LicenseEntry(
+        name = "Tanzil Quran Text",
+        licenseId = "CC BY 3.0",
+        licenseName = "Creative Commons Attribution 3.0",
+        usage = "نص القرآن من مشروع تنزيل \u2066Tanzil.net\u2069، محفوظ محليًا في قاعدة البيانات \u2066quran.db\u2069. النص مرخّص بموجب \u2066CC BY 3.0\u2069، وهذا الترخيص يشترط ذكر المصدر والرابط.",
+        url = "https://tanzil.net",
+    ),
+    LicenseEntry(
+        name = "Amiri",
+        licenseId = "OFL-1.1",
+        licenseName = "SIL Open Font License 1.1",
+        usage = "خط نص الآيات.",
+        url = "https://github.com/aliftype/amiri",
+        copyright = "Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri).",
+    ),
+    LicenseEntry(
+        name = "Fustat",
+        licenseId = "OFL-1.1",
+        licenseName = "SIL Open Font License 1.1",
+        usage = "خط واجهة التطبيق.",
+        url = "https://github.com/Kief-Type-Foundry/Fustat",
+        copyright = "Copyright 2024 The Fustat Project Authors (https://github.com/Kief-Type-Foundry/Fustat)",
+        credits = "Mohamed Gaber, Laura Garcia Mut, Khaled Hosny",
+    ),
+    LicenseEntry(
+        name = "Compose UI",
+        licenseId = "Apache-2.0",
+        licenseName = "The Apache Software License, Version 2.0",
+        usage = "بناء واجهات التطبيق.",
+        url = "https://developer.android.com/jetpack/androidx",
+    ),
+    LicenseEntry(
+        name = "Compose Material3 Components",
+        licenseId = "Apache-2.0",
+        licenseName = "The Apache Software License, Version 2.0",
+        usage = "مكوّنات الواجهة الجاهزة.",
+        url = "https://developer.android.com/jetpack/androidx",
+    ),
+    LicenseEntry(
+        name = "Compose Navigation",
+        licenseId = "Apache-2.0",
+        licenseName = "The Apache Software License, Version 2.0",
+        usage = "التنقل بين الشاشات.",
+        url = "https://developer.android.com/jetpack/androidx",
+    ),
+    LicenseEntry(
+        name = "Activity Compose",
+        licenseId = "Apache-2.0",
+        licenseName = "The Apache Software License, Version 2.0",
+        usage = "ربط الواجهة بنشاط أندرويد.",
+        url = "https://developer.android.com/jetpack/androidx",
+    ),
+    LicenseEntry(
+        name = "Media3 ExoPlayer module",
+        licenseId = "Apache-2.0",
+        licenseName = "The Apache Software License, Version 2.0",
+        usage = "تشغيل الصوت في الخلفية.",
+        url = "https://github.com/androidx/media",
+    ),
+    LicenseEntry(
+        name = "Kotlin Stdlib",
+        licenseId = "Apache-2.0",
+        licenseName = "Apache-2.0",
+        usage = "لغة التطبيق ومكتبته القياسية.",
+        url = "https://kotlinlang.org/",
+    ),
+    LicenseEntry(
+        name = "robolectric",
+        licenseId = "MIT",
+        licenseName = "The MIT License",
+        usage = "اختبارات الواجهة على الحاسوب، ولا تُشحن داخل التطبيق.",
+        url = "https://robolectric.org",
+    ),
+    LicenseEntry(
+        name = "JUnit",
+        licenseId = "EPL-1.0",
+        licenseName = "Eclipse Public License 1.0",
+        usage = "الاختبارات، ولا تُشحن داخل التطبيق.",
+        url = "https://junit.org/junit4",
+    ),
+)
+
 @Composable
-fun LicensesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
+private fun LatinText(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+    maxLines: Int = 1,
+) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Text(
+            text = "\u2066$text\u2069",
+            style = style,
+            color = color,
+            modifier = modifier,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Start,
+        )
+    }
+}
+
+/** شاشة «مصادر وتراخيص» — شرط كل ترخيص بنستخدمه. */
+@Composable
+fun LicensesScreen(modifier: Modifier = Modifier) {
+    val opener = LocalUriHandler.current
+
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("screen-licenses")
                 .statusBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.lg),
+                .padding(horizontal = NoorSpacing.screen),
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+            contentPadding = PaddingValues(vertical = NoorSpacing.lg),
         ) {
-            Text(
-                text = "مصادر وتراخيص",
-                style = MaterialTheme.typography.displayLarge,
-                color = NoorColors.Ink,
-                modifier = Modifier.testTag("licenses-title"),
-            )
-            Text(
-                text = "كل حاجة بنشحنها في التطبيق مذكورة هنا برخصتها.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = NoorColors.InkSoft,
-            )
+            item(key = "header") {
+                Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
+                    Text(
+                        text = "مصادر وتراخيص",
+                        style = MaterialTheme.typography.displayLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Text(
+                        text = "كل مكوّن خارجي في التطبيق، بترخيصه ومصدره. اضغط على السطر لتفتح المصدر الأصلي.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
 
-            BackRow(onBack)
-
-            Section(
-                title = "نص القرآن",
-                tag = "license-tanzil",
-                body = """
-                    Tanzil Quran Text
-                    Copyright (C) 2007-2021 Tanzil Project
-                    License: Creative Commons Attribution 3.0
-
-                    This copy of the Quran text is carefully produced, highly verified and continuously monitored by a group of specialists in Tanzil Project.
-
-                    TERMS OF USE:
-                    - Permission is granted to copy and distribute verbatim copies of this text, but CHANGING IT IS NOT ALLOWED.
-                    - This Quran text can be used in any website or application, provided that its source (Tanzil Project) is clearly indicated, and a link is made to tanzil.net to enable users to keep track of changes.
-                    - This copyright notice shall be included in all verbatim copies of the text, and shall be reproduced appropriately in all files derived from or containing substantial portion of this text.
-                """.trimIndent(),
-                links = listOf("tanzil.net" to "https://tanzil.net"),
-                note = "النص المنشور في التطبيق مطابق للنص الأصلي من غير أي تعديل.",
-            )
-
-            Section(
-                title = "خط الصفحة",
-                tag = "license-font",
-                body = """
-                    Amiri Quran
-                    Copyright 2010-2022 The Amiri Quran Project Authors
-                    Licensed under the SIL Open Font License, Version 1.1.
-                """.trimIndent(),
-                links = listOf("SIL OFL 1.1" to "https://openfontlicense.org"),
-                note = "خط الصفحة في وضع المصحف، وممكن يتبدّل بخط تاني بنفس الرخصة.",
-            )
-
-            Section(
-                title = "مكان لأي مورد جديد",
-                tag = "license-placeholder",
-                body = "أي بيانات أو خط أو ترجمة تتضاف بعد كده بتتكتب هنا بنص رخصتها قبل الشحن.",
-                links = emptyList(),
-                note = null,
-            )
-
-            Text(
-                text = "آخر تحديث للشاشة دي مع كل مورد جديد.",
-                style = MaterialTheme.typography.labelSmall,
-                color = NoorColors.InkMuted,
-            )
-        }
-    }
-}
-
-@Composable
-private fun BackRow(onBack: () -> Unit) {
-    Text(
-        text = "رجوع",
-        style = MaterialTheme.typography.labelMedium,
-        color = NoorColors.Emerald500,
-        modifier = Modifier
-            .heightIn(min = MinTouchTarget)
-            .clickable(onClick = onBack)
-            .padding(horizontal = NoorSpacing.sm)
-            .testTag("licenses-back"),
-    )
-}
-
-@Composable
-private fun Section(
-    title: String,
-    tag: String,
-    body: String,
-    links: List<Pair<String, String>>,
-    note: String?,
-) {
-    val context = LocalContext.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(NoorColors.Surface, RoundedCornerShape(14.dp))
-            .padding(NoorSpacing.md)
-            .testTag(tag),
-        verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
-    ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = NoorColors.Ink)
-        Text(
-            text = body,
-            style = MaterialTheme.typography.labelSmall,
-            color = NoorColors.InkSoft,
-            modifier = Modifier.testTag("$tag-body"),
-        )
-        links.forEach { (label, url) ->
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = NoorColors.Emerald500,
-                modifier = Modifier
-                    .heightIn(min = MinTouchTarget)
-                    .clickable {
-                        runCatching {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                        }
+            items(appLicenses, key = { it.name }) { entry ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(NoorRadius.card))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(NoorRadius.card))
+                        .clickable { opener.openUri(entry.url) }
+                        .padding(NoorSpacing.lg)
+                        .testTag("license-${entry.name}"),
+                    verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        LatinText(
+                            text = entry.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            text = entry.licenseId,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
+                                .padding(horizontal = NoorSpacing.sm, vertical = 2.dp),
+                        )
                     }
-                    .testTag("$tag-link-$label"),
-            )
-        }
-        if (note != null) {
-            Text(note, style = MaterialTheme.typography.labelSmall, color = NoorColors.InkMuted)
+                    LatinText(
+                        text = entry.licenseName,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = entry.usage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    entry.credits?.let {
+                        LatinText(
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    entry.copyright?.let {
+                        LatinText(
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                        )
+                    }
+                    LatinText(
+                        text = entry.url,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { opener.openUri(entry.url) }
+                            .padding(vertical = NoorSpacing.xs),
+                    )
+                }
+            }
         }
     }
 }

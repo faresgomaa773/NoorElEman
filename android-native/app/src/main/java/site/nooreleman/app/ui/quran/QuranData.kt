@@ -31,8 +31,18 @@ object QuranData {
         QuranDatabase.open(context).use { it.ayahs(surah) }
     }
 
+    /**
+     * البحث: الأول صارم، ولو ما لاقاش حاجة والكلمة تنفع للبحث الفضفاض
+     * (٣ حروف على الأقل بعد شيل الهمزة وحروف المد) بيجرّب الخطة التانية.
+     *
+     * ملاحظة: الشاشة ما بتقولش للمستخدم إن دي نتايج «تقريبية» — ده لسه
+     * ناقص، ومحتاج علامة تطلع من هنا للواجهة.
+     */
     suspend fun search(context: Context, query: String): List<SearchHit> = withContext(Dispatchers.IO) {
-        QuranDatabase.open(context).use { it.search(query) }
+        QuranDatabase.open(context).use { db ->
+            val strict = db.search(query)
+            if (strict.isNotEmpty()) strict else db.searchLoose(query)
+        }
     }
 
     /** المحفوظات كاملة، بترتيب السورة والآية، ومعاها اسم السورة. */

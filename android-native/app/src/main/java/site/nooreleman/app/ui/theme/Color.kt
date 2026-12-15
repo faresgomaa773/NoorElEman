@@ -33,5 +33,5 @@ object NoorColors {
     val AccentOnEmerald = Color(0xFFF5E2A3) // نص ذهبي على الأخضر
     val AccentInk = Color(0xFF755F15)
     val PrimaryForeground = Color(0xFFFCF8F3)
-    val Error = Color(0xFFDA2F35)
+    val Error = Color(0xFFCE2C31)
 }

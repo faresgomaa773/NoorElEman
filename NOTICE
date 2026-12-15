@@ -1,52 +1,52 @@
-Noor El Eman — notices for shipped third-party material
-=======================================================
+NoorElEman — إشعارات المصادر والتراخيص
+=====================================
 
-1. Quran text
--------------
-Tanzil Quran Text
-Copyright (C) 2007-2021 Tanzil Project
-License: Creative Commons Attribution 3.0
+هذا الملف يسرد كل مكوّن خارجي يدخل الموقع أو التطبيق أو عملية بنائه، وترخيصه ومصدره.
+مسارات الملفات المذكورة تحت app/ هي داخل android-native/.
+نفس القائمة معروضة داخل التطبيق في: حسابي ← مصادر وتراخيص.
 
-Permission is granted to copy and distribute verbatim copies of this text,
-but CHANGING IT IS NOT ALLOWED. This Quran text can be used in any website or
-application, provided that its source (Tanzil Project) is clearly indicated,
-and a link is made to https://tanzil.net to enable users to keep track of
-changes. This copyright notice shall be included in all verbatim copies of the
-text, and shall be reproduced appropriately in all files derived from or
-containing substantial portion of this text.
+نص المصحف الشريف
+  المصدر: مشروع تنزيل — https://tanzil.net
+  الترخيص: Creative Commons Attribution 3.0 (CC BY 3.0)
+  https://creativecommons.org/licenses/by/3.0/
+  شرط الترخيص: ذكر المصدر والرابط، وقد ذُكرا هنا وفي شاشة التطبيق.
+  الملف: app/src/main/assets/quran.db
 
-The text shipped in this app is unmodified.
+خط أميري (Amiri)
+  https://github.com/aliftype/amiri
+  الترخيص: SIL Open Font License 1.1
+  https://openfontlicense.org
+  Copyright 2010-2022 The Amiri Project Authors.
+  الملف: app/src/main/res/font/amiri_regular.ttf
 
-2. Mushaf page layout (which word sits on which line of the Madinah mushaf)
---------------------------------------------------------------------------
-QCF4 page layout data — https://huggingface.co/datasets/MohamadHajjRabee/quran-qcf4
-MIT License
+خط فسطاط (Fustat)
+  https://github.com/Kief-Type-Foundry/Fustat
+  الترخيص: SIL Open Font License 1.1
+  Copyright 2024 The Fustat Project Authors.
+  تصميم: Mohamed Gaber، Laura Garcia Mut، Khaled Hosny.
+  الملف: app/src/main/res/font/fustat_variable.ttf
 
-Copyright (c) 2026 Mohamad Hajj Rabee
+Jetpack Compose، Material 3، Navigation Compose، Activity Compose، AndroidX Test
+  https://developer.android.com/jetpack/androidx
+  الترخيص: Apache License 2.0
+  https://www.apache.org/licenses/LICENSE-2.0
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Kotlin وKotlin Coroutines
+  https://kotlinlang.org
+  الترخيص: Apache License 2.0
+  Copyright JetBrains s.r.o.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+AndroidX Media3 (ExoPlayer وMediaSession)
+  https://github.com/androidx/media
+  الترخيص: Apache License 2.0
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Robolectric (اختبارات فقط، لا يُشحن داخل التطبيق)
+  https://robolectric.org
+  الترخيص: MIT License
+  https://github.com/robolectric/robolectric/blob/master/LICENSE
 
-Only the JSON page/line layout is used. The QCF4 font files are NOT shipped
-and are NOT used: their licence forbids redistribution.
+JUnit 4 (اختبارات فقط)
+  https://junit.org/junit4
+  الترخيص: Eclipse Public License 1.0
 
-3. Fonts
---------
-Amiri Quran — Copyright 2010-2022 The Amiri Quran Project Authors
-Licensed under the SIL Open Font License, Version 1.1.
-https://openfontlicense.org
+ملاحظة: التطبيق لا يستخدم أي خط أو بيانات أو مكتبة بترخيص غير مسموح بإعادة التوزيع.

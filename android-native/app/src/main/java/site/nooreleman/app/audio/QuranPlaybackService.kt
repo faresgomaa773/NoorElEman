@@ -3,6 +3,7 @@ package site.nooreleman.app.audio
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
@@ -16,6 +17,7 @@ import androidx.media3.session.MediaSessionService
  * الصوتي. أي أمر من الواجهة (تشغيل، إيقاف، التالي، السرعة، التكرار) بيوصل
  * هنا عن طريق MediaController، فالخدمة هي المصدر الوحيد للحالة.
  */
+@UnstableApi
 class QuranPlaybackService : MediaSessionService() {
 
     private var session: MediaSession? = null
