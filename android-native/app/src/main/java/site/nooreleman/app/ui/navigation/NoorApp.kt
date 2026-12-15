@@ -21,6 +21,7 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import site.nooreleman.app.ui.licenses.LicensesScreen
 import site.nooreleman.app.ui.placeholder.PlaceholderScreen
+import site.nooreleman.app.ui.prayer.PrayerRoute
 import site.nooreleman.app.ui.quran.ReadingScreen
 import site.nooreleman.app.ui.quran.SurahIndexScreen
 import site.nooreleman.app.ui.theme.MinTouchTarget
@@ -89,9 +90,7 @@ fun NoorApp(modifier: Modifier = Modifier) {
             composable(NoorDestination.Adhkar.route) {
                 PlaceholderScreen(tag = "screen-adhkar", title = "الأذكار", description = "أذكار الصباح والمساء بعدّادات محلية في الخطوة الجاية.")
             }
-            composable(NoorDestination.Prayer.route) {
-                PlaceholderScreen(tag = "screen-prayer", title = "مواقيت الصلاة", description = "المواقيت والإشعارات في الخطوة الجاية.")
-            }
+            composable(NoorDestination.Prayer.route) { PrayerRoute() }
             composable(NoorDestination.Profile.route) {
                 PlaceholderScreen(
                     tag = "screen-profile",
