@@ -66,9 +66,10 @@ fun AdhanSettingsScreen(
             )
             Spacer(Modifier.height(NoorSpacing.xs))
             Text(
-                text = "الصوت اللي هيشتغل وقت الصلاة. الافتراضي «تنبيه».",
+                text = AdhanSettingsUi.SUBTITLE,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("adhan-subtitle"),
             )
         }
 
@@ -111,7 +112,7 @@ fun AdhanSettingsScreen(
         }
 
         Text(
-            text = "كل صوت معروض معاه ترخيصه ونسبته. الأصوات اللي مالها ترخيص مسجّل مش بتتعرض هنا.",
+            text = AdhanSettingsUi.LICENCE_NOTE,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

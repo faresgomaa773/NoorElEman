@@ -5,6 +5,10 @@
     <!-- الخدمة الأمامية للصوت: لازم التصريح بالنوع من أندرويد 14. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- خطوة ١٢-ب: إشعار الأذان (وقت تشغيل من ١٣)، منبّه دقيق (بيتلغي من ١٢)، وإعادة الجدولة بعد الريستارت. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".NoorApplication"
@@ -43,6 +47,32 @@
                 <action android:name="androidx.media3.session.MediaSessionService" />
             </intent-filter>
         </service>
+
+        <!--
+            خدمة الأذان: نفس سبب خدمة التلاوة — الصوت بيكمّل والتطبيق مقفول،
+            والإشعار فيه زر إيقاف حقيقي. stopWithTask=false عشان مسح التطبيق
+            من قائمة المهام مش بيقطع الأذان.
+        -->
+        <service
+            android:name=".adhan.AdhanPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"
+            android:stopWithTask="false" />
+
+        <!-- المنبّه نفسه: مش مستورد، بيتبعت من الـAlarmManager بتاع نفس التطبيق. -->
+        <receiver
+            android:name=".adhan.AdhanAlarmReceiver"
+            android:exported="false" />
+
+        <!-- الإقلاع بيتبعت من النظام، فالستقبل لازم يكون مستورد ومحمي بنوع البث اللي بيسمعه. -->
+        <receiver
+            android:name=".adhan.AdhanBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

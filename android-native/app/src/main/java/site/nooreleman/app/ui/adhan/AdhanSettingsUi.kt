@@ -32,8 +32,18 @@ data class AdhanSettingsUiState(
 
 object AdhanSettingsUi {
 
+    /** سطر تحت العنوان. */
+    const val SUBTITLE = "الصوت اللي هيشتغل وقت الصلاة. الافتراضي: تنبيه."
+
+    /** سطر تحت القائمة عن الترخيص. */
+    const val LICENCE_NOTE =
+        "الأصوات في القائمة كلها بترخيص مكتوب ونسبة لمؤلفها. أي صوت مالوش ترخيص مسجّل مش بيظهر."
+
     const val MISSING_FILE_WARNING =
         "الملف اللي اخترته مش موجود على الجهاز، فهيشتغل «تنبيه» لحد ما تختار صوت تاني."
+
+    /** كل النصوص الثابتة في الشاشة — الاختبار بيتأكد إنها جمل كاملة. */
+    val TEXTS: List<String> = listOf(SUBTITLE, LICENCE_NOTE, MISSING_FILE_WARNING)
 
     fun state(
         sounds: List<AdhanSound>,

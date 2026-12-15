@@ -101,16 +101,31 @@ notification is enough and avoids a permission we do not need.
 | Permissions and alarm mode | `adhan/AdhanPermissions.kt` | `AdhanPermissionsTest` (6) |
 | Prayer triggers | `adhan/AdhanSchedule.kt` | `AdhanScheduleTest` (5) |
 | Fallback plan | `adhan/AdhanPlaybackPlan.kt` | `AdhanPlaybackPlanTest` (5) |
+| Alarms, exact vs inexact | `adhan/AdhanAlarms.kt` | `AdhanAlarmsTest` (7) |
+| Scheduling from the chosen city | `adhan/AdhanScheduler.kt` | `AdhanAlarmsTest` (7) |
+| Alarm receiver + boot receiver | `adhan/AdhanAlarmReceiver.kt`, `adhan/AdhanBootReceiver.kt` | `AdhanAlarmsTest` (7) |
+| Foreground playback service | `adhan/AdhanPlaybackService.kt`, `adhan/AdhanAudioPlayer.kt` | `AdhanAlarmsTest` (7) |
+| «اختار أذانك» screen | `ui/adhan/AdhanSettingsScreen.kt`, `AdhanSettingsUi.kt` | `AdhanSettingsScreenTest` (9) + `AdhanSettingsRenderTest` |
 
 Every gate above was shown red on a planted defect and green again after removing it (see
 the commit message for the failing test names).
 
 ## Not built yet, in order
 
-1. The «اختار أذانك» screen (list, state per row, «اختار من جهازك», the missing-file line).
-2. The alarm receiver, boot receiver, and the playback service with its stop action.
-3. Manifest permissions and the in-app permission walkthrough.
-4. Licence and attribution rows in the licences screen for each bundled sound.
+1. The in-app permission walkthrough (the model is built, the screen that asks is not).
+2. Wiring «اختار أذانك» into the app navigation, and starting the schedule when the app opens.
+   Both wait until the audio path can actually play something, so Fares never sees a dead switch.
+3. Licence and attribution rows in the licences screen for each bundled sound.
+4. Playing a real file end to end: needs the audio file that does not exist yet.
+
+## Notes for whoever picks this up
+
+- The alarm receiver passes the prayer as the enum name; the service maps it back through
+  `PrayerFormat` so the notification says «حان وقت صلاة العصر» and never «Asr». A test caught
+  this the first time the notification was built.
+- Bundled audio must be stored uncompressed (`noCompress`) so `AssetManager.openFd` works.
+- With no audio file the service still posts the notification, detaches it from the foreground
+  service and stops itself, so nothing is left running for nothing.
 
 ## Decided defaults
 

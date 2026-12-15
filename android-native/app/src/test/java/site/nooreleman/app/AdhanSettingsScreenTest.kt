@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -136,5 +137,25 @@ class AdhanSettingsScreenTest {
         render(onPick = { picked = true })
         rule.onNodeWithTag("adhan-custom").performClick()
         assertEquals(true, picked)
+    }
+
+    @Test
+    fun everyScreenTextIsAWholeSentence() {
+        AdhanSettingsUi.TEXTS.forEach { text ->
+            assertEquals("النص فيه مسافات زيادة: «$text»", text.trim(), text)
+            assertTrue("النص مش جملة كاملة: «$text»", text.endsWith("."))
+            assertEquals(
+                "علامات تنصيص متداخلة في: «$text»",
+                text.count { it == '«' },
+                text.count { it == '»' },
+            )
+        }
+    }
+
+    @Test
+    fun theSubtitleAndTheNoteAreShownInFull() {
+        render()
+        rule.onNodeWithTag("adhan-subtitle").assertTextEquals(AdhanSettingsUi.SUBTITLE)
+        rule.onNodeWithTag("adhan-licence-note").assertTextEquals(AdhanSettingsUi.LICENCE_NOTE)
     }
 }
