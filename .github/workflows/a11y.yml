@@ -49,7 +49,9 @@ jobs:
         run: node scripts/a11y-contrast.mjs
 
       - name: Install numpy + Pillow for the non-text gate
-        run: pip install --quiet numpy pillow
+        # --break-system-packages: runners أوبنتو بقت «externally managed» فـpip
+        # بيرفض من غير الفلاج ده، والخطوة كانت بتفشل قبل الحاجز أصلًا.
+        run: python3 -m pip install --quiet --break-system-packages numpy pillow
 
       # حاجز 1.4.11: بيقيس الحواف من البكسل (عيّنة المدقق) وبيقارنها 3:1.
       # مقصود إنه مش continue-on-error: لازم يوقف الـjob. التقرير بيتكتب
@@ -68,7 +70,9 @@ jobs:
         run: |
           git config user.name "a11y-bot"
           git config user.email "a11y-bot@users.noreply.github.com"
-          git add ci-results/a11y.md ci-results/classcheck.md ci-results/a11y-nontext.md
+          for f in ci-results/a11y.md ci-results/classcheck.md ci-results/a11y-nontext.md; do
+            [ -e "$f" ] && git add "$f"
+          done
           MSG=$(printf 'ci: كلاسات ميتة %s · فحوصات تباين %s · انتهاكات %s [skip ci]' \
             "$(grep -oP 'كلاسات ميتة: \K[0-9]+' ci-results/classcheck.md | head -1)" \
             "$(grep -oP 'إجمالي الفحوصات: \K[0-9]+' ci-results/a11y.md | head -1)" \
