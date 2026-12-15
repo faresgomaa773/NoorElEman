@@ -97,12 +97,12 @@ const Tasbih = () => {
   return (
     <Layout>
       <SEO />
-      <section className="relative overflow-hidden bg-gradient-to-br from-amber-600 via-orange-600 to-rose-700 text-primary-foreground py-16">
+      <section className="relative overflow-hidden bg-gradient-to-br from-amber-700 via-orange-700 to-rose-800 py-10 text-primary-foreground sm:py-14">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb items={[{ label: "السبحة الإلكترونية" }]} className="mb-5 text-primary-foreground/80" />
           <Sparkles className="h-12 w-12 mx-auto mb-4 text-accent" />
-          <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">السبحة الإلكترونية</h1>
+          <h1 className="mb-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">السبحة الإلكترونية</h1>
           <p className="text-primary-foreground/85">سبّح واذكر الله مع تتبّع تلقائي لعددك</p>
         </div>
       </section>

@@ -7,6 +7,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { BookMarked, Heart, Search, X, Copy, Check } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
 import { supabase } from "@/integrations/supabase/client";
 import { DEFAULT_DUAS } from "@/data/islamicData";
 import { Layout } from "@/components/Layout";
@@ -166,7 +167,7 @@ const Duas = () => {
             : [{ name: "الأدعية المأثورة", path: "/duas" }]
         }
       />
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 text-primary-foreground py-16">
+      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 py-10 text-primary-foreground sm:py-14">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb
@@ -179,11 +180,11 @@ const Duas = () => {
                 : [{ label: "الأدعية المأثورة" }]
             }
           />
-          <BookMarked className="h-12 w-12 mx-auto mb-4 text-accent" />
-          <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">
+          <BookMarked className="mx-auto mb-3 h-10 w-10 text-accent-on-emerald" />
+          <h1 className="mb-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">
             {activeCategoryMeta ? `الأدعية المأثورة — ${activeCategoryMeta.category}` : "الأدعية المأثورة"}
           </h1>
-          <p className="text-primary-foreground/85 max-w-2xl mx-auto">
+          <p className="mx-auto max-w-2xl text-[0.95rem] leading-relaxed text-white/90 sm:text-base">
             {activeCategoryMeta?.description ?? "جوامع الدعاء من القرآن الكريم والسنة النبوية الصحيحة مصنّفة ومكتوبة بالتشكيل"}
           </p>
         </div>
@@ -242,7 +243,7 @@ const Duas = () => {
               type="button"
               onClick={() => handleSelectCategory("all")}
               className={cn(
-                "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-smooth whitespace-nowrap shrink-0",
+                "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-nowrap shrink-0 sm:text-sm",
                 filter === "all"
                   ? "bg-primary text-primary-foreground shadow-soft"
                   : nightMode
@@ -254,7 +255,7 @@ const Duas = () => {
               <span
                 aria-hidden="true"
                 className={cn(
-                  "rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums",
+                  "rounded-full px-1.5 py-0.5 text-caption font-bold tabular-nums",
                   filter === "all"
                     ? "bg-white/20 text-primary-foreground"
                     : "bg-background/80 text-muted-foreground"
@@ -269,7 +270,7 @@ const Duas = () => {
                 type="button"
                 onClick={() => handleSelectCategory(cat)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-smooth whitespace-nowrap shrink-0",
+                  "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-nowrap shrink-0 sm:text-sm",
                   filter === cat
                     ? "bg-primary text-primary-foreground shadow-soft"
                     : nightMode
@@ -281,7 +282,7 @@ const Duas = () => {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums",
+                    "rounded-full px-1.5 py-0.5 text-caption font-bold tabular-nums",
                     filter === cat
                       ? "bg-white/20 text-primary-foreground"
                       : "bg-background/80 text-muted-foreground"
@@ -294,11 +295,33 @@ const Duas = () => {
           </div>
 
           {loading ? (
-            <div className="text-center text-muted-foreground py-12">جاري التحميل...</div>
-          ) : filtered.length === 0 ? (
-            <div className="text-center text-muted-foreground py-12">
-              {searchQuery ? "لا توجد أدعية مطابقة لبحثك." : "لا توجد أدعية في هذا القسم حالياً."}
+            <div className="grid gap-5" aria-hidden="true">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6">
+                  <div className="skeleton h-4 w-28" />
+                  <div className="skeleton mt-5 h-5 w-full" />
+                  <div className="skeleton mt-2 h-5 w-11/12" />
+                  <div className="skeleton mt-2 h-5 w-3/5" />
+                  <div className="mt-5 flex gap-2">
+                    <div className="skeleton h-11 w-24 rounded-xl" />
+                    <div className="skeleton h-11 w-32 rounded-xl" />
+                  </div>
+                </div>
+              ))}
             </div>
+          ) : filtered.length === 0 ? (
+            <EmptyState
+              icon={Search}
+              title={searchQuery ? "لا توجد أدعية مطابقة لبحثك" : "لا توجد أدعية في هذا القسم حالياً"}
+              hint={searchQuery ? "جرّب كلمة أقصر، أو ابحث في كل الأقسام." : "جرّب قسماً تانياً من التصنيفات فوق."}
+              action={
+                searchQuery ? (
+                  <Button variant="outline" className="h-11" onClick={() => setSearchQuery("")}>
+                    امسح البحث
+                  </Button>
+                ) : undefined
+              }
+            />
           ) : (
             <div ref={listRef} className="grid gap-5">
               {filtered.map((d, idx) => {
@@ -320,8 +343,8 @@ const Duas = () => {
                         : cn(activeTheme.cardStyle, "shadow-soft hover:shadow-medium hover:border-primary/30")
                     )}
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                      <div>
+                    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
                         <h3
                           className={cn(
                             "font-display text-lg sm:text-xl font-bold mb-1",
@@ -341,7 +364,7 @@ const Duas = () => {
                           {d.category}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="ms-auto flex shrink-0 items-center gap-1.5">
                         <Button
                           type="button"
                           variant="ghost"
@@ -349,7 +372,7 @@ const Duas = () => {
                           onClick={() => handleCopyDua(d)}
                           aria-label="نسخ الدعاء"
                           className={cn(
-                            "h-8 px-2.5 gap-1 text-xs",
+                            "h-11 gap-1 px-3 text-label",
                             nightMode && "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
                           )}
                         >
@@ -364,7 +387,7 @@ const Duas = () => {
                           aria-pressed={fav}
                           aria-label={fav ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
                           className={cn(
-                            "gap-1.5 h-8 whitespace-nowrap shrink-0",
+                            "h-11 gap-1.5 whitespace-nowrap shrink-0 text-label",
                             fav
                               ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
                               : nightMode && "bg-[#15241F] border-[#263B33] text-[#EAE3D2] hover:bg-[#24362F]"

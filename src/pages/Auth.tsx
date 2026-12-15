@@ -202,7 +202,7 @@ const Auth = () => {
                         type="button"
                         onClick={() => setShowSignInPass((v) => !v)}
                         aria-label={showSignInPass ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        className="absolute left-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
                       >
                         {showSignInPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
@@ -266,7 +266,7 @@ const Auth = () => {
                         type="button"
                         onClick={() => setShowSignUpPass((v) => !v)}
                         aria-label={showSignUpPass ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        className="absolute left-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
                       >
                         {showSignUpPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>

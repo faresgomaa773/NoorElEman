@@ -188,7 +188,7 @@ export function PrayerTimesHero() {
               <h2 className="mb-0 font-display text-base font-bold leading-tight text-primary-foreground">
                 مواقيت الصلاة
               </h2>
-              <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-primary-foreground/70">
+              <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-caption text-primary-foreground/85">
                 <MapPin className="h-3 w-3 shrink-0" />
                 <span className="font-medium">{location.name}</span>
                 <span aria-hidden="true" className="opacity-40">•</span>
@@ -205,7 +205,7 @@ export function PrayerTimesHero() {
               id="prayer-city"
               value={cityId}
               onChange={(e) => selectCity(e.target.value)}
-              className="h-11 min-w-[8.5rem] rounded-xl border border-white/20 bg-white/10 px-2.5 text-[11px] font-medium text-primary-foreground transition-fast hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-gold-400"
+              className="h-11 min-w-[9rem] rounded-xl border border-white/25 bg-white/10 px-3 text-label font-medium text-primary-foreground transition-fast hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-gold-400"
             >
               <option value="" className="text-foreground">موقعي الحالي</option>
               {CITIES.map((c) => (
@@ -266,7 +266,7 @@ export function PrayerTimesHero() {
                     <span className="font-display text-2xl font-bold tabular-numbers md:text-3xl">
                       {pad(u.v)}
                     </span>
-                    <span className="mt-0.5 text-[10px] text-primary-foreground/70">{u.l}</span>
+                    <span className="mt-0.5 text-caption text-primary-foreground/85">{u.l}</span>
                   </div>
                   {i < 2 && <span className="text-xl font-bold text-primary-foreground/40">:</span>}
                 </div>
@@ -282,7 +282,7 @@ export function PrayerTimesHero() {
                   transition={{ duration: 0.5, ease: "easeOut" }}
                 />
               </div>
-              <p className="mt-2 text-[10px] text-primary-foreground/65">
+              <p className="mt-2 text-caption text-primary-foreground/80">
                 {toArabicNumerals(Math.round(progress))}% من الوقت بين الصلاتين
               </p>
             </div>
@@ -318,7 +318,7 @@ export function PrayerTimesHero() {
                   />
                   <p
                     className={cn(
-                      "mb-0 text-[11px] font-semibold leading-tight",
+                      "mb-0 text-caption font-semibold leading-tight",
                       active ? "text-primary" : "text-ink-soft"
                     )}
                   >
@@ -326,7 +326,7 @@ export function PrayerTimesHero() {
                   </p>
                   <p
                     className={cn(
-                      "mb-0 text-[11px] leading-tight tabular-numbers",
+                      "mb-0 text-caption leading-tight tabular-numbers",
                       active ? "font-semibold text-primary" : "text-muted-foreground"
                     )}
                   >
@@ -345,13 +345,13 @@ export function PrayerTimesHero() {
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-50 px-3 py-2 ring-1 ring-inset ring-brand-500/15">
                 <div className="min-w-0">
                   <p className="mb-0 text-xs font-bold text-primary">{window.label}</p>
-                  <p className="mb-0 text-[11px] text-muted-foreground">
+                  <p className="mb-0 text-caption text-muted-foreground">
                     لحد {toArabicNumerals(window.endsAt)} — باقي {toArabicNumerals(window.minutesLeft)} دقيقة
                   </p>
                 </div>
                 <Link
                   to={window.href}
-                  className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-primary px-3 text-[11px] font-semibold text-primary-foreground transition-fast hover:bg-brand-600"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-primary px-3.5 text-caption font-semibold text-primary-foreground transition-fast hover:bg-brand-600"
                 >
                   افتح الأذكار
                 </Link>
@@ -361,7 +361,7 @@ export function PrayerTimesHero() {
         </div>
       )}
 
-      <p className="relative px-5 pb-4 text-[10px] leading-relaxed text-primary-foreground/55 md:px-8">
+      <p className="relative px-5 pb-4 text-caption leading-relaxed text-primary-foreground/75 md:px-8">
         مواقيت تقريبية محسوبة على جهازك بطريقة أم القرى. راجع توقيت مسجدك المحلي.
         {locationError && <span role="status" className="block text-primary-foreground/80">تعذّر تحديد موقعك. تقدر تختار مدينتك من القائمة.</span>}
       </p>

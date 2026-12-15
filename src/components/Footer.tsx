@@ -56,7 +56,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center gap-2 border-t border-white/10 pt-5 text-[11px] text-panel-foreground/85">
+        <div className="mt-8 flex flex-col items-center gap-2 border-t border-white/10 pt-5 text-caption text-panel-foreground/85">
           <div className="flex items-center justify-center gap-1.5">
             صُنع بـ <Heart className="h-3 w-3 fill-gold-400 text-gold-400" aria-hidden="true" /> لخدمة الإسلام والمسلمين
           </div>

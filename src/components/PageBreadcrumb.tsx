@@ -22,9 +22,9 @@ export function PageBreadcrumb({
     <nav
       aria-label="مسار التنقل"
       className={cn(
-        "flex items-center justify-center flex-wrap gap-1.5 text-xs sm:text-sm mb-4",
+        "mx-auto mb-4 flex w-fit max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full px-3.5 py-1 text-label",
         variant === "hero"
-          ? "text-primary-foreground/80"
+          ? "bg-[hsl(160_30%_10%/0.22)] text-white backdrop-blur-sm"
           : "text-muted-foreground",
         className
       )}
@@ -88,7 +88,7 @@ export function PageBreadcrumb({
                   className={cn(
                     "font-semibold",
                     variant === "hero"
-                      ? "text-accent"
+                      ? "text-accent-on-emerald"
                       : "text-foreground"
                   )}
                 >

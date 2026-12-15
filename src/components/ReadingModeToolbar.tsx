@@ -127,7 +127,7 @@ export function ReadingModeToolbar({
             onClick={onReset}
             aria-label="إعادة ضبط إعدادات القراءة"
             className={cn(
-              "h-11 px-2.5 text-xs whitespace-nowrap shrink-0",
+              "h-11 min-w-11 px-2.5 text-label whitespace-nowrap shrink-0",
               nightMode ? "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#1E2D27]" : "text-muted-foreground"
             )}
           >
