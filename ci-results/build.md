@@ -1,8 +1,8 @@
 # نتيجة جوب build
 
-- الكوميت: 82ab8c8239e97ada445a131db8c37eac0d37c458
+- الكوميت: 919dd92d62e36c44ec89841b77f38af53c869bd6
 - الفرع: design/web-dark-mode
-- وقت التشغيل: 2026-12-15 05:22 UTC
+- وقت التشغيل: 2026-12-15 05:27 UTC
 
 ## أحجام الـAPK
 - android-native/app/build/outputs/apk/debug/app-debug.apk: 18732359 بايت
@@ -70,10 +70,10 @@
 
 ## آخر 40 سطر من اللوج
 ```
-> Task :app:optimizeReleaseResources
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebugUnitTest FROM-CACHE
-> Task :app:bundleDebugClassesToCompileJar
 > Task :app:packageDebugUnitTestForUnitTest
 > Task :app:mergeDebugUnitTestManifest
 > Task :app:processDebugUnitTestManifest
@@ -103,11 +103,11 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/ja
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797311996785.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797312326104.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 1m 50s
+BUILD SUCCESSFUL in 2m 1s
 94 actionable tasks: 65 executed, 29 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
 ```
