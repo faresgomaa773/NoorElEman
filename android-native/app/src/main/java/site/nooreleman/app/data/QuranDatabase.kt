@@ -279,9 +279,11 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
          */
         private val openLock = Any()
 
+        internal fun cachePath(context: Context): File = context.getDatabasePath(DB_NAME)
+
         /** بينسخ الملف من الـassets أول مرة، وبعد كده بيفتحه للقراءة بس. */
         fun open(context: Context): QuranDatabase {
-            val target = context.getDatabasePath(DB_NAME)
+            val target = cachePath(context)
             synchronized(openLock) {
                 if (!target.exists()) {
                     target.parentFile?.mkdirs()
