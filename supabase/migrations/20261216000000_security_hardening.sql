@@ -226,8 +226,14 @@ grant execute on function public.submit_quiz_answer(uuid, text) to authenticated
 -- The public list and the admin list both go through SECURITY DEFINER
 -- functions that pick their columns. If a future policy is ever loosened,
 -- `correct_answer` still is not reachable from the API.
-revoke select on public.questions from anon;
-revoke select on public.questions from authenticated;
+-- A table-level REVOKE does not remove column-level grants, and
+-- 20260424174720 granted SELECT on every safe column to anon and
+-- authenticated. Both have to go, or `explanation` (which states the answer)
+-- stays reachable the moment a row policy is ever loosened.
+revoke select on public.questions from anon, authenticated;
+revoke select (id, category, question_text, option_a, option_b, option_c, option_d,
+               points, explanation, created_at, updated_at)
+  on public.questions from anon, authenticated;
 
 -- 4) S8: has_role is not an anonymous oracle -------------------------------
 revoke all on function public.has_role(uuid, public.app_role) from public;

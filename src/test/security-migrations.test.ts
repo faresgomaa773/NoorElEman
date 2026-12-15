@@ -43,8 +43,46 @@ describe("quiz RPC surface after every migration", () => {
   });
 
   it("stops clients reading the questions table directly", () => {
-    expect(sql).toMatch(/revoke select on public\.questions from anon;/);
-    expect(sql).toMatch(/revoke select on public\.questions from authenticated;/);
+    expect(sql).toMatch(/revoke select on public\.questions from anon, authenticated;/);
+  });
+
+  // A table-level REVOKE leaves column grants in place, so the hardening
+  // migration has to name every column that was ever granted. Grepping for one
+  // column name (what this test used to do) passes even when the list is
+  // incomplete, so instead the granted columns are read from the migration that
+  // grants them and every one of them must appear in the revoke.
+  it("revokes every column that was ever granted on public.questions", () => {
+    const columnGrants = [...sql.matchAll(
+      /grant select \(([^)]*)\)\s*on public\.questions to ([^;]+);/gi
+    )];
+    expect(columnGrants.length, "a column-level GRANT on questions must exist to guard").toBeGreaterThan(0);
+
+    const revoked = [...sql.matchAll(
+      /revoke select \(([^)]*)\)\s*on public\.questions from ([^;]+);/gi
+    )];
+    expect(revoked.length, "a column-level REVOKE on questions must exist").toBeGreaterThan(0);
+
+    const columns = (list: string) =>
+      list.split(",").map((c) => c.trim().toLowerCase()).filter(Boolean);
+    const grantees = (list: string) =>
+      list.split(",").map((g) => g.trim().toLowerCase()).filter(Boolean);
+
+    // آخر revoke هو اللي بيحكم؛ اللي قبله ممكن يكون اتلغي بعدين.
+    const lastRevoke = revoked.at(-1)!;
+    const revokedColumns = new Set(columns(lastRevoke[1]));
+    const revokedRoles = new Set(grantees(lastRevoke[2]));
+
+    for (const grant of columnGrants) {
+      for (const role of grantees(grant[2])) {
+        expect(revokedRoles.has(role), `${role} still holds column grants on questions`).toBe(true);
+      }
+      for (const column of columns(grant[1])) {
+        expect(
+          revokedColumns.has(column),
+          `العمود ${column} متجرّنت قبل كده ولسه مش متشال في revoke الأعمدة`
+        ).toBe(true);
+      }
+    }
   });
 
   it("stops anonymous callers probing has_role", () => {
