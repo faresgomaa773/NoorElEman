@@ -78,6 +78,10 @@ class MushafPixelClippingTest {
                 var checkedRight = false
                 fun checkViewport() {
                     val frame = frame()
+                    val body = rule.onNodeWithTag("mushaf-lines", useUnmergedTree = true).fetchSemanticsNode()
+                    val left = body.positionInRoot.x - frame.positionInRoot.x
+                    val right = frame.size.width - body.size.width - left
+                    assertEquals("Body must be centered at page $page (${width}dp)", left, right, 1.5f)
                     val rows = rule.onAllNodes(SemanticsMatcher("Mushaf lines") { node ->
                         node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("mushaf-line-") == true
                     }, useUnmergedTree = true).fetchSemanticsNodes().associateBy {

@@ -237,18 +237,18 @@ fun MushafPage(
                         }
                     }
 
-                    // عمود الهامش: رقم الجزء ورقم الحزب في ميداليتين — أرقام قصيرة،
-                    // مفيش لفّ حرف حرف زي الأسماء.
-                    Column(
+                    // Keep the medallions in the title band so the body is centered.
+                    Row(
                         modifier = Modifier
                             .absoluteOffset(
                                 x = (geometry.margin.left / density).dp,
                                 y = (geometry.margin.top / density).dp,
                             )
                             .width((geometry.margin.width / density).dp)
+                            .height(metrics.bandHeight)
                             .testTag("mushaf-margin"),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(metrics.marginGap / 2),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         MarginMedallion(juzNumber, "الجزء", palette, "mushaf-margin-juz")
                         if (hizbNumber != null) MarginMedallion(hizbNumber, "الحزب", palette, "mushaf-margin-hizb")

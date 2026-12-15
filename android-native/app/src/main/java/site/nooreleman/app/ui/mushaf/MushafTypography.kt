@@ -91,7 +91,7 @@ object MushafTypography {
         /** سمك الإطار المزدوج: خط خارجي وخيط داخلي وبينهم فاصل. */
         val frameStroke = 1.5.dp
         val frameGap = 3.dp
-        val textFrameClearance = 6.dp
+        val textFrameClearance = 13.dp
 
         /** ارتفاع سطر واحد. ثابت: ١٥ سطر لازم يمشوا في نفس المسافة. */
         val lineHeight = 40.dp
@@ -100,15 +100,7 @@ object MushafTypography {
         val rosetteSize = 22.dp
         val rosetteClearance = 3.dp
 
-        /**
-         * عمود الهامش (الجزء/الحزب) وفصله عن الإطار.
-         *
-         * العمود بيعرض **أرقام** الجزء والحزب في ميدالية، مش أسمائهم: الكلمات
-         * محتاجة عرض أكبر من العمود،
-         * والعمود ضيّق بالتصميم فكانت الكلمة بتتلف حرف حرف — ونص متلفلف
-         * حرف حرف مش مقروء. الأرقام قصيرة وما بتتلفّش، والتسمية مفهومة من
-         * السياق (رقم الجزء فوق ورقم الحزب تحت).
-         */
+        /** Numeric medallions sit in the title band, never narrowing the body. */
         val marginColumn = 14.dp
         val marginGap = 6.dp
         val marginMedallion = 14.dp

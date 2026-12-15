@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
@@ -156,25 +157,27 @@ fun ReadingScreen(
                 .statusBarsPadding(),
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
-                ReadingHeader(
-                    surah = (surah as? LoadState.Ready)?.value,
-                    fontLabel = ReadingPreferences.label(ReadingPreferences.FONT_STEPS[fontStep]),
-                    onBack = if (showingMushaf) closeMushaf else onBack,
-                    onLargerFont = { fontStep = preferences.largerFont() },
-                    onSmallerFont = { fontStep = preferences.smallerFont() },
-                    lineLabel = ReadingPreferences.lineLabel(ReadingPreferences.LINE_STEPS[lineStep]),
-                    onWiderLines = { lineStep = preferences.widerLines() },
-                    onTighterLines = { lineStep = preferences.tighterLines() },
-                )
                 if (showingMushaf) {
                     ReaderMushaf(
                         surahNumber = surahNumber,
                         ayah = mushafStartAyah,
                         fontScale = ReadingPreferences.FONT_STEPS[fontStep],
                         onClose = closeMushaf,
+                        onLargerFont = { fontStep = preferences.largerFont() },
+                        onSmallerFont = { fontStep = preferences.smallerFont() },
                         modifier = Modifier.weight(1f).padding(bottom = if (playerState.hasTrack) PlayerBarHeight else 0.dp),
                     )
                 } else {
+                    ReadingHeader(
+                        surah = (surah as? LoadState.Ready)?.value,
+                        fontLabel = ReadingPreferences.label(ReadingPreferences.FONT_STEPS[fontStep]),
+                        onBack = onBack,
+                        onLargerFont = { fontStep = preferences.largerFont() },
+                        onSmallerFont = { fontStep = preferences.smallerFont() },
+                        lineLabel = ReadingPreferences.lineLabel(ReadingPreferences.LINE_STEPS[lineStep]),
+                        onWiderLines = { lineStep = preferences.widerLines() },
+                        onTighterLines = { lineStep = preferences.tighterLines() },
+                    )
                     TextButton(
                         onClick = { mushafStartAyah = listState.firstVisibleItemIndex + 1 },
                         enabled = ayahs is LoadState.Ready,
@@ -255,6 +258,8 @@ private fun ReaderMushaf(
     ayah: Int,
     fontScale: Float,
     onClose: () -> Unit,
+    onLargerFont: () -> Unit,
+    onSmallerFont: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -278,18 +283,32 @@ private fun ReaderMushaf(
     val data = (state as? LoadState.Ready)?.value
     val currentPage = data?.page?.takeIf { requested == 0 || it == requested }
     Column(modifier.fillMaxWidth().navigationBarsPadding().testTag("screen-mushaf-reader")) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = onClose, modifier = Modifier.testTag("mushaf-close")) { Text("عرض الآيات") }
-            TextButton(
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = NoorSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RoundButton(tag = "mushaf-close", label = "عرض الآيات", onClick = onClose) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "عرض الآيات", modifier = Modifier.size(18.dp))
+            }
+            RoundButton(
+                tag = "mushaf-previous", label = "الصفحة السابقة",
                 enabled = currentPage != null && currentPage > 1,
                 onClick = { currentPage?.let { selectedPage = it - 1 } },
-                modifier = Modifier.testTag("mushaf-previous"),
-            ) { Text("السابق") }
-            TextButton(
+            ) { Text("السابق", maxLines = 1) }
+            RoundButton(
+                tag = "mushaf-next", label = "الصفحة التالية",
                 enabled = currentPage != null && currentPage < 604,
                 onClick = { currentPage?.let { selectedPage = it + 1 } },
-                modifier = Modifier.testTag("mushaf-next"),
-            ) { Text("التالي") }
+            ) { Text("التالي", maxLines = 1) }
+            Text(
+                text = arabicDigits(ReadingPreferences.label(fontScale)),
+                modifier = Modifier.weight(1f).testTag("reading-font-value"),
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+            )
+            RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) { Text("أ-") }
+            RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = onLargerFont) { Text("أ+") }
         }
         when (state) {
             LoadState.Loading -> Text("بنفتح صفحة المصحف…")
@@ -379,7 +398,13 @@ private fun ReadingHeader(
 }
 
 @Composable
-private fun RoundButton(tag: String, label: String, onClick: () -> Unit, content: @Composable () -> Unit) {
+private fun RoundButton(
+    tag: String,
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
     Box(
         modifier = Modifier
             .size(MinTouchTarget)
@@ -387,7 +412,7 @@ private fun RoundButton(tag: String, label: String, onClick: () -> Unit, content
             .background(NoorColors.Surface)
             .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.button))
             .testTag(tag)
-            .clickable(onClickLabel = label, onClick = onClick),
+            .clickable(enabled = enabled, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         content()

@@ -54,20 +54,15 @@ class MushafGeometryTest {
     }
 
     @Test
-    fun theMarginColumnNeverTouchesTheFrameOrTheText() {
+    fun textIsCenteredAndMedalsDoNotEnterTheBody() {
         widths.forEach { width ->
             val g = geo(width)
-            // عمود الهامش جوه الصفحة، بس مفصول عن خط الإطار بمسافة حقيقية.
-            // المسافة من الحد الداخلي لخط الإطار لحد عمود الهامش = frameGap بالظبط.
-            val frameInner = g.frame.right - MushafTypography.Metrics.frameStroke.value * density
-            val gapFromFrame = frameInner - g.margin.right
-            assertTrue(
-                "الهامش بيلامس الإطار عند $width (فاصل $gapFromFrame)",
-                gapFromFrame >= MushafTypography.Metrics.frameGap.value * density - 0.01f,
-            )
-            // فيه فاصل حقيقي بين النص وعمود الهامش.
-            assertTrue("مفيش فاصل بين النص والهامش عند $width", g.margin.left > g.text.right)
-            assertFalse("الهامش بيدخل على النص عند $width", g.margin.intersects(g.text))
+            val left = g.text.left - g.frame.left
+            val right = g.frame.right - g.text.right
+            assertEquals("Unequal text gutters at $width", left, right, 0.01f)
+            assertTrue(left >= 2f * density)
+            assertTrue(g.margin.bottom <= g.text.top)
+            assertFalse(g.margin.intersects(g.text))
         }
     }
 

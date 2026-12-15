@@ -2,6 +2,7 @@ package site.nooreleman.app
 
 import androidx.activity.ComponentActivity
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertTextContains
@@ -59,12 +60,16 @@ class QuranFlowTest {
     }
 
     @Test
+    @Config(qualifiers = "ar-rSA-ldrtl-w360dp-h780dp-xxhdpi")
     fun readingOpensMushafChangesPagesAndSharesTheFontControl() {
         openQuran()
         rule.onNodeWithTag("surah-1").performClick()
         awaitTag("ayah-1")
         rule.onNodeWithTag("reading-open-mushaf").performClick()
         awaitTag("mushaf-page-number-1")
+        val viewport = rule.onNodeWithTag("mushaf-viewport", useUnmergedTree = true).fetchSemanticsNode()
+        assertEquals(0f, viewport.config[SemanticsProperties.HorizontalScrollAxisRange].maxValue(), 0.1f)
+        assertEquals(0f, viewport.config[SemanticsProperties.VerticalScrollAxisRange].maxValue(), 0.1f)
         rule.onNodeWithTag("reading-font-up").performClick()
         rule.onNodeWithTag("reading-font-value").assertTextContains("١١٥٪", substring = true)
         rule.onNodeWithTag("mushaf-next").performClick()

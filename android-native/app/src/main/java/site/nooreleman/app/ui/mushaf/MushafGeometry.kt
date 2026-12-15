@@ -59,8 +59,7 @@ object MushafGeometryCalc {
         val marginPx = dp(m.pageMargin.value)
         val frameStroke = dp(m.frameStroke.value)
         val frameGap = dp(m.frameGap.value)
-        val marginColumn = dp(m.marginColumn.value)
-        val marginGap = dp(m.marginGap.value)
+        val medalWidth = dp(2f * m.marginMedallion.value + m.marginGap.value / 2f)
         val textFrameClearance = dp(m.textFrameClearance.value)
         val band = dp(m.bandHeight.value)
         val footerHeight = dp(m.footerHeight.value)
@@ -88,15 +87,17 @@ object MushafGeometryCalc {
             contentBottom,
         )
 
-        // عمود الهامش على يمين مساحة النص (RTL)، مفصول عن الإطار.
-        val marginLeft = frame.right - frameStroke - frameGap - marginColumn
-        val margin = Box(marginLeft, frame.top + frameStroke + frameGap, frame.right - frameStroke - frameGap, footer.top)
-
-        // مساحة النص: من الشمال لحد عمود الهامش، ومن تحت شريط السورة لحد الفوتر.
+        val innerLeft = frame.left + frameStroke + frameGap
+        val innerRight = frame.right - frameStroke - frameGap
+        val innerTop = frame.top + frameStroke + frameGap
+        val titleBottom = innerTop + band
+        val margin = Box(innerRight - medalWidth, innerTop, innerRight, titleBottom)
+        // Identical physical gutters center the text independently of the
+        // numeric medallions in the title band.
         val text = Box(
-            frame.left + frameStroke + frameGap + textFrameClearance,
-            margin.top + band,
-            marginLeft - marginGap,
+            innerLeft + textFrameClearance,
+            titleBottom,
+            innerRight - textFrameClearance,
             footer.top,
         )
 
