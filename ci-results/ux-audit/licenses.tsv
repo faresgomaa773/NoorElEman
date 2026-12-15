@@ -1,0 +1,11 @@
+label	kind	w_dp	h_dp	font_sp	text
+مصادر وتراخيص	text	202.0	48.3	34.0	مصادر وتراخيص
+كل مكوّن خارجي في التطبيق، ب	text	379.0	45.0	14.0	كل مكوّن خارجي في التطبيق، بترخيصه ومصدره. اضغط على السطر لتفتح المصدر الأصلي.
+license-Tanzil Quran Text	target+text	379.0	204.7	14.0	⁦Tanzil Quran Text⁩ | CC BY 3.0 | ⁦Creative Commons Attribution 3.0⁩ | نص القرآن من مشروع تنزيل ⁦Tanzil.net⁩، محفوظ محليًا في قاعدة البيانات ⁦quran.db⁩. النص مرخّص بموجب ⁦CC BY 3.0⁩، وهذا الترخيص يشترط ذكر المصدر والرابط، ويشترط كذلك نقل شرط عدم التغيير: CHANGING IT IS NOT ALLOWED — النص مش بيتعدّل ولا بيتقطّع.
+⁦https://tanzil.net⁩	target+text	347.0	48.0	11.0	⁦https://tanzil.net⁩
+license-Amiri	target+text	379.0	185.7	14.0	⁦Amiri⁩ | OFL-1.1 | ⁦SIL Open Font License 1.1⁩ | خط نص الآيات. | ⁦Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri).⁩
+⁦https://github.com/aliftype	target+text	347.0	48.0	11.0	⁦https://github.com/aliftype/amiri⁩
+license-Fustat	target+text	379.0	206.7	14.0	⁦Fustat⁩ | OFL-1.1 | ⁦SIL Open Font License 1.1⁩ | خط واجهة التطبيق. | ⁦Mohamed Gaber, Laura Garcia Mut, Khaled Hosny⁩ | ⁦Copyright 2024 The Fustat Project Authors (https://github.com/Kief-Type-Foundry/Fustat)⁩
+⁦https://github.com/Kief-Typ	target+text	347.0	48.0	11.0	⁦https://github.com/Kief-Type-Foundry/Fustat⁩
+license-Compose UI	target+text	379.0	128.7	14.0	⁦Compose UI⁩ | Apache-2.0 | ⁦The Apache Software License, Version 2.0⁩ | بناء واجهات التطبيق.
+⁦https://developer.android.c	target+text	347.0	48.0	11.0	⁦https://developer.android.com/jetpack/androidx⁩
