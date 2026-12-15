@@ -1,0 +1,14 @@
+# تحقق خارجي للتاريخ الهجري: قيم date.hijri و date.gregorian.weekday من AlAdhan API
+# (طريقة ٤ = أم القرى، وhijri.method = HJCoSA يعني تقويم أم القرى نفسه اللي في الجهاز).
+# اتحفظت في ٢٠٢٦-١٢-١٥، ورابط الطلب مكتوب في آخر كل صف.
+# التاريخ الهجري مكتوب زي ما رجع من الـAPI: DD-MM-YYYY.
+# rows: date	hijri	gregorianWeekdayEn	source
+2026-06-16	01-01-1448	Tuesday	https://api.aladhan.com/v1/timings/16-06-2026?latitude=21.4225&longitude=39.8262&method=4
+2026-12-10	01-07-1448	Thursday	https://api.aladhan.com/v1/timings/10-12-2026?latitude=21.4225&longitude=39.8262&method=4
+2026-12-15	06-07-1448	Tuesday	https://api.aladhan.com/v1/timings/15-12-2026?latitude=21.4225&longitude=39.8262&method=4
+2026-12-31	22-07-1448	Thursday	https://api.aladhan.com/v1/timings/31-12-2026?latitude=21.4225&longitude=39.8262&method=4
+2027-01-01	23-07-1448	Friday	https://api.aladhan.com/v1/timings/01-01-2027?latitude=21.4225&longitude=39.8262&method=4
+2027-02-07	30-08-1448	Sunday	https://api.aladhan.com/v1/timings/07-02-2027?latitude=21.4225&longitude=39.8262&method=4
+2027-02-08	01-09-1448	Monday	https://api.aladhan.com/v1/timings/08-02-2027?latitude=21.4225&longitude=39.8262&method=4
+2027-02-19	12-09-1448	Friday	https://api.aladhan.com/v1/timings/19-02-2027?latitude=21.4225&longitude=39.8262&method=4
+2027-03-10	02-10-1448	Wednesday	https://api.aladhan.com/v1/timings/10-03-2027?latitude=21.4225&longitude=39.8262&method=4

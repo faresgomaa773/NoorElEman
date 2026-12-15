@@ -119,4 +119,21 @@ class PrayerScreenTest {
         rule.waitForIdle()
         rule.onNodeWithTag("prayer-unavailable").assertTextContains("تعذّر حساب المواقيت", substring = true)
     }
+
+    @Test
+    fun theDateLineShowsTheHijriDateInArabicDigits() {
+        renderScreen()
+        // نفس الساعة اللي بتغذّي الميلادي والعدّاد: الثلاثاء ١٥ ديسمبر ٢٠٢٦ = ٦ رجب ١٤٤٨.
+        rule.onNodeWithTag("prayer-hijri").assertTextEquals("الثلاثاء · ٦ رجب ١٤٤٨")
+        rule.onNodeWithTag("prayer-gregorian").assertTextEquals("١٥ ديسمبر ٢٠٢٦")
+    }
+
+    @Test
+    fun sunriseHasNoPrayerDotAndIsNotStyledLikeAPrayer() {
+        renderScreen()
+        Prayer.entries.filter { it.isPrayer }.forEach { prayer ->
+            rule.onNodeWithTag("prayer-dot-${prayer.name.lowercase()}").assertExists()
+        }
+        rule.onNodeWithTag("prayer-dot-sunrise").assertDoesNotExist()
+    }
 }
