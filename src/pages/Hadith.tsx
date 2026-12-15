@@ -605,7 +605,7 @@ const Hadith = () => {
                             ? "bg-primary text-primary-foreground shadow-soft"
                             : nightMode
                               ? "bg-card text-foreground border border-control hover:bg-surface-muted"
-                              : "bg-muted text-foreground hover:bg-muted/70"
+                              : "bg-muted text-foreground border border-control hover:bg-muted/70"
                         )}
                       >
                         {b.title}
@@ -674,7 +674,7 @@ const Hadith = () => {
                           ? "bg-primary text-primary-foreground shadow-soft"
                           : nightMode
                             ? "bg-card text-foreground border border-control hover:bg-surface-muted"
-                            : "bg-muted text-foreground hover:bg-muted/70"
+                            : "bg-muted text-foreground border border-control hover:bg-muted/70"
                       )}
                     >
                       <span>جميع أحاديث الكتاب كاملاً</span>
@@ -707,7 +707,7 @@ const Hadith = () => {
                               ? "bg-primary text-primary-foreground shadow-soft"
                               : nightMode
                                 ? "bg-card text-foreground border border-control hover:bg-surface-muted"
-                                : "bg-muted text-foreground hover:bg-muted/70"
+                                : "bg-muted text-foreground border border-control hover:bg-muted/70"
                           )}
                         >
                           <span className="opacity-75 tabular-nums">
@@ -1243,7 +1243,7 @@ const Hadith = () => {
                         ? "bg-primary text-primary-foreground shadow-soft"
                         : nightMode
                           ? "bg-card text-foreground border border-control hover:bg-surface-muted"
-                          : "bg-muted text-foreground hover:bg-muted/70"
+                          : "bg-muted text-foreground border border-control hover:bg-muted/70"
                     )}
                   >
                     <span>الكل</span>
@@ -1270,7 +1270,7 @@ const Hadith = () => {
                           ? "bg-primary text-primary-foreground shadow-soft"
                           : nightMode
                             ? "bg-card text-foreground border border-control hover:bg-surface-muted"
-                            : "bg-muted text-foreground hover:bg-muted/70"
+                            : "bg-muted text-foreground border border-control hover:bg-muted/70"
                       )}
                     >
                       <span>{cat}</span>
