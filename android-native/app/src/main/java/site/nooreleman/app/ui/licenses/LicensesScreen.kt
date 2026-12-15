@@ -130,6 +130,14 @@ val appLicenses: List<LicenseEntry> = listOf(
         usage = "الاختبارات، ولا تُشحن داخل التطبيق.",
         url = "https://junit.org/junit4",
     ),
+    LicenseEntry(
+        name = "Adhan",
+        licenseId = "MIT",
+        licenseName = "The MIT License",
+        usage = "خوارزمية حساب مواقيت الصلاة، منقولة إلى Kotlin جوه التطبيق، والمواقيت بتتحسب على الجهاز بدون نت.",
+        url = "https://github.com/batoulapps/adhan-js",
+        copyright = "Copyright (c) 2016 Batoul Apps",
+    ),
 )
 
 @Composable
