@@ -23,3 +23,22 @@ describe("local prayer timetable", () => {
     expect(days.map((d) => prayerDayKey(d.Fajr, makkah.zone))).toEqual(["2026-12-12", "2026-12-13", "2026-12-14"]);
   });
 });
+
+describe("Ramadan Isha interval follows the day itself", () => {
+  const ishaMinutesAfterMaghrib = (iso: string) => {
+    const day = localPrayerDays(makkah, new Date(iso))[1];
+    return (day.Isha.getTime() - day.Maghrib.getTime()) / 60000;
+  };
+
+  // الحدود محسوبة بتقويم أم القرى: ٨ فبراير ٢٠٢٧ و٢٨ يناير ٢٠٢٨ أول أيام رمضان.
+  it.each([
+    ["2027-02-07T12:00:00Z", 90],
+    ["2027-02-08T12:00:00Z", 120],
+    ["2028-01-27T12:00:00Z", 90],
+    ["2028-01-28T12:00:00Z", 120],
+    ["2027-03-08T12:00:00Z", 120],
+    ["2027-03-09T12:00:00Z", 90],
+  ])("on %s Isha is %i minutes after Maghrib", (iso, expected) => {
+    expect(ishaMinutesAfterMaghrib(iso)).toBe(expected);
+  });
+});
