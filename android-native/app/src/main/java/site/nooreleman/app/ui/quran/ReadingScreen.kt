@@ -1,6 +1,8 @@
 package site.nooreleman.app.ui.quran
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
@@ -30,7 +33,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,16 +44,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -66,11 +74,16 @@ import site.nooreleman.app.data.Bookmarks
 import site.nooreleman.app.data.QuranDatabase
 import site.nooreleman.app.data.ReadingPreferences
 import site.nooreleman.app.data.Surah
+import site.nooreleman.app.ui.mushaf.MushafPage
+import site.nooreleman.app.ui.mushaf.MushafPalette
+import site.nooreleman.app.ui.mushaf.PageWord
+import site.nooreleman.app.ui.mushaf.pageWords
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorColors
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 import site.nooreleman.app.ui.theme.QuranTextStyle
+import site.nooreleman.app.ui.theme.arabicDigits
 
 /** ارتفاع شريط المشغّل، وبيتحجز من تحت القائمة عشان آخر آية ما تتخبّاش تحته. */
 private val PlayerBarHeight = 64.dp
@@ -130,6 +143,10 @@ fun ReadingScreen(
         ((startAyah ?: preferences.lastAyah(surahNumber)) - 1).coerceAtLeast(0)
     }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = startIndex)
+    var mushafStartAyah by rememberSaveable(surahNumber) { mutableIntStateOf(0) }
+    val showingMushaf = mushafStartAyah > 0
+    val closeMushaf: () -> Unit = { mushafStartAyah = 0 }
+    BackHandler(enabled = showingMushaf, onBack = closeMushaf)
 
     LaunchedEffect(surahNumber) {
         preferences.savePosition(surahNumber, startIndex + 1)
@@ -143,66 +160,83 @@ fun ReadingScreen(
                 .statusBarsPadding(),
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
-                ReadingHeader(
-                    surah = (surah as? LoadState.Ready)?.value,
-                    fontLabel = ReadingPreferences.label(ReadingPreferences.FONT_STEPS[fontStep]),
-                    onBack = onBack,
-                    onLargerFont = { fontStep = preferences.largerFont() },
-                    onSmallerFont = { fontStep = preferences.smallerFont() },
-                    lineLabel = ReadingPreferences.lineLabel(ReadingPreferences.LINE_STEPS[lineStep]),
-                    onWiderLines = { lineStep = preferences.widerLines() },
-                    onTighterLines = { lineStep = preferences.tighterLines() },
-                )
-                when (val state = ayahs) {
-                    is LoadState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "بنفتح السورة…",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = NoorColors.InkMuted,
-                        )
-                    }
-
-                    is LoadState.Failed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "مش قادرين نفتح السورة دلوقتي. اقفل التطبيق وافتحه تاني.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = NoorColors.InkMuted,
-                            modifier = Modifier
-                                .padding(NoorSpacing.screen)
-                                .testTag("reading-failed"),
-                        )
-                    }
-
-                    is LoadState.Ready -> {
-                        // كل وقفة على آية بتتحفظ، فالرجوع بيفتح على نفس المكان.
-                        LaunchedEffect(listState, state.value) {
-                            snapshotFlow { listState.firstVisibleItemIndex }
-                                .distinctUntilChanged()
-                                .collect { index ->
-                                    state.value.getOrNull(index)?.let { ayah ->
-                                        preferences.savePosition(surahNumber, ayah.numberInSurah)
-                                    }
-                                }
+                if (showingMushaf) {
+                    ReaderMushaf(
+                        surahNumber = surahNumber,
+                        ayah = mushafStartAyah,
+                        fontScale = ReadingPreferences.FONT_STEPS[fontStep],
+                        onClose = closeMushaf,
+                        onLargerFont = { fontStep = preferences.largerFont() },
+                        onSmallerFont = { fontStep = preferences.smallerFont() },
+                        modifier = Modifier.weight(1f).padding(bottom = if (playerState.hasTrack) PlayerBarHeight else 0.dp),
+                    )
+                } else {
+                    ReadingHeader(
+                        surah = (surah as? LoadState.Ready)?.value,
+                        fontLabel = ReadingPreferences.label(ReadingPreferences.FONT_STEPS[fontStep]),
+                        onBack = onBack,
+                        onLargerFont = { fontStep = preferences.largerFont() },
+                        onSmallerFont = { fontStep = preferences.smallerFont() },
+                        lineLabel = ReadingPreferences.lineLabel(ReadingPreferences.LINE_STEPS[lineStep]),
+                        onWiderLines = { lineStep = preferences.widerLines() },
+                        onTighterLines = { lineStep = preferences.tighterLines() },
+                    )
+                    TextButton(
+                        onClick = { mushafStartAyah = listState.firstVisibleItemIndex + 1 },
+                        enabled = ayahs is LoadState.Ready,
+                        modifier = Modifier.testTag("reading-open-mushaf"),
+                    ) { Text("عرض المصحف") }
+                    when (val state = ayahs) {
+                        is LoadState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = "بنفتح السورة…",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = NoorColors.InkMuted,
+                            )
                         }
-                        AyahList(
-                            ayahs = state.value,
-                            listState = listState,
-                            ayahStyle = ayahStyle,
-                            bookmarks = bookmarks,
-                            playerState = playerState,
-                            canPlay = canPlay,
-                            reserveBottom = playerState.hasTrack,
-                            onPlay = { ayahNumber ->
-                                // نفس شرط الجاهزية اللي الزر بيعتمد عليه.
-                                val queue = RecitationStart.queue(
-                                    readiness = readiness,
-                                    surah = surahNumber,
-                                    startAyah = ayahNumber,
-                                    reciterId = AyahAudio.DEFAULT_RECITER,
-                                )
-                                if (queue != null) recitation.play(queue, 0)
-                            },
-                        )
+
+                        is LoadState.Failed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = "مش قادرين نفتح السورة دلوقتي. اقفل التطبيق وافتحه تاني.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = NoorColors.InkMuted,
+                                modifier = Modifier
+                                    .padding(NoorSpacing.screen)
+                                    .testTag("reading-failed"),
+                            )
+                        }
+
+                        is LoadState.Ready -> {
+                            // كل وقفة على آية بتتحفظ، فالرجوع بيفتح على نفس المكان.
+                            LaunchedEffect(listState, state.value) {
+                                snapshotFlow { listState.firstVisibleItemIndex }
+                                    .distinctUntilChanged()
+                                    .collect { index ->
+                                        state.value.getOrNull(index)?.let { ayah ->
+                                            preferences.savePosition(surahNumber, ayah.numberInSurah)
+                                        }
+                                    }
+                            }
+                            AyahList(
+                                ayahs = state.value,
+                                listState = listState,
+                                ayahStyle = ayahStyle,
+                                bookmarks = bookmarks,
+                                playerState = playerState,
+                                canPlay = canPlay,
+                                reserveBottom = playerState.hasTrack,
+                                onPlay = { ayahNumber ->
+                                    // نفس شرط الجاهزية اللي الزر بيعتمد عليه.
+                                    val queue = RecitationStart.queue(
+                                        readiness = readiness,
+                                        surah = surahNumber,
+                                        startAyah = ayahNumber,
+                                        reciterId = AyahAudio.DEFAULT_RECITER,
+                                    )
+                                    if (queue != null) recitation.play(queue, 0)
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -220,6 +254,97 @@ fun ReadingScreen(
         }
     }
 }
+
+@Composable
+private fun ReaderMushaf(
+    surahNumber: Int,
+    ayah: Int,
+    fontScale: Float,
+    onClose: () -> Unit,
+    onLargerFont: () -> Unit,
+    onSmallerFont: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    var selectedPage by rememberSaveable(surahNumber, ayah) { mutableIntStateOf(0) }
+    // A request for page zero resolves the reading position once. Do not write
+    // the resulting page back into the request, which would load it again and
+    // detach the page layout just as the first result becomes visible.
+    val requested = selectedPage
+    val state = rememberLoaded(requested) {
+        withContext(Dispatchers.IO) {
+            QuranDatabase.open(context).use { db ->
+                val page = if (requested > 0) requested else requireNotNull(db.pageOf(surahNumber, ayah))
+                val words = db.pageWords(page)
+                val first = words.first { !it.isOpeningBasmala }
+                val title = requireNotNull(db.surah(first.surah)).name
+                val juz = requireNotNull(db.ayah(first.surah, first.ayah)).juz
+                ReaderMushafPage(page, title, juz, words)
+            }
+        }
+    }
+    val data = (state as? LoadState.Ready)?.value
+    val currentPage = data?.page?.takeIf { requested == 0 || it == requested }
+    Column(modifier.fillMaxWidth().navigationBarsPadding().testTag("screen-mushaf-reader")) {
+        // The app can be hosted by an LTR activity. The toolbar still starts on
+        // the right and the auto-mirrored Android icon must point right.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = NoorSpacing.sm).testTag("mushaf-toolbar"),
+                horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RoundButton(tag = "mushaf-close", label = "عرض الآيات", onClick = onClose) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "عرض الآيات", modifier = Modifier.size(18.dp))
+                }
+                RoundButton(
+                    tag = "mushaf-previous", label = "الصفحة السابقة",
+                    enabled = currentPage != null && currentPage > 1,
+                    onClick = { currentPage?.let { selectedPage = it - 1 } },
+                ) { Text("السابق", maxLines = 1) }
+                RoundButton(
+                    tag = "mushaf-next", label = "الصفحة التالية",
+                    enabled = currentPage != null && currentPage < 604,
+                    onClick = { currentPage?.let { selectedPage = it + 1 } },
+                ) { Text("التالي", maxLines = 1) }
+                Text(
+                    text = arabicDigits(ReadingPreferences.label(fontScale)),
+                    modifier = Modifier.weight(1f).testTag("reading-font-value"),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                )
+                RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) { Text("أ-") }
+                RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = onLargerFont) { Text("أ+") }
+            }
+        }
+        when (state) {
+            LoadState.Loading -> Text("بنفتح صفحة المصحف…")
+            is LoadState.Failed -> Text("تعذّر فتح صفحة المصحف.", modifier = Modifier.testTag("mushaf-load-failed"))
+            is LoadState.Ready -> {
+                val page = state.value
+                MushafPage(
+                    page = page.page,
+                    surahName = page.surahName,
+                    juzNumber = page.juz,
+                    hizbNumber = null,
+                    words = page.words,
+                    playingAyah = null,
+                    palette = if (isSystemInDarkTheme()) MushafPalette.Dark else MushafPalette.Light,
+                    onAyahTap = null,
+                    modifier = Modifier.weight(1f),
+                    userFontScale = fontScale,
+                )
+            }
+        }
+    }
+}
+
+private data class ReaderMushafPage(
+    val page: Int,
+    val surahName: String,
+    val juz: Int,
+    val words: List<PageWord>,
+)
 
 /** بيوسّع حجم النص وسطر السطر بنفس النسبة، عشان المسافات تفضل متناسبة. */
 private fun TextStyle.scaled(scale: Float): TextStyle =
@@ -258,7 +383,7 @@ private fun ReadingHeader(
                 color = NoorColors.Ink,
             )
             Text(
-                text = "$fontLabel · $lineLabel",
+                text = arabicDigits("$fontLabel · $lineLabel"),
                 style = MaterialTheme.typography.labelSmall,
                 color = NoorColors.InkMuted,
                 modifier = Modifier.testTag("reading-font-value"),
@@ -280,7 +405,13 @@ private fun ReadingHeader(
 }
 
 @Composable
-private fun RoundButton(tag: String, label: String, onClick: () -> Unit, content: @Composable () -> Unit) {
+private fun RoundButton(
+    tag: String,
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
     Box(
         modifier = Modifier
             .size(MinTouchTarget)
@@ -288,7 +419,7 @@ private fun RoundButton(tag: String, label: String, onClick: () -> Unit, content
             .background(NoorColors.Surface)
             .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.button))
             .testTag(tag)
-            .clickable(onClickLabel = label, onClick = onClick),
+            .clickable(enabled = enabled, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         content()
@@ -357,13 +488,13 @@ private fun AyahList(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = ayah.numberInSurah.toString(),
+                            text = arabicDigits(ayah.numberInSurah.toString()),
                             style = MaterialTheme.typography.labelSmall,
                             color = NoorColors.Emerald500,
                         )
                     }
                     Text(
-                        text = "الجزء ${ayah.juz} · صفحة ${ayah.page}",
+                        text = arabicDigits("الجزء ${ayah.juz} · صفحة ${ayah.page}"),
                         style = MaterialTheme.typography.labelSmall,
                         color = NoorColors.InkMuted,
                     )
@@ -467,8 +598,8 @@ private fun PlayerBar(
         ) {
             Text(
                 text = buildString {
-                    append(if (surahName != null) "سورة $surahName" else "سورة ${state.surah}")
-                    append(" · آية ${state.ayah}")
+                    append(if (surahName != null) "سورة $surahName" else arabicDigits("سورة ${state.surah}"))
+                    append(arabicDigits(" · آية ${state.ayah}"))
                     if (state.hasError) append(" · تعذّر التشغيل") else if (state.isLoading) append(" · بيحمّل…")
                 },
                 style = MaterialTheme.typography.labelSmall,
@@ -490,7 +621,7 @@ private fun PlayerBar(
             }
             PlayerButton(tag = "player-speed", label = "غيّر السرعة", onClick = { controller.cycleSpeed() }) {
                 Text(
-                    text = "${state.options.speed}×",
+                    text = arabicDigits("${state.options.speed}×"),
                     style = MaterialTheme.typography.labelSmall,
                     color = NoorColors.InkSoft,
                 )

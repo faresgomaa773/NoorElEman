@@ -162,6 +162,101 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
         }
     }
 
+    /** عدد صفوف تخطيط الصفحات (كلمة بكلمة). */
+    /**
+     * كلمة في تخطيط الصفحة: نصّها ومكانها.
+     *
+     * النصّ جاي من نفس مصدر التخطيط (`page_lines.word`)، مش من إعادة تقسيم
+     * `ayahs.text`. الفرق مهم: نصّنا فيه البسملة جوّه أول آية، والتخطيط
+     * مابيحسبهاش، فالتقسيم وقت العرض كان بيزحّ الكلمات وبيعرض كلمة غلط.
+     */
+    data class PageWordPlace(
+        val line: Int,
+        val surah: Int,
+        val ayah: Int,
+        val position: Int,
+        val word: String,
+    )
+
+    /** كل كلمات صفحة، بترتيب سطرها وموضعها — نصّها جاهز للعرض. */
+    fun wordsOnPage(page: Int): List<PageWordPlace> =
+        db.rawQuery(
+            "SELECT line, surah, ayah, position, word FROM page_lines WHERE page = ? ORDER BY line, surah, ayah, position",
+            arrayOf(page.toString()),
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(
+                        PageWordPlace(
+                            line = cursor.getInt(0),
+                            surah = cursor.getInt(1),
+                            ayah = cursor.getInt(2),
+                            position = cursor.getInt(3),
+                            word = cursor.getString(4),
+                        ),
+                    )
+                }
+            }
+        }
+
+    /** كلمات سطر معيّن: (رقم السطر، رقم الآية، ترتيب الكلمة في الآية). */
+    fun wordsOnLine(page: Int, line: Int): List<Triple<Int, Int, Int>> =
+        db.rawQuery(
+            "SELECT line, ayah, position FROM page_lines WHERE page = ? AND line = ? ORDER BY surah, ayah, position",
+            arrayOf(page.toString(), line.toString()),
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) add(Triple(cursor.getInt(0), cursor.getInt(1), cursor.getInt(2)))
+            }
+        }
+
+    /** صفوف التخطيط اللي نصّها فاضي — لازم تكون صفر. */
+    fun pageLineEmptyWordCount(): Int =
+        db.rawQuery("SELECT COUNT(*) FROM page_lines WHERE word IS NULL OR TRIM(word) = ''", null).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        }
+
+    fun pageLineCount(): Int = db.rawQuery("SELECT COUNT(*) FROM page_lines", null).use { cursor ->
+        if (cursor.moveToFirst()) cursor.getInt(0) else 0
+    }
+
+    fun pageLinePageCount(): Int =
+        db.rawQuery("SELECT COUNT(DISTINCT page) FROM page_lines", null).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        }
+
+    /** عدد الآيات اللي ليها مكان في الصفحات. */
+    fun pageLineAyahCount(): Int =
+        db.rawQuery("SELECT COUNT(*) FROM (SELECT DISTINCT surah, ayah FROM page_lines)", null).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        }
+
+    fun linesOnPage(page: Int): Int =
+        db.rawQuery("SELECT COUNT(DISTINCT line) FROM page_lines WHERE page = ?", arrayOf(page.toString())).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        }
+
+    /** السطور اللي آية معيّنة بتاخدها في صفحتها. */
+    fun linesOf(surah: Int, ayah: Int): List<Int> =
+        db.rawQuery(
+            "SELECT DISTINCT line FROM page_lines WHERE surah = ? AND ayah = ? ORDER BY line",
+            arrayOf(surah.toString(), ayah.toString()),
+        ).use { cursor ->
+            buildList { while (cursor.moveToNext()) add(cursor.getInt(0)) }
+        }
+
+    fun pageOf(surah: Int, ayah: Int): Int =
+        db.rawQuery(
+            "SELECT page FROM page_lines WHERE surah = ? AND ayah = ? LIMIT 1",
+            arrayOf(surah.toString(), ayah.toString()),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
+
+    fun firstPage(): Int =
+        db.rawQuery("SELECT MIN(page) FROM page_lines", null).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+
+    fun lastPage(): Int =
+        db.rawQuery("SELECT MAX(page) FROM page_lines", null).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+
     fun ayahCount(): Int = db.rawQuery("SELECT COUNT(*) FROM ayahs", null).use { cursor ->
         if (cursor.moveToFirst()) cursor.getInt(0) else 0
     }
@@ -173,7 +268,9 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
         const val DEFAULT_SEARCH_LIMIT = 50
 
         private const val ASSET_NAME = "quran.db"
-        private const val DB_NAME = "quran.db"
+        // The immutable layout has changed. Use a new cache path so app upgrades
+        // never keep the previously installed database with missing marks.
+        private const val DB_NAME = "quran-mushaf-v2.db"
 
         /**
          * الشاشة الواحدة بتفتح القاعدة أكتر من مرة في نفس اللحظة (فهرس السور
@@ -182,9 +279,11 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
          */
         private val openLock = Any()
 
+        internal fun cachePath(context: Context): File = context.getDatabasePath(DB_NAME)
+
         /** بينسخ الملف من الـassets أول مرة، وبعد كده بيفتحه للقراءة بس. */
         fun open(context: Context): QuranDatabase {
-            val target = context.getDatabasePath(DB_NAME)
+            val target = cachePath(context)
             synchronized(openLock) {
                 if (!target.exists()) {
                     target.parentFile?.mkdirs()

@@ -40,12 +40,15 @@ jobs:
         run: node scripts/generate-design-tokens.mjs --check
 
       - name: The shipped Quran database matches its source
-        run: node scripts/build-quran-db.mjs --check
+        run: |
+          node scripts/build-quran-db.mjs --check
+          node scripts/build-mushaf-lines.mjs --check
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Unit tests
+        id: unit-tests
         working-directory: android-native
         run: |
           chmod +x gradlew
@@ -53,9 +56,11 @@ jobs:
           ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee /tmp/unit-tests.log
 
       # لو الاختبارات وقعت، الفشل بيتكتب كومنت في الـPR عشان يبان من غير
-      # ما حد يفتح الـlogs.
+      # ما حد يفتح الـlogs. الشرط على نتيجة خطوة الاختبارات نفسها، مش على
+      # الجوب: خطوة قبلها (فحص القاعدة مثلًا) لما تقع كان بيطلع كومنت
+      # «الاختبارات وقعت» بجسم فاضي من غير أي اختبار حقيقي.
       - name: Publish the failing tests on the PR
-        if: failure() && github.event_name == 'pull_request'
+        if: failure() && steps.unit-tests.outcome == 'failure' && github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

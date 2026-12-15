@@ -160,9 +160,30 @@ async function build(targetPath) {
   return { ayahTotal, juzCount: juzStarts.size };
 }
 
-function fingerprint(path) {
-  const bytes = readFileSync(path);
-  return createHash("sha256").update(bytes).digest("hex");
+/**
+ * بصمة المحتوى اللي السكربت ده بيملكه — مش بصمة الملف كله.
+ *
+ * بصمة الملف كله كانت بتفشل أول ما سكربت تاني يضيف جدول (زي `page_lines`
+ * اللي بيضيفه build-mushaf-lines.mjs)، مع إن النصّ والترقيم سليمين. البصمة
+ * هنا بتقارن الجداول اللي بيبنيها السكربت ده بالظبط، فلو النصّ أو الأجزاء
+ * بقت قديمة الاختبار بيفشل، ولو جدول جديد اتضاف ما بيفشلش بالغلط.
+ */
+const OWNED_TABLES = [
+  ["surahs", "SELECT number, name, english_name, ayah_count, revelation_type, slug FROM surahs ORDER BY number"],
+  ["ayahs", "SELECT surah, number_in_surah, text, juz, page, search_text, search_loose FROM ayahs ORDER BY surah, number_in_surah"],
+  ["juz", "SELECT number, start_surah, start_ayah, ayah_count FROM juz ORDER BY number"],
+  // مفاتيح الميتا اللي بيكتبها السكربت ده بس؛ page_lines_* بيكتبها سكربت تاني.
+  ["meta", "SELECT key, value FROM meta WHERE key IN ('source', 'surah_count', 'ayah_count', 'juz_count') ORDER BY key"],
+];
+
+function contentDigest(path) {
+  const db = new DatabaseSync(path, { readOnly: true });
+  const digests = {};
+  for (const [name, sql] of OWNED_TABLES) {
+    digests[name] = createHash("sha256").update(JSON.stringify(db.prepare(sql).all())).digest("hex");
+  }
+  db.close();
+  return digests;
 }
 
 const check = process.argv.includes("--check");
@@ -175,11 +196,12 @@ if (check) {
     console.error("quran.db is missing. Run: node scripts/build-quran-db.mjs");
     process.exit(1);
   }
-  const shipped = fingerprint(DB_PATH);
-  const fresh = fingerprint(tempPath);
+  const shipped = contentDigest(DB_PATH);
+  const fresh = contentDigest(tempPath);
   rmSync(tempPath, { force: true });
-  if (shipped !== fresh) {
-    console.error("quran.db does not match its source. Run: node scripts/build-quran-db.mjs");
+  const stale = Object.keys(fresh).filter((name) => shipped[name] !== fresh[name]);
+  if (stale.length > 0) {
+    console.error(`quran.db does not match its source (${stale.join(", ")}). Run: node scripts/build-quran-db.mjs`);
     process.exit(1);
   }
   console.log(`quran.db is in sync (${result.ayahTotal} ayahs, ${result.juzCount} juz)`);

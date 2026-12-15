@@ -54,7 +54,7 @@ val appLicenses: List<LicenseEntry> = listOf(
         name = "Tanzil Quran Text",
         licenseId = "CC BY 3.0",
         licenseName = "Creative Commons Attribution 3.0",
-        usage = "نص القرآن من مشروع تنزيل \u2066Tanzil.net\u2069، محفوظ محليًا في قاعدة البيانات \u2066quran.db\u2069. النص مرخّص بموجب \u2066CC BY 3.0\u2069، وهذا الترخيص يشترط ذكر المصدر والرابط.",
+        usage = "نص القرآن من مشروع تنزيل \u2066Tanzil.net\u2069، محفوظ محليًا في قاعدة البيانات \u2066quran.db\u2069. النص مرخّص بموجب \u2066CC BY 3.0\u2069، وهذا الترخيص يشترط ذكر المصدر والرابط، ويشترط كذلك نقل شرط عدم التغيير: CHANGING IT IS NOT ALLOWED — النص مش بيتعدّل ولا بيتقطّع.",
         url = "https://tanzil.net",
     ),
     LicenseEntry(

@@ -16,6 +16,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import site.nooreleman.app.ui.downloads.DownloadsScreen
 import site.nooreleman.app.ui.home.HomeScreen
+import site.nooreleman.app.ui.licenses.LicensesScreen
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import site.nooreleman.app.ui.licenses.LicensesScreen

@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
+import site.nooreleman.app.data.QuranDatabase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -53,16 +54,16 @@ class LoadStateTest {
     }
 
     @Test
-    fun aCorruptDatabaseSurfacesAsFailedInsteadOfHanging() {
-        runBlocking {
+    fun aCorruptDatabaseSurfacesAsFailedInsteadOfHanging() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val path = context.getDatabasePath("quran.db")
+        val path = QuranDatabase.cachePath(context)
         path.parentFile?.mkdirs()
-        // ملف تالف مكان القاعدة: نفس اللي بيحصل لو التنزيل قطع أو الملف اتخرب.
         path.writeText("ده مش ملف SQLite")
-        val state = loadState { QuranData.surahs(context) }
-        assertTrue("الحالة: $state", state is LoadState.Failed)
-        path.delete()
+        try {
+            val state = loadState { QuranData.surahs(context) }
+            assertTrue("الحالة: $state", state is LoadState.Failed)
+        } finally {
+            path.delete()
         }
     }
 }

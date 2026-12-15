@@ -2,9 +2,14 @@ package site.nooreleman.app
 
 import androidx.activity.ComponentActivity
 import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -27,13 +32,16 @@ import site.nooreleman.app.ui.theme.NoorTheme
 @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-xxhdpi")
 class QuranFlowTest {
 
+    // v2 queues coroutine continuations on the test scheduler instead of
+    // resuming composition inline on the database I/O worker during layout.
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun openQuran() {
+    private fun openQuran(forceLtr: Boolean = false) {
         rule.setContent {
             NoorTheme {
-                NoorApp()
+                if (forceLtr) CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { NoorApp() }
+                else NoorApp()
             }
         }
         rule.waitForIdle()
@@ -47,9 +55,39 @@ class QuranFlowTest {
      * الـmain thread، فالضغط بييجي قبل ما القائمة تظهر لو استنينا waitForIdle بس.
      */
     private fun awaitTag(tag: String) {
-        rule.waitUntil(timeoutMillis = 10_000) {
-            rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+        val deadline = System.nanoTime() + 10_000_000_000L
+        do {
+            rule.waitForIdle()
+            if (rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()) return
+        } while (System.nanoTime() < deadline)
+        error("Compose node did not appear: $tag")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-ldltr-w360dp-h780dp-xxhdpi")
+    fun readingOpensMushafChangesPagesAndSharesTheFontControl() {
+        openQuran(forceLtr = true)
+        rule.onNodeWithTag("surah-1").performClick()
+        awaitTag("ayah-1")
+        rule.onNodeWithTag("reading-open-mushaf").performClick()
+        awaitTag("mushaf-page-number-1")
+        val toolbarEdges = listOf("mushaf-close", "mushaf-previous", "mushaf-next", "reading-font-value",
+            "reading-font-down", "reading-font-up").map { tag ->
+            rule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         }
+        assertTrue("Mushaf tools must run right to left even in an LTR host: $toolbarEdges",
+            toolbarEdges.zipWithNext().all { (right, left) -> right.left >= left.right })
+        val viewport = rule.onNodeWithTag("mushaf-viewport", useUnmergedTree = true).fetchSemanticsNode()
+        assertEquals(0f, viewport.config[SemanticsProperties.HorizontalScrollAxisRange].maxValue(), 0.1f)
+        assertEquals(0f, viewport.config[SemanticsProperties.VerticalScrollAxisRange].maxValue(), 0.1f)
+        rule.onNodeWithTag("reading-font-up").performClick()
+        rule.onNodeWithTag("reading-font-value").assertTextContains("١١٥٪", substring = true)
+        rule.onNodeWithTag("mushaf-next").performClick()
+        awaitTag("mushaf-page-number-2")
+        rule.onNodeWithTag("mushaf-page-number-2").assertTextEquals("صفحة ٢")
+        rule.onNodeWithTag("mushaf-close").performClick()
+        awaitTag("ayah-1")
+        rule.onNodeWithTag("reading-font-value").assertTextContains("١١٥٪", substring = true)
     }
 
     @Test
@@ -119,15 +157,15 @@ class QuranFlowTest {
         rule.onNodeWithTag("surah-1").performClick()
         rule.waitForIdle()
         awaitTag("reading-font-value")
-        rule.onNodeWithTag("reading-font-value").assertTextEquals("100% · تباعد 100%")
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("١٠٠٪ · تباعد ١٠٠٪")
         rule.onNodeWithTag("reading-font-up").performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("reading-font-value").assertTextEquals("115% · تباعد 100%")
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("١١٥٪ · تباعد ١٠٠٪")
         rule.onNodeWithTag("reading-font-down").performClick()
         rule.onNodeWithTag("reading-font-down").performClick()
         rule.waitForIdle()
         awaitTag("reading-font-value")
-        rule.onNodeWithTag("reading-font-value").assertTextEquals("100% · تباعد 100%")
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("١٠٠٪ · تباعد ١٠٠٪")
         assertEquals(0, ReadingPreferences.open(ApplicationProvider.getApplicationContext()).fontStep)
     }
 
@@ -139,12 +177,12 @@ class QuranFlowTest {
         awaitTag("reading-font-value")
         rule.onNodeWithTag("reading-line-up").performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("reading-font-value").assertTextEquals("100% · تباعد 115%")
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("١٠٠٪ · تباعد ١١٥٪")
         rule.onNodeWithTag("reading-line-down").performClick()
         rule.onNodeWithTag("reading-line-down").performClick()
         rule.waitForIdle()
         awaitTag("reading-font-value")
-        rule.onNodeWithTag("reading-font-value").assertTextEquals("100% · تباعد 100%")
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("١٠٠٪ · تباعد ١٠٠٪")
         assertEquals(0, ReadingPreferences.open(ApplicationProvider.getApplicationContext()).fontStep)
         assertEquals(0, ReadingPreferences.open(ApplicationProvider.getApplicationContext()).lineStep)
     }

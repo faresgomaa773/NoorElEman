@@ -7,7 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -35,6 +35,8 @@ import site.nooreleman.app.ui.theme.NoorTheme
 @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-xxhdpi")
 class PlayerBarTest {
 
+    // v2 queues coroutine continuations on the test scheduler instead of
+    // resuming composition inline on the database I/O worker during layout.
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
@@ -75,10 +77,19 @@ class PlayerBarTest {
         override fun release() = Unit
     }
 
-    private fun awaitTag(tag: String) {
-        rule.waitUntil(timeoutMillis = 10_000) {
-            rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
-        }
+    // Semantics queries synchronize with Compose. Keep them outside waitUntil's
+    // condition, which may run as Robolectric is processing a layout pass.
+    private fun awaitNode(description: String, exists: () -> Boolean) {
+        val deadline = System.nanoTime() + 10_000_000_000L
+        do {
+            rule.waitForIdle()
+            if (exists()) return
+        } while (System.nanoTime() < deadline)
+        error("Compose node did not appear: $description")
+    }
+
+    private fun awaitTag(tag: String) = awaitNode(tag) {
+        rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     }
 
     private fun openReading(
@@ -100,7 +111,7 @@ class PlayerBarTest {
         rule.waitForIdle()
         awaitTag("ayah-list")
         // اسم السورة بيتحمّل من القاعدة بعد الآيات، وبنستناه عشان الاختبار ما يبقاش متذبذب.
-        rule.waitUntil(timeoutMillis = 10_000) {
+        awaitNode("سورة الفاتحة") {
             rule.onAllNodesWithText("سورة الفاتحة").fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -155,7 +166,7 @@ class PlayerBarTest {
         rule.waitForIdle()
         awaitTag("player-status")
         rule.onNodeWithTag("player-status").assertTextContains("سورة الفاتحة", substring = true)
-        rule.onNodeWithTag("player-status").assertTextContains("آية 1", substring = true)
+        rule.onNodeWithTag("player-status").assertTextContains("آية ١", substring = true)
     }
 
     @Test
@@ -204,10 +215,10 @@ class PlayerBarTest {
         val controller = FakeController()
         openReading(controller, globalStart = 1)
         rule.onNodeWithTag("play-1").performClick()
-        rule.waitForIdle()
         awaitTag("player-speed")
         rule.onNodeWithTag("player-speed").performClick()
-        assertEquals(1.25f, controller.state.options.speed, 0.001f)
+        rule.runOnIdle { assertEquals(1.25f, controller.state.options.speed, 0.001f) }
+        rule.onNodeWithTag("player-speed").assertTextContains("١٫٢٥×", substring = true)
     }
 
     @Test
