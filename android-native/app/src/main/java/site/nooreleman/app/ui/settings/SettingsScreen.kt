@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import site.nooreleman.app.prayer.CalculationMethodId
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorRadius
@@ -96,6 +97,7 @@ fun SettingsScreen(
                 // includeFontPadding: همزة «الإعدادات» بتطلع فوق صندوق السطر،
                 // ومن غير الحشو بتتقص من فوق في اللقطة.
                 style = MaterialTheme.typography.headlineSmall.copy(
+                    lineHeight = 32.sp,
                     platformStyle = PlatformTextStyle(includeFontPadding = true),
                 ),
                 color = MaterialTheme.colorScheme.onBackground,
