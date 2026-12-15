@@ -145,6 +145,9 @@ jobs:
 
   instrumented:
     name: Instrumented tests on API 34 emulator
+    # بيقع عند الإيموليتور قبل ما يشغّل أي اختبار (~4:44 دقيقة)، فمش بيحمي حاجة
+    # وبيولّد إشعار فشل كدّاب على كل push. بيتشغّل يدوي أو على main لحد ما يتصلح.
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
