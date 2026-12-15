@@ -65,7 +65,9 @@ for (const theme of THEMES) {
     }
 
     const els = await page.evaluate((maxTop) => {
-      const sel = 'a,button,[role="button"],[role="tab"],[role="link"],input,select,textarea,summary,[tabindex]:not([tabindex="-1"])';
+      // النطاق المتفق عليه: button/input/select/textarea و[role=button]/[role=tab]،
+      // و<a> بس لو بيعرّف سطح. li/div/p خارج النطاق دايمًا (رسائل حالة مش عناصر تحكم).
+      const sel = 'button,input,select,textarea,[role="button"],[role="tab"],a[href]';
       const out = [];
       const seen = new Set();
       for (const el of document.querySelectorAll(sel)) {

@@ -126,7 +126,7 @@ const Tasbih = () => {
         <Card className="p-8 bg-gradient-card text-center mb-6">
           <button
             onClick={increment}
-            className="relative w-56 h-56 mx-auto rounded-full bg-gradient-emerald shadow-glow active:scale-95 transition-spring select-none"
+            className="relative w-56 h-56 mx-auto rounded-full bg-gradient-emerald shadow-glow border-2 border-control active:scale-95 transition-spring select-none"
             aria-label="عدّ"
           >
             {/* Progress ring */}

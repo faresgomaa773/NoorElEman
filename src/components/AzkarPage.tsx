@@ -349,7 +349,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                             "relative h-12 w-12 sm:h-14 sm:w-14 md:h-16 md:w-16 rounded-2xl font-display font-extrabold text-lg sm:text-xl md:text-2xl transition-spring shadow-soft tabular-nums",
                             done
                               ? "bg-success text-success-foreground"
-                              : "bg-gradient-emerald text-panel-foreground hover:scale-105 hover:shadow-glow active:scale-95"
+                              : "bg-gradient-emerald text-panel-foreground border-2 border-control hover:scale-105 hover:shadow-glow active:scale-95"
                           )}
                         >
                           {done ? <Check className="h-5 w-5 sm:h-6 sm:w-6 mx-auto" /> : remaining}
