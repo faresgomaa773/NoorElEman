@@ -3,7 +3,8 @@ name: a11y-contrast
 on:
   push:
     branches: [main, "design/**", "hardening/**", "app/**"]
-  pull_request:
+  # بدون pull_request: الوركفلوز بيكتب النتيجة في الفرع، والتشغيل على PR
+  # بيفشل عند كوميت التقارير فبيطلع إشعار فشل كدّاب لكل push.
   workflow_dispatch:
 
 permissions:

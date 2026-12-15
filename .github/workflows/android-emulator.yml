@@ -18,6 +18,9 @@ concurrency:
 
 jobs:
   instrumented:
+    # زي android-verify: الإيموليتور بيفشل على رنرز GitHub قبل تشغيل أي اختبار
+    # (~4:44 دقيقة)، فبيولّد إشعار فشل كدّاب على كل PR. يدوي أو على main بس.
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
