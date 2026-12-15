@@ -229,9 +229,11 @@
 
   section { scroll-margin-top: 80px; }
 
-  /* تركيز واضح للوصول عبر الكيبورد */
+  /* تركيز واضح للوصول عبر الكيبورد: halo مزدوج — حلقة فاتحة جوّه وحلقة
+     غامقة برّه. لون واحد مستحيل يتباين مع كريمي وأخضر وبنفسجي وبني في نفس
+     الوقت (كان #1a4535 بيدي 1.10 على هيرو /evening). */
   :focus-visible {
-    outline: 2px solid hsl(var(--ring));
+    outline: 2px solid hsl(var(--panel-foreground));
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -382,4 +384,10 @@
     height: 1px;
     background: linear-gradient(to left, transparent, hsl(var(--gold-500) / 0.55), transparent);
   }
+}
+
+/* الحلقة الغامقة الخارجية للفوكس. بره أي @layer عشان تكسب على box-shadow
+   بتاع الـutilities من غير !important (المصيدة: shadow مخصص بيلغي الحلقة). */
+:focus-visible {
+  box-shadow: 0 0 0 4px hsl(var(--ink));
 }
