@@ -17,7 +17,7 @@ import site.nooreleman.app.data.TasbihCounter
 import site.nooreleman.app.ui.tasbih.TasbihCounterCard
 import site.nooreleman.app.ui.theme.NoorTheme
 
-/** العدّاد: كل ضغطة تزوّد فورًا، والعدد بيفضل بعد موت العملية. */
+/** العدّاد: كل ضغطة تزوّد فورًا، والعدد المحفوظ بيتقري من كائن جديد. */
 @RunWith(AndroidJUnit4::class)
 class TasbihCounterInstrumentedTest {
 
@@ -33,7 +33,7 @@ class TasbihCounterInstrumentedTest {
     }
 
     @Test
-    fun fiveTapsGiveFiveAndSurviveProcessDeath() {
+    fun fiveTapsPersistAcrossReopen() {
         val counter = freshCounter()
         rule.setContent { NoorTheme { TasbihCounterCard(counter = counter) } }
         repeat(5) {
@@ -51,6 +51,7 @@ class TasbihCounterInstrumentedTest {
         rule.setContent { NoorTheme { TasbihCounterCard(counter = counter) } }
         repeat(3) { rule.onNodeWithTag("tasbih-tap").performClick() }
         rule.waitForIdle()
+        assertVisibleAndSpokenCount(3)
         rule.onNodeWithTag("tasbih-reset").performClick()
         rule.waitForIdle()
         assertVisibleAndSpokenCount(0)
