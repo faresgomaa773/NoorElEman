@@ -27,8 +27,15 @@ class PrayerCalculatorTest {
     @Test
     fun everyReferenceRowMatchesTheLibrary() {
         val (cities, rows) = PrayerTestData.parse("prayer-times-reference.tsv")
-        assertEquals("عدد صفوف المرجع", 3168, rows.size)
-        assertEquals("عدد مدن المرجع", 8, cities.size)
+        assertEquals("عدد صفوف المرجع", 21 * 365, rows.size)
+        assertEquals("عدد مدن المرجع", 21, cities.size)
+        // المرجع بيتخزن لحظات UTC، فلازم يغطي كل مدينة في التطبيق بلا زيادة ولا نقص:
+        // مدينة تتضاف في التطبيق ومش في المرجع = خانة مش متغطاة.
+        assertEquals(
+            "قائمة مدن المرجع لازم تساوي قائمة مدن التطبيق",
+            PrayerCities.all.map { listOf(it.id, it.name, it.latitude, it.longitude, it.zone.id) },
+            cities.values.map { listOf(it.id, it.name, it.latitude, it.longitude, it.zone.id) },
+        )
 
         val failures = mutableListOf<String>()
         rows.forEach { row ->
@@ -39,9 +46,12 @@ class PrayerCalculatorTest {
                 return@forEach
             }
             Prayer.entries.forEachIndexed { index, prayer ->
-                val actual = PrayerTestData.clock(day[prayer], location.zone)
-                if (actual != row.times[index]) {
-                    failures += "${row.city} ${row.date} ${prayer.name}: متوقع ${row.times[index]} وطلع $actual"
+                val expected = row.instants[index]
+                val actual = day[prayer].epochSecond
+                if (actual != expected) {
+                    failures += "${row.city} ${row.date} ${prayer.name}: متوقع $expected وطلع $actual " +
+                        "(المكتبة ${PrayerTestData.clock(java.time.Instant.ofEpochSecond(expected), location.zone)}، " +
+                        "عندنا ${PrayerTestData.clock(day[prayer], location.zone)})"
                 }
             }
         }
@@ -71,7 +81,24 @@ class PrayerCalculatorTest {
             }
         }
         assertTrue("أقصى فرق ${worst} دقيقة: ${failures.joinToString()}", failures.isEmpty())
-        assertTrue("لازم تكون المدن الخارجية متسجلة في قائمة التطبيق", cities.isEmpty())
+        val externalCities = rows.map { it.city }.distinct()
+        assertTrue("المرجع الخارجي لازم يغطي ٣ مدن على الأقل، وطلع ${externalCities.size}", externalCities.size >= 3)
+        externalCities.forEach { id ->
+            val city = PrayerCities.byId(id)
+            assertNotNull("مدينة في المرجع الخارجي مش في قائمة التطبيق: $id", city)
+            // الرابط نفسه فيه إحداثيات الطلب: لازم تكون إحداثيات المدينة اللي في التطبيق،
+            // وإلا الصف مش بيقيس نفس المكان.
+            rows.filter { it.city == id }.forEach { row ->
+                val source = row.source ?: error("صف من غير رابط مصدر: $id ${row.date}")
+                val query = source.substringAfter('?', "")
+                val latitude = query.substringAfter("latitude=", "").substringBefore('&').toDoubleOrNull()
+                val longitude = query.substringAfter("longitude=", "").substringBefore('&').toDoubleOrNull()
+                assertNotNull("رابط من غير latitude: $source", latitude)
+                assertNotNull("رابط من غير longitude: $source", longitude)
+                assertEquals("خط عرض $id في $source", city!!.latitude, latitude!!, 0.0001)
+                assertEquals("خط طول $id في $source", city.longitude, longitude!!, 0.0001)
+            }
+        }
     }
 
     @Test

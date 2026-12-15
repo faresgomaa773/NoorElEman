@@ -11,6 +11,8 @@ data class ReferenceRow(
     val date: String,
     val times: List<String>,
     val source: String? = null,
+    /** لحظات UTC بالثواني لما الملف بيخزّن أرقام بدل ساعة محلية (مرجع المكتبة). */
+    val instants: List<Long> = emptyList(),
 )
 
 /**
@@ -43,11 +45,13 @@ object PrayerTestData {
                     zone = ZoneId.of(cells[4]),
                 )
             } else if (cells.size >= 8) {
+                val times = cells.subList(2, 8)
                 rows += ReferenceRow(
                     city = cells[0],
                     date = cells[1],
-                    times = cells.subList(2, 8),
+                    times = times,
                     source = cells.getOrNull(8),
+                    instants = if (times.all { it.toLongOrNull() != null }) times.map { it.toLong() } else emptyList(),
                 )
             }
         }
