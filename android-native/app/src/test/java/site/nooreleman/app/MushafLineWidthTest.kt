@@ -167,6 +167,44 @@ class MushafLineWidthTest {
         }
     }
 
+    /**
+     * حجم العيب المقاس قبل الإصلاح: مقاس ١٨sp الثابت كان بيخلي كام سطر
+     * وكام صفحة يعدّوا الإطار. الرقم ده هو اللي بيبرّر المقاس المحسوب، ولو
+     * حد رجّع ١٨sp ثابت تاني الاختبار ده هو اللي بيوريه الحجم.
+     */
+    @Test
+    fun theOldFixedEighteenSpWouldClipLinesOnManyPages() {
+        val m = MushafTypography.Metrics
+        val oldSize = m.fontSize.value
+        for (width in widths) {
+            val textWidth = textWidthDp(width)
+            var lines = 0
+            val pagesHit = mutableSetOf<Int>()
+            var worst = 0f
+            var worstWhere = ""
+            for (page in pages) {
+                for ((line, words) in page.lines) {
+                    val chrome = 2f * m.wordPadding.value * words.size +
+                        m.minWordGap.value * (words.size - 1)
+                    val required = lineEm(words) * oldSize + chrome
+                    if (required > textWidth) {
+                        lines += 1
+                        pagesHit += page.page
+                        if (required - textWidth > worst) {
+                            worst = required - textWidth
+                            worstWhere = "صفحة ${page.page} سطر $line (${required}dp)"
+                        }
+                    }
+                }
+            }
+            println(
+                "بمقاس ${oldSize}sp عند $width: $lines سطر في ${pagesHit.size} صفحة بيعدّوا الإطار، " +
+                    "أسوأ زيادة ${worst}dp في $worstWhere",
+            )
+            assertTrue("المقاس القديم ما كانش بيقطع حاجة — القياس مش مظبوط", lines > 0)
+        }
+    }
+
     @Test
     fun theFontSizeIsOneNumberForTheWholeMushaf() {
         // المقاس مش بيعتمد على الصفحة، بس بنتأكد إنه ما بيكبرش عن سقف التصميم
