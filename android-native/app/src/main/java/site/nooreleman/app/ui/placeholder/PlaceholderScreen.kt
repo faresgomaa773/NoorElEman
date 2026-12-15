@@ -65,18 +65,6 @@ fun PlaceholderScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = NoorColors.InkMuted,
                 )
-                if (onOpenLicenses != null) {
-                    Text(
-                        text = "مصادر وتراخيص",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = NoorColors.Emerald500,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = MinTouchTarget)
-                            .clickable(onClick = onOpenLicenses)
-                            .testTag("open-licenses"),
-                    )
-                }
             }
             footer?.invoke()
         }

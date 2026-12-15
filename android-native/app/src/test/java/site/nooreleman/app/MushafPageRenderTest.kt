@@ -40,14 +40,15 @@ class MushafPageRenderTest {
     private fun words(): List<PageWord> {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val db = QuranDatabase.open(context)
-        val places = db.use { database ->
-            (1..15).flatMap { line -> database.wordsOnLine(page, line) }
-        }
-        val texts = places.groupBy { it.second }.mapValues { (_, list) ->
-            db.use { database ->
+        // use واحد لكل الاستخدامات: use بتقفل القاعدة في آخر البلوك، وفتحها
+        // تاني على نفس الـinstance بيرمي «attempt to re-open an already-closed object».
+        val (places, texts) = db.use { database ->
+            val places = (1..15).flatMap { line -> database.wordsOnLine(page, line) }
+            val texts = places.groupBy { it.second }.mapValues { (_, list) ->
                 val ayah = database.ayah(4, list.first().second)
                 ayah?.text?.replace("\ufeff", "")?.split(" ")?.filter { it.isNotBlank() }.orEmpty()
             }
+            places to texts
         }
         return places.map { (line, ayah, position) ->
             PageWord(text = texts[ayah]?.getOrNull(position - 1) ?: "", ayah = ayah, line = line)
