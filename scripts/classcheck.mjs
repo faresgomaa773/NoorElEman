@@ -2,6 +2,7 @@
 // ده باج تايلوند صامت: كلاس غلط أو توكن مش مربوط = صفر ستايل، ومحدش بياخد باله.
 // لازم يشتغل بعد `npm run build` (بيقرا dist).
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 import { join } from "node:path";
 
 const CSS_DIR = "dist/assets";
@@ -76,9 +77,11 @@ for (const [tok, where] of seen) {
 }
 
 mkdirSync("ci-results", { recursive: true });
+const stampSha = process.env.GITHUB_SHA || execSync("git rev-parse HEAD").toString().trim();
+const stampTime = new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC";
 writeFileSync(
   "ci-results/classcheck.md",
-  `# فحص كلاسات تايلوند\n\n- توكنات مفحوصة: ${seen.size}\n- كلاسات ميتة: ${dead.length}\n`,
+  `# فحص كلاسات تايلوند\n\n- الكوميت: ${stampSha}\n- وقت التشغيل: ${stampTime}\n\n- توكنات مفحوصة: ${seen.size}\n- كلاسات ميتة: ${dead.length}\n`,
   "utf8",
 );
 console.log(`توكنات مفحوصة: ${seen.size}`);

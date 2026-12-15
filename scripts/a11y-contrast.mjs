@@ -6,6 +6,7 @@
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { execSync } from "node:child_process";
 
 const BASE = process.env.A11Y_BASE_URL ?? "http://localhost:3000";
 const ROUTES = (
@@ -24,6 +25,11 @@ const WIDTHS = (process.env.A11Y_WIDTHS ?? "390,1280").split(",").map(Number);
 // في CI بنستخدم كروم Playwright، ومحليًا كروم الجهاز لو موجود
 const CHROME = process.env.CHROME_PATH ?? (existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : undefined);
 const REPORT = process.env.A11Y_REPORT ?? "ci-results/a11y.md";
+// بصمة التشغيل: من غيرها ملف بنتيجة متطابقة مابيتغيرش فمحدش يعرف إذا الفحص
+// اشتغل أصلًا. الكوميت والوقت بيخلّوا كل تشغيل يكتب كوميت جديد.
+const STAMP_SHA = process.env.GITHUB_SHA || execSync("git rev-parse HEAD").toString().trim();
+const STAMP_TIME = new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC";
+
 
 const srgb = (v) => {
   const c = v / 255;
@@ -259,7 +265,8 @@ if (unmeasured.length) {
 }
 
 mkdirSync("ci-results", { recursive: true });
-writeFileSync(REPORT, lines.join("\n") + "\n", "utf8");
+const stamped = [lines[0], "", `- الكوميت: ${STAMP_SHA}`, `- وقت التشغيل: ${STAMP_TIME}`, ...lines.slice(1)];
+writeFileSync(REPORT, stamped.join("\n") + "\n", "utf8");
 console.log(lines.slice(0, 8).join("\n"));
 if (failing.length > 0) {
   console.error(`فشل: ${failing.length} فحص فيه انتهاكات تباين`);

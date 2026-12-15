@@ -150,8 +150,25 @@ for r in rows:
     L["total"] += 1
     if not r["isCard"] and r["layer"] in ("A", "B", "C") and r["edge"] < MIN:
         L["bad"] += 1
+def stamp_sha():
+    sha = os.environ.get("GITHUB_SHA")
+    if sha:
+        return sha
+    try:
+        import subprocess
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    except Exception:
+        return "unknown"
+
+
+STAMP_SHA = stamp_sha()
+STAMP_TIME = __import__("datetime").datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+
 lines = [
     "# حاجز التباين غير النصي (WCAG 1.4.11)",
+    "",
+    f"- الكوميت: {STAMP_SHA}",
+    f"- وقت التشغيل: {STAMP_TIME}",
     "",
     f"- صفحات × أوضاع: {len(man)}",
     f"- عناصر دخلت البند: {len(rows)}",
