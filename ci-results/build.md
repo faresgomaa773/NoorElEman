@@ -1,8 +1,8 @@
 # نتيجة جوب build
 
-- الكوميت: 129ccac4068ea9b44a6580ec58c90fa3e0369d78
+- الكوميت: ecaff294b870a018805a9c6edb269eddba4f2a3f
 - الفرع: design/web-dark-mode
-- وقت التشغيل: 2026-12-15 04:58 UTC
+- وقت التشغيل: 2026-12-15 05:11 UTC
 
 ## أحجام الـAPK
 
@@ -51,6 +51,6 @@
 
 ==============================================================================
 
-BUILD FAILED in 1m 17s
+BUILD FAILED in 1m 11s
 54 actionable tasks: 29 executed, 25 from cache
 ```
