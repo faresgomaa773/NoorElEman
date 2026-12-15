@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import site.nooreleman.app.ui.theme.MinTouchTarget
+import site.nooreleman.app.ui.theme.LocalNoorPanel
 import site.nooreleman.app.ui.theme.NoorColors
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
@@ -83,6 +85,7 @@ fun HomeScreen() {
 @Composable
 private fun HeroBanner() {
     val hijri = remember { hijriToday() }
+    val panel = LocalNoorPanel.current
 
     Box(
         modifier = Modifier
@@ -90,11 +93,7 @@ private fun HeroBanner() {
             .clip(RoundedCornerShape(NoorRadius.banner))
             .background(
                 Brush.linearGradient(
-                    colors = listOf(
-                        NoorColors.Emerald800,
-                        NoorColors.Emerald600,
-                        NoorColors.Emerald500,
-                    ),
+                    colors = listOf(panel.background, panel.raised),
                 ),
             )
             .padding(NoorSpacing.xl),
@@ -106,7 +105,7 @@ private fun HeroBanner() {
                 .padding(6.dp)
                 .border(
                     width = 1.dp,
-                    color = NoorColors.Gold500.copy(alpha = 0.22f),
+                    color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f),
                     shape = RoundedCornerShape(NoorRadius.banner - 6.dp),
                 ),
         )
@@ -119,7 +118,7 @@ private fun HeroBanner() {
                         .background(Color.White.copy(alpha = 0.10f))
                         .border(
                             width = 1.dp,
-                            color = NoorColors.Gold500.copy(alpha = 0.25f),
+                            color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.25f),
                             shape = RoundedCornerShape(999.dp),
                         )
                         .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.xs),
@@ -130,6 +129,9 @@ private fun HeroBanner() {
                         text = hijri,
                         style = MaterialTheme.typography.labelSmall,
                         color = NoorColors.AccentOnEmerald,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                 }
             }
@@ -143,13 +145,13 @@ private fun HeroBanner() {
             Text(
                 text = "نور الإيمان",
                 style = MaterialTheme.typography.displayLarge,
-                color = NoorColors.PrimaryForeground,
+                color = panel.foreground,
             )
 
             Text(
                 text = "أذكار الصباح والمساء، الأدعية المأثورة، والقرآن الكريم، في مكان واحد منظّم.",
                 style = MaterialTheme.typography.bodySmall,
-                color = NoorColors.PrimaryForeground.copy(alpha = 0.78f),
+                color = panel.foreground.copy(alpha = 0.82f),
             )
 
             Spacer(Modifier.height(NoorSpacing.xs))
@@ -161,8 +163,8 @@ private fun HeroBanner() {
                     .heightIn(min = MinTouchTarget),
                 shape = RoundedCornerShape(NoorRadius.button),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = NoorColors.Gold500,
-                    contentColor = NoorColors.AccentInk,
+                    containerColor = MaterialTheme.colorScheme.secondary,
+                    contentColor = MaterialTheme.colorScheme.onSecondary,
                 ),
             ) {
                 Text(
@@ -180,7 +182,7 @@ private fun HeroBanner() {
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = Color.White.copy(alpha = 0.10f),
-                    contentColor = NoorColors.PrimaryForeground,
+                    contentColor = panel.foreground,
                 ),
             ) {
                 Text(
@@ -213,8 +215,8 @@ private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier = Mod
         modifier = modifier
             .heightIn(min = 84.dp)
             .clip(shape)
-            .background(NoorColors.Surface)
-            .border(1.dp, NoorColors.Border, shape)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .padding(vertical = NoorSpacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -223,14 +225,14 @@ private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier = Mod
             modifier = Modifier
                 .size(36.dp)
                 .clip(RoundedCornerShape(NoorRadius.chip))
-                .background(NoorColors.Emerald50)
-                .border(1.dp, NoorColors.Emerald500.copy(alpha = 0.12f), RoundedCornerShape(NoorRadius.chip)),
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f), RoundedCornerShape(NoorRadius.chip)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = NoorColors.Emerald500,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -238,7 +240,7 @@ private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier = Mod
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = NoorColors.InkSoft,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }
@@ -257,20 +259,20 @@ private fun NextStepCard() {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(NoorRadius.card))
-            .background(NoorColors.Surface)
-            .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.card))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(NoorRadius.card))
             .padding(NoorSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
     ) {
         Text(
             text = "الخطوة الجاية",
             style = MaterialTheme.typography.labelSmall,
-            color = NoorColors.Gold700,
+            color = MaterialTheme.colorScheme.tertiary,
         )
         Text(
             text = "السكيليتون ده بيختبر البناء على تليفونك",
             style = MaterialTheme.typography.headlineSmall,
-            color = NoorColors.Ink,
+            color = MaterialTheme.colorScheme.onBackground,
         )
         steps.forEach { step ->
             Row(
@@ -283,12 +285,12 @@ private fun NextStepCard() {
                         .padding(top = 7.dp)
                         .size(5.dp)
                         .clip(RoundedCornerShape(999.dp))
-                        .background(NoorColors.Gold500),
+                        .background(MaterialTheme.colorScheme.secondary),
                 )
                 Text(
                     text = step,
                     style = MaterialTheme.typography.bodySmall,
-                    color = NoorColors.InkMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -296,7 +298,7 @@ private fun NextStepCard() {
         Text(
             text = "نسخة 0.1.0",
             style = MaterialTheme.typography.labelSmall,
-            color = NoorColors.InkMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

@@ -25,6 +25,15 @@ class ReadingPreferences(private val prefs: SharedPreferences) {
             .apply()
     }
 
+    /**
+     * وضع الثيم: 0 يتبع النظام، 1 نهاري، 2 ليلي. الافتراضي يتبع النظام.
+     */
+    var themeMode: Int
+        get() = prefs.getInt(KEY_THEME_MODE, THEME_SYSTEM).coerceIn(THEME_SYSTEM, THEME_DARK)
+        set(value) {
+            prefs.edit().putInt(KEY_THEME_MODE, value.coerceIn(THEME_SYSTEM, THEME_DARK)).apply()
+        }
+
     /** درجة حجم الخط الحالية، من ٠ لآخر درجة. */
     var fontStep: Int
         get() = prefs.getInt(KEY_FONT_STEP, DEFAULT_FONT_STEP).coerceIn(0, FONT_STEPS.lastIndex)
@@ -74,6 +83,10 @@ class ReadingPreferences(private val prefs: SharedPreferences) {
         private const val FIRST_AYAH = 1
         private const val KEY_FONT_STEP = "font_step"
         private const val KEY_LAST_SURAH = "last_surah"
+        const val THEME_SYSTEM = 0
+        const val THEME_LIGHT = 1
+        const val THEME_DARK = 2
+        private const val KEY_THEME_MODE = "theme_mode"
 
         private fun keyPosition(surah: Int) = "position_$surah"
 

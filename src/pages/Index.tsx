@@ -139,7 +139,7 @@ function CardHeader({
       {to && action && (
         <SmartLink
           to={to}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1 text-[11px] font-semibold text-primary transition-base hover:text-brand-600 hover:underline"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-1 text-[11px] font-semibold text-primary transition-colors duration-base hover:text-brand-600 hover:underline"
         >
           {action}
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -156,7 +156,7 @@ function CategoryChip({ to, title, children }: { to: string; title: string; chil
       <SmartLink
         to={to}
         title={title}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-[11px] font-semibold text-ink-soft transition-base hover:border-primary/25 hover:bg-brand-50 hover:text-primary"
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-control bg-surface px-3 text-[11px] font-semibold text-ink-soft transition-colors duration-base hover:border-primary/25 hover:bg-brand-50 hover:text-primary"
       >
         <span aria-hidden="true" className="h-1 w-1 rounded-full bg-gold-500" />
         {children}
@@ -181,7 +181,7 @@ const Index = () => {
       <div className="container space-y-4 pb-2 pt-3 md:space-y-5 md:pt-6">
         {/* البانر: تاريخ، آية، اسم الموقع، وفعلين */}
         <section>
-          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald text-primary-foreground shadow-emerald">
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald text-panel-foreground shadow-emerald">
             <div className="absolute inset-0 pattern-arabesque opacity-[0.08]" aria-hidden="true" />
             <div
               className="pointer-events-none absolute inset-1.5 rounded-[1.45rem] border border-gold-500/20"
@@ -189,20 +189,20 @@ const Index = () => {
             />
             <div className="relative px-5 py-6 md:flex md:items-center md:justify-between md:gap-10 md:px-9 md:py-10">
               <div className="md:max-w-xl">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-500/25 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-accent-on-emerald">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-500/25 bg-black/20 px-2.5 py-1 text-[11px] font-medium text-accent-on-emerald">
                   <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
                   <span>{hijriToday}</span>
                 </span>
                 <p className="mb-0 mt-4 font-quran text-[1.15rem] leading-[2] text-accent-on-emerald md:text-[1.35rem]">
                   ﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾
                 </p>
-                <h1 className="mb-0 mt-2 font-display text-[2.1rem] font-bold leading-[1.15] text-primary-foreground md:text-[2.6rem]">
+                <h1 className="mb-0 mt-2 font-display text-[2.1rem] font-bold leading-[1.15] text-panel-foreground md:text-[2.6rem]">
                   نور الإيمان
                 </h1>
                 <p className="sr-only">
                   نور الإيمان (نور الايمان) — موقع الأذكار والأدعية والأحاديث النبوية والقرآن الكريم
                 </p>
-                <p className="mb-0 mt-2 max-w-md text-[13px] leading-relaxed text-primary-foreground/75 md:text-sm">
+                <p className="mb-0 mt-2 max-w-md text-[13px] leading-relaxed text-panel-foreground md:text-sm">
                   أذكار الصباح والمساء، الأدعية المأثورة، والقرآن الكريم، في مكان واحد منظّم.
                 </p>
               </div>
@@ -215,7 +215,7 @@ const Index = () => {
                 <Button
                   asChild
                   variant="outline"
-                  className="h-12 w-full rounded-xl border-white/25 bg-white/10 text-[13px] text-primary-foreground hover:bg-white/20 hover:text-primary-foreground"
+                  className="h-12 w-full rounded-xl border border-white/60 bg-black/20 text-[13px] text-panel-foreground hover:bg-black/30 hover:text-panel-foreground"
                 >
                   <Link to="/quran">تصفح المصحف الشريف</Link>
                 </Button>
@@ -233,9 +233,9 @@ const Index = () => {
                 <SmartLink
                   key={tile.to}
                   to={tile.to}
-                  className="group flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-border bg-surface px-1 py-3 text-center shadow-e1 transition-base hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-e2 md:min-h-[68px] md:flex-row md:justify-center md:gap-2.5 md:px-3"
+                  className="group flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-control bg-surface px-1 py-3 text-center shadow-e1 transition-colors duration-base hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-e2 md:min-h-[68px] md:flex-row md:justify-center md:gap-2.5 md:px-3"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-primary ring-1 ring-inset ring-primary/10 transition-base group-hover:bg-brand-100">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-primary ring-1 ring-inset ring-primary/10 transition-colors duration-base group-hover:bg-brand-100">
                     <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                   </span>
                   <span className="text-[11px] font-semibold leading-tight text-ink-soft md:text-[12px]">
@@ -273,13 +273,13 @@ const Index = () => {
                   >
                     <SmartLink
                       to={feature.to}
-                      className="group flex min-h-[64px] items-center gap-3 px-4 py-3 transition-base hover:bg-brand-50/70 md:px-5"
+                      className="group flex min-h-[64px] items-center gap-3 px-4 py-3 transition-colors duration-base hover:bg-brand-50/70 md:px-5"
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-primary ring-1 ring-inset ring-primary/10 transition-base group-hover:bg-brand-100">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-primary ring-1 ring-inset ring-primary/10 transition-colors duration-base group-hover:bg-brand-100">
                         <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[13px] font-bold text-ink transition-base group-hover:text-primary">
+                        <span className="block text-[13px] font-bold text-ink transition-colors duration-base group-hover:text-primary">
                           {feature.title}
                         </span>
                         <span className="mt-0.5 line-clamp-1 block text-[11px] leading-relaxed text-muted-foreground">
@@ -287,7 +287,7 @@ const Index = () => {
                         </span>
                       </span>
                       <ArrowLeft
-                        className="h-4 w-4 shrink-0 text-border-strong transition-base group-hover:-translate-x-0.5 group-hover:text-primary"
+                        className="h-4 w-4 shrink-0 text-border-strong transition-colors duration-base group-hover:-translate-x-0.5 group-hover:text-primary"
                         aria-hidden="true"
                       />
                     </SmartLink>
@@ -314,9 +314,9 @@ const Index = () => {
                   <SmartLink
                     to={`/quran/${surah.slug}`}
                     title={`قراءة واستماع سورة ${surah.name} مكتوبة كاملة`}
-                    className="group flex min-h-[54px] items-center justify-between gap-2 px-4 py-2 transition-base hover:bg-brand-50/70"
+                    className="group flex min-h-[54px] items-center justify-between gap-2 px-4 py-2 transition-colors duration-base hover:bg-brand-50/70"
                   >
-                    <span className="font-quran text-[1.05rem] font-bold text-ink transition-base group-hover:text-primary">
+                    <span className="font-quran text-[1.05rem] font-bold text-ink transition-colors duration-base group-hover:text-primary">
                       سورة {surah.name}
                     </span>
                     <span className="shrink-0 rounded-full bg-surface-muted px-2 py-0.5 text-[10px] tabular-numbers text-muted-foreground">
@@ -355,7 +355,7 @@ const Index = () => {
 
         {/* آية اليوم */}
         <section>
-          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald px-6 py-8 text-center text-primary-foreground shadow-emerald md:px-12 md:py-12">
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald px-6 py-8 text-center text-panel-foreground shadow-emerald md:px-12 md:py-12">
             <div className="absolute inset-0 pattern-arabesque opacity-[0.08]" aria-hidden="true" />
             <div
               className="pointer-events-none absolute inset-1.5 rounded-[1.45rem] border border-gold-500/20"

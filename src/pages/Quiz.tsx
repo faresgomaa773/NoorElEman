@@ -244,13 +244,13 @@ const Quiz = () => {
   return (
     <Layout>
       <SEO />
-      <section className="relative overflow-hidden bg-gradient-to-br from-yellow-600 via-amber-600 to-orange-700 text-primary-foreground py-16">
+      <section className="relative overflow-hidden bg-gradient-sun text-panel-foreground py-16">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
-          <PageBreadcrumb items={[{ label: "الاختبار الديني" }]} className="mb-5 text-primary-foreground/80" />
-          <Trophy className="h-12 w-12 mx-auto mb-4 text-accent" />
+          <PageBreadcrumb items={[{ label: "الاختبار الديني" }]} className="mb-5 text-panel-foreground" />
+          <Trophy className="h-12 w-12 mx-auto mb-4 text-gold-700" />
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">الاختبار الديني</h1>
-          <p className="text-primary-foreground/85">اختبر معلوماتك واجمع النقاط لتتصدر القائمة</p>
+          <p className="text-panel-foreground">اختبر معلوماتك واجمع النقاط لتتصدر القائمة</p>
         </div>
       </section>
 
@@ -258,7 +258,7 @@ const Quiz = () => {
         {!user && (
           <div className="mb-6 bg-accent-soft border border-accent/30 rounded-xl p-4 flex items-center justify-between gap-3 flex-wrap">
             <p className="text-sm text-foreground">
-              <Sparkles className="inline h-4 w-4 text-accent ml-1" />
+              <Sparkles className="inline h-4 w-4 text-gold-700 ml-1" />
               سجّل دخولك لحفظ نقاطك في لوحة المتصدرين
             </p>
             <Button asChild size="sm" variant="gold">
@@ -280,7 +280,7 @@ const Quiz = () => {
             className="text-center bg-gradient-card border border-border rounded-2xl p-10 shadow-medium"
           >
             <div className="inline-flex h-20 w-20 items-center justify-center rounded-full bg-gradient-gold shadow-gold mb-4">
-              <Trophy className="h-10 w-10 text-accent-foreground" />
+              <Trophy className="h-10 w-10 text-accent-ink" />
             </div>
             <h2 className="font-display text-3xl font-bold mb-2">أحسنت!</h2>
             <p className="text-muted-foreground mb-6">حصلت على</p>
@@ -288,7 +288,7 @@ const Quiz = () => {
             <p className="text-sm text-muted-foreground mb-4">نقطة من أصل {totalPossible}</p>
             <div className="grid grid-cols-3 gap-3 max-w-md mx-auto mb-8">
               <div className="bg-accent-soft border border-accent/30 rounded-xl p-3">
-                <Target className="h-4 w-4 text-accent mx-auto mb-1" />
+                <Target className="h-4 w-4 text-gold-700 mx-auto mb-1" />
                 <p className="text-xs text-muted-foreground">الدقة</p>
                 <p className="font-display font-bold text-foreground">{accuracy}%</p>
               </div>
@@ -327,14 +327,14 @@ const Quiz = () => {
                     key={streak}
                     initial={{ scale: 0.5, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    className="inline-flex items-center gap-1 bg-accent/20 border border-accent/30 rounded-full px-2.5 py-0.5 text-accent font-bold"
+                    className="inline-flex items-center gap-1 bg-accent/20 border border-accent/30 rounded-full px-2.5 py-0.5 text-gold-700 font-bold"
                   >
                     🔥 {streak}
                   </motion.span>
                 )}
                 <span>
                   سؤال {idx + 1} / {questions.length} •{" "}
-                  <span className="text-accent font-bold">{score} نقطة</span>
+                  <span className="text-gold-700 font-bold">{score} نقطة</span>
                 </span>
               </div>
             </div>
@@ -362,13 +362,13 @@ const Quiz = () => {
                     const isSelected = selected === opt.key;
                     const isCorrect = correctAnswer !== null && opt.key === correctAnswer;
                     let cls =
-                      "border-border bg-card hover:border-primary/40 hover:bg-primary/5";
+                      "border-control bg-card hover:border-primary hover:bg-primary/5";
                     if (revealed) {
                       if (isCorrect)
                         cls = "border-success bg-success/10 text-foreground shadow-soft";
                       else if (isSelected)
                         cls = "border-destructive bg-destructive/10 text-foreground";
-                      else cls = "border-border bg-card opacity-50";
+                      else cls = "border-control bg-card opacity-50";
                     } else if (isSelected) {
                       cls = "border-primary bg-primary/5";
                     }
@@ -443,7 +443,7 @@ const Quiz = () => {
 
                     {revealedExplanation && (
                       <div className="bg-accent-soft border border-accent/30 rounded-xl p-4 flex items-start gap-3">
-                        <BookOpen className="h-5 w-5 text-accent shrink-0 mt-0.5" />
+                        <BookOpen className="h-5 w-5 text-gold-700 shrink-0 mt-0.5" />
                         <div className="text-sm text-foreground/90 leading-relaxed">
                           <span className="font-display font-semibold block mb-1 text-foreground">
                             الشرح

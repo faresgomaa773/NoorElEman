@@ -102,12 +102,12 @@ const Favorites = () => {
         keywords="مفضلتك, المفضلة, أذكار محفوظة, أدعية محفوظة, أحاديث محفوظة, نور الإيمان"
       />
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-800 via-teal-700 to-emerald-900 text-primary-foreground py-16">
+      <section className="relative overflow-hidden bg-gradient-hero text-panel-foreground py-16">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <Heart className="h-12 w-12 mx-auto mb-4 text-accent fill-accent/20" />
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">مفضلتك</h1>
-          <p className="text-primary-foreground/85 max-w-xl mx-auto">
+          <p className="text-panel-foreground max-w-xl mx-auto">
             الأذكار والأدعية والأحاديث التي اخترتها لتكون قريبة منك في كل وقت
           </p>
         </div>
@@ -141,7 +141,7 @@ const Favorites = () => {
                 className={cn(
                   "inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border",
                   nightMode
-                    ? "bg-[#101815] border-[#283932]"
+                    ? "bg-card border-border"
                     : "bg-muted/50 border-border"
                 )}
               >
@@ -161,10 +161,10 @@ const Favorites = () => {
                         "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums",
                         active
                           ? nightMode
-                            ? "bg-[#283932] text-[#E5C158] shadow-sm"
+                            ? "bg-border text-gold-ink shadow-sm"
                             : "bg-primary text-primary-foreground shadow-sm"
                           : nightMode
-                            ? "text-[#A7B8B0] hover:text-[#EAE3D2]"
+                            ? "text-muted-foreground hover:text-foreground"
                             : "text-muted-foreground hover:text-foreground"
                       )}
                     >
@@ -181,7 +181,7 @@ const Favorites = () => {
                 onClick={handleClearAll}
                 className={cn(
                   "gap-1.5 text-destructive border-destructive/30 hover:bg-destructive/10 whitespace-nowrap shrink-0",
-                  nightMode && "bg-[#101815] border-red-900/50 text-red-400 hover:bg-red-950/40"
+                  nightMode && "bg-card border-red-900/50 text-red-400 hover:bg-red-950/40"
                 )}
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -271,7 +271,7 @@ const Favorites = () => {
                       "group relative rounded-2xl border p-4 sm:p-6 transition-smooth",
                       nightMode
                         ? done
-                          ? "bg-[#152920] border-emerald-600/50 text-[#EAE3D2]"
+                          ? "bg-card border-emerald-600/50 text-foreground"
                           : NIGHT_MODE_STYLES.cardStyle
                         : done
                           ? "border-success/40 bg-success/5"
@@ -282,7 +282,7 @@ const Favorites = () => {
                       <div
                         className={cn(
                           "absolute top-0 inset-x-0 h-1 rounded-t-2xl overflow-hidden",
-                          nightMode ? "bg-[#24332D]" : "bg-muted"
+                          nightMode ? "bg-surface-muted" : "bg-muted"
                         )}
                       >
                         <div
@@ -303,7 +303,7 @@ const Favorites = () => {
                         <span
                           className={cn(
                             "font-bold",
-                            nightMode ? "text-[#E5C158]" : "text-primary"
+                            nightMode ? "text-gold-ink" : "text-primary"
                           )}
                         >
                           {item.title || categoryLabel}
@@ -327,7 +327,7 @@ const Favorites = () => {
                           aria-label="نسخ النص"
                           className={cn(
                             "h-8 px-2.5 text-xs gap-1",
-                            nightMode && "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
+                            nightMode && "text-muted-foreground hover:text-foreground hover:bg-surface-muted"
                           )}
                         >
                           {copiedId === item.id ? (
@@ -370,7 +370,7 @@ const Favorites = () => {
                                 ? "text-emerald-300 bg-emerald-950/40"
                                 : "text-success/90 bg-success/10"
                               : nightMode
-                                ? "text-[#EAE3D2] hover:bg-[#1F2F29]"
+                                ? "text-foreground hover:bg-surface-muted"
                                 : "text-inherit hover:bg-accent/15"
                           )}
                         >
@@ -398,7 +398,7 @@ const Favorites = () => {
                               "relative h-12 w-12 sm:h-14 sm:w-14 rounded-2xl font-display font-extrabold text-lg sm:text-xl transition-spring shadow-soft tabular-nums",
                               done
                                 ? "bg-success text-success-foreground"
-                                : "bg-gradient-emerald text-primary-foreground hover:scale-105 active:scale-95"
+                                : "bg-gradient-emerald text-panel-foreground hover:scale-105 active:scale-95"
                             )}
                           >
                             {done ? <Check className="h-5 w-5 mx-auto" /> : remaining}
@@ -451,7 +451,7 @@ const Favorites = () => {
                         className={cn(
                           "text-[11px] sm:text-xs mt-2 pt-2 border-t",
                           nightMode
-                            ? cn(NIGHT_MODE_STYLES.mutedText, "border-[#283932]")
+                            ? cn(NIGHT_MODE_STYLES.mutedText, "border-border")
                             : "text-muted-foreground border-border/60"
                         )}
                       >

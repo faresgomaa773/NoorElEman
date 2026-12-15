@@ -1,0 +1,99 @@
+name: a11y-contrast
+
+on:
+  push:
+    branches: [main, "design/**", "hardening/**", "app/**"]
+  # بدون pull_request: الوركفلوز بيكتب النتيجة في الفرع، والتشغيل على PR
+  # بيفشل عند كوميت التقارير فبيطلع إشعار فشل كدّاب لكل push.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  contrast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: Serve preview
+        run: |
+          npx vite preview --port 3000 --strictPort > /tmp/preview.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://localhost:3000/; then echo "server up"; break; fi
+            sleep 2
+          done
+          curl -sf -o /dev/null http://localhost:3000/ || { cat /tmp/preview.log; exit 1; }
+
+      - name: Dead Tailwind classes (must be zero)
+        run: node scripts/classcheck.mjs
+
+      - name: Contrast gate (axe-core + gradients)
+        id: gate
+        continue-on-error: true
+        env:
+          A11Y_BASE_URL: http://localhost:3000
+        run: node scripts/a11y-contrast.mjs
+
+      - name: Install numpy + Pillow for the non-text gate
+        # --break-system-packages: runners أوبنتو بقت «externally managed» فـpip
+        # بيرفض من غير الفلاج ده، والخطوة كانت بتفشل قبل الحاجز أصلًا.
+        run: python3 -m pip install --quiet --break-system-packages numpy pillow
+
+      # حاجز 1.4.11: بيقيس الحواف من البكسل (عيّنة المدقق) وبيقارنها 3:1.
+      # مقصود إنه مش continue-on-error: لازم يوقف الـjob. التقرير بيتكتب
+      # في الخطوة اللي بعده لأنها if: always().
+      - name: Non-text contrast gate (WCAG 1.4.11)
+        env:
+          DIST: dist
+          OUTDIR: /tmp/a11y-nontext
+          A11Y_REPORT: ci-results/a11y-nontext.md
+        run: |
+          node scripts/a11y-nontext.mjs
+          python3 scripts/a11y-nontext-report.py /tmp/a11y-nontext
+
+      - name: Publish result in the repo
+        if: always() && github.event_name == 'push'
+        run: |
+          git config user.name "a11y-bot"
+          git config user.email "faresgomaa773@users.noreply.github.com"
+          for f in ci-results/a11y.md ci-results/classcheck.md ci-results/a11y-nontext.md; do
+            [ -e "$f" ] && git add "$f"
+          done
+          MSG=$(printf 'ci: كلاسات ميتة %s · فحوصات تباين %s · انتهاكات %s [skip ci]' \
+            "$(grep -oP 'كلاسات ميتة: \K[0-9]+' ci-results/classcheck.md | head -1)" \
+            "$(grep -oP 'إجمالي الفحوصات: \K[0-9]+' ci-results/a11y.md | head -1)" \
+            "$(grep -oP 'إجمالي العقد النصية المخالفة: \K[0-9]+' ci-results/a11y.md | head -1)")
+          git diff --staged --quiet || git commit -m "$MSG"
+          # الفرع بيتحرك من بوتات تانية (build.md / stress.md) وقت التشغيل،
+          # فالدفع المباشر بيترفض non-fast-forward. rebase + إعادة محاولة.
+          BRANCH="${GITHUB_REF_NAME}"
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin "$BRANCH" || true
+            if git push origin "HEAD:$BRANCH"; then
+              echo "اتدفع في المحاولة $attempt"
+              break
+            fi
+            echo "الدفع فشل (محاولة $attempt) — إعادة محاولة"
+            sleep 5
+          done
+
+      - name: Fail when violations exist
+        if: steps.gate.outcome == 'failure'
+        run: |
+          echo "الحاجز لقى انتهاكات تباين — التقرير في ci-results/a11y.md"
+          exit 1

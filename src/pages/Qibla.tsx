@@ -110,18 +110,18 @@ const Qibla = () => {
         description="حدّد اتجاه القبلة من موقعك الحالي ببوصلة تفاعلية دقيقة، مع حساب المسافة إلى الكعبة المشرّفة."
         keywords="اتجاه القبلة, بوصلة القبلة, الكعبة, مكة, نور الإيمان"
       />
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 text-primary-foreground py-16">
+      <section className="relative overflow-hidden bg-gradient-hero text-panel-foreground py-16">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <IconCompassFilled className="h-12 w-12 mx-auto mb-4 text-accent" />
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">اتجاه القبلة</h1>
-          <p className="text-primary-foreground/85">حدّد اتجاه الكعبة المشرّفة من موقعك</p>
+          <p className="text-panel-foreground">حدّد اتجاه الكعبة المشرّفة من موقعك</p>
         </div>
       </section>
 
       <section className="container py-12 max-w-2xl">
         {loading && (
-          <div className="flex flex-col items-center justify-center py-20 gap-3 text-muted-foreground">
+          <div className="flex flex-col items-center justify-center py-20 gap-3 text-ink-soft">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
             <p>جارٍ تحديد موقعك...</p>
           </div>

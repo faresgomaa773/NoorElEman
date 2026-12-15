@@ -41,14 +41,14 @@ export function ReadingModeToolbar({
       className={cn(
         "rounded-2xl border transition-colors duration-200 p-3.5 sm:p-4 mb-6",
         nightMode
-          ? "bg-[#17221E] border-[#283932] text-[#EAE3D2]"
+          ? "bg-card border-border text-foreground"
           : "bg-card border-border text-foreground shadow-soft",
         className
       )}
     >
       {/* Top primary row */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <Button
             type="button"
             size="sm"
@@ -70,7 +70,7 @@ export function ReadingModeToolbar({
             aria-label="تفعيل وضع الراحة للعين"
             className={cn(
               "h-11 gap-2 whitespace-nowrap shrink-0",
-              nightMode && "bg-[#D4AF37] text-[#141A17] hover:bg-[#DFBE4F]"
+              nightMode && "bg-gold-400 text-background hover:bg-gold-400"
             )}
           >
             {nightMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -83,7 +83,7 @@ export function ReadingModeToolbar({
           <div
             className={cn(
               "inline-flex items-center rounded-xl border p-1 gap-1",
-              nightMode ? "border-[#283932] bg-[#101815]" : "border-border bg-muted/40"
+              nightMode ? "border-border bg-card" : "border-border bg-muted/40"
             )}
           >
             <button
@@ -93,7 +93,7 @@ export function ReadingModeToolbar({
               aria-label="تصغير الخط"
               className={cn(
                 "h-11 w-11 inline-flex items-center justify-center rounded-lg text-sm font-medium transition-colors disabled:opacity-40",
-                nightMode ? "hover:bg-[#1E2D27] text-[#EAE3D2]" : "hover:bg-background text-foreground"
+                nightMode ? "hover:bg-surface-muted text-foreground" : "hover:bg-background text-foreground"
               )}
             >
               <Minus className="h-4 w-4" />
@@ -101,7 +101,7 @@ export function ReadingModeToolbar({
             <span
               className={cn(
                 "px-2 text-xs font-medium whitespace-nowrap select-none",
-                nightMode ? "text-[#EAE3D2]" : "text-foreground"
+                nightMode ? "text-foreground" : "text-foreground"
               )}
             >
               الخط: {FONT_SIZE_LABELS[fontSize]}
@@ -113,7 +113,7 @@ export function ReadingModeToolbar({
               aria-label="تكبير الخط"
               className={cn(
                 "h-11 w-11 inline-flex items-center justify-center rounded-lg text-sm font-medium transition-colors disabled:opacity-40",
-                nightMode ? "hover:bg-[#1E2D27] text-[#EAE3D2]" : "hover:bg-background text-foreground"
+                nightMode ? "hover:bg-surface-muted text-foreground" : "hover:bg-background text-foreground"
               )}
             >
               <Plus className="h-4 w-4" />
@@ -128,7 +128,7 @@ export function ReadingModeToolbar({
             aria-label="إعادة ضبط إعدادات القراءة"
             className={cn(
               "h-11 px-2.5 text-xs whitespace-nowrap shrink-0",
-              nightMode ? "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#1E2D27]" : "text-muted-foreground"
+              nightMode ? "text-muted-foreground hover:text-foreground hover:bg-surface-muted" : "text-muted-foreground"
             )}
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -142,7 +142,7 @@ export function ReadingModeToolbar({
         <div
           className={cn(
             "mt-3.5 pt-3.5 border-t grid gap-4 sm:grid-cols-2 items-center",
-            nightMode ? "border-[#283932]" : "border-border/70"
+            nightMode ? "border-border" : "border-border/70"
           )}
         >
           {/* Font size selector */}
@@ -150,7 +150,7 @@ export function ReadingModeToolbar({
             <span
               className={cn(
                 "inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap shrink-0",
-                nightMode ? "text-[#A7B8B0]" : "text-muted-foreground"
+                nightMode ? "text-muted-foreground" : "text-muted-foreground"
               )}
             >
               <Type className="h-3.5 w-3.5" />
@@ -159,7 +159,7 @@ export function ReadingModeToolbar({
             <div
               className={cn(
                 "inline-flex items-center gap-1 p-1 rounded-xl border",
-                nightMode ? "bg-[#101815] border-[#283932]" : "bg-muted/50 border-border"
+                nightMode ? "bg-card border-border" : "bg-muted/50 border-border"
               )}
             >
               {FONT_SIZE_ORDER.map((size) => {
@@ -174,10 +174,10 @@ export function ReadingModeToolbar({
                       "px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0",
                       active
                         ? nightMode
-                          ? "bg-[#283932] text-[#E5C158] shadow-sm"
+                          ? "bg-border text-gold-ink shadow-sm"
                           : "bg-primary text-primary-foreground shadow-sm"
                         : nightMode
-                          ? "text-[#A7B8B0] hover:text-[#EAE3D2]"
+                          ? "text-muted-foreground hover:text-foreground"
                           : "text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -193,7 +193,7 @@ export function ReadingModeToolbar({
             <span
               className={cn(
                 "inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap shrink-0",
-                nightMode ? "text-[#A7B8B0]" : "text-muted-foreground"
+                nightMode ? "text-muted-foreground" : "text-muted-foreground"
               )}
             >
               <Palette className="h-3.5 w-3.5" />
@@ -214,7 +214,7 @@ export function ReadingModeToolbar({
                       isSelected
                         ? "ring-2 ring-primary border-primary font-bold"
                         : nightMode
-                          ? "border-[#283932] bg-[#101815] text-[#A7B8B0] hover:text-[#EAE3D2]"
+                          ? "border-border bg-card text-muted-foreground hover:text-foreground"
                           : "border-border bg-background/80 text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -236,7 +236,7 @@ export function ReadingModeToolbar({
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all whitespace-nowrap shrink-0",
                   nightMode
-                    ? "ring-2 ring-[#D4AF37] border-[#D4AF37] bg-[#101815] text-[#E5C158] font-bold"
+                    ? "ring-2 ring-gold-400 border-gold-400 bg-card text-gold-ink font-bold"
                     : "border-border bg-background/80 text-muted-foreground hover:text-foreground"
                 )}
               >

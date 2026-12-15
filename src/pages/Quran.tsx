@@ -139,7 +139,7 @@ function MushafAyahMedallion({
         aria-hidden="true"
         className={cn(
           "absolute inset-0 w-full h-full",
-          nightMode ? "text-[#C8A24A]" : "text-[#B68A2E]"
+          "text-gold-500"
         )}
       >
         {/* Outer 8-pointed Rub el Hizb star */}
@@ -171,7 +171,7 @@ function MushafAyahMedallion({
           cx="22"
           cy="22"
           r="11.5"
-          fill={nightMode ? "#15201C" : "#FFFDF7"}
+          fill="hsl(var(--card))"
           stroke="currentColor"
           strokeWidth="1.4"
         />
@@ -179,7 +179,7 @@ function MushafAyahMedallion({
       <span
         className={cn(
           "relative z-10 font-display text-xs sm:text-sm font-bold leading-none pt-0.5",
-          nightMode ? "text-[#E5C158]" : "text-[#6E4B0C]"
+          "text-gold-700"
         )}
       >
         {toArabicNumerals(number)}
@@ -542,7 +542,7 @@ const Quran = () => {
             : [{ name: "القرآن الكريم", path: "/quran" }]
         }
       />
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 text-white py-9 md:py-12 border-b border-[#C8A24A]/30">
+      <section className="relative overflow-hidden bg-gradient-hero text-white py-9 md:py-12 border-b border-gold-500/30">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb
@@ -555,14 +555,14 @@ const Quran = () => {
                 : [{ label: "القرآن الكريم" }]
             }
           />
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#C8A24A]/20 border border-[#C8A24A]/45 text-[#F3D478] text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/20 border border-gold-500/45 text-accent-on-emerald text-xs font-semibold mb-3">
             <BookOpen className="h-4 w-4" />
             <span>المصحف الشريف • بالرسم العثماني</span>
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-[#FBF6EA] leading-relaxed mb-2">
+          <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-panel-foreground leading-relaxed mb-2">
             {selected ? `سورة ${cleanSurahName}` : "القرآن الكريم"}
           </h1>
-          <p className="text-[#E6DEC8] text-sm sm:text-base">
+          <p className="text-panel-foreground text-sm sm:text-base">
             {selected
               ? `${surahTypeAr} • ${selected.numberOfAyahs} آية • مصحف التلاوة برواية حفص عن عاصم`
               : "مصحف التلاوة برواية حفص عن عاصم"}
@@ -587,9 +587,7 @@ const Quran = () => {
           <div
             className={cn(
               "max-w-4xl mx-auto rounded-3xl transition-colors duration-300",
-              nightMode
-                ? cn(NIGHT_MODE_STYLES.sectionStyle, "p-3 sm:p-6")
-                : activeTheme.id !== "default"
+              activeTheme.id !== "default"
                   ? cn(activeTheme.sectionStyle, "p-3 sm:p-6")
                   : ""
             )}
@@ -600,7 +598,7 @@ const Quran = () => {
                 onClick={closeSurah}
                 className={cn(
                   "inline-flex min-h-11 items-center text-sm font-medium hover:underline",
-                  nightMode ? "text-[#E5C158]" : "text-primary"
+                  "text-primary"
                 )}
               >
                 ← العودة لقائمة السور
@@ -612,9 +610,7 @@ const Quran = () => {
                     onClick={() => openSurah(prevSurahObj, reciter)}
                     className={cn(
                       "inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-lg border transition-colors",
-                      nightMode
-                        ? "border-[#283932] bg-[#15201C] text-[#EAE3D2] hover:border-[#E5C158]/50"
-                        : "border-border bg-card hover:border-primary/40"
+                      "border-border bg-card hover:border-primary/40"
                     )}
                   >
                     <ChevronRight className="h-3.5 w-3.5" />
@@ -627,9 +623,7 @@ const Quran = () => {
                     onClick={() => openSurah(nextSurahObj, reciter)}
                     className={cn(
                       "inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-lg border transition-colors",
-                      nightMode
-                        ? "border-[#283932] bg-[#15201C] text-[#EAE3D2] hover:border-[#E5C158]/50"
-                        : "border-border bg-card hover:border-primary/40"
+                      "border-border bg-card hover:border-primary/40"
                     )}
                   >
                     <span>السورة التالية</span>
@@ -643,19 +637,17 @@ const Quran = () => {
             <div
               className={cn(
                 "border rounded-xl p-4 mb-5 shadow-soft sticky top-2 z-20 backdrop-blur-sm",
-                nightMode
-                  ? "bg-[#17221E]/95 border-[#283932] text-[#EAE3D2]"
-                  : "bg-card/95 border-[#C8A24A]/35"
+                "bg-card/95 border-gold-500/35"
               )}
             >
               <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
                 <div className="flex items-center gap-2 flex-1">
-                  <Volume2 className={cn("h-5 w-5 shrink-0", nightMode ? "text-[#E5C158]" : "text-primary")} />
+                  <Volume2 className={cn("h-5 w-5 shrink-0", "text-primary")} />
                   <Select value={reciter} onValueChange={handleReciterChange}>
                     <SelectTrigger
                       className={cn(
                         "flex-1",
-                        nightMode && "bg-[#101815] border-[#283932] text-[#EAE3D2]"
+                        ""
                       )}
                     >
                       <SelectValue />
@@ -673,7 +665,7 @@ const Quran = () => {
                     variant="outline"
                     onClick={handlePrevSurahAudio}
                     aria-label="السورة السابقة"
-                    className={cn(nightMode && "bg-[#101815] border-[#283932] text-[#EAE3D2] hover:bg-[#1E2D27]")}
+                    className={cn("")}
                   >
                     <SkipForward className="h-4 w-4" />
                   </Button>
@@ -690,7 +682,7 @@ const Quran = () => {
                     variant="outline"
                     onClick={handleNextSurahAudio}
                     aria-label="السورة التالية"
-                    className={cn(nightMode && "bg-[#101815] border-[#283932] text-[#EAE3D2] hover:bg-[#1E2D27]")}
+                    className={cn("")}
                   >
                     <SkipBack className="h-4 w-4" />
                   </Button>
@@ -698,9 +690,7 @@ const Quran = () => {
                     data-testid="continuous-playback-badge"
                     className={cn(
                       "inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border",
-                      nightMode
-                        ? "bg-[#101815] border-[#283932] text-[#E5C158]"
-                        : "bg-primary/10 border-primary/20 text-primary"
+                      "bg-primary/10 border-primary/20 text-primary"
                     )}
                   >
                     <Repeat className="h-3.5 w-3.5" />
@@ -711,7 +701,7 @@ const Quran = () => {
                     variant="outline"
                     disabled={audioOffline === "busy" || offlineAudioUrls.length === 0}
                     aria-label={audioOffline === "cached" ? "امسح تحميل السورة" : "نزّل السورة للاستماع أوفلاين"}
-                    className={cn("h-11 gap-1.5", nightMode && "bg-[#101815] border-[#283932] text-[#EAE3D2]")}
+                    className={cn("h-11 gap-1.5", "")}
                     onClick={async () => {
                       if (!offlineAudioUrls.length) return;
                       if (audioOffline === "cached") {
@@ -750,7 +740,7 @@ const Quran = () => {
                 </p>
                 <p
                   data-testid="active-surah-audio-indicator"
-                  className={cn("font-semibold", nightMode ? "text-[#E5C158]" : "text-primary")}
+                  className={cn("font-semibold", "text-primary")}
                 >
                   {playing ? `جاري تشغيل تلاوة سورة ${cleanSurahName}` : "اضغط تشغيل للاستماع لتلاوة السورة كاملة"}
                 </p>
@@ -764,45 +754,41 @@ const Quran = () => {
               data-testid="quran-reading-surface"
               className={cn(
                 "relative rounded-2xl p-2.5 sm:p-4 md:p-5 border-2 shadow-xl transition-colors duration-300",
-                nightMode
-                  ? "bg-[#111A16] border-[#C8A24A]/45 text-[#EAE3D2]"
-                  : activeTheme.id !== "default"
-                    ? cn(activeTheme.cardStyle, "border-[#C8A24A]/55")
-                    : "bg-[#FBF6EA] border-[#C8A24A]/65 text-[#1F1A14]"
+                activeTheme.id !== "default"
+                    ? cn(activeTheme.cardStyle, "border-gold-500/55")
+                    : "bg-card border-gold-500/65 text-foreground"
               )}
             >
               {/* Inner Double-Bordered Mushaf Page */}
               <div
                 className={cn(
                   "relative rounded-xl border-4 border-double px-4 py-6 sm:px-8 sm:py-8 md:px-12 md:py-10",
-                  nightMode
-                    ? "border-[#C8A24A]/40 bg-[#15201C]/90"
-                    : "border-[#B8892E]/50 bg-[#FDF9F0]/80"
+                  "border-control bg-card/80"
                 )}
               >
                 {/* Four Corner Geometric Arabesques */}
                 <MushafCornerOrnament
                   className={cn(
                     "absolute top-2 left-2",
-                    nightMode ? "text-[#E5C158]" : "text-[#B68A2E]"
+                    "text-gold-500"
                   )}
                 />
                 <MushafCornerOrnament
                   className={cn(
                     "absolute top-2 right-2 -scale-x-100",
-                    nightMode ? "text-[#E5C158]" : "text-[#B68A2E]"
+                    "text-gold-500"
                   )}
                 />
                 <MushafCornerOrnament
                   className={cn(
                     "absolute bottom-2 left-2 -scale-y-100",
-                    nightMode ? "text-[#E5C158]" : "text-[#B68A2E]"
+                    "text-gold-500"
                   )}
                 />
                 <MushafCornerOrnament
                   className={cn(
                     "absolute bottom-2 right-2 -scale-x-100 -scale-y-100",
-                    nightMode ? "text-[#E5C158]" : "text-[#B68A2E]"
+                    "text-gold-500"
                   )}
                 />
 
@@ -810,15 +796,13 @@ const Quran = () => {
                 <div
                   className={cn(
                     "flex items-center justify-between gap-2 pb-3 mb-5 border-b text-xs sm:text-sm font-display",
-                    nightMode
-                      ? "border-[#C8A24A]/30 text-[#E5C158]"
-                      : "border-[#C8A24A]/40 text-[#7A5915]"
+                    "border-gold-500/40 text-gold-700"
                   )}
                 >
                   <span className="font-bold">
                     ۞ سُورَةُ {cleanSurahName}
                   </span>
-                  <span className="hidden sm:inline text-xs opacity-85">
+                  <span className="hidden sm:inline text-xs">
                     المُصْحَفُ الشَّرِيفُ • رِوَايَةُ حَفْصٍ عَنْ عَاصِمٍ
                   </span>
                   <span className="font-semibold">
@@ -831,9 +815,7 @@ const Quran = () => {
                   data-testid="mushaf-surah-banner"
                   className={cn(
                     "relative overflow-hidden rounded-xl border-2 mb-6 px-4 py-6 sm:px-6 sm:py-7 text-center shadow-sm",
-                    nightMode
-                      ? "border-[#C8A24A]/55 bg-gradient-to-r from-[#1A2822] via-[#21332B] to-[#1A2822]"
-                      : "border-[#B8892E]/65 bg-gradient-to-r from-[#F4E7C5] via-[#FBF3DC] to-[#F4E7C5]"
+                    "border-gold-500/65 bg-gradient-to-r from-gold-100 via-gold-50 to-gold-100"
                   )}
                 >
                   <div className="absolute inset-0 pattern-arabesque opacity-15 pointer-events-none" />
@@ -842,9 +824,7 @@ const Quran = () => {
                     <div
                       className={cn(
                         "hidden sm:flex flex-col items-center justify-center px-3.5 py-2 rounded-lg border text-xs font-display font-semibold shrink-0",
-                        nightMode
-                          ? "border-[#C8A24A]/45 bg-[#111A16]/80 text-[#E5C158]"
-                          : "border-[#B8892E]/50 bg-[#FFFDF7]/90 text-[#6E4B0C]"
+                        "border-gold-500/50 bg-card/90 text-gold-700"
                       )}
                     >
                       <span>ترتيبها</span>
@@ -856,7 +836,7 @@ const Quran = () => {
                       <h2
                         className={cn(
                           "font-quran text-3xl sm:text-4xl md:text-5xl font-bold leading-[1.85]",
-                          nightMode ? "text-[#F3D478]" : "text-[#4A3208]"
+                          "text-gold-700"
                         )}
                       >
                         سورة {cleanSurahName}
@@ -864,7 +844,7 @@ const Quran = () => {
                       <p
                         className={cn(
                           "text-xs sm:text-sm mt-1 font-medium",
-                          nightMode ? "text-[#C5BDA8]" : "text-[#6E531D]"
+                          "text-gold-700"
                         )}
                       >
                         {surahTypeAr} • {selected.numberOfAyahs} آية
@@ -875,9 +855,7 @@ const Quran = () => {
                     <div
                       className={cn(
                         "hidden sm:flex flex-col items-center justify-center px-3.5 py-2 rounded-lg border text-xs font-display font-semibold shrink-0",
-                        nightMode
-                          ? "border-[#C8A24A]/45 bg-[#111A16]/80 text-[#E5C158]"
-                          : "border-[#B8892E]/50 bg-[#FFFDF7]/90 text-[#6E4B0C]"
+                        "border-gold-500/50 bg-card/90 text-gold-700"
                       )}
                     >
                       <span>آياتها</span>
@@ -894,9 +872,7 @@ const Quran = () => {
                     <p
                       className={cn(
                         "inline-block font-quran text-2xl sm:text-3xl md:text-4xl px-6 py-2.5 rounded-full border leading-[1.8]",
-                        nightMode
-                          ? "text-[#F3D478] border-[#C8A24A]/35 bg-[#111A16]/60"
-                          : "text-[#4A3208] border-[#C8A24A]/45 bg-[#F7EED6]/60"
+                        "text-gold-700 border-gold-500/45 bg-gold-50/60"
                       )}
                     >
                       بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
@@ -966,7 +942,7 @@ const Quran = () => {
                 <div
                   className={cn(
                     "mt-8 pt-5 border-t flex flex-col sm:flex-row items-center justify-between gap-4",
-                    nightMode ? "border-[#C8A24A]/30" : "border-[#C8A24A]/40"
+                    "border-gold-500/40"
                   )}
                 >
                   {prevSurahObj ? (
@@ -975,9 +951,7 @@ const Quran = () => {
                       onClick={() => openSurah(prevSurahObj, reciter)}
                       className={cn(
                         "inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold px-3.5 py-2 rounded-lg border transition-colors",
-                        nightMode
-                          ? "border-[#C8A24A]/40 bg-[#111A16] text-[#E5C158] hover:bg-[#1E2D27]"
-                          : "border-[#B8892E]/45 bg-[#F6EBD0] text-[#5C3E09] hover:bg-[#EFE0BA]"
+                        "border-gold-500/45 bg-gold-100 text-gold-700 hover:bg-gold-200"
                       )}
                     >
                       <ChevronRight className="h-4 w-4" />
@@ -990,9 +964,7 @@ const Quran = () => {
                   <div
                     className={cn(
                       "inline-flex items-center gap-2 px-4 py-1 rounded-full border text-xs sm:text-sm font-display font-bold",
-                      nightMode
-                        ? "border-[#C8A24A]/40 bg-[#111A16] text-[#E5C158]"
-                        : "border-[#B8892E]/45 bg-[#F6EBD0] text-[#5C3E09]"
+                      "border-gold-500/45 bg-gold-100 text-gold-700"
                     )}
                   >
                     <span>۞</span>
@@ -1007,9 +979,7 @@ const Quran = () => {
                       onClick={() => openSurah(nextSurahObj, reciter)}
                       className={cn(
                         "inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold px-3.5 py-2 rounded-lg border transition-colors",
-                        nightMode
-                          ? "border-[#C8A24A]/40 bg-[#111A16] text-[#E5C158] hover:bg-[#1E2D27]"
-                          : "border-[#B8892E]/45 bg-[#F6EBD0] text-[#5C3E09] hover:bg-[#EFE0BA]"
+                        "border-gold-500/45 bg-gold-100 text-gold-700 hover:bg-gold-200"
                       )}
                     >
                       <span>سورة {formatSurahUiName(nextSurahObj.name)}</span>
@@ -1036,9 +1006,7 @@ const Quran = () => {
           <div
             className={cn(
               "max-w-6xl mx-auto rounded-3xl transition-colors duration-300",
-              nightMode
-                ? cn(NIGHT_MODE_STYLES.sectionStyle, "p-4 sm:p-6")
-                : activeTheme.id !== "default"
+              activeTheme.id !== "default"
                   ? cn(activeTheme.sectionStyle, "p-4 sm:p-6")
                   : ""
             )}
@@ -1047,9 +1015,7 @@ const Quran = () => {
             <div
               className={cn(
                 "rounded-2xl border-2 p-4 sm:p-6 mb-6",
-                nightMode
-                  ? "bg-[#15201C] border-[#C8A24A]/40 text-[#EAE3D2]"
-                  : "bg-[#FBF6EA] border-[#C8A24A]/50 text-[#1F1A14]"
+                "bg-card border-gold-500/50 text-foreground"
               )}
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1057,12 +1023,12 @@ const Quran = () => {
                   <h2
                     className={cn(
                       "font-display text-xl sm:text-2xl font-bold",
-                      nightMode ? "text-[#F3D478]" : "text-[#4A3208]"
+                      "text-gold-700"
                     )}
                   >
                     فهرس السور • المصحف الشريف
                   </h2>
-                  <p className={cn("text-xs sm:text-sm mt-1", nightMode ? "text-[#C5BDA8]" : "text-[#6E531D]")}>
+                  <p className={cn("text-xs sm:text-sm mt-1", "text-gold-700")}>
                     اختر السورة للقراءة بالرسم العثماني والاستماع للتلاوة المتصلة
                   </p>
                 </div>
@@ -1072,7 +1038,7 @@ const Quran = () => {
                     <Search
                       className={cn(
                         "h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none",
-                        nightMode ? "text-[#E5C158]" : "text-[#7A5915]"
+                        "text-gold-700"
                       )}
                     />
                     <input
@@ -1083,14 +1049,12 @@ const Quran = () => {
                       aria-label="ابحث باسم السورة أو رقمها"
                       className={cn(
                         "h-11 w-full rounded-xl border pr-9 pl-3 text-sm focus:outline-none focus:ring-2",
-                        nightMode
-                          ? "bg-[#101815] border-[#283932] text-[#EAE3D2] placeholder:text-[#8E9B94] focus:ring-[#E5C158]/40"
-                          : "bg-[#FFFDF7] border-[#C8A24A]/45 text-[#1F1A14] placeholder:text-[#8A7248] focus:ring-[#B8892E]/40"
+                        "bg-card border-control text-foreground placeholder:text-gold-700/80 focus:ring-gold-500/40"
                       )}
                     />
                   </div>
 
-                  <div className="inline-flex rounded-xl border p-1 gap-1 bg-black/5 dark:bg-white/5 border-[#C8A24A]/35">
+                  <div className="inline-flex rounded-xl border p-1 gap-1 bg-black/5 dark:bg-white/5 border-gold-500/35">
                     {(
                       [
                         { id: "all", label: "الكل" },
@@ -1105,12 +1069,8 @@ const Quran = () => {
                         className={cn(
                           "inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
                           revelationFilter === tab.id
-                            ? nightMode
-                              ? "bg-[#E5C158] text-[#111A16]"
-                              : "bg-[#6E4B0C] text-[#FFFDF7]"
-                            : nightMode
-                              ? "text-[#EAE3D2] hover:bg-[#1E2D27]"
-                              : "text-[#5C3E09] hover:bg-[#EFE2BE]"
+                            ? "bg-gold-500 text-accent-foreground border-2 border-[#6f5410] dark:border-[hsl(var(--ink)/0.85)]"
+                            : "text-gold-700 hover:bg-surface-muted"
                         )}
                       >
                         {tab.label}
@@ -1144,12 +1104,10 @@ const Quran = () => {
                     type="button"
                     onClick={() => openSurah(s, reciter)}
                     className={cn(
-                      "group relative flex items-center gap-4 border-2 rounded-xl p-4 text-right transition-smooth overflow-hidden",
-                      nightMode
-                        ? "bg-[#15201C] border-[#283932] hover:border-[#E5C158]/60 text-[#EAE3D2]"
-                        : activeTheme.id !== "default"
-                          ? cn(activeTheme.cardStyle, "hover:border-[#B8892E]/60 shadow-soft")
-                          : "bg-[#FBF6EA] border-[#C8A24A]/40 hover:border-[#B8892E] shadow-soft hover:shadow-medium text-[#1F1A14]"
+                      "group relative flex items-center gap-4 border-2 rounded-xl p-4 text-right transition-smooth overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--control-border))] focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                      activeTheme.id !== "default"
+                          ? cn(activeTheme.cardStyle, "hover:border-gold-500/60 shadow-soft")
+                          : "bg-card border-gold-500/40 hover:border-gold-500 hover:bg-surface-muted shadow-soft hover:shadow-medium text-foreground"
                     )}
                   >
                     {/* Ornate 8-Pointed Rub el Hizb Surah Number Medallion */}
@@ -1157,7 +1115,7 @@ const Quran = () => {
                       <svg
                         className={cn(
                           "absolute inset-0 w-full h-full transition-transform duration-300 group-hover:rotate-12",
-                          nightMode ? "text-[#E5C158]" : "text-[#B68A2E]"
+                          "text-gold-500"
                         )}
                         viewBox="0 0 44 44"
                         fill="none"
@@ -1189,7 +1147,7 @@ const Quran = () => {
                       <span
                         className={cn(
                           "relative font-display font-bold text-sm tabular-nums",
-                          nightMode ? "text-[#F3D478]" : "text-[#5C3E09]"
+                          "text-gold-700"
                         )}
                       >
                         {toArabicNumerals(s.number)}
@@ -1198,15 +1156,13 @@ const Quran = () => {
                     <div className="flex-1 min-w-0">
                       <h3
                         className={cn(
-                          "font-quran text-xl transition-smooth truncate",
-                          nightMode
-                            ? "text-[#EAE3D2] group-hover:text-[#F3D478]"
-                            : "text-[#2B1E08] group-hover:text-primary"
+                          "font-quran text-xl transition-smooth truncate leading-[1.7] py-0.5",
+                          "text-ink group-hover:text-primary"
                         )}
                       >
                         {s.name}
                       </h3>
-                      <p className={cn("text-xs", nightMode ? NIGHT_MODE_STYLES.mutedText : "text-[#6E531D]")}>
+                      <p className={cn("text-xs", nightMode ? NIGHT_MODE_STYLES.mutedText : "text-gold-700")}>
                         {toArabicNumerals(s.numberOfAyahs)} آية • {s.revelationType === "Meccan" ? "مكية" : "مدنية"}
                       </p>
                     </div>
@@ -1241,7 +1197,7 @@ const Quran = () => {
               <p className="mb-1 text-xs text-muted-foreground">
                 سورة {cleanSurahName} • الآية {toArabicNumerals(shareAyah.numberInSurah)}
               </p>
-              <p className="font-quran text-lg leading-loose mb-5 line-clamp-3">
+              <p className="font-quran text-lg leading-loose mb-5">
                 {stripLeadingBasmalah(shareAyah.text, selected.number, shareAyah.numberInSurah)}
               </p>
               <div className="mb-3 flex flex-wrap items-center gap-2">

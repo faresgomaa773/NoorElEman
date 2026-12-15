@@ -137,32 +137,32 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
 
   return (
     <Layout>
-      <section className={`relative overflow-hidden bg-gradient-to-br ${gradient} text-primary-foreground py-16`}>
+      <section className={`relative overflow-hidden bg-gradient-to-br ${gradient} text-panel-foreground py-16`}>
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
-          <PageBreadcrumb items={[{ label: title }]} className="mb-5 text-primary-foreground/80" />
+          <PageBreadcrumb items={[{ label: title }]} className="mb-5 text-panel-foreground" />
           <Icon className="h-12 w-12 mx-auto mb-4 text-accent" />
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">{title}</h1>
-          <p className="text-primary-foreground/85 max-w-xl mx-auto mb-5">{subtitle}</p>
+          <p className="text-panel-foreground max-w-xl mx-auto mb-5">{subtitle}</p>
           <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
             {category === "morning" ? (
               <SmartLink
                 to="/evening"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[hsl(var(--hero-chip-bg))] text-[hsl(var(--hero-chip-fg))] ring-1 ring-inset ring-black/10 px-3.5 py-1.5 font-medium transition-smooth"
               >
                 انتقل إلى أذكار المساء الكاملة
               </SmartLink>
             ) : (
               <SmartLink
                 to="/morning"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[hsl(var(--hero-chip-bg))] text-[hsl(var(--hero-chip-fg))] ring-1 ring-inset ring-black/10 px-3.5 py-1.5 font-medium transition-smooth"
               >
                 انتقل إلى أذكار الصباح الكاملة
               </SmartLink>
             )}
             <SmartLink
               to="/duas"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[hsl(var(--hero-chip-bg))] text-[hsl(var(--hero-chip-fg))] ring-1 ring-inset ring-black/10 px-3.5 py-1.5 font-medium transition-smooth"
             >
               تصفّح الأدعية المأثورة من القرآن والسنة
             </SmartLink>
@@ -202,7 +202,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                 aria-label="ابحث في الأذكار"
                 className={cn(
                   "pr-9 pl-9 h-10 rounded-xl",
-                  nightMode && "bg-[#15241F] border-[#263B33] text-[#EAE3D2] placeholder:text-[#8FA39A]"
+                  nightMode && "bg-card border-control text-foreground placeholder:text-muted-foreground"
                 )}
               />
               {searchQuery && (
@@ -221,8 +221,8 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
               className={cn(
                 "flex items-center justify-between sm:justify-end gap-3 rounded-xl border px-3.5 py-2 text-xs sm:text-sm shrink-0",
                 nightMode
-                  ? "bg-[#15241F] border-[#263B33] text-[#EAE3D2]"
-                  : "bg-muted/60 border-border text-foreground"
+                  ? "bg-card border-control text-foreground"
+                  : "bg-muted/60 border-control text-foreground"
               )}
               data-testid="azkar-progress-summary"
             >
@@ -277,7 +277,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                       "group relative rounded-2xl border p-3 sm:p-4 md:p-5 transition-smooth",
                       nightMode
                         ? done
-                          ? "bg-[#152920] border-emerald-600/50 text-[#EAE3D2]"
+                          ? "bg-card border-emerald-600/50 text-foreground"
                           : NIGHT_MODE_STYLES.cardStyle
                         : done
                           ? "border-success/40 bg-success/5"
@@ -288,7 +288,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                     <div
                       className={cn(
                         "absolute top-0 inset-x-0 h-1 rounded-t-2xl overflow-hidden",
-                        nightMode ? "bg-[#24332D]" : "bg-muted"
+                        nightMode ? "bg-surface-muted" : "bg-muted"
                       )}
                     >
                       <div
@@ -303,7 +303,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                         className={cn(
                           "hidden sm:flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold shrink-0 mt-1 tabular-nums",
                           nightMode
-                            ? "bg-[#24362F] text-[#E5C158]"
+                            ? "bg-surface-muted text-gold-ink"
                             : "bg-primary/10 text-primary"
                         )}
                       >
@@ -322,7 +322,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                               ? "text-emerald-300 bg-emerald-950/40"
                               : "text-success/90 bg-success/10"
                             : nightMode
-                              ? "text-[#EAE3D2] hover:bg-[#1F2F29] active:bg-[#263932] focus-visible:outline-none"
+                              ? "text-foreground hover:bg-surface-muted active:bg-border focus-visible:outline-none"
                               : "text-inherit hover:bg-accent/15 active:bg-accent/25 focus-visible:bg-accent/15 focus-visible:outline-none"
                         )}
                       >
@@ -330,7 +330,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                           className={cn(
                             "sm:hidden inline-flex items-center justify-center h-6 w-6 me-2 rounded-full text-[11px] font-bold align-middle tabular-nums",
                             nightMode
-                              ? "bg-[#24362F] text-[#E5C158]"
+                              ? "bg-surface-muted text-gold-ink"
                               : "bg-primary/10 text-primary"
                           )}
                         >
@@ -349,7 +349,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                             "relative h-12 w-12 sm:h-14 sm:w-14 md:h-16 md:w-16 rounded-2xl font-display font-extrabold text-lg sm:text-xl md:text-2xl transition-spring shadow-soft tabular-nums",
                             done
                               ? "bg-success text-success-foreground"
-                              : "bg-gradient-emerald text-primary-foreground hover:scale-105 hover:shadow-glow active:scale-95"
+                              : "bg-gradient-emerald text-panel-foreground border-2 border-control hover:scale-105 hover:shadow-glow active:scale-95"
                           )}
                         >
                           {done ? <Check className="h-5 w-5 sm:h-6 sm:w-6 mx-auto" /> : remaining}
@@ -375,7 +375,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                               fav
                                 ? "text-rose-500 hover:text-rose-600"
                                 : nightMode
-                                  ? "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
+                                  ? "text-muted-foreground hover:text-foreground hover:bg-surface-muted"
                                   : "text-muted-foreground hover:text-foreground"
                             )}
                           >
@@ -389,7 +389,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                             className={cn(
                               "h-11 w-10",
                               nightMode
-                                ? "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
+                                ? "text-muted-foreground hover:text-foreground hover:bg-surface-muted"
                                 : "text-muted-foreground hover:text-foreground"
                             )}
                             aria-label="إعادة"

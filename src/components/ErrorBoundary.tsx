@@ -32,7 +32,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!this.state.hasError) return this.props.children;
 
     return (
-      <div dir="rtl" lang="ar" className="min-h-screen flex items-center justify-center bg-gradient-hero px-6 text-center text-primary-foreground">
+      <div dir="rtl" lang="ar" className="min-h-screen flex items-center justify-center bg-gradient-hero px-6 text-center text-panel-foreground">
         <div className="max-w-md">
           <h1 className="font-display text-2xl font-bold mb-3">حصلت مشكلة في الصفحة</h1>
           <p className="text-sm leading-relaxed mb-6 opacity-90">
@@ -46,7 +46,7 @@ export class ErrorBoundary extends Component<Props, State> {
             >
               تحديث الصفحة
             </button>
-            <a href="/" className="inline-flex h-11 items-center rounded-xl border border-white/40 px-5 text-sm font-medium text-primary-foreground">
+            <a href="/" className="inline-flex h-11 items-center rounded-xl border border-white/40 px-5 text-sm font-medium text-panel-foreground">
               الرئيسية
             </a>
           </div>

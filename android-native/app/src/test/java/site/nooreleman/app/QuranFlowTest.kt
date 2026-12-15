@@ -47,9 +47,19 @@ class QuranFlowTest {
      * الـmain thread، فالضغط بييجي قبل ما القائمة تظهر لو استنينا waitForIdle بس.
      */
     private fun awaitTag(tag: String) {
-        rule.waitUntil(timeoutMillis = 10_000) {
-            rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+        // ممنوع waitUntil هنا: الـtrace من جوب الضغط بيّن إنه بيعمل waitForIdle
+        // جوه دورة الـlooper، واللي بيوصل لـmeasureOnly وقت ما القياس شغال →
+        // IllegalArgumentException: performMeasureAndLayout called during
+        // measure layout (مرة في 20 تشغيل).
+        // بدالها: نستنى من برّه، نقدّم الساعة، ونسأل الـsemantics من الـtest thread.
+        val deadline = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < deadline) {
+            rule.waitForIdle()
+            if (rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()) return
+            rule.mainClock.advanceTimeBy(100)
+            Thread.sleep(20) // تحميل القاعدة على IO حقيقي، مش على الـmain clock
         }
+        throw AssertionError("مفيش عنصر بالتاج بعد 10 ثواني: $tag")
     }
 
     @Test

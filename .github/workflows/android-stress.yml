@@ -54,3 +54,88 @@ jobs:
             echo '```'
           } > /tmp/stress-failure.md
           gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/stress-failure.md
+
+      # كل تشغيل بيسجّل نتيجته لوحده، والجوب اللي تحت بيجمعهم في ci-results/stress.md.
+      # كده مفيش حاجة محتاجة تقرا الـAPI عشان تعرف النتيجة.
+      - name: Record this run's outcome
+        if: always()
+        run: |
+          mkdir -p /tmp/stress-out
+          if [ "${{ job.status }}" = "success" ]; then
+            echo "pass" > "/tmp/stress-out/run-${{ matrix.run }}.txt"
+          else
+            {
+              echo "fail"
+              grep -l "<failure\|<error" android-native/app/build/test-results/testDebugUnitTest/TEST-*.xml 2>/dev/null | while read -r f; do
+                awk '/<testcase/{buf=$0} /<(failure|error)/{print buf; flag=1} flag{print} /<\/(failure|error)>/{flag=0}' "$f"
+              done | head -80
+            } > "/tmp/stress-out/run-${{ matrix.run }}.txt"
+          fi
+
+      - name: Upload this run's outcome
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stress-run-${{ matrix.run }}
+          path: /tmp/stress-out/run-${{ matrix.run }}.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  report:
+    name: اكتب نتيجة الضغط في ci-results/stress.md
+    needs: repeat
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: stress-run-*
+          path: /tmp/stress-in
+      - name: Write ci-results/stress.md
+        run: |
+          mkdir -p ci-results
+          total=0; passed=0; failed=0
+          : > /tmp/failures.md
+          for f in $(find /tmp/stress-in -name 'run-*.txt' | sort -V); do
+            total=$((total+1))
+            if head -1 "$f" | grep -q '^pass$'; then
+              passed=$((passed+1))
+            else
+              failed=$((failed+1))
+              echo "### $(basename "$f" .txt)" >> /tmp/failures.md
+              tail -n +2 "$f" >> /tmp/failures.md
+              echo >> /tmp/failures.md
+            fi
+          done
+          {
+            echo "# نتيجة جوب الضغط (20 مرة)"
+            echo
+            echo "- الكوميت: ${{ github.event.pull_request.head.sha || github.sha }}"
+            echo "- الفرع: ${{ github.head_ref || github.ref_name }}"
+            echo "- وقت التشغيل: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo
+            echo "- runs=$total, passed=$passed, failed=$failed"
+            if [ "$failed" = "0" ] && [ "$total" = "20" ]; then
+              echo "- **20/20 نجاح متتالي**"
+            else
+              echo "- **مش 20/20**"
+            fi
+            if [ -s /tmp/failures.md ]; then
+              echo
+              echo "## الفشل"
+              cat /tmp/failures.md
+            fi
+          } > ci-results/stress.md
+          cat ci-results/stress.md
+          git config user.name "a11y-bot"
+          git config user.email "faresgomaa773@users.noreply.github.com"
+          git add ci-results/stress.md
+          git commit -m "ci: نتيجة الضغط $passed/$total [skip ci]" || echo "لا تغيير"
+          git pull --rebase --autostash origin "${{ github.head_ref || github.ref_name }}" || true
+          git push origin "HEAD:${{ github.head_ref || github.ref_name }}" || true

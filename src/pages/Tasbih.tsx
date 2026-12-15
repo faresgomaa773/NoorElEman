@@ -97,13 +97,13 @@ const Tasbih = () => {
   return (
     <Layout>
       <SEO />
-      <section className="relative overflow-hidden bg-gradient-to-br from-amber-600 via-orange-600 to-rose-700 text-primary-foreground py-16">
+      <section className="relative overflow-hidden bg-gradient-warm text-panel-foreground py-16">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
-          <PageBreadcrumb items={[{ label: "السبحة الإلكترونية" }]} className="mb-5 text-primary-foreground/80" />
+          <PageBreadcrumb items={[{ label: "السبحة الإلكترونية" }]} className="mb-5 text-panel-foreground" />
           <Sparkles className="h-12 w-12 mx-auto mb-4 text-accent" />
           <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">السبحة الإلكترونية</h1>
-          <p className="text-primary-foreground/85">سبّح واذكر الله مع تتبّع تلقائي لعددك</p>
+          <p className="text-panel-foreground">سبّح واذكر الله مع تتبّع تلقائي لعددك</p>
         </div>
       </section>
 
@@ -126,7 +126,7 @@ const Tasbih = () => {
         <Card className="p-8 bg-gradient-card text-center mb-6">
           <button
             onClick={increment}
-            className="relative w-56 h-56 mx-auto rounded-full bg-gradient-emerald shadow-glow active:scale-95 transition-spring select-none"
+            className="relative w-56 h-56 mx-auto rounded-full bg-gradient-emerald shadow-glow border-2 border-control active:scale-95 transition-spring select-none"
             aria-label="عدّ"
           >
             {/* Progress ring */}
@@ -140,7 +140,7 @@ const Tasbih = () => {
                 transition={{ type: "spring", damping: 20, stiffness: 120 }}
               />
             </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-primary-foreground">
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-panel-foreground">
               <motion.span
                 key={state.count}
                 initial={{ scale: 0.7, opacity: 0 }}
@@ -149,7 +149,7 @@ const Tasbih = () => {
               >
                 {state.count}
               </motion.span>
-              <span className="text-sm opacity-80 mt-1">/ {phrase.target}</span>
+              <span className="text-sm text-panel-foreground mt-1">/ {phrase.target}</span>
             </div>
           </button>
 
@@ -172,7 +172,7 @@ const Tasbih = () => {
           </Card>
           <Card className="p-5 text-center bg-gradient-card">
             <p className="text-xs text-muted-foreground mb-1">الإجمالي الكلي</p>
-            <p className="font-display text-3xl font-bold text-accent">{state.total}</p>
+            <p className="font-display text-3xl font-bold text-gold-700">{state.total}</p>
           </Card>
         </div>
 

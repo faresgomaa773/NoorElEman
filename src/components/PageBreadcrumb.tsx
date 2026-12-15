@@ -24,7 +24,7 @@ export function PageBreadcrumb({
       className={cn(
         "flex items-center justify-center flex-wrap gap-1.5 text-xs sm:text-sm mb-4",
         variant === "hero"
-          ? "text-primary-foreground/80"
+          ? "text-panel-foreground"
           : "text-muted-foreground",
         className
       )}
@@ -45,9 +45,10 @@ export function PageBreadcrumb({
             itemProp="item"
             className={cn(
               "inline-flex min-h-11 items-center gap-1 transition-colors hover:underline underline-offset-4",
+              "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
               variant === "hero"
-                ? "hover:text-primary-foreground"
-                : "hover:text-primary"
+                ? "hover:text-panel-foreground focus-visible:outline-[hsl(var(--panel-foreground))]"
+                : "hover:text-primary focus-visible:outline-[hsl(var(--control-border))]"
             )}
           >
             <Home className="h-3.5 w-3.5" />
@@ -65,7 +66,7 @@ export function PageBreadcrumb({
               itemProp="itemListElement"
               itemScope
               itemType="https://schema.org/ListItem"
-              className="inline-flex items-center gap-1.5"
+              className="inline-flex items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--control-border))]"
             >
               <ChevronLeft className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
               {crumb.to && !isLast ? (
@@ -75,7 +76,7 @@ export function PageBreadcrumb({
                   className={cn(
                     "inline-flex min-h-11 items-center transition-colors hover:underline underline-offset-4",
                     variant === "hero"
-                      ? "hover:text-primary-foreground"
+                      ? "hover:text-panel-foreground"
                       : "hover:text-primary"
                   )}
                 >
@@ -88,7 +89,7 @@ export function PageBreadcrumb({
                   className={cn(
                     "font-semibold",
                     variant === "hero"
-                      ? "text-accent"
+                      ? "text-panel-foreground"
                       : "text-foreground"
                   )}
                 >

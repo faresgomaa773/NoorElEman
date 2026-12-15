@@ -1,3 +1,5 @@
+@import './styles/dark-tokens.css';
+
 /* Fonts are preloaded in index.html for faster first paint (no @import here) */
 
 /* Size-adjusted system-font fallback to minimize FOUT layout shift while Cairo loads */
@@ -53,6 +55,14 @@
     /* اللون الرئيسي - أخضر ترابي هادئ #2D6A4F */
     --primary: 154 41% 30%;
     --primary-foreground: 38 56% 97%;
+    --panel: 158 47% 11%;
+    --panel-raised: 157 47% 20%;
+    /* سطح الأقراص فوق الهيرو: نفس القيمة في الوضعين — عمدًا مش بيتقلب */
+    /* حافة الحقول والأزرار: ≥3:1 على الخلفيات الكريمي والغامق */
+    --control-border: 38 12% 45%;
+    --hero-chip-bg: 40 50% 99%;
+    --hero-chip-fg: 158 45% 18%;
+    --panel-foreground: 44 48% 94%;      /* نص السطح الأخضر الغامق (الهيرو وبطاقة المواقيت) */
     --primary-glow: 153 34% 42%;
 
     /* لون ثانوي - أخضر فاتح يكمّل الأساسي */
@@ -70,7 +80,7 @@
     --gold-400: 46 66% 60%;
     --gold-500: 46 65% 52%;            /* #D4AF35 الذهبي الأساسي */
     --gold-600: 44 68% 43%;            /* #B89023 */
-    --gold-700: 42 72% 30%;            /* #846315، 5.2:1 على البطاقة */
+    --gold-700: 42 72% 25%;            /* أغمق شوية — كان 4.50 بالظبط على البطاقة */
     --gold-800: 40 70% 24%;
     /* نص ذهبي على الأسطح الفاتحة */
     --gold-ink: 42 72% 30%;
@@ -81,8 +91,8 @@
     --accent-soft: 45 66% 92%;
     /* الذهبي للنص على الأخضر: 4.6:1 على #2D6A4F (الذهبي الأصلي 3.0:1 فقط) */
     --accent-on-emerald: 46 80% 80%;
-    /* الذهبي للنص على البيج: 5.8:1 على خلفية الصفحة */
-    --accent-ink: 46 70% 27%;
+    /* الذهبي للنص: 12.2:1 على البيج و6.5:1 على الذهبي — القيمة القديمة كانت 2.9:1 على الذهبي */
+    --accent-ink: 46 85% 12%;
 
     --destructive: 358 65% 49%;
     --destructive-foreground: 0 0% 98%;
@@ -101,6 +111,9 @@
     --gradient-hero: linear-gradient(135deg, hsl(var(--emerald-700)) 0%, hsl(var(--emerald-600)) 55%, hsl(153 34% 32%) 100%);
     --gradient-card: linear-gradient(180deg, hsl(var(--surface)) 0%, hsl(38 40% 97%) 100%);
     --gradient-gold: linear-gradient(135deg, hsl(46 65% 50%) 0%, hsl(42 72% 62%) 100%);
+    --gradient-warm: linear-gradient(135deg, hsl(28 70% 32%) 0%, hsl(20 72% 38%) 55%, hsl(345 65% 34%) 100%);
+    --gradient-sun: linear-gradient(135deg, hsl(45 70% 30%) 0%, hsl(35 72% 29%) 55%, hsl(24 72% 34%) 100%);
+    --gradient-cool: linear-gradient(135deg, hsl(250 45% 30%) 0%, hsl(265 48% 34%) 55%, hsl(275 50% 30%) 100%);
     --gradient-emerald: linear-gradient(150deg, hsl(var(--emerald-800)) 0%, hsl(var(--emerald-600)) 55%, hsl(153 34% 32%) 100%);
 
     /* ===== الظلال: طبقتين، لونها أخضر مش رمادي ===== */
@@ -216,9 +229,11 @@
 
   section { scroll-margin-top: 80px; }
 
-  /* تركيز واضح للوصول عبر الكيبورد */
+  /* تركيز واضح للوصول عبر الكيبورد: halo مزدوج — حلقة فاتحة جوّه وحلقة
+     غامقة برّه. لون واحد مستحيل يتباين مع كريمي وأخضر وبنفسجي وبني في نفس
+     الوقت (كان #1a4535 بيدي 1.10 على هيرو /evening). */
   :focus-visible {
-    outline: 2px solid hsl(var(--ring));
+    outline: 2px solid hsl(var(--ink));
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -251,6 +266,11 @@
 }
 
 @layer utilities {
+  /* العناصر التفاعلية بس: الحافة الافتراضية ≥3:1. الكروت وحواجز الزينة لسه على --border */
+  button, input, select, textarea, [role="tab"], [role="button"] {
+    border-color: hsl(var(--control-border));
+  }
+
   .bg-gradient-hero {
     background: var(--gradient-hero);
   }
@@ -262,6 +282,15 @@
   }
   .bg-gradient-emerald {
     background: var(--gradient-emerald);
+  }
+  .bg-gradient-warm {
+    background: var(--gradient-warm);
+  }
+  .bg-gradient-sun {
+    background: var(--gradient-sun);
+  }
+  .bg-gradient-cool {
+    background: var(--gradient-cool);
   }
   .shadow-soft {
     box-shadow: var(--shadow-soft);
@@ -355,4 +384,12 @@
     height: 1px;
     background: linear-gradient(to left, transparent, hsl(var(--gold-500) / 0.55), transparent);
   }
+}
+
+/* الحلقة الخارجية للفوكس: كريمي برّه الغامق. الاتنين مع بعض بيضمنوا إن واحد
+   منهم على الأقل بيتباين مع أي سطح: الغامق بيختفي على الصفحة الغامقة، والكريمي
+   بيختفي على الكريمية، فلو واحد اختفى التاني بيبان. بره أي @layer عشان تكسب
+   على box-shadow بتاع الـutilities من غير !important. */
+:focus-visible {
+  box-shadow: 0 0 0 4px hsl(var(--panel-foreground));
 }

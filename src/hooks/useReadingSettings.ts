@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useThemeOptional } from "@/hooks/use-theme";
 
 export type ReadingFontSize = "sm" | "md" | "lg" | "xl";
 export type ReadingBgTheme = "default" | "parchment" | "sepia" | "sage";
@@ -57,6 +58,9 @@ export const BG_THEME_OPTIONS: {
   swatchClass: string;
   cardStyle: string;
   sectionStyle: string;
+  darkCardStyle?: string;
+  darkSectionStyle?: string;
+  darkSwatchClass?: string;
 }[] = [
   {
     id: "default",
@@ -71,6 +75,10 @@ export const BG_THEME_OPTIONS: {
     swatchClass: "bg-[#FBF6E9] border-[#E2D6B5]",
     cardStyle: "bg-[#FBF6E9] border-[#E2D6B5] text-[#262118]",
     sectionStyle: "bg-[#F6EFE0]/70",
+    // النسخة الليلية: نفس الصبغة الكريمية بس غامقة وآمنة للعين
+    darkCardStyle: "bg-[#1E1A12] border-[#3A3222] text-[#EAE2D2]",
+    darkSectionStyle: "bg-[#181510]/70",
+    darkSwatchClass: "bg-[#1E1A12] border-[#3A3222]",
   },
   {
     id: "sepia",
@@ -78,6 +86,9 @@ export const BG_THEME_OPTIONS: {
     swatchClass: "bg-[#F3E7CE] border-[#D8C59E]",
     cardStyle: "bg-[#F3E7CE] border-[#D8C59E] text-[#2C2216]",
     sectionStyle: "bg-[#EDE0C4]/65",
+    darkCardStyle: "bg-[#1F1A13] border-[#3B3225] text-[#EAE2D4]",
+    darkSectionStyle: "bg-[#191510]/70",
+    darkSwatchClass: "bg-[#1F1A13] border-[#3B3225]",
   },
   {
     id: "sage",
@@ -85,15 +96,19 @@ export const BG_THEME_OPTIONS: {
     swatchClass: "bg-[#ECF4EE] border-[#C4DEC9]",
     cardStyle: "bg-[#ECF4EE] border-[#C4DEC9] text-[#172A20]",
     sectionStyle: "bg-[#E3EFE7]/65",
+    darkCardStyle: "bg-[#111C16] border-[#26382E] text-[#E7EFE8]",
+    darkSectionStyle: "bg-[#0E1712]/70",
+    darkSwatchClass: "bg-[#111C16] border-[#26382E]",
   },
 ];
 
+// الوضع الليلي للقراءة بقى هو نفس وضع الموقع: نفس التوكنز، مفيش لوحة ألوان تانية.
 export const NIGHT_MODE_STYLES = {
-  sectionStyle: "bg-[#0F1714] text-[#EAE3D2] rounded-3xl transition-colors duration-300",
-  cardStyle: "bg-[#17221E] border-[#283932] text-[#EAE3D2] shadow-none",
-  mutedText: "text-[#A7B8B0]",
-  virtueBox: "bg-[#1E2D27] border-[#31473E] text-[#DCE6E0]",
-  virtueLabel: "text-[#E5C158]",
+  sectionStyle: "bg-card text-foreground rounded-3xl transition-colors duration-300",
+  cardStyle: "bg-card border-border text-foreground shadow-none",
+  mutedText: "text-muted-foreground",
+  virtueBox: "bg-surface-muted border-border text-foreground",
+  virtueLabel: "text-gold-ink",
 };
 
 function loadSettings(): ReadingSettings {
@@ -121,6 +136,16 @@ function loadSettings(): ReadingSettings {
 
 export function useReadingSettings() {
   const [settings, setSettingsState] = useState<ReadingSettings>(loadSettings);
+  const theme = useThemeOptional();
+  // لو مفيش ThemeProvider (اختبارات أو شجرة مستقلة) بنستخدم القيمة المخزنة،
+  // وبنطبّق كلاس dark على <html> بنفسه.
+  const nightMode = theme ? theme.resolved === "dark" : settings.nightMode;
+  const setChoice = theme ? theme.setChoice : () => {};
+
+  useEffect(() => {
+    if (theme || typeof document === "undefined") return;
+    document.documentElement.classList.toggle("dark", settings.nightMode);
+  }, [theme, settings.nightMode]);
 
   useEffect(() => {
     const onSync = () => {
@@ -155,12 +180,13 @@ export function useReadingSettings() {
   }, [updateSettings]);
 
   const toggleNightMode = useCallback(() => {
-    updateSettings((prev) => ({
-      ...prev,
-      readingMode: true,
-      nightMode: !prev.nightMode,
-    }));
-  }, [updateSettings]);
+    if (theme) {
+      setChoice(nightMode ? "light" : "dark");
+      updateSettings((prev) => ({ ...prev, readingMode: true }));
+      return;
+    }
+    updateSettings((prev) => ({ ...prev, readingMode: true, nightMode: !prev.nightMode }));
+  }, [theme, setChoice, nightMode, updateSettings]);
 
   const setFontSize = useCallback(
     (fontSize: ReadingFontSize) => {
@@ -186,12 +212,8 @@ export function useReadingSettings() {
 
   const setBgTheme = useCallback(
     (bgTheme: ReadingBgTheme) => {
-      updateSettings((prev) => ({
-        ...prev,
-        readingMode: true,
-        bgTheme,
-        nightMode: false,
-      }));
+      setChoice("light");
+      updateSettings((prev) => ({ ...prev, readingMode: true, bgTheme }));
     },
     [updateSettings]
   );
@@ -200,11 +222,20 @@ export function useReadingSettings() {
     updateSettings(DEFAULT_READING_SETTINGS);
   }, [updateSettings]);
 
-  const activeTheme =
+  const baseTheme =
     BG_THEME_OPTIONS.find((t) => t.id === settings.bgTheme) ?? BG_THEME_OPTIONS[0];
+  // في الوضع الليلي بنستخدم النسخة الليلية من نفس الثيم، فالاختيار بيفضل محسوس
+  const activeTheme = nightMode
+    ? {
+        ...baseTheme,
+        cardStyle: baseTheme.darkCardStyle ?? baseTheme.cardStyle,
+        sectionStyle: baseTheme.darkSectionStyle ?? baseTheme.sectionStyle,
+        swatchClass: baseTheme.darkSwatchClass ?? baseTheme.swatchClass,
+      }
+    : baseTheme;
 
   return {
-    settings,
+    settings: { ...settings, nightMode },
     activeTheme,
     toggleReadingMode,
     toggleNightMode,

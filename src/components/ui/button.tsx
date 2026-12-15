@@ -11,13 +11,15 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-soft",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border-2 border-primary/20 bg-background hover:bg-primary/5 hover:border-primary/40 text-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        outline: "border-2 border-primary bg-background hover:bg-primary/5 text-foreground",
+        secondary: "bg-secondary text-secondary-foreground ring-1 ring-inset ring-control hover:bg-secondary/80",
         ghost: "hover:bg-accent/10 hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        hero: "bg-gradient-gold text-accent-foreground hover:opacity-90 shadow-gold font-display font-semibold",
-        emerald: "bg-gradient-emerald text-primary-foreground hover:opacity-95 shadow-glow font-display",
-        gold: "bg-accent text-accent-foreground hover:bg-accent/90 shadow-gold font-semibold",
+        hero: "bg-gradient-gold text-accent-foreground border-2 border-[#6f5410] dark:border-[hsl(var(--ink)/0.85)] hover:opacity-90 shadow-gold font-display font-semibold",
+        // border-2 control: التدرّج الأخضر الغامق على كارت غامق كان 1.20:1 في الوضع الليلي
+        // (WCAG 1.4.11 عايز 3:1)، و--control-border بيفلِب مع الوضع: 4.6:1 ليلي و3.3:1 نهاري.
+        emerald: "bg-gradient-emerald text-panel-foreground hover:opacity-95 shadow-glow font-display border-2 border-control",
+        gold: "bg-accent text-accent-foreground border-2 border-[#6f5410] dark:border-[hsl(var(--ink)/0.85)] hover:bg-accent/90 shadow-gold font-semibold",
       },
       size: {
         default: "h-11 px-5 py-2",

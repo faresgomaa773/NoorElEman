@@ -174,7 +174,7 @@ const Auth = () => {
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
             <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-emerald shadow-glow mb-4">
-              <Sparkles className="h-7 w-7 text-primary-foreground" />
+              <Sparkles className="h-7 w-7 text-panel-foreground" />
             </div>
             <h1 className="font-display text-3xl font-bold text-foreground">تسجيل الدخول إلى نور الإيمان</h1>
             <p className="text-muted-foreground text-sm mt-2">سجّل دخولك لحفظ نقاطك ومتابعة تقدمك</p>

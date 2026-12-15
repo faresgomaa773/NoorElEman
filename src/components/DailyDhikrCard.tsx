@@ -77,7 +77,7 @@ export function DailyDhikrCard() {
   };
 
   return (
-    <article className="relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-border bg-surface shadow-e1">
+    <article className="relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-control bg-surface shadow-e1">
       {/* خط ذهبي رفيع بيفتح البطاقة */}
       <span
         aria-hidden="true"
@@ -99,10 +99,10 @@ export function DailyDhikrCard() {
               onClick={handleCopy}
               aria-label={copied ? "تم نسخ الذكر" : "نسخ الذكر"}
               className={cn(
-                "inline-flex h-11 items-center gap-1.5 rounded-xl border px-3 text-[11px] font-semibold transition-base",
+                "inline-flex h-11 items-center gap-1.5 rounded-xl border px-3 text-[11px] font-semibold transition-colors duration-base",
                 copied
                   ? "border-primary/30 bg-brand-50 text-primary"
-                  : "border-border bg-surface text-ink-soft hover:border-primary/30 hover:bg-brand-50 hover:text-primary"
+                  : "border-control bg-surface text-ink-soft hover:border-primary/30 hover:bg-brand-50 hover:text-primary"
               )}
             >
               {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -112,7 +112,7 @@ export function DailyDhikrCard() {
               type="button"
               onClick={handleShare}
               aria-label="مشاركة الذكر"
-              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-[11px] font-semibold text-ink-soft transition-base hover:border-primary/30 hover:bg-brand-50 hover:text-primary"
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-control bg-surface px-3 text-[11px] font-semibold text-ink-soft transition-colors duration-base hover:border-primary/30 hover:bg-brand-50 hover:text-primary"
             >
               <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
               مشاركة

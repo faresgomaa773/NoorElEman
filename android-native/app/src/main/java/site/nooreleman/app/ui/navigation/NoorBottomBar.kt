@@ -42,13 +42,13 @@ fun NoorBottomBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(NoorColors.Surface),
+            .background(MaterialTheme.colorScheme.surface),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 1.dp)
-                .background(NoorColors.Border),
+                .background(MaterialTheme.colorScheme.outline),
         )
         Row(
             modifier = Modifier
@@ -76,7 +76,7 @@ private fun NoorTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val tint = if (selected) NoorColors.Emerald500 else NoorColors.InkMuted
+    val tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(
         modifier = modifier
@@ -92,20 +92,20 @@ private fun NoorTab(
                 .width(18.dp)
                 .heightIn(min = 2.dp)
                 .clip(RoundedCornerShape(999.dp))
-                .background(if (selected) NoorColors.Gold500 else NoorColors.Surface),
+                .background(if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surface),
         )
         Box(
             modifier = Modifier
                 .padding(top = NoorSpacing.xs)
                 .size(36.dp)
                 .clip(RoundedCornerShape(NoorRadius.chip))
-                .background(if (selected) NoorColors.Emerald50 else NoorColors.Surface),
+                .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = destination.icon,
                 contentDescription = destination.label,
-                tint = tint,
+                tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else tint,
                 modifier = Modifier.size(18.dp),
             )
         }

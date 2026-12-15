@@ -37,7 +37,7 @@ function ResultList({ items }: { items: SearchResult[] }) {
     <li key={item.id} className="rounded-xl border bg-card">
       <Link className="block rounded-xl px-4 py-3 hover:bg-muted focus-visible:outline focus-visible:outline-primary" to={item.href}>
         <span className="block font-semibold text-primary">{item.title}</span>
-        <span className="line-clamp-3 text-sm leading-loose text-foreground">{item.text}</span>
+        <span className="text-sm leading-loose text-foreground">{item.text}</span>
       </Link>
     </li>
   ))}</ul>;
