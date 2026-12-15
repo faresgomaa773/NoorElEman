@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import site.nooreleman.app.ui.theme.NoorColors
@@ -126,86 +127,29 @@ fun MushafPage(
     ) {
         val densityObject = LocalDensity.current
         val density = densityObject.density
-        val geometry = remember(maxWidth, maxHeight, density, playerBar != null) {
-            MushafGeometryCalc.compute(
-                widthPx = maxWidth.value * density,
-                heightPx = maxHeight.value * density,
-                density = density,
-                playerBarVisible = playerBar != null,
-            )
-        }
         val metrics = MushafTypography.Metrics
         val byLine = remember(words) { words.groupBy { it.line } }
-
-        // مقاس الاتساع: أكبر مقاس بيخلي أوسع سطر يدخل الشاشة من غير قص،
-        // محسوب من أوسع سطر في الـ٦٠٤ صفحة. مقسوم على fontScale بتاع النظام
-        // عشان إعداد حجم الخط في النظام ما يكسرش الصفحة.
-        val systemFontScale = densityObject.fontScale.coerceIn(0.5f, 3f)
-        val textWidthDp = geometry.text.width / density
-        val lineHeightDp = geometry.lineHeight / density
-        val fitSizeSp = MushafTypography.fontSizeFor(
-            textWidthDp = textWidthDp,
-            lineHeightDp = lineHeightDp,
-        ) / systemFontScale
-
-        // مقاس الصفحة = الافتراضي (الاتساع، أو الحد المقروء لو الاتساع صغير)
-        // × تكبير المستخدم. ما بينزلش تحت الاتساع أبدًا.
-        val fontSizeSp = MushafTypography.pageSizeSp(fitSizeSp, userFontScale)
-
-        // الحجم الفعلي اللي هيتحسب بيه العرض والارتفاع (sp × fontScale النظام).
-        val renderedSizeDp = fontSizeSp * systemFontScale
-        val contentWidthDp = maxOf(textWidthDp, MushafTypography.requiredWidthDp(renderedSizeDp))
+        val viewportWidth = maxWidth.value
+        val viewportHeight = (maxHeight.value - if (playerBar != null) metrics.playerBarHeight.value else 0f)
+            .coerceAtLeast(1f)
+        fun geometry(width: Float, height: Float) = MushafGeometryCalc.compute(
+            widthPx = width * density, heightPx = height * density, density = density, playerBarVisible = false,
+        )
+        val viewport = geometry(viewportWidth, viewportHeight)
+        val textWidthDp = viewport.text.width / density
+        val lineHeightDp = viewport.lineHeight / density
+        val fontSizeSp = MushafTypography.pageSizeSp(userFontScale)
+        val renderedSizeDp = with(densityObject) { fontSizeSp.sp.toDp().value }
         val rowHeightDp = maxOf(lineHeightDp, MushafTypography.lineBoxDp(renderedSizeDp))
-        val textHeightDp = (geometry.text.height / density).coerceAtLeast(1f)
-        val scrollsHorizontally = contentWidthDp > textWidthDp + 0.5f
+        val paperWidth = viewportWidth + (MushafTypography.requiredWidthDp(renderedSizeDp) - textWidthDp)
+            .coerceAtLeast(0f)
+        val paperHeight = viewportHeight +
+            (rowHeightDp * MushafLineBreaker.LINES_PER_PAGE - viewport.text.height / density).coerceAtLeast(0f)
+        val geometry = geometry(paperWidth, paperHeight)
+        val scrollsHorizontally = paperWidth > viewportWidth + 0.5f
 
-        // الإطار المزدوج: خط خارجي وخيط داخلي.
-        Box(
-            modifier = Modifier
-                .absoluteOffset(
-                    x = (geometry.frame.left / density).dp,
-                    y = (geometry.frame.top / density).dp,
-                )
-                .width((geometry.frame.width / density).dp)
-                .height((geometry.frame.height / density).dp)
-                .border(metrics.frameStroke, palette.frame, RoundedCornerShape(4.dp))
-                .testTag("mushaf-frame"),
-        )
-        Box(
-            modifier = Modifier
-                .absoluteOffset(
-                    x = ((geometry.frame.left + metrics.frameStroke.toPx(density) + metrics.frameGap.toPx(density)) / density).dp,
-                    y = ((geometry.frame.top + metrics.frameStroke.toPx(density) + metrics.frameGap.toPx(density)) / density).dp,
-                )
-                .width(((geometry.frame.width - 2 * (metrics.frameStroke.toPx(density) + metrics.frameGap.toPx(density))) / density).dp)
-                .height(((geometry.frame.height - 2 * (metrics.frameStroke.toPx(density) + metrics.frameGap.toPx(density))) / density).dp)
-                .border(0.5.dp, palette.gold.copy(alpha = 0.5f), RoundedCornerShape(2.dp)),
-        )
-
-        // شريط السورة المسطّح.
-        Column(
-            modifier = Modifier
-                .absoluteOffset(
-                    x = (geometry.text.left / density).dp,
-                    y = (geometry.margin.top / density).dp,
-                )
-                .width((geometry.text.width / density).dp)
-                .height(metrics.bandHeight)
-                .testTag("mushaf-band"),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = "سُورَةُ $surahName",
-                style = MaterialTheme.typography.titleMedium.copy(fontFamily = MushafTypography.family),
-                color = palette.ink,
-            )
-        }
-
-        // السطور: ١٥ سطر. لو تكبير المستخدم خلّى أوسع سطر أعرض من الشاشة،
-        // المحتوى بياخد عرضه الكامل والصفحة بتتسحب — مش بيتقص.
-        // Geometry uses physical coordinates, but the text and initial scroll
-        // position must follow Arabic reading order even in an LTR app locale.
+        // A single scroll surface for both frame and text. There is no clipped
+        // text window inside a fixed frame, even when the page is zoomed in.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             val horizontal = rememberScrollState()
             val vertical = rememberScrollState()
@@ -213,95 +157,140 @@ fun MushafPage(
                 horizontal.scrollTo(0)
                 vertical.scrollTo(0)
             }
-            Column(
-                modifier = Modifier
-                    .absoluteOffset(
-                        x = (geometry.text.left / density).dp,
-                        y = (geometry.text.top / density).dp,
-                    )
-                    .width(textWidthDp.dp)
-                    .height(textHeightDp.dp)
-                    .horizontalScroll(horizontal)
-                    .verticalScroll(vertical)
-                    .testTag("mushaf-lines"),
+            Box(
+                modifier = Modifier.width(viewportWidth.dp).height(viewportHeight.dp)
+                    .horizontalScroll(horizontal).verticalScroll(vertical)
+                    .testTag("mushaf-viewport"),
+                contentAlignment = AbsoluteAlignment.TopLeft,
             ) {
-                Column(modifier = Modifier.width(contentWidthDp.dp)) {
-                    (1..MushafLineBreaker.LINES_PER_PAGE).forEach { line ->
-                        val lineWords = byLine[line].orEmpty()
-                        val basmala = lineWords.singleOrNull()?.isOpeningBasmala == true
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(rowHeightDp.dp)
-                                .testTag("mushaf-line-$line"),
-                            horizontalArrangement = if (basmala) Arrangement.Center else Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            lineWords.forEach { word ->
-                                WordBox(
-                                    word = word,
-                                    palette = palette,
-                                    fontSizeSp = fontSizeSp,
-                                    highlighted = !word.isOpeningBasmala && playingAyah != null && word.ayah == playingAyah,
-                                    onTap = onAyahTap?.let { callback -> { callback(word.ayah) } },
-                                )
+                Box(
+                    modifier = Modifier.width(paperWidth.dp).height(paperHeight.dp).testTag("mushaf-paper"),
+                    contentAlignment = AbsoluteAlignment.TopLeft,
+                ) {
+                    // الإطار المزدوج: خط خارجي وخيط داخلي.
+                    Box(
+                        modifier = Modifier
+                            .absoluteOffset(
+                                x = (geometry.frame.left / density).dp,
+                                y = (geometry.frame.top / density).dp,
+                            )
+                            .width((geometry.frame.width / density).dp)
+                            .height((geometry.frame.height / density).dp)
+                            .border(metrics.frameStroke, palette.frame, RoundedCornerShape(4.dp))
+                            .testTag("mushaf-frame"),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .absoluteOffset(
+                                x = ((geometry.frame.left + metrics.frameStroke.toPx(density) + metrics.frameGap.toPx(density)) / density).dp,
+                                y = ((geometry.frame.top + metrics.frameStroke.toPx(density) + metrics.frameGap.toPx(density)) / density).dp,
+                            )
+                            .width(((geometry.frame.width - 2 * (metrics.frameStroke.toPx(density) + metrics.frameGap.toPx(density))) / density).dp)
+                            .height(((geometry.frame.height - 2 * (metrics.frameStroke.toPx(density) + metrics.frameGap.toPx(density))) / density).dp)
+                            .border(0.5.dp, palette.gold.copy(alpha = 0.5f), RoundedCornerShape(2.dp)),
+                    )
+
+                    // شريط السورة المسطّح.
+                    Column(
+                        modifier = Modifier
+                            .absoluteOffset(
+                                x = (geometry.text.left / density).dp,
+                                y = (geometry.margin.top / density).dp,
+                            )
+                            .width((geometry.text.width / density).dp)
+                            .height(metrics.bandHeight)
+                            .testTag("mushaf-band"),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Text(
+                            text = "سُورَةُ $surahName",
+                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = MushafTypography.family),
+                            color = palette.ink,
+                        )
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .absoluteOffset(x = (geometry.text.left / density).dp, y = (geometry.text.top / density).dp)
+                            .width((geometry.text.width / density).dp)
+                            .testTag("mushaf-lines"),
+                    ) {
+                        (1..MushafLineBreaker.LINES_PER_PAGE).forEach { line ->
+                            val lineWords = byLine[line].orEmpty()
+                            val basmala = lineWords.singleOrNull()?.isOpeningBasmala == true
+                            Row(
+                                modifier = Modifier.fillMaxWidth().height(rowHeightDp.dp).testTag("mushaf-line-$line"),
+                                horizontalArrangement = if (basmala) Arrangement.Center else Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                lineWords.forEach { word ->
+                                    WordBox(
+                                        word = word,
+                                        palette = palette,
+                                        fontSizeSp = fontSizeSp,
+                                        highlighted = !word.isOpeningBasmala && playingAyah != null && word.ayah == playingAyah,
+                                        onTap = onAyahTap?.let { callback -> { callback(word.ayah) } },
+                                    )
+                                }
                             }
                         }
                     }
+
+                    // عمود الهامش: رقم الجزء ورقم الحزب في ميداليتين — أرقام قصيرة،
+                    // مفيش لفّ حرف حرف زي الأسماء.
+                    Column(
+                        modifier = Modifier
+                            .absoluteOffset(
+                                x = (geometry.margin.left / density).dp,
+                                y = (geometry.margin.top / density).dp,
+                            )
+                            .width((geometry.margin.width / density).dp)
+                            .testTag("mushaf-margin"),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        MarginMedallion(juzNumber, "الجزء", palette, "mushaf-margin-juz")
+                        if (hizbNumber != null) MarginMedallion(hizbNumber, "الحزب", palette, "mushaf-margin-hizb")
+                    }
+
+                    // الفوتر: رقم الصفحة.
+                    Row(
+                        modifier = Modifier
+                            .absoluteOffset(
+                                x = (geometry.footer.left / density).dp,
+                                y = (geometry.footer.top / density).dp,
+                            )
+                            .width((geometry.footer.width / density).dp)
+                            .height(metrics.footerHeight)
+                            .testTag("mushaf-footer"),
+                        horizontalArrangement = if (scrollsHorizontally) Arrangement.SpaceBetween else Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        // سطر صغير مرة واحدة: لما الخط يتكبّر عن عرض الشاشة الصفحة بتتسحب
+                        // أفقيًا، مش بتتقص.
+                        if (scrollsHorizontally) {
+                            Text(
+                                text = "اسحب الصفحة أفقيًا",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = palette.inkSoft,
+                                maxLines = 1,
+                                modifier = Modifier.testTag("mushaf-scroll-hint"),
+                            )
+                        }
+                        Text(
+                            text = "صفحة ${arabicDigits(page.toString())}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.inkSoft,
+                            modifier = Modifier
+                                .testTag("mushaf-page-number-$page")
+                                .border(0.5.dp, palette.gold.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
+                                .padding(horizontal = 10.dp, vertical = 2.dp),
+                        )
+                    }
+
                 }
             }
-        }
-
-        // عمود الهامش: رقم الجزء ورقم الحزب في ميداليتين — أرقام قصيرة،
-        // مفيش لفّ حرف حرف زي الأسماء.
-        Column(
-            modifier = Modifier
-                .absoluteOffset(
-                    x = (geometry.margin.left / density).dp,
-                    y = (geometry.margin.top / density).dp,
-                )
-                .width((geometry.margin.width / density).dp)
-                .testTag("mushaf-margin"),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            MarginMedallion(juzNumber, "الجزء", palette, "mushaf-margin-juz")
-            if (hizbNumber != null) MarginMedallion(hizbNumber, "الحزب", palette, "mushaf-margin-hizb")
-        }
-
-        // الفوتر: رقم الصفحة.
-        Row(
-            modifier = Modifier
-                .absoluteOffset(
-                    x = (geometry.footer.left / density).dp,
-                    y = (geometry.footer.top / density).dp,
-                )
-                .width((geometry.footer.width / density).dp)
-                .height(metrics.footerHeight)
-                .testTag("mushaf-footer"),
-            horizontalArrangement = if (scrollsHorizontally) Arrangement.SpaceBetween else Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // سطر صغير مرة واحدة: لما الخط يتكبّر عن عرض الشاشة الصفحة بتتسحب
-            // أفقيًا، مش بتتقص.
-            if (scrollsHorizontally) {
-                Text(
-                    text = "اسحب الصفحة أفقيًا",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = palette.inkSoft,
-                    maxLines = 1,
-                    modifier = Modifier.testTag("mushaf-scroll-hint"),
-                )
-            }
-            Text(
-                text = "صفحة ${arabicDigits(page.toString())}",
-                style = MaterialTheme.typography.labelSmall,
-                color = palette.inkSoft,
-                modifier = Modifier
-                    .testTag("mushaf-page-number-$page")
-                    .border(0.5.dp, palette.gold.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
-                    .padding(horizontal = 10.dp, vertical = 2.dp),
-            )
         }
 
         if (playerBar != null) {
@@ -328,8 +317,7 @@ private fun WordBox(
         style = MushafTypography.wordStyle(fontSizeSp),
         color = palette.ink,
         modifier = Modifier
-            .clip(RoundedCornerShape(4.dp))
-            .background(if (highlighted) palette.highlight else Color.Transparent)
+            .background(if (highlighted) palette.highlight else Color.Transparent, RoundedCornerShape(4.dp))
             .then(action)
             .padding(horizontal = MushafTypography.Metrics.wordPadding)
             .testTag("mushaf-word-${word.ayah}"),

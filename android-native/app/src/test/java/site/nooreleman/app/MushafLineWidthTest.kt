@@ -217,13 +217,12 @@ class MushafLineWidthTest {
         for (width in widths) {
             val g = geometry(width)
             val textWidth = g.text.width / density
-            val fit = MushafTypography.fontSizeFor(textWidth, g.lineHeight / density)
-            val base = MushafTypography.defaultSizeSp(fit)
+            val base = MushafTypography.Metrics.readableStartSp
             val sizes = mapOf(
-                "افتراضي" to MushafTypography.pageSizeSp(fit, 1f),
-                "18sp" to MushafTypography.pageSizeSp(fit, 18f / base),
-                "24sp" to MushafTypography.pageSizeSp(fit, 24f / base),
-                "أقصى تكبير (١٫٦)" to MushafTypography.pageSizeSp(fit, 1.6f),
+                "افتراضي" to MushafTypography.pageSizeSp(1f),
+                "18sp" to MushafTypography.pageSizeSp(18f / base),
+                "24sp" to MushafTypography.pageSizeSp(24f / base),
+                "أقصى تكبير (١٫٦)" to MushafTypography.pageSizeSp(1.6f),
             )
             for ((label, size) in sizes) {
                 val contentWidth = maxOf(textWidth, MushafTypography.requiredWidthDp(size))
@@ -255,34 +254,13 @@ class MushafLineWidthTest {
      * الاتساع أبدًا (بيزوّد سحب، مش قصّ).
      */
     @Test
-    fun theDefaultSizeIsReadableAndScalingNeverGoesBelowTheFit() {
-        val m = MushafTypography.Metrics
-        val small = 12.07f
-        assertEquals(
-            "الاتساع تحت الحد المقروء لازم يبدأ من ${m.readableStartSp}sp",
-            m.readableStartSp.toDouble(),
-            MushafTypography.defaultSizeSp(small).toDouble(),
-            0.001,
-        )
-        val big = 16.4f
-        assertEquals(
-            "الاتساع فوق الحد المقروء يفضل زي ما هو",
-            big.toDouble(),
-            MushafTypography.defaultSizeSp(big).toDouble(),
-            0.001,
-        )
-        for (scale in listOf(1f, 1.15f, 1.3f, 1.6f)) {
-            assertTrue(
-                "التكبير $scale نزّل المقاس تحت الاتساع",
-                MushafTypography.pageSizeSp(small, scale) >= small,
-            )
-        }
-        assertEquals(
-            "التكبير ١٫٦ لازم يوصل ٢٢٫٤sp من ١٤sp",
-            22.4,
-            MushafTypography.pageSizeSp(small, 1.6f).toDouble(),
-            0.01,
-        )
+    fun theDefaultFontStaysAt14SpOnAllWidths() {
+        assertEquals(14.0, MushafTypography.pageSizeSp(1f).toDouble(), 0.001)
+        assertEquals(22.4, MushafTypography.pageSizeSp(1.6f).toDouble(), 0.01)
+        val needed = MushafTypography.requiredWidthDp(14f)
+        assertTrue(needed > textWidthDp(320f))
+        assertTrue(needed <= textWidthDp(360f))
+        assertTrue(needed <= textWidthDp(412f))
     }
 
     /**

@@ -1,5 +1,6 @@
 package site.nooreleman.app
 
+import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,6 +9,9 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Rule
 import org.junit.Test
@@ -17,7 +21,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import site.nooreleman.app.ui.mushaf.MushafPage
 import site.nooreleman.app.ui.mushaf.MushafPalette
-import site.nooreleman.app.ui.mushaf.PageWord
+import site.nooreleman.app.data.QuranDatabase
 import java.io.File
 
 /**
@@ -33,36 +37,48 @@ class MushafPageRenderTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private val page = 100
-
-    private fun words(): List<PageWord> =
-        MushafTestData.load(ApplicationProvider.getApplicationContext(), listOf(page))
-            .single()
-            .words
-
-    private fun render(name: String, palette: MushafPalette) {
-        val data = words()
+    private fun render(name: String, palette: MushafPalette, page: Int = 100) {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val data = MushafTestData.load(context, listOf(page)).single()
+        val first = data.words.first { !it.isOpeningBasmala }
+        val juz = QuranDatabase.open(context).use { requireNotNull(it.ayah(first.surah, first.ayah)).juz }
         rule.setContent {
             Box(Modifier.fillMaxSize()) {
                 MushafPage(
                     page = page,
-                    surahName = "النِّسَاء",
-                    juzNumber = 5,
-                    hizbNumber = 10,
-                    words = data,
-                    playingAyah = 136,
+                    surahName = data.surahName,
+                    juzNumber = juz,
+                    hizbNumber = null,
+                    words = data.words,
+                    playingAyah = null,
                     palette = palette,
                     onAyahTap = {},
                 )
             }
         }
         rule.waitForIdle()
+        capture(name)
+    }
+
+    private fun capture(name: String) {
         val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         val dir = File("/tmp/mushaf-render").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
         }
     }
+
+    @Test
+    @Config(qualifiers = "w320dp-h780dp-xxhdpi")
+    fun light320() {
+        render("light-320", MushafPalette.Light)
+        rule.onNodeWithTag("mushaf-viewport").performTouchInput { swipeRight() }
+        capture("light-320-panned")
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h780dp-xxhdpi")
+    fun light360WidestLine() = render("light-360-page507", MushafPalette.Light, page = 507)
 
     @Test
     @Config(qualifiers = "w360dp-h780dp-xxhdpi")

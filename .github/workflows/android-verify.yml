@@ -144,7 +144,7 @@ jobs:
           retention-days: 14
 
   mushaf-render:
-    name: Exact Mushaf text (shard ${{ matrix.shard }})
+    name: Exact Mushaf text and pixels (shard ${{ matrix.shard }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -158,26 +158,30 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Reconstruct Quran text from RTL render coordinates
+      - name: Reconstruct Quran text and check ink against the paper frame
         working-directory: android-native
         env:
           MUSHAF_RENDER_SHARD: ${{ matrix.shard }}
-        run: ./gradlew :app:testDebugUnitTest --tests '*MushafTextRenderTest*' --console=plain
+        run: ./gradlew :app:testDebugUnitTest --tests '*MushafTextRenderTest*' --tests '*MushafPixelClippingTest*' --console=plain
       - name: Report exact coverage
         if: always()
         working-directory: android-native
         shell: bash
         run: |
-          report=app/build/test-results/testDebugUnitTest/TEST-site.nooreleman.app.MushafTextRenderTest.xml
-          if [[ -f "$report" ]]; then
-            grep -F 'Exact rendered text:' "$report" | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
+          for class in MushafTextRenderTest MushafPixelClippingTest; do
+            report="app/build/test-results/testDebugUnitTest/TEST-site.nooreleman.app.${class}.xml"
+            if [[ -f "$report" ]]; then
+              grep -E 'Exact rendered text:|Mushaf pixel check:' "$report" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+          done
       - name: Upload this shard result
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mushaf-render-shard-${{ matrix.shard }}
-          path: android-native/app/build/test-results/testDebugUnitTest/TEST-site.nooreleman.app.MushafTextRenderTest.xml
+          path: |
+            android-native/app/build/test-results/testDebugUnitTest/TEST-site.nooreleman.app.MushafTextRenderTest.xml
+            android-native/app/build/test-results/testDebugUnitTest/TEST-site.nooreleman.app.MushafPixelClippingTest.xml
           if-no-files-found: warn
 
   instrumented:

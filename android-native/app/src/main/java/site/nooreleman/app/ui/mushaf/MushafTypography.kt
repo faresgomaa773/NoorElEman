@@ -54,10 +54,10 @@ object MushafTypography {
         if (m.widestLineEm <= 0f || m.widestLineWords <= 0) return m.fontSize.value
         val words = m.widestLineWords
         val chrome = 2f * m.wordPadding.value * words + m.minWordGap.value * (words - 1)
-        val horizontal = (textWidthDp - chrome) / m.widestLineEm
+        val horizontal = (textWidthDp - chrome - m.widthRoundingReserve.value) / m.widestLineEm
         // حد رأسي: صندوق النص أطول من السطر معناه علامات التشكيل فوق وتحت
         // بتتقص. المقاس لازم يدخل في ارتفاع السطر كمان، مش العرض بس.
-        val vertical = if (m.lineBoxEm > 0f) lineHeightDp / m.lineBoxEm else Float.MAX_VALUE
+        val vertical = if (m.lineBoxEm > 0f) (lineHeightDp - m.heightRoundingReserve.value) / m.lineBoxEm else Float.MAX_VALUE
         return minOf(horizontal, vertical, m.fontSize.value)
     }
 
@@ -71,31 +71,14 @@ object MushafTypography {
         if (m.widestLineEm <= 0f || m.widestLineWords <= 0) return 0f
         val words = m.widestLineWords
         val chrome = 2f * m.wordPadding.value * words + m.minWordGap.value * (words - 1)
-        return m.widestLineEm * sizeSp + chrome
+        return m.widestLineEm * sizeSp + chrome + m.widthRoundingReserve.value
     }
 
-    /**
-     * المقاس الافتراضي للصفحة: مقاس الاتساع، وإلا الحد المقروء.
-     *
-     * الاتساع على ٣٦٠ بيطلع ١٢٫٠٧sp — مقاس صغير لقرآن بعلامات تشكيل. فلو
-     * الاتساع نزل تحت [Metrics.readableFloorSp] بنبدأ من
-     * [Metrics.readableStartSp] والصفحة بتتسحب أفقيًا، بدل ما نبدأ بخط
-     * ما يتقريش.
-     */
-    fun defaultSizeSp(fitSizeSp: Float): Float =
-        if (fitSizeSp < Metrics.readableFloorSp) Metrics.readableStartSp else fitSizeSp
-
-    /**
-     * المقاس النهائي بعد تكبير المستخدم.
-     *
-     * القاعدة: المقاس ما ينزلش تحت مقاس الاتساع أبدًا — التكبير بيزوّد سحب
-     * أفقي، مش قصّ.
-     */
-    fun pageSizeSp(fitSizeSp: Float, userScale: Float): Float =
-        maxOf(fitSizeSp, defaultSizeSp(fitSizeSp) * userScale.coerceAtLeast(1f))
+    /** One 14sp baseline. Narrow displays pan the whole paper instead of shrinking its text. */
+    fun pageSizeSp(userScale: Float): Float = Metrics.readableStartSp * userScale.coerceAtLeast(1f)
 
     /** ارتفاع صندوق السطر عند مقاس معيّن — عشان علامات التشكيل ما تتقصش. */
-    fun lineBoxDp(sizeSp: Float): Float = Metrics.lineBoxEm * sizeSp
+    fun lineBoxDp(sizeSp: Float): Float = Metrics.lineBoxEm * sizeSp + Metrics.heightRoundingReserve.value
 
     /**
      * مقاسات الصفحة. كلها ثوابت واحدة عشان المسافات تبقى قابلة للقياس
@@ -103,11 +86,12 @@ object MushafTypography {
      */
     object Metrics {
         /** هامش الصفحة من الأربع جهات — متساوي بالتصميم. */
-        val pageMargin = 16.dp
+        val pageMargin = 7.dp
 
         /** سمك الإطار المزدوج: خط خارجي وخيط داخلي وبينهم فاصل. */
         val frameStroke = 1.5.dp
         val frameGap = 3.dp
+        val textFrameClearance = 6.dp
 
         /** ارتفاع سطر واحد. ثابت: ١٥ سطر لازم يمشوا في نفس المسافة. */
         val lineHeight = 40.dp
@@ -143,10 +127,14 @@ object MushafTypography {
         val fontSize = 18.sp
 
         /** حشو الكلمة الأفقي على كل جانب (خلفية التظليل وقت التشغيل). */
-        val wordPadding = 1.dp
+        val wordPadding = 0.25.dp
 
         /** أقل فراغ مقبول بين كلمتين على السطر الواحد. */
-        val minWordGap = 2.dp
+        val minWordGap = 0.75.dp
+
+        /** Pixel rounding of several individual Compose text boxes on one row. */
+        val widthRoundingReserve = 2.5.dp
+        val heightRoundingReserve = 1.dp
 
         /**
          * أوسع سطر في المصحف كله (٦٠٤ صفحة): مجموع عروض كلماته بوحدة «em»
@@ -166,10 +154,7 @@ object MushafTypography {
          */
         const val lineBoxEm = 2.45f
 
-        /** أقل مقاس نقبله كبداية للقراءة؛ تحته بنبدأ أكبر ونسحب. */
-        const val readableFloorSp = 13f
-
-        /** المقاس اللي بنبدأ بيه الصفحة لما الاتساع يبقى أصغر من الحد المقروء. */
+        /** المقاس الأساسي للقراءة على كل العروض بدون تصغير. */
         const val readableStartSp = 14f
     }
 }

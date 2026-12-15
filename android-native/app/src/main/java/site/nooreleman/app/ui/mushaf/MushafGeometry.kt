@@ -61,6 +61,7 @@ object MushafGeometryCalc {
         val frameGap = dp(m.frameGap.value)
         val marginColumn = dp(m.marginColumn.value)
         val marginGap = dp(m.marginGap.value)
+        val textFrameClearance = dp(m.textFrameClearance.value)
         val band = dp(m.bandHeight.value)
         val footerHeight = dp(m.footerHeight.value)
         val footerGap = dp(m.footerGap.value)
@@ -93,7 +94,7 @@ object MushafGeometryCalc {
 
         // مساحة النص: من الشمال لحد عمود الهامش، ومن تحت شريط السورة لحد الفوتر.
         val text = Box(
-            frame.left + frameStroke + frameGap,
+            frame.left + frameStroke + frameGap + textFrameClearance,
             margin.top + band,
             marginLeft - marginGap,
             footer.top,

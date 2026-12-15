@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.sp
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -136,9 +137,8 @@ class MushafTruncationTest {
 
         // المقاس اللي الصفحة استقرت عليه، والعرض اللي المفروض تتسحب عليه.
         val g = geometry(widthDp, heightDp)
-        val fit = MushafTypography.fontSizeFor(g.text.width / density, g.lineHeight / density) / system
-        val size = MushafTypography.pageSizeSp(fit, user)
-        val rendered = size * system
+        val size = MushafTypography.pageSizeSp(user)
+        val rendered = with(Density(density, system)) { size.sp.toDp().value }
         val textWidth = g.text.width / density
         val needed = MushafTypography.requiredWidthDp(rendered)
         val scrolls = needed > textWidth + 0.5f
@@ -161,7 +161,6 @@ class MushafTruncationTest {
             nodes.map { ayahOf(it) to textOf(it) },
         )
 
-        val rowHeightPx = maxOf(g.lineHeight / density, MushafTypography.lineBoxDp(rendered)) * density
         var checked = 0
         for (node in nodes) {
             val results = mutableListOf<TextLayoutResult>()
@@ -189,8 +188,8 @@ class MushafTruncationTest {
             )
             // ٤) ارتفاع صندوق النص مش أكبر من ارتفاع السطر (علامات التشكيل).
             assertTrue(
-                "الكلمة $where أطول من سطرها: ${layout.size.height}px > ${rowHeightPx}px",
-                layout.size.height <= rowHeightPx + 0.5f,
+                "الكلمة $where اتقصت رأسيًا: ${layout.multiParagraph.height}px > ${layout.size.height}px",
+                layout.multiParagraph.height <= layout.size.height + 0.5f,
             )
             checked += 1
         }
@@ -215,10 +214,8 @@ class MushafTruncationTest {
     }
 
     /** المقاسات التلاتة: الافتراضي، ١٨sp، ٢٤sp — بتحويلها لنسبة تكبير. */
-    private fun scalesFor(widthDp: Float, heightDp: Float): List<Pair<String, Float>> {
-        val g = geometry(widthDp, heightDp)
-        val fit = MushafTypography.fontSizeFor(g.text.width / density, g.lineHeight / density)
-        val base = MushafTypography.defaultSizeSp(fit)
+    private fun scalesFor(): List<Pair<String, Float>> {
+        val base = MushafTypography.Metrics.readableStartSp
         return listOf(
             "افتراضي" to 1f,
             "18sp" to 18f / base,
@@ -227,10 +224,9 @@ class MushafTruncationTest {
     }
 
     private fun assertAllSizes(widthDp: Float, heightDp: Float) {
-        for ((label, scale) in scalesFor(widthDp, heightDp)) {
+        for ((label, scale) in scalesFor()) {
             val g = geometry(widthDp, heightDp)
-            val fit = MushafTypography.fontSizeFor(g.text.width / density, g.lineHeight / density)
-            val size = MushafTypography.pageSizeSp(fit, scale)
+            val size = MushafTypography.pageSizeSp(scale)
             println(
                 "عرض $widthDp · $label: مقاس ${size}sp، عرض المحتوى " +
                     "${maxOf(g.text.width / density, MushafTypography.requiredWidthDp(size))}dp " +
