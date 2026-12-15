@@ -118,7 +118,18 @@ for page in man:
         if not defines_edge:
             skipped_noedge += 1
             continue
+        # طبقات التصنيف المتفق عليها: A برواز، B تعبئة مختلفة، C ظل بس، D شبح.
+        bg, pbg = e.get("bg") or "", e.get("parentBg") or ""
+        if e["borderW"] > 0:
+            layer = "A"
+        elif bg and bg != "rgba(0, 0, 0, 0)" and bg != "transparent" and bg != pbg:
+            layer = "B"
+        elif e.get("hasShadow"):
+            layer = "C"
+        else:
+            layer = "D"
         rows.append({
+            "layer": layer,
             "page": page["route"],
             "theme": page["theme"],
             "width": page.get("width", 0),
@@ -132,7 +143,13 @@ for page in man:
             "isCard": is_card,
         })
 
-bad = [r for r in rows if not r["isCard"] and r["edge"] < MIN]
+bad = [r for r in rows if not r["isCard"] and r["layer"] in ("A", "B", "C") and r["edge"] < MIN]
+layers = {}
+for r in rows:
+    L = layers.setdefault(r["layer"], {"total": 0, "bad": 0})
+    L["total"] += 1
+    if not r["isCard"] and r["layer"] in ("A", "B", "C") and r["edge"] < MIN:
+        L["bad"] += 1
 lines = [
     "# حاجز التباين غير النصي (WCAG 1.4.11)",
     "",
@@ -142,6 +159,14 @@ lines = [
     f"- عناصر مش بتعرّف حافة (خارج البند): {skipped_noedge}",
     f"- عناصر مغطّاة اتجاهلت: {skipped_covered}",
     f"- **مخالفات تحت 3:1: {len(bad)}**",
+    "",
+    "## الطبقات",
+    "| الطبقة | عناصر | مخالف |",
+    "|---|---|---|",
+    f"| A — برواز | {layers.get('A', {}).get('total', 0)} | {layers.get('A', {}).get('bad', 0)} |",
+    f"| B — تعبئة مختلفة | {layers.get('B', {}).get('total', 0)} | {layers.get('B', {}).get('bad', 0)} |",
+    f"| C — ظل بس | {layers.get('C', {}).get('total', 0)} | {layers.get('C', {}).get('bad', 0)} |",
+    f"| D — شبح (خارج الحواف، بيتقاس الأيقونة/النص) | {layers.get('D', {}).get('total', 0)} | — |",
     "",
 ]
 if bad:
