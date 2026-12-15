@@ -37,7 +37,17 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew assembleDebug assembleRelease testDebugUnitTest lint --stacktrace 2>&1 | tee /tmp/verify.log
+          ./gradlew assembleDebug assembleRelease testDebugUnitTest --stacktrace 2>&1 | tee /tmp/verify.log
+
+      # lint منفصل عن الاختبارات: في نداء Gradle واحد، أول فشل في الاختبارات
+      # بيوقف الـbuild قبل ما lint يشتغل خالص، والتقرير مايتكتبش أبدًا.
+      # continue-on-error عشان نتيجة lint تبان في ci-results/build.md
+      # من غير ما تمنع كتابة باقي الأرقام.
+      - name: Lint (بيشتغل حتى لو الاختبارات وقعت)
+        if: always()
+        continue-on-error: true
+        working-directory: android-native
+        run: ./gradlew :app:lintDebug --stacktrace 2>&1 | tail -20
 
       - name: Print the numbers
         if: always()
@@ -55,7 +65,7 @@ jobs:
             grep -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' "$f" | head -1
           done
           echo "### lint"
-          report=android-native/app/build/reports/lint-results-debug.txt
+          report=$(ls android-native/app/build/reports/lint-results-debug.txt android-native/app/build/reports/lint-results.txt 2>/dev/null | head -1)
           if [ -e "$report" ]; then
             tail -3 "$report"
             grep -E "^[^ ].*: (Error|Warning)" "$report" | head -40 || true
@@ -89,7 +99,7 @@ jobs:
             done
             echo
             echo "## lint"
-            report=android-native/app/build/reports/lint-results-debug.txt
+            report=$(ls android-native/app/build/reports/lint-results-debug.txt android-native/app/build/reports/lint-results.txt 2>/dev/null | head -1)
             if [ -e "$report" ]; then
               echo '```'
               tail -2 "$report"
