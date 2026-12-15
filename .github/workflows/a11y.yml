@@ -70,7 +70,7 @@ jobs:
         if: always() && github.event_name == 'push'
         run: |
           git config user.name "a11y-bot"
-          git config user.email "a11y-bot@users.noreply.github.com"
+          git config user.email "faresgomaa773@users.noreply.github.com"
           for f in ci-results/a11y.md ci-results/classcheck.md ci-results/a11y-nontext.md; do
             [ -e "$f" ] && git add "$f"
           done
