@@ -21,7 +21,27 @@ jobs:
       group: android-verify-build-${{ github.ref }}
       cancel-in-progress: true
     steps:
+      # fetch-depth: 0 عشان فحص الهوية تحت يشوف تاريخ الفرع مش كوميت واحد.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # هوية الكوميت: بريد مش مسجّل في GitHub كسر نشر فيرسال مرة
+      # ("commit author agent@instinct.com invalid"). التاريخ القديم فيه ٦١
+      # كوميت بـagent@instinct.com و٣ بـfares@local — مش بنعيد كتابته،
+      # البوابة دي على الكوميتات الجديدة بس (بعد 2026-12-15 18:00 UTC).
+      # --no-merges عشان كوميت الدمج اللي بيولّده GitHub مش من عندنا.
+      - name: Commit identity check
+        run: |
+          allowed='(faresgomaa773@users.noreply.github.com|102944187\+faresgomaa773@users.noreply.github.com|ci@nooreleman\.site|noreply@github.com)'
+          cutoff='2026-12-15T18:00:00Z'
+          bad=$(git log --no-merges --since="$cutoff" --format='%h %ae %s' | grep -Ev "$allowed" || true)
+          if [ -n "$bad" ]; then
+            echo "::error::كوميتات بهوية مش مسموحة — المسموح faresgomaa773@users.noreply.github.com أو ci@nooreleman.site:"
+            echo "$bad"
+            exit 1
+          fi
+          echo "كل الكوميتات الجديدة بهوية مسموحة"
 
       # اللقطات مش متكوميتة: بنمسح أي ملف قديم عشان اللي يبقى موجود يكون
       # اتولّد في الجوب ده بالتحديد، مش نسخة قديمة من الريبو.
