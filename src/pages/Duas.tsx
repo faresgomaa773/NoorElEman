@@ -343,8 +343,8 @@ const Duas = () => {
                         : cn(activeTheme.cardStyle, "shadow-soft hover:shadow-medium hover:border-primary/30")
                     )}
                   >
-                    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1">
+                    <div className="mb-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                      <div className="min-w-[12rem] flex-1">
                         <h3
                           className={cn(
                             "font-display text-lg sm:text-xl font-bold mb-1",
