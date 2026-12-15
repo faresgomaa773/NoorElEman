@@ -24,7 +24,8 @@ import {
   stripLeadingBasmalah,
   toArabicNumerals,
 } from "../src/lib/quranAndQuizUtils.ts";
-import { DEFAULT_AZKAR, DEFAULT_DUAS, DEFAULT_HADITHS, DEFAULT_QUESTIONS } from "../src/data/islamicData.ts";
+import { DEFAULT_AZKAR, DEFAULT_DUAS, DEFAULT_HADITHS } from "../src/data/islamicData.ts";
+import { DEFAULT_QUESTIONS } from "../src/data/quizQuestions.ts";
 import {
   HADITH_BOOKS,
   getHadithBookBySlugOrCategory,

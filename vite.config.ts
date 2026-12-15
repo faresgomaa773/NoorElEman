@@ -7,11 +7,14 @@ import { VitePWA } from "vite-plugin-pwa";
 // https://vitejs.dev/config/
 export default defineConfig({
   server: {
-    host: "0.0.0.0",
+    // Bound to loopback: the dev server is not a public service, and a Vite
+    // dev server reachable from the network is a file-read surface (see
+    // docs/security-audit.md, S6). Pass --host only when you mean it.
+    host: "127.0.0.1",
     port: 3000,
     strictPort: true,
     hmr: false,
-    allowedHosts: true,
+    allowedHosts: ["localhost", "127.0.0.1"],
   },
   plugins: [
     react(),
