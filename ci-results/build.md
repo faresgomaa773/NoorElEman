@@ -1,8 +1,8 @@
 # نتيجة جوب build
 
-- الكوميت: d96f6c51af1fe0e94f129aaf68551a18c0da191b
+- الكوميت: 9c80488fe6f669583a6acb762f8382bcb0c27573
 - الفرع: app/step-11-mushaf-page
-- وقت التشغيل: 2026-12-15 08:11 UTC
+- وقت التشغيل: 2026-12-15 08:25 UTC
 
 ## أحجام الـAPK
 - android-native/app/build/outputs/apk/debug/app-debug.apk: 21120405 بايت
@@ -20,7 +20,7 @@
 - site.nooreleman.app.LicensesScreenTest: tests="4" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.LoadStateTest: tests="3" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafGeometryTest: tests="6" skipped="0" failures="0" errors="0"
-- site.nooreleman.app.MushafLineWidthTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafLineWidthTest: tests="4" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafLinesTest: tests="6" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafPageRenderTest: tests="6" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafTruncationTest: tests="5" skipped="0" failures="0" errors="0"
@@ -73,8 +73,6 @@
 
 ## آخر 40 سطر من اللوج
 ```
-> Task :app:bundleDebugClassesToCompileJar
-> Task :app:packageDebugUnitTestForUnitTest
 > Task :app:mergeDebugUnitTestManifest
 > Task :app:processDebugUnitTestManifest
 
@@ -98,19 +96,21 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/ja
 > Task :app:generateDebugUnitTestConfig
 > Task :app:mergeDexRelease
 > Task :app:lintVitalAnalyzeRelease
-12-15 08:11:16.754  2605  2698 I HWUI    : Using FreeType backend (prop=Auto)
 > Task :app:testDebugUnitTest
+
+12-15 08:24:27.708  3138  3238 I HWUI    : Using FreeType backend (prop=Auto)
+
 > Task :app:lintVitalReportRelease
 > Task :app:lintVitalRelease
 > Task :app:compileReleaseArtProfile
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797322145163.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797322910257.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 35s
+BUILD SUCCESSFUL in 2m 59s
 94 actionable tasks: 74 executed, 20 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
 ```
