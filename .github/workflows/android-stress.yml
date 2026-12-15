@@ -38,10 +38,11 @@ jobs:
           node-version: "24"
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests (repeat ${{ matrix.run }} of 20)
+        id: unit-tests
         working-directory: android-native
         run: ./gradlew testDebugUnitTest --rerun-tasks --console=plain
       - name: Post the failing test names
-        if: failure() && github.event_name == 'pull_request'
+        if: failure() && steps.unit-tests.outcome == 'failure' && github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
