@@ -59,7 +59,7 @@ for (const theme of THEMES) {
         const b = document.createElement("button");
         b.id = "injected-low-contrast";
         b.textContent = "injected";
-        b.style.cssText = "position:fixed;left:8px;top:8px;z-index:99999;background:#8a8a8a;color:#fff;border:1px solid #8a8a8a;padding:10px 18px;font-size:14px";
+        b.style.cssText = "position:fixed;left:8px;top:8px;z-index:99999;background:#cfcbc2;color:#fff;border:1px solid #cfcbc2;padding:10px 18px;font-size:14px";
         document.body.appendChild(b);
       });
     }

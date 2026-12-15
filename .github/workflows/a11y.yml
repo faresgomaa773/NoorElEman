@@ -48,12 +48,27 @@ jobs:
           A11Y_BASE_URL: http://localhost:3000
         run: node scripts/a11y-contrast.mjs
 
+      - name: Install numpy + Pillow for the non-text gate
+        run: pip install --quiet numpy pillow
+
+      # حاجز 1.4.11: بيقيس الحواف من البكسل (عيّنة المدقق) وبيقارنها 3:1.
+      # مقصود إنه مش continue-on-error: لازم يوقف الـjob. التقرير بيتكتب
+      # في الخطوة اللي بعده لأنها if: always().
+      - name: Non-text contrast gate (WCAG 1.4.11)
+        env:
+          DIST: dist
+          OUTDIR: /tmp/a11y-nontext
+          A11Y_REPORT: ci-results/a11y-nontext.md
+        run: |
+          node scripts/a11y-nontext.mjs
+          python3 scripts/a11y-nontext-report.py /tmp/a11y-nontext
+
       - name: Publish result in the repo
         if: always() && github.event_name == 'push'
         run: |
           git config user.name "a11y-bot"
           git config user.email "a11y-bot@users.noreply.github.com"
-          git add ci-results/a11y.md ci-results/classcheck.md
+          git add ci-results/a11y.md ci-results/classcheck.md ci-results/a11y-nontext.md
           MSG=$(printf 'ci: كلاسات ميتة %s · فحوصات تباين %s · انتهاكات %s [skip ci]' \
             "$(grep -oP 'كلاسات ميتة: \K[0-9]+' ci-results/classcheck.md | head -1)" \
             "$(grep -oP 'إجمالي الفحوصات: \K[0-9]+' ci-results/a11y.md | head -1)" \
