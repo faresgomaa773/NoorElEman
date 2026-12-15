@@ -517,7 +517,7 @@ const Hadith = () => {
                 className={cn(
                   "rounded-2xl border p-5 sm:p-6",
                   nightMode
-                    ? "bg-card border-border text-foreground"
+                    ? "bg-card border-control text-foreground"
                     : "bg-gradient-card border-border shadow-soft"
                 )}
               >
@@ -529,7 +529,7 @@ const Hadith = () => {
                     onClick={() => navigate("/hadith")}
                     className={cn(
                       "gap-1.5 rounded-xl",
-                      nightMode && "bg-card border-border text-foreground hover:bg-surface-muted"
+                      nightMode && "bg-card border-control text-foreground hover:bg-surface-muted"
                     )}
                   >
                     <ArrowRight className="h-4 w-4" />
@@ -604,7 +604,7 @@ const Hadith = () => {
                           isCurrent
                             ? "bg-primary text-primary-foreground shadow-soft"
                             : nightMode
-                              ? "bg-card text-foreground border border-border hover:bg-surface-muted"
+                              ? "bg-card text-foreground border border-control hover:bg-surface-muted"
                               : "bg-muted text-foreground hover:bg-muted/70"
                         )}
                       >
@@ -645,7 +645,7 @@ const Hadith = () => {
                         className={cn(
                           "h-9 pr-9 pl-8 text-xs rounded-xl",
                           nightMode &&
-                            "bg-card border-border text-foreground placeholder:text-muted-foreground"
+                            "bg-card border-control text-foreground placeholder:text-muted-foreground"
                         )}
                       />
                       {chapterSearchQuery && (
@@ -673,7 +673,7 @@ const Hadith = () => {
                         activeSectionNumber === "all"
                           ? "bg-primary text-primary-foreground shadow-soft"
                           : nightMode
-                            ? "bg-card text-foreground border border-border hover:bg-surface-muted"
+                            ? "bg-card text-foreground border border-control hover:bg-surface-muted"
                             : "bg-muted text-foreground hover:bg-muted/70"
                       )}
                     >
@@ -706,7 +706,7 @@ const Hadith = () => {
                             isActive
                               ? "bg-primary text-primary-foreground shadow-soft"
                               : nightMode
-                                ? "bg-card text-foreground border border-border hover:bg-surface-muted"
+                                ? "bg-card text-foreground border border-control hover:bg-surface-muted"
                                 : "bg-muted text-foreground hover:bg-muted/70"
                           )}
                         >
@@ -774,7 +774,7 @@ const Hadith = () => {
                   className={cn(
                     "pr-10 pl-10 h-11 rounded-xl",
                     nightMode &&
-                      "bg-card border-border text-foreground placeholder:text-muted-foreground"
+                      "bg-card border-control text-foreground placeholder:text-muted-foreground"
                   )}
                 />
                 {bookSearchQuery && (
@@ -908,7 +908,7 @@ const Hadith = () => {
                               text={entry.text}
                               reference={`${selectedBook.title} • حديث ${toArabicNumerals(entry.hadithnumber)}`}
                               kind="hadith"
-                              className={nightMode ? "bg-card border-border text-foreground hover:bg-surface-muted" : undefined}
+                              className={nightMode ? "bg-card border-control text-foreground hover:bg-surface-muted" : undefined}
                             />
 
                             <Button
@@ -923,7 +923,7 @@ const Hadith = () => {
                                 fav
                                   ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
                                   : nightMode &&
-                                      "bg-card border-border text-foreground hover:bg-surface-muted"
+                                      "bg-card border-control text-foreground hover:bg-surface-muted"
                               )}
                             >
                               <Heart className={cn("h-3.5 w-3.5", fav && "fill-current")} />
@@ -1152,7 +1152,7 @@ const Hadith = () => {
                   className={cn(
                     "relative rounded-2xl border p-5 sm:p-7 mb-10 overflow-hidden",
                     nightMode
-                      ? "bg-card border-border text-foreground"
+                      ? "bg-card border-control text-foreground"
                       : "bg-gradient-card border-border shadow-soft"
                   )}
                 >
@@ -1217,7 +1217,7 @@ const Hadith = () => {
                     className={cn(
                       "pr-10 pl-10 h-11 rounded-xl",
                       nightMode &&
-                        "bg-card border-border text-foreground placeholder:text-muted-foreground"
+                        "bg-card border-control text-foreground placeholder:text-muted-foreground"
                     )}
                   />
                   {searchQuery && (
@@ -1242,7 +1242,7 @@ const Hadith = () => {
                       filter === "all"
                         ? "bg-primary text-primary-foreground shadow-soft"
                         : nightMode
-                          ? "bg-card text-foreground border border-border hover:bg-surface-muted"
+                          ? "bg-card text-foreground border border-control hover:bg-surface-muted"
                           : "bg-muted text-foreground hover:bg-muted/70"
                     )}
                   >
@@ -1269,7 +1269,7 @@ const Hadith = () => {
                         filter === cat
                           ? "bg-primary text-primary-foreground shadow-soft"
                           : nightMode
-                            ? "bg-card text-foreground border border-border hover:bg-surface-muted"
+                            ? "bg-card text-foreground border border-control hover:bg-surface-muted"
                             : "bg-muted text-foreground hover:bg-muted/70"
                       )}
                     >
@@ -1389,7 +1389,7 @@ const Hadith = () => {
                                   fav
                                     ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
                                     : nightMode &&
-                                        "bg-card border-border text-foreground hover:bg-surface-muted"
+                                        "bg-card border-control text-foreground hover:bg-surface-muted"
                                 )}
                               >
                                 <Heart className={cn("h-3.5 w-3.5", fav && "fill-current")} />
