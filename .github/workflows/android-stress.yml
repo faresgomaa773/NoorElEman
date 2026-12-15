@@ -49,8 +49,8 @@ jobs:
             echo "## فشل في تشغيل الضغط رقم ${{ matrix.run }}"
             echo '```'
             grep -l "<failure\|<error" android-native/app/build/test-results/testDebugUnitTest/TEST-*.xml 2>/dev/null | while read -r f; do
-              awk '/<testcase/{name=$0} /<(failure|error)/{print name; print; exit}' "$f"
-            done | head -40
+              awk '/<testcase/{buf=$0} /<(failure|error)/{print buf; flag=1} flag{print} /<\/(failure|error)>/{flag=0}' "$f"
+            done | head -120
             echo '```'
           } > /tmp/stress-failure.md
           gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/stress-failure.md

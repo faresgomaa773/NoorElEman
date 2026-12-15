@@ -32,6 +32,25 @@ class ReadingPreferences(private val prefs: SharedPreferences) {
             prefs.edit().putInt(KEY_FONT_STEP, value.coerceIn(0, FONT_STEPS.lastIndex)).apply()
         }
 
+    /** تباعد الأسطر مستقل عن حجم الخط: 0 مضبوط، 1 مريح، 2 واسع. */
+    var lineStep: Int
+        get() = prefs.getInt(KEY_LINE_STEP, DEFAULT_LINE_STEP).coerceIn(0, LINE_STEPS.lastIndex)
+        set(value) {
+            prefs.edit().putInt(KEY_LINE_STEP, value.coerceIn(0, LINE_STEPS.lastIndex)).apply()
+        }
+
+    fun widerLines(): Int {
+        lineStep = lineStep + 1
+        return lineStep
+    }
+
+    fun tighterLines(): Int {
+        lineStep = lineStep - 1
+        return lineStep
+    }
+
+    val lineSpacing: Float get() = LINE_STEPS[lineStep]
+
     fun largerFont(): Int {
         fontStep = fontStep + 1
         return fontStep
@@ -47,6 +66,10 @@ class ReadingPreferences(private val prefs: SharedPreferences) {
     companion object {
         /** ٤ درجات: ١٠٠٪ للحجم المعتاد، و١٦٠٪ للسقف. */
         val FONT_STEPS = listOf(1.0f, 1.15f, 1.3f, 1.6f)
+        /** تباعد الأسطر: مضبوط، مريح، واسع — مستقل عن حجم الخط. */
+        val LINE_STEPS = listOf(1.0f, 1.15f, 1.3f)
+        private const val KEY_LINE_STEP = "line_step"
+        private const val DEFAULT_LINE_STEP = 0
         const val DEFAULT_FONT_STEP = 0
         private const val FIRST_AYAH = 1
         private const val KEY_FONT_STEP = "font_step"
@@ -57,7 +80,13 @@ class ReadingPreferences(private val prefs: SharedPreferences) {
         /** النسبة اللي بتتعرض للمستخدم، زي ١١٥٪. */
         fun label(scale: Float): String = "${(scale * 100).roundToInt()}%"
 
-        fun open(context: Context): ReadingPreferences =
-            ReadingPreferences(context.getSharedPreferences("reading", Context.MODE_PRIVATE))
+        /** وصف تباعد الأسطر للعرض. */
+        fun lineLabel(scale: Float): String = "تباعد ${(scale * 100).roundToInt()}%"
+
+        fun open(context: Context): ReadingPreferences {
+            val prefs = context.getSharedPreferences("reading", Context.MODE_PRIVATE)
+            PrefsSchema.migrate(prefs)
+            return ReadingPreferences(prefs)
+        }
     }
 }

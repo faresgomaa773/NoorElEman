@@ -337,8 +337,6 @@ private fun SearchResults(state: LoadState<List<SearchHit>>, onOpenAyah: (Int, I
                             text = hit.text,
                             style = QuranTextStyle,
                             color = NoorColors.Ink,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = "${hit.surahName} · آية ${hit.numberInSurah}",
@@ -393,8 +391,6 @@ private fun BookmarkList(saved: List<SavedAyah>, onOpenAyah: (Int, Int) -> Unit)
                     text = ayah.text,
                     style = QuranTextStyle,
                     color = NoorColors.Ink,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = "${ayah.surahName} · آية ${ayah.numberInSurah}",

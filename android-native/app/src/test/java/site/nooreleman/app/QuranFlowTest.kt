@@ -119,16 +119,34 @@ class QuranFlowTest {
         rule.onNodeWithTag("surah-1").performClick()
         rule.waitForIdle()
         awaitTag("reading-font-value")
-        rule.onNodeWithTag("reading-font-value").assertTextEquals("100%")
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("100% · تباعد 100%")
         rule.onNodeWithTag("reading-font-up").performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag("reading-font-value").assertTextEquals("115%")
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("115% · تباعد 100%")
         rule.onNodeWithTag("reading-font-down").performClick()
         rule.onNodeWithTag("reading-font-down").performClick()
         rule.waitForIdle()
         awaitTag("reading-font-value")
-        rule.onNodeWithTag("reading-font-value").assertTextEquals("100%")
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("100% · تباعد 100%")
         assertEquals(0, ReadingPreferences.open(ApplicationProvider.getApplicationContext()).fontStep)
+    }
+
+    @Test
+    fun theLineSpacingButtonsDoNotTouchTheFontSize() {
+        openQuran()
+        rule.onNodeWithTag("surah-1").performClick()
+        rule.waitForIdle()
+        awaitTag("reading-font-value")
+        rule.onNodeWithTag("reading-line-up").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("100% · تباعد 115%")
+        rule.onNodeWithTag("reading-line-down").performClick()
+        rule.onNodeWithTag("reading-line-down").performClick()
+        rule.waitForIdle()
+        awaitTag("reading-font-value")
+        rule.onNodeWithTag("reading-font-value").assertTextEquals("100% · تباعد 100%")
+        assertEquals(0, ReadingPreferences.open(ApplicationProvider.getApplicationContext()).fontStep)
+        assertEquals(0, ReadingPreferences.open(ApplicationProvider.getApplicationContext()).lineStep)
     }
 
     @Test
