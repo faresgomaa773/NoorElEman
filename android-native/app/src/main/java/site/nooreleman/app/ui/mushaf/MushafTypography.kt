@@ -1,7 +1,9 @@
 package site.nooreleman.app.ui.mushaf
 
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import site.nooreleman.app.R
@@ -21,7 +23,43 @@ object MushafTypography {
     /** الملف الوحيد المسؤول عن شكل الحروف. */
     val fontRes: Int = R.font.amiri_quran
 
-    val family: FontFamily = FontFamily(Font(fontRes, weight = androidx.compose.ui.text.font.FontWeight.Normal))
+    val family: FontFamily = FontFamily(Font(fontRes, weight = FontWeight.Normal))
+
+    /**
+     * ستايل الكلمة الواحدة — **المصدر الواحد** للرسم وللقياس.
+     *
+     * المسافة بين الحروف مصفّرة عن قصد: في العربية بتفكّ اتصال الكلمة
+     * وبتباعد الحروف اللي المفروض متصلة، وكمان بتزيد عرض السطر بلا داعي.
+     * اللي بيترسم هو اللي بيتقاس، من نفس الدالة.
+     */
+    fun wordStyle(sizeSp: Float): TextStyle = TextStyle(
+        fontFamily = family,
+        fontWeight = FontWeight.Normal,
+        fontSize = sizeSp.sp,
+        letterSpacing = 0.sp,
+    )
+
+    /**
+     * مقاس خط واحد لكل صفحات المصحف على عرض نص معيّن.
+     *
+     * الشرط: أوسع سطر في المصحف كله (كلماته + حشوها + أقل فراغ بينها) لازم
+     * يدخل في [textWidthDp]. عرض السطر بيكبر خطيًّا مع مقاس الخط، فالحل
+     * مباشر: (العرض − الحشو) ÷ مجموع عروض أوسع سطر بالـem.
+     *
+     * النتيجة **واحدة لكل الصفحات** على نفس الجهاز: مفيش صفحة بمقاس وصفحة
+     * بمقاس تاني، ومفيش سطر بيتصغّر لوحده.
+     */
+    fun fontSizeFor(textWidthDp: Float, lineHeightDp: Float): Float {
+        val m = Metrics
+        if (m.widestLineEm <= 0f || m.widestLineWords <= 0) return m.fontSize.value
+        val words = m.widestLineWords
+        val chrome = 2f * m.wordPadding.value * words + m.minWordGap.value * (words - 1)
+        val horizontal = (textWidthDp - chrome) / m.widestLineEm
+        // حد رأسي: صندوق النص أطول من السطر معناه علامات التشكيل فوق وتحت
+        // بتتقص. المقاس لازم يدخل في ارتفاع السطر كمان، مش العرض بس.
+        val vertical = if (m.lineBoxEm > 0f) lineHeightDp / m.lineBoxEm else Float.MAX_VALUE
+        return minOf(horizontal, vertical, m.fontSize.value)
+    }
 
     /**
      * مقاسات الصفحة. كلها ثوابت واحدة عشان المسافات تبقى قابلة للقياس
@@ -56,8 +94,31 @@ object MushafTypography {
         /** ارتفاع شريط المشغّل — الصفحة بتحجزه عشان الفوتر ما يلمسوش. */
         val playerBarHeight = 64.dp
 
-        /** حجم الحرف الافتراضي، والحد الأدنى قبل ما نمنع التصغير. */
+        /** أقصى مقاس خط مسموح — الصفحة مش هتكبر عنه مهما كان عرض الشاشة. */
         val fontSize = 18.sp
-        val minFontSize = 15.sp
+
+        /** حشو الكلمة الأفقي على كل جانب (خلفية التظليل وقت التشغيل). */
+        val wordPadding = 1.dp
+
+        /** أقل فراغ مقبول بين كلمتين على السطر الواحد. */
+        val minWordGap = 2.dp
+
+        /**
+         * أوسع سطر في المصحف كله (٦٠٤ صفحة): مجموع عروض كلماته بوحدة «em»
+         * (عرض الكلمة ÷ مقاس الخط)، وعدد كلماته.
+         *
+         * **رقم مقاس، مش محسوب:** بيقيسه `MushafLineWidthTest` على كل الصفحات
+         * بالخط الحقيقي، والاختبار بيفشل لو الرقم مابقاش مطابق للبيانات،
+         * وساعتها غيّره للرقم اللي الاختبار بيطبعه.
+         */
+        const val widestLineEm = 20.966667f
+        const val widestLineWords = 12
+
+        /**
+         * أعلى صندوق سطر بين كل كلمات المصحف، بوحدة «em».
+         * مقاس بنفس طريقة [widestLineEm] — الرقم ده بيحدد أقصى مقاس خط
+         * مسموح قبل ما علامات التشكيل تتقص فوق أو تحت.
+         */
+        const val lineBoxEm = 2.45f
     }
 }

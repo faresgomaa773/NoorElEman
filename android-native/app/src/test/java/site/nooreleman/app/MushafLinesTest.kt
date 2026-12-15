@@ -48,6 +48,24 @@ class MushafLinesTest {
     }
 
     @Test
+    fun everyLayoutRowCarriesItsOwnWord() {
+        db().use { database ->
+            assertEquals(0, database.pageLineEmptyWordCount())
+            assertEquals(77445, database.pageLineCount())
+        }
+    }
+
+    @Test
+    fun theFirstAyahOfAlBaqarahStartsWithItsOwnWordNotTheBasmala() {
+        db().use { database ->
+            // البسملة جوّه نصّنا في أول كل سورة، والتخطيط ما بيحسبهاش. الاعتماد
+            // على تقسيم النصّ وقت العرض كان بيعرض «بِسْمِ» مكان «الٓمٓ».
+            val words = database.wordsOnPage(2).filter { it.surah == 2 && it.ayah == 1 }
+            assertEquals(listOf("الٓمٓ"), words.map { it.word })
+        }
+    }
+
+    @Test
     fun everyPageIsBetweenOneAndSixHundredAndFour() {
         db().use { database ->
             assertTrue(database.pageLinePageCount() == 604)

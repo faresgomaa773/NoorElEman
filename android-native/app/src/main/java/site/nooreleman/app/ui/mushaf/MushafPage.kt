@@ -27,7 +27,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -102,7 +101,8 @@ fun MushafPage(
             .background(palette.canvas)
             .testTag("mushaf-page"),
     ) {
-        val density = LocalDensity.current.density
+        val densityObject = LocalDensity.current
+        val density = densityObject.density
         val geometry = remember(maxWidth, maxHeight, density, playerBar != null) {
             MushafGeometryCalc.compute(
                 widthPx = maxWidth.value * density,
@@ -113,6 +113,16 @@ fun MushafPage(
         }
         val metrics = MushafTypography.Metrics
         val byLine = remember(words) { words.groupBy { it.line } }
+
+        // مقاس خط واحد لكل صفحات المصحف على عرض الشاشة ده: محسوب من أوسع
+        // سطر في الـ٦٠٤ صفحة، فمفيش كلمة بتتقص في أي صفحة. مقسوم على
+        // fontScale عشان إعداد حجم الخط في النظام ما يكسرش الصفحة.
+        val fontSizeSp = remember(geometry.text.width, density, densityObject.fontScale) {
+            MushafTypography.fontSizeFor(
+                textWidthDp = geometry.text.width / density,
+                lineHeightDp = geometry.lineHeight / density,
+            ) / densityObject.fontScale.coerceAtLeast(0.1f)
+        }
 
         // الإطار المزدوج: خط خارجي وخيط داخلي.
         Box(
@@ -181,6 +191,7 @@ fun MushafPage(
                         WordBox(
                             word = word,
                             palette = palette,
+                            fontSizeSp = fontSizeSp,
                             highlighted = playingAyah != null && word.ayah == playingAyah,
                             onTap = { onAyahTap(word.ayah) },
                         )
@@ -237,20 +248,23 @@ fun MushafPage(
 }
 
 @Composable
-private fun WordBox(word: PageWord, palette: MushafPalette, highlighted: Boolean, onTap: () -> Unit) {
+private fun WordBox(
+    word: PageWord,
+    palette: MushafPalette,
+    fontSizeSp: Float,
+    highlighted: Boolean,
+    onTap: () -> Unit,
+) {
     Text(
         text = word.text,
-        style = MaterialTheme.typography.bodyLarge.copy(
-            fontFamily = MushafTypography.family,
-            fontSize = MushafTypography.Metrics.fontSize,
-            fontWeight = FontWeight.Normal,
-        ),
+        // نفس الدالة اللي بتقيس عرض السطر — اللي بيترسم هو اللي بيتقاس.
+        style = MushafTypography.wordStyle(fontSizeSp),
         color = palette.ink,
         modifier = Modifier
             .clip(RoundedCornerShape(4.dp))
             .background(if (highlighted) palette.highlight else Color.Transparent)
             .clickable(onClickLabel = "الآية ${word.ayah}", onClick = onTap)
-            .padding(horizontal = 1.dp)
+            .padding(horizontal = MushafTypography.Metrics.wordPadding)
             .testTag("mushaf-word-${word.ayah}"),
     )
 }

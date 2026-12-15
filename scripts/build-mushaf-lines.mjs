@@ -134,13 +134,16 @@ async function build() {
       }
     }
 
-    mine.forEach((_, index) => {
+    mine.forEach((word, index) => {
       rows.push({
         page: places[index].page,
         line: places[index].line,
         surah: ayah.surah,
         ayah: ayah.number_in_surah,
         position: index + 1,
+        // نص الكلمة من نفس القائمة اللي اتطابقت. التطبيق بيعرض العمود ده
+        // مباشرة، فمفيش إعادة تقسيم للنص في وقت العرض ومفيش خطر إزاحة.
+        word,
       });
     });
   }
@@ -157,13 +160,16 @@ async function build() {
       surah INTEGER NOT NULL,
       ayah INTEGER NOT NULL,
       position INTEGER NOT NULL,
+      word TEXT NOT NULL,
       PRIMARY KEY (page, line, surah, ayah, position)
     );
   `);
   db.exec("CREATE INDEX page_lines_ayah ON page_lines (surah, ayah)");
-  const insert = db.prepare("INSERT INTO page_lines (page, line, surah, ayah, position) VALUES (?, ?, ?, ?, ?)");
+  const insert = db.prepare(
+    "INSERT INTO page_lines (page, line, surah, ayah, position, word) VALUES (?, ?, ?, ?, ?, ?)",
+  );
   db.exec("BEGIN");
-  for (const row of rows) insert.run(row.page, row.line, row.surah, row.ayah, row.position);
+  for (const row of rows) insert.run(row.page, row.line, row.surah, row.ayah, row.position, row.word);
   db.exec("COMMIT");
   db.exec("INSERT OR REPLACE INTO meta (key, value) VALUES ('page_lines_source', 'quran-qcf4 (MIT, (c) 2026 Mohamad Hajj Rabee)')");
   db.exec(`INSERT OR REPLACE INTO meta (key, value) VALUES ('page_lines_rows', '${rows.length}')`);
@@ -176,7 +182,14 @@ async function build() {
 function check() {
   const db = new DatabaseSync(DB_PATH);
   const row = db.prepare("SELECT COUNT(*) AS rows, COUNT(DISTINCT page) AS pages FROM page_lines").get();
-  console.log(`page_lines موجود: ${row.rows} صف، ${row.pages} صفحة`);
+  const empty = db
+    .prepare("SELECT COUNT(*) AS n FROM page_lines WHERE word IS NULL OR TRIM(word) = ''")
+    .get();
+  const bare = db
+    .prepare("SELECT COUNT(*) AS n FROM page_lines WHERE word NOT GLOB '*[\u0600-\u06FF]*'")
+    .get();
+  console.log(`page_lines موجود: ${row.rows} صف، ${row.pages} صفحة، كلمات فاضية: ${empty.n}، بلا حرف عربي: ${bare.n}`);
+  if (empty.n > 0 || bare.n > 0) throw new Error("العمود word فيه صفوف فاضية أو بلا حرف عربي");
   db.close();
 }
 

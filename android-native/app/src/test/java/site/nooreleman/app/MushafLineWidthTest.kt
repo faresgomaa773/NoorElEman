@@ -1,0 +1,184 @@
+package site.nooreleman.app
+
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import site.nooreleman.app.ui.mushaf.MushafGeometryCalc
+import site.nooreleman.app.ui.mushaf.MushafTypography
+
+/**
+ * مقاس خط المصحف: رقم واحد لكل الصفحات، محسوب من أوسع سطر في الـ٦٠٤ صفحة.
+ *
+ * الاختبار بيقيس بالخط الحقيقي (Amiri Quran) كل كلمة في المصحف، وبعدها:
+ *  - يتأكد إن الرقم المخزّن في [MushafTypography.Metrics] مطابق للقياس.
+ *  - يتأكد إن كل سطر في كل صفحة بيدخل الإطار عند ٣٦٠ و٣٩٠ و٤٢٨.
+ *
+ * لو الخط أو بيانات التخطيط اتغيّروا، الاختبار الأول بيفشل ويطبع الرقم
+ * الجديد — مفيش رقم قديم بيفضل شغّال بالغلط.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34])
+class MushafLineWidthTest {
+
+    private val density = 3f
+
+    /** مقاس القياس المرجعي: كبير شوية عشان تقريب البكسل يبقى أصغر. */
+    private val referenceSp = 40f
+
+    private val widths = listOf(360f, 390f, 428f)
+
+    private val measurer: TextMeasurer by lazy {
+        TextMeasurer(
+            defaultFontFamilyResolver = createFontFamilyResolver(
+                ApplicationProvider.getApplicationContext<android.content.Context>(),
+            ),
+            defaultDensity = Density(density = density, fontScale = 1f),
+            defaultLayoutDirection = LayoutDirection.Rtl,
+            cacheSize = 4096,
+        )
+    }
+
+    /** عرض الكلمة بوحدة em: عرضها بالـdp ÷ مقاس الخط. */
+    private val emCache = HashMap<String, Float>()
+
+    private fun wordEm(word: String): Float = emCache.getOrPut(word) {
+        val style = MushafTypography.wordStyle(referenceSp)
+        val px = measurer.measure(word, style, maxLines = 1).size.width
+        px / density / referenceSp
+    }
+
+    private fun lineEm(words: List<String>): Float = words.sumOf { wordEm(it).toDouble() }.toFloat()
+
+    /** أعلى صندوق سطر بين كل كلمات المصحف، بوحدة em. */
+    private val maxLineBoxEm: Float by lazy {
+        val style = MushafTypography.wordStyle(referenceSp)
+        var best = 0f
+        for (page in pages) for (word in page.words) {
+            val h = measurer.measure(word.text, style, maxLines = 1).size.height / density / referenceSp
+            if (h > best) best = h
+        }
+        best
+    }
+
+    private data class Widest(val em: Float, val words: Int, val page: Int, val line: Int)
+
+    private val pages by lazy {
+        MushafTestData.allPages(ApplicationProvider.getApplicationContext())
+    }
+
+    private val widest: Widest by lazy {
+        var best = Widest(0f, 0, 0, 0)
+        for (page in pages) {
+            for ((line, words) in page.lines) {
+                val em = lineEm(words)
+                if (em > best.em) best = Widest(em, words.size, page.page, line)
+            }
+        }
+        best
+    }
+
+    /** عرض مساحة النص بالـdp على عرض شاشة معيّن. */
+    private fun geometry(screenWidthDp: Float, heightDp: Float = 800f) =
+        MushafGeometryCalc.compute(
+            widthPx = screenWidthDp * density,
+            heightPx = heightDp * density,
+            density = density,
+            playerBarVisible = true,
+        )
+
+    private fun textWidthDp(screenWidthDp: Float): Float = geometry(screenWidthDp).text.width / density
+
+    private fun fontSizeAt(screenWidthDp: Float): Float {
+        val g = geometry(screenWidthDp)
+        return MushafTypography.fontSizeFor(g.text.width / density, g.lineHeight / density)
+    }
+
+    @Test
+    fun theStoredWidestLineIsStillTheWidestLine() {
+        val measured = widest
+        val storedEm = MushafTypography.Metrics.widestLineEm
+        val storedWords = MushafTypography.Metrics.widestLineWords
+        println(
+            "أوسع سطر مقاس: صفحة ${measured.page} سطر ${measured.line} — " +
+                "${measured.words} كلمة، ${measured.em} em | " +
+                "المخزّن: $storedWords كلمة، $storedEm em | كلمات مقاسة: ${emCache.size}",
+        )
+        assertTrue("أوسع سطر طلع بعرض صفر — القياس ما اشتغلش", measured.em > 0f)
+        assertEquals(
+            "أعلى صندوق سطر اتغيّر: القياس $maxLineBoxEm em والمخزّن ${MushafTypography.Metrics.lineBoxEm} em",
+            maxLineBoxEm.toDouble(),
+            MushafTypography.Metrics.lineBoxEm.toDouble(),
+            0.01,
+        )
+        assertEquals(
+            "عدد كلمات أوسع سطر اتغيّر: القياس ${measured.words} والمخزّن $storedWords",
+            measured.words,
+            storedWords,
+        )
+        assertEquals(
+            "عرض أوسع سطر اتغيّر: القياس ${measured.em} em والمخزّن $storedEm em",
+            measured.em.toDouble(),
+            storedEm.toDouble(),
+            measured.em * 0.005,
+        )
+    }
+
+    @Test
+    fun everyLineOnEveryPageFitsTheFrame() {
+        val m = MushafTypography.Metrics
+        for (width in widths) {
+            val textWidth = textWidthDp(width)
+            val size = fontSizeAt(width)
+            var worstSlack = Float.MAX_VALUE
+            var worstWhere = ""
+            var lines = 0
+            for (page in pages) {
+                for ((line, words) in page.lines) {
+                    lines += 1
+                    val chrome = 2f * m.wordPadding.value * words.size +
+                        m.minWordGap.value * (words.size - 1)
+                    val required = lineEm(words) * size + chrome
+                    val slack = textWidth - required
+                    if (slack < worstSlack) {
+                        worstSlack = slack
+                        worstWhere = "صفحة ${page.page} سطر $line (${words.size} كلمة، ${required}dp)"
+                    }
+                    assertTrue(
+                        "سطر ما بيدخلش الإطار عند $width: $worstWhere — العرض المتاح $textWidth",
+                        slack >= 0f,
+                    )
+                }
+            }
+            println(
+                "عرض $width: عرض النص ${textWidth}dp، مقاس الخط ${size}sp، " +
+                    "أقل فايض ${worstSlack}dp في $worstWhere، سطور مقاسة $lines",
+            )
+            assertTrue("مقاس الخط عند $width طلع صفر", size > 0f)
+        }
+    }
+
+    @Test
+    fun theFontSizeIsOneNumberForTheWholeMushaf() {
+        // المقاس مش بيعتمد على الصفحة، بس بنتأكد إنه ما بيكبرش عن سقف التصميم
+        // وما بينزلش تحت حد مقروء على أضيق شاشة.
+        val sizes = widths.associateWith { fontSizeAt(it) }
+        println("المقاس على العروض: $sizes | أعلى صندوق سطر: $maxLineBoxEm em")
+        println("أعلى صندوق سطر عند كل مقاس: " + sizes.mapValues { it.value * maxLineBoxEm })
+        assertTrue(
+            "المقاس أكبر من سقف التصميم ${MushafTypography.Metrics.fontSize}",
+            sizes.values.all { it <= MushafTypography.Metrics.fontSize.value + 0.001f },
+        )
+        val smallest = sizes[widths.min()] ?: 0f
+        assertTrue("المقاس على ٣٦٠ بقى غير مقروء: $smallest sp", smallest >= 12f)
+    }
+}

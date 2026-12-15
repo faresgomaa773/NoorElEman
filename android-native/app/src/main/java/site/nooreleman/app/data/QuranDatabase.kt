@@ -163,6 +163,42 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
     }
 
     /** عدد صفوف تخطيط الصفحات (كلمة بكلمة). */
+    /**
+     * كلمة في تخطيط الصفحة: نصّها ومكانها.
+     *
+     * النصّ جاي من نفس مصدر التخطيط (`page_lines.word`)، مش من إعادة تقسيم
+     * `ayahs.text`. الفرق مهم: نصّنا فيه البسملة جوّه أول آية، والتخطيط
+     * مابيحسبهاش، فالتقسيم وقت العرض كان بيزحّ الكلمات وبيعرض كلمة غلط.
+     */
+    data class PageWordPlace(
+        val line: Int,
+        val surah: Int,
+        val ayah: Int,
+        val position: Int,
+        val word: String,
+    )
+
+    /** كل كلمات صفحة، بترتيب سطرها وموضعها — نصّها جاهز للعرض. */
+    fun wordsOnPage(page: Int): List<PageWordPlace> =
+        db.rawQuery(
+            "SELECT line, surah, ayah, position, word FROM page_lines WHERE page = ? ORDER BY line, position",
+            arrayOf(page.toString()),
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(
+                        PageWordPlace(
+                            line = cursor.getInt(0),
+                            surah = cursor.getInt(1),
+                            ayah = cursor.getInt(2),
+                            position = cursor.getInt(3),
+                            word = cursor.getString(4),
+                        ),
+                    )
+                }
+            }
+        }
+
     /** كلمات سطر معيّن: (رقم السطر، رقم الآية، ترتيب الكلمة في الآية). */
     fun wordsOnLine(page: Int, line: Int): List<Triple<Int, Int, Int>> =
         db.rawQuery(
@@ -172,6 +208,12 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
             buildList {
                 while (cursor.moveToNext()) add(Triple(cursor.getInt(0), cursor.getInt(1), cursor.getInt(2)))
             }
+        }
+
+    /** صفوف التخطيط اللي نصّها فاضي — لازم تكون صفر. */
+    fun pageLineEmptyWordCount(): Int =
+        db.rawQuery("SELECT COUNT(*) FROM page_lines WHERE word IS NULL OR TRIM(word) = ''", null).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getInt(0) else 0
         }
 
     fun pageLineCount(): Int = db.rawQuery("SELECT COUNT(*) FROM page_lines", null).use { cursor ->
