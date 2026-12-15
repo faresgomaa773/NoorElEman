@@ -191,13 +191,13 @@ const Index = () => {
               className="pointer-events-none absolute inset-1.5 rounded-[1.45rem] border border-gold-500/20"
               aria-hidden="true"
             />
-            <div className="relative px-5 py-5 md:flex md:items-center md:justify-between md:gap-8 md:px-9 md:py-9">
-              <div className="min-w-0 md:max-w-2xl">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-500/25 bg-white/5 px-2.5 py-1 text-caption font-medium text-accent-on-emerald">
+            <div className="relative px-5 py-5 md:px-9 md:py-9 lg:flex lg:items-center lg:justify-between lg:gap-8">
+              <div className="min-w-0 lg:max-w-2xl">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-gold-500/25 bg-white/5 px-2.5 py-1 text-caption font-medium text-accent-on-emerald">
                   <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{hijriToday}</span>
                 </span>
-                <h1 className="mb-0 mt-3 font-display text-[2rem] font-bold leading-[1.18] text-primary-foreground md:text-[2.6rem]">
+                <h1 className="mb-0 mt-3 font-display text-[2rem] font-bold leading-[1.18] text-primary-foreground lg:text-[2.6rem]">
                   نور الإيمان
                 </h1>
                 <p className="sr-only">
@@ -221,7 +221,7 @@ const Index = () => {
                   </Link>
                 </div>
               </div>
-              <div className="mt-5 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-4 text-center md:mt-0 md:w-full md:max-w-md md:shrink-0">
+              <div className="mt-5 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-4 text-center lg:mt-0 lg:w-full lg:max-w-md lg:shrink-0">
                 <p className="mb-0 font-quran text-[1.1rem] leading-[2] text-accent-on-emerald md:text-[1.2rem]">
                   ﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾
                 </p>

@@ -1,0 +1,18 @@
+pair	foreground	background	ratio	threshold	verdict
+Ink على Background	#172C24	#F6F1EA	13.14	4.5	pass
+Ink على Surface	#172C24	#FEFDFB	14.53	4.5	pass
+Ink على SurfaceMuted	#172C24	#F0ECE5	12.54	4.5	pass
+InkSoft على Surface	#3D5149	#FEFDFB	8.36	4.5	pass
+InkSoft على Background	#3D5149	#F6F1EA	7.56	4.5	pass
+InkMuted على Surface	#4A5E56	#FEFDFB	6.83	4.5	pass
+InkMuted على Background	#4A5E56	#F6F1EA	6.17	4.5	pass
+InkMuted على SurfaceMuted	#4A5E56	#F0ECE5	5.89	4.5	pass
+PrimaryForeground على Emerald500	#FCF8F3	#2D6C51	5.88	4.5	pass
+AccentOnEmerald على Emerald500	#F5E2A3	#2D6C51	4.83	4.5	pass
+Emerald500 على Surface	#2D6C51	#FEFDFB	6.12	4.5	pass
+Emerald600 على Emerald50	#235842	#F1F9F5	7.70	4.5	pass
+Gold700 على Gold50	#846315	#FCF8ED	5.24	4.5	pass
+Gold700 على Surface	#846315	#FEFDFB	5.47	4.5	pass
+AccentInk على Gold50	#755F15	#FCF8ED	5.81	4.5	pass
+Error على Surface	#CE2C31	#FEFDFB	5.13	4.5	pass
+Border على Surface (غير نصي)	#E0DBD2	#FEFDFB	1.36	1.5	FAIL

@@ -38,7 +38,7 @@ export function Navbar() {
           <span>نور الإيمان</span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-1">
+        <nav className="hidden items-center gap-1 xl:flex">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = location.pathname === item.to;
@@ -46,8 +46,9 @@ export function Navbar() {
               <SmartLink
                 key={item.to}
                 to={item.to}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-smooth",
+                  "flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-smooth",
                   active
                     ? "bg-primary/10 text-primary"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -60,7 +61,7 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden lg:flex items-center gap-2">
+        <div className="hidden items-center gap-2 xl:flex">
           {isAdmin && (
             <Button asChild variant="outline" size="sm">
               <Link to="/admin">
@@ -92,7 +93,7 @@ export function Navbar() {
           )}
         </div>
 
-        <div className="lg:hidden flex items-center gap-1">
+        <div className="flex items-center gap-1 xl:hidden">
           <button
             ref={menuButtonRef}
             className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted"
@@ -121,6 +122,7 @@ export function Navbar() {
                 key={item.to}
                 to={item.to}
                 onClick={() => setOpen(false)}
+                aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-11 items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-smooth",
                   active ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted"
