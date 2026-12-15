@@ -45,6 +45,7 @@ fun AdhanSettingsScreen(
     onSelect: (String) -> Unit,
     onPickFromDevice: () -> Unit,
     onClearCustom: () -> Unit,
+    onOpenPermissions: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -110,6 +111,16 @@ fun AdhanSettingsScreen(
                 onClear = onClearCustom,
             )
         }
+
+        Text(
+            text = "أذونات الأذان",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .heightIn(min = MinTouchTarget)
+                .clickable(onClick = onOpenPermissions)
+                .testTag("adhan-open-permissions"),
+        )
 
         Text(
             text = AdhanSettingsUi.LICENCE_NOTE,

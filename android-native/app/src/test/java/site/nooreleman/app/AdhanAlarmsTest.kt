@@ -93,8 +93,10 @@ class AdhanAlarmsTest {
 
     @Test
     fun theBootReceiverIgnoresOtherBroadcasts() {
+        // التطبيق نفسه بيجدول منبّه لما بيتفتح، فالقياس على الفرق مش على الصفر.
+        val before = shadowOf(alarms).scheduledAlarms.size
         AdhanBootReceiver().onReceive(context, Intent(Intent.ACTION_AIRPLANE_MODE_CHANGED))
-        assertTrue(shadowOf(alarms).scheduledAlarms.isEmpty())
+        assertEquals(before, shadowOf(alarms).scheduledAlarms.size)
     }
 
     @Test

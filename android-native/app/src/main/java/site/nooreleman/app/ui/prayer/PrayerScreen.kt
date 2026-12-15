@@ -105,6 +105,7 @@ fun PrayerRoute(
     preferences: PrayerPreferences = PrayerPreferences.open(LocalContext.current),
     clock: () -> Instant = { Instant.now() },
     tickMillis: Long = 1_000L,
+    onOpenAdhan: (() -> Unit)? = null,
 ) {
     val deviceZone = remember { ZoneId.systemDefault() }
     var location by remember(preferences) { mutableStateOf(preferences.location(deviceZone)) }
@@ -126,6 +127,7 @@ fun PrayerRoute(
             location = city
             preferences.select(city)
         },
+        onOpenAdhan = onOpenAdhan,
     )
 }
 
@@ -138,6 +140,7 @@ fun PrayerScreen(
     state: PrayerUiState?,
     selected: PrayerLocation,
     onSelectCity: (PrayerLocation) -> Unit,
+    onOpenAdhan: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -155,6 +158,17 @@ fun PrayerScreen(
             NextPrayerCard(state = state, onSelectCity = onSelectCity)
             PrayerRowsCard(state)
             MethodLine()
+            if (onOpenAdhan != null) {
+                Text(
+                    text = "اختار أذانك ›",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .heightIn(min = MinTouchTarget)
+                        .clickable(onClick = onOpenAdhan)
+                        .testTag("open-adhan-settings"),
+                )
+            }
         }
     }
 }

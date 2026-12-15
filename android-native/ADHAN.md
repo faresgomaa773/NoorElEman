@@ -106,17 +106,25 @@ notification is enough and avoids a permission we do not need.
 | Alarm receiver + boot receiver | `adhan/AdhanAlarmReceiver.kt`, `adhan/AdhanBootReceiver.kt` | `AdhanAlarmsTest` (7) |
 | Foreground playback service | `adhan/AdhanPlaybackService.kt`, `adhan/AdhanAudioPlayer.kt` | `AdhanAlarmsTest` (7) |
 | «اختار أذانك» screen | `ui/adhan/AdhanSettingsScreen.kt`, `AdhanSettingsUi.kt` | `AdhanSettingsScreenTest` (9) + `AdhanSettingsRenderTest` |
+| Permissions walkthrough | `ui/adhan/AdhanPermissionsScreen.kt`, `AdhanPermissionsUi.kt` | `AdhanWiringTest` (5) |
+| Navigation + app-open scheduling | `ui/navigation/NoorApp.kt`, `NoorApplication.kt`, `AdhanSettingsRoute.kt` | `AdhanWiringTest` (5) |
 
 Every gate above was shown red on a planted defect and green again after removing it (see
 the commit message for the failing test names).
 
 ## Not built yet, in order
 
-1. The in-app permission walkthrough (the model is built, the screen that asks is not).
-2. Wiring «اختار أذانك» into the app navigation, and starting the schedule when the app opens.
-   Both wait until the audio path can actually play something, so Fares never sees a dead switch.
-3. Licence and attribution rows in the licences screen for each bundled sound.
-4. Playing a real file end to end: needs the audio file that does not exist yet.
+1. Licence and attribution rows in the licences screen for each bundled sound.
+2. Playing a real file end to end: needs the audio file that does not exist yet.
+
+## End-to-end coverage without a device
+
+`AdhanWiringTest` runs the whole chain on Robolectric: opening the app schedules the next
+prayer alarm, the default choice is «تنبيه» so nothing plays, firing the alarm posts a
+notification titled with the Arabic prayer name («حان وقت صلاة العصر»), the permission rows
+list only what is missing, and each permission button targets its own system screen for this
+package. What it cannot cover is real audio playback and the real system notification shade;
+both need a device or the emulator, which is documented as an environmental gap on PR #81.
 
 ## Notes for whoever picks this up
 
