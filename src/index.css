@@ -233,7 +233,7 @@
      غامقة برّه. لون واحد مستحيل يتباين مع كريمي وأخضر وبنفسجي وبني في نفس
      الوقت (كان #1a4535 بيدي 1.10 على هيرو /evening). */
   :focus-visible {
-    outline: 2px solid hsl(var(--panel-foreground));
+    outline: 2px solid hsl(var(--ink));
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -386,8 +386,10 @@
   }
 }
 
-/* الحلقة الغامقة الخارجية للفوكس. بره أي @layer عشان تكسب على box-shadow
-   بتاع الـutilities من غير !important (المصيدة: shadow مخصص بيلغي الحلقة). */
+/* الحلقة الخارجية للفوكس: كريمي برّه الغامق. الاتنين مع بعض بيضمنوا إن واحد
+   منهم على الأقل بيتباين مع أي سطح: الغامق بيختفي على الصفحة الغامقة، والكريمي
+   بيختفي على الكريمية، فلو واحد اختفى التاني بيبان. بره أي @layer عشان تكسب
+   على box-shadow بتاع الـutilities من غير !important. */
 :focus-visible {
-  box-shadow: 0 0 0 4px hsl(var(--ink));
+  box-shadow: 0 0 0 4px hsl(var(--panel-foreground));
 }
