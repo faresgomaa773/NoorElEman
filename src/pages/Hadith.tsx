@@ -1241,7 +1241,7 @@ const Hadith = () => {
                     type="button"
                     onClick={() => handleSelectCategory("all")}
                     className={cn(
-                      "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-smooth whitespace-nowrap shrink-0",
+                      "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-nowrap shrink-0 sm:text-sm",
                       filter === "all"
                         ? "bg-primary text-primary-foreground shadow-soft"
                         : nightMode
@@ -1268,7 +1268,7 @@ const Hadith = () => {
                       type="button"
                       onClick={() => handleSelectCategory(cat)}
                       className={cn(
-                        "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-smooth whitespace-nowrap shrink-0",
+                        "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-nowrap shrink-0 sm:text-sm",
                         filter === cat
                           ? "bg-primary text-primary-foreground shadow-soft"
                           : nightMode
