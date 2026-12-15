@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,17 +23,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import site.nooreleman.app.ui.theme.NoorColors
+import site.nooreleman.app.data.QuranDatabase
 
 /** بالِت صفحة المصحف: نهار وليل. الوضع الليلي متصمّم مش معكوس. */
 data class MushafPalette(
@@ -76,7 +82,13 @@ data class MushafPalette(
 }
 
 /** كلمة في الصفحة جاهزة للعرض: نصّها من قاعدتنا، ومكانها من جدول التخطيط. */
-data class PageWord(val text: String, val ayah: Int, val line: Int)
+data class PageWord(val text: String, val surah: Int, val ayah: Int, val line: Int, val position: Int) {
+    val isOpeningBasmala: Boolean get() = position == 0
+}
+
+internal fun QuranDatabase.pageWords(page: Int): List<PageWord> = wordsOnPage(page).map {
+    PageWord(it.word, it.surah, it.ayah, it.line, it.position)
+}
 
 /**
  * صفحة المصحف المدني: إطار مزدوج، شريط سورة، ١٥ سطر، رقم كل آية في دايرة،
@@ -89,12 +101,12 @@ data class PageWord(val text: String, val ayah: Int, val line: Int)
 fun MushafPage(
     page: Int,
     surahName: String,
-    juzLabel: String,
-    hizbLabel: String,
+    juzNumber: Int,
+    hizbNumber: Int?,
     words: List<PageWord>,
     playingAyah: Int?,
     palette: MushafPalette,
-    onAyahTap: (Int) -> Unit,
+    onAyahTap: ((Int) -> Unit)?,
     modifier: Modifier = Modifier,
     playerBar: (@Composable () -> Unit)? = null,
     /**
@@ -108,6 +120,7 @@ fun MushafPage(
             .fillMaxSize()
             .background(palette.canvas)
             .testTag("mushaf-page"),
+        contentAlignment = AbsoluteAlignment.TopLeft,
     ) {
         val densityObject = LocalDensity.current
         val density = densityObject.density
@@ -141,13 +154,13 @@ fun MushafPage(
         val renderedSizeDp = fontSizeSp * systemFontScale
         val contentWidthDp = maxOf(textWidthDp, MushafTypography.requiredWidthDp(renderedSizeDp))
         val rowHeightDp = maxOf(lineHeightDp, MushafTypography.lineBoxDp(renderedSizeDp))
-        val textHeightDp = (geometry.text.height / density) - metrics.bandHeight.value
+        val textHeightDp = (geometry.text.height / density).coerceAtLeast(1f)
         val scrollsHorizontally = contentWidthDp > textWidthDp + 0.5f
 
         // الإطار المزدوج: خط خارجي وخيط داخلي.
         Box(
             modifier = Modifier
-                .offset(
+                .absoluteOffset(
                     x = (geometry.frame.left / density).dp,
                     y = (geometry.frame.top / density).dp,
                 )
@@ -158,7 +171,7 @@ fun MushafPage(
         )
         Box(
             modifier = Modifier
-                .offset(
+                .absoluteOffset(
                     x = ((geometry.frame.left + metrics.frameStroke.toPx(density) + metrics.frameGap.toPx(density)) / density).dp,
                     y = ((geometry.frame.top + metrics.frameStroke.toPx(density) + metrics.frameGap.toPx(density)) / density).dp,
                 )
@@ -170,9 +183,9 @@ fun MushafPage(
         // شريط السورة المسطّح.
         Column(
             modifier = Modifier
-                .offset(
+                .absoluteOffset(
                     x = (geometry.text.left / density).dp,
-                    y = (geometry.text.top / density).dp,
+                    y = (geometry.margin.top / density).dp,
                 )
                 .width((geometry.text.width / density).dp)
                 .height(metrics.bandHeight)
@@ -189,63 +202,69 @@ fun MushafPage(
 
         // السطور: ١٥ سطر. لو تكبير المستخدم خلّى أوسع سطر أعرض من الشاشة،
         // المحتوى بياخد عرضه الكامل والصفحة بتتسحب — مش بيتقص.
-        Column(
-            modifier = Modifier
-                .offset(
-                    x = (geometry.text.left / density).dp,
-                    y = ((geometry.text.top + metrics.bandHeight.toPx(density)) / density).dp,
-                )
-                .width(textWidthDp.dp)
-                .height(textHeightDp.dp)
-                .horizontalScroll(rememberScrollState())
-                .verticalScroll(rememberScrollState())
-                .testTag("mushaf-lines"),
-        ) {
-            Column(modifier = Modifier.width(contentWidthDp.dp)) {
-            (1..MushafLineBreaker.LINES_PER_PAGE).forEach { line ->
-                val lineWords = byLine[line].orEmpty()
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(rowHeightDp.dp)
-                        .testTag("mushaf-line-$line"),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    lineWords.forEach { word ->
-                        WordBox(
-                            word = word,
-                            palette = palette,
-                            fontSizeSp = fontSizeSp,
-                            highlighted = playingAyah != null && word.ayah == playingAyah,
-                            onTap = { onAyahTap(word.ayah) },
-                        )
+        // Geometry uses physical coordinates, but the text and initial scroll
+        // position must follow Arabic reading order even in an LTR app locale.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            Column(
+                modifier = Modifier
+                    .absoluteOffset(
+                        x = (geometry.text.left / density).dp,
+                        y = (geometry.text.top / density).dp,
+                    )
+                    .width(textWidthDp.dp)
+                    .height(textHeightDp.dp)
+                    .horizontalScroll(rememberScrollState())
+                    .verticalScroll(rememberScrollState())
+                    .testTag("mushaf-lines"),
+            ) {
+                Column(modifier = Modifier.width(contentWidthDp.dp)) {
+                    (1..MushafLineBreaker.LINES_PER_PAGE).forEach { line ->
+                        val lineWords = byLine[line].orEmpty()
+                        val basmala = lineWords.singleOrNull()?.isOpeningBasmala == true
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(rowHeightDp.dp)
+                                .testTag("mushaf-line-$line"),
+                            horizontalArrangement = if (basmala) Arrangement.Center else Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            lineWords.forEach { word ->
+                                WordBox(
+                                    word = word,
+                                    palette = palette,
+                                    fontSizeSp = fontSizeSp,
+                                    highlighted = !word.isOpeningBasmala && playingAyah != null && word.ayah == playingAyah,
+                                    onTap = onAyahTap?.let { callback -> { callback(word.ayah) } },
+                                )
+                            }
+                        }
                     }
                 }
             }
-            }
         }
 
-        // عمود الهامش: الجزء والحزب، مش بيلامس الإطار.
+        // عمود الهامش: رقم الجزء ورقم الحزب في ميداليتين — أرقام قصيرة،
+        // مفيش لفّ حرف حرف زي الأسماء.
         Column(
             modifier = Modifier
-                .offset(
+                .absoluteOffset(
                     x = (geometry.margin.left / density).dp,
                     y = (geometry.margin.top / density).dp,
                 )
                 .width((geometry.margin.width / density).dp)
                 .testTag("mushaf-margin"),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(juzLabel, style = MaterialTheme.typography.labelSmall, color = palette.inkSoft, textAlign = TextAlign.Center)
-            Text(hizbLabel, style = MaterialTheme.typography.labelSmall, color = palette.inkSoft, textAlign = TextAlign.Center)
+            MarginMedallion(juzNumber, "الجزء", palette, "mushaf-margin-juz")
+            if (hizbNumber != null) MarginMedallion(hizbNumber, "الحزب", palette, "mushaf-margin-hizb")
         }
 
         // الفوتر: رقم الصفحة.
         Row(
             modifier = Modifier
-                .offset(
+                .absoluteOffset(
                     x = (geometry.footer.left / density).dp,
                     y = (geometry.footer.top / density).dp,
                 )
@@ -271,6 +290,7 @@ fun MushafPage(
                 style = MaterialTheme.typography.labelSmall,
                 color = palette.inkSoft,
                 modifier = Modifier
+                    .testTag("mushaf-page-number-$page")
                     .border(0.5.dp, palette.gold.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
                     .padding(horizontal = 10.dp, vertical = 2.dp),
             )
@@ -290,8 +310,10 @@ private fun WordBox(
     palette: MushafPalette,
     fontSizeSp: Float,
     highlighted: Boolean,
-    onTap: () -> Unit,
+    onTap: (() -> Unit)?,
 ) {
+    val action = if (word.isOpeningBasmala || onTap == null) Modifier
+    else Modifier.clickable(onClickLabel = "الآية ${word.ayah}", onClick = onTap)
     Text(
         text = word.text,
         // نفس الدالة اللي بتقيس عرض السطر — اللي بيترسم هو اللي بيتقاس.
@@ -300,11 +322,38 @@ private fun WordBox(
         modifier = Modifier
             .clip(RoundedCornerShape(4.dp))
             .background(if (highlighted) palette.highlight else Color.Transparent)
-            .clickable(onClickLabel = "الآية ${word.ayah}", onClick = onTap)
+            .then(action)
             .padding(horizontal = MushafTypography.Metrics.wordPadding)
             .testTag("mushaf-word-${word.ayah}"),
     )
 }
+
+/** رقم الجزء/الحزب في ميدالية صغيرة في عمود الهامش — سطر واحد دايمًا. */
+@Composable
+private fun MarginMedallion(number: Int, label: String, palette: MushafPalette, tag: String) {
+    val digits = arabicDigits(number)
+    val fontSize = with(LocalDensity.current) { 9.dp.toSp() }
+    Box(
+        modifier = Modifier
+            .size(MushafTypography.Metrics.marginMedallion)
+            .border(0.5.dp, palette.gold.copy(alpha = 0.6f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = digits,
+            modifier = Modifier.testTag(tag).semantics { contentDescription = "$label $digits" },
+            fontSize = fontSize,
+            color = palette.inkSoft,
+            maxLines = 1,
+            softWrap = false,
+        )
+    }
+}
+
+/** الأرقام العربية الهندية (٠١٢…) — اللي بتتكتب في المصاحف. */
+internal fun arabicDigits(value: Int): String =
+    value.toString().map { digit -> if (digit in '0'..'9') '\u0660' + (digit - '0') else digit }
+        .joinToString("")
 
 /** رقم الآية في دايرة ذهبية — بيتحط بعد آخر كلمة في الآية. */
 @Composable

@@ -38,7 +38,10 @@ android {
             // اختبارات Compose بتشتغل على الـJVM عن طريق Robolectric،
             // فمحتاجة الموارد والمانيفست.
             isIncludeAndroidResources = true
-            all { it.maxHeapSize = "2048m" }
+            all {
+                it.maxHeapSize = "2048m"
+                it.inputs.property("mushafRenderShard", providers.environmentVariable("MUSHAF_RENDER_SHARD").orElse("smoke"))
+            }
         }
     }
 }

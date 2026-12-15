@@ -75,10 +75,20 @@ class PlayerBarTest {
         override fun release() = Unit
     }
 
-    private fun awaitTag(tag: String) {
-        rule.waitUntil(timeoutMillis = 10_000) {
-            rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
-        }
+    // Semantics queries synchronize with Compose. Keep them outside waitUntil's
+    // condition, which may run as Robolectric is processing a layout pass.
+    private fun awaitNode(description: String, exists: () -> Boolean) {
+        val deadline = System.nanoTime() + 10_000_000_000L
+        do {
+            rule.mainClock.advanceTimeByFrame()
+            rule.waitForIdle()
+            if (exists()) return
+        } while (System.nanoTime() < deadline)
+        error("Compose node did not appear: $description")
+    }
+
+    private fun awaitTag(tag: String) = awaitNode(tag) {
+        rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     }
 
     private fun openReading(
@@ -100,7 +110,7 @@ class PlayerBarTest {
         rule.waitForIdle()
         awaitTag("ayah-list")
         // اسم السورة بيتحمّل من القاعدة بعد الآيات، وبنستناه عشان الاختبار ما يبقاش متذبذب.
-        rule.waitUntil(timeoutMillis = 10_000) {
+        awaitNode("سورة الفاتحة") {
             rule.onAllNodesWithText("سورة الفاتحة").fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -204,10 +214,9 @@ class PlayerBarTest {
         val controller = FakeController()
         openReading(controller, globalStart = 1)
         rule.onNodeWithTag("play-1").performClick()
-        rule.waitForIdle()
         awaitTag("player-speed")
         rule.onNodeWithTag("player-speed").performClick()
-        assertEquals(1.25f, controller.state.options.speed, 0.001f)
+        rule.runOnIdle { assertEquals(1.25f, controller.state.options.speed, 0.001f) }
     }
 
     @Test

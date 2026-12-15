@@ -105,7 +105,7 @@ class QuranDatabaseTest {
     @Test
     fun parallelOpensDoNotRaceOnTheFirstCopy() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        context.getDatabasePath("quran.db").delete()
+        context.getDatabasePath("quran-mushaf-v2.db").delete()
         val pool = Executors.newFixedThreadPool(8)
         try {
             val tasks = (1..8).map {
@@ -126,7 +126,7 @@ class QuranDatabaseTest {
     @Test
     fun readsWhileTheFirstCopyIsInFlightAreSafe() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        context.getDatabasePath("quran.db").delete()
+        context.getDatabasePath("quran-mushaf-v2.db").delete()
         val pool = Executors.newFixedThreadPool(9)
         try {
             val copier = pool.submit(Callable { QuranDatabase.open(context).use { it.ayahCount() } })

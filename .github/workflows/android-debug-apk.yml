@@ -40,7 +40,9 @@ jobs:
         run: node scripts/generate-design-tokens.mjs --check
 
       - name: The shipped Quran database matches its source
-        run: node scripts/build-quran-db.mjs --check
+        run: |
+          node scripts/build-quran-db.mjs --check
+          node scripts/build-mushaf-lines.mjs --check
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4

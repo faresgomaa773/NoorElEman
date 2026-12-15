@@ -3,6 +3,7 @@ package site.nooreleman.app
 import android.content.Context
 import site.nooreleman.app.data.QuranDatabase
 import site.nooreleman.app.ui.mushaf.PageWord
+import site.nooreleman.app.ui.mushaf.pageWords
 
 /**
  * بيانات صفحة كما بتقراها الشاشة: النصّ من عمود `page_lines.word` مباشرة.
@@ -24,14 +25,14 @@ object MushafTestData {
     fun load(context: Context, pages: List<Int>): List<TestPage> =
         QuranDatabase.open(context).use { db ->
             pages.map { page ->
-                val places = db.wordsOnPage(page)
+                val places = db.pageWords(page)
                 val surah = places.firstOrNull()?.surah ?: 1
                 TestPage(
                     page = page,
                     surahName = db.surah(surah)?.name.orEmpty(),
-                    words = places.map { PageWord(text = it.word, ayah = it.ayah, line = it.line) },
+                    words = places,
                     lines = places.groupBy { it.line }
-                        .mapValues { (_, list) -> list.map { it.word } },
+                        .mapValues { (_, list) -> list.map { it.text } },
                 )
             }
         }

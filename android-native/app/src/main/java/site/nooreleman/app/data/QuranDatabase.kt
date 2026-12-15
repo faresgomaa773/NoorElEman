@@ -181,7 +181,7 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
     /** كل كلمات صفحة، بترتيب سطرها وموضعها — نصّها جاهز للعرض. */
     fun wordsOnPage(page: Int): List<PageWordPlace> =
         db.rawQuery(
-            "SELECT line, surah, ayah, position, word FROM page_lines WHERE page = ? ORDER BY line, position",
+            "SELECT line, surah, ayah, position, word FROM page_lines WHERE page = ? ORDER BY line, surah, ayah, position",
             arrayOf(page.toString()),
         ).use { cursor ->
             buildList {
@@ -202,7 +202,7 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
     /** كلمات سطر معيّن: (رقم السطر، رقم الآية، ترتيب الكلمة في الآية). */
     fun wordsOnLine(page: Int, line: Int): List<Triple<Int, Int, Int>> =
         db.rawQuery(
-            "SELECT line, ayah, position FROM page_lines WHERE page = ? AND line = ? ORDER BY position",
+            "SELECT line, ayah, position FROM page_lines WHERE page = ? AND line = ? ORDER BY surah, ayah, position",
             arrayOf(page.toString(), line.toString()),
         ).use { cursor ->
             buildList {
@@ -268,7 +268,9 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
         const val DEFAULT_SEARCH_LIMIT = 50
 
         private const val ASSET_NAME = "quran.db"
-        private const val DB_NAME = "quran.db"
+        // The immutable layout has changed. Use a new cache path so app upgrades
+        // never keep the previously installed database with missing marks.
+        private const val DB_NAME = "quran-mushaf-v2.db"
 
         /**
          * الشاشة الواحدة بتفتح القاعدة أكتر من مرة في نفس اللحظة (فهرس السور

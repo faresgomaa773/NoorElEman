@@ -72,6 +72,16 @@ class MushafGeometryTest {
     }
 
     @Test
+    fun footerIsInsideTheInnerBorderEvenWithoutAPlayer() {
+        for (width in widths) for (withPlayer in listOf(false, true)) {
+            val g = geo(width, withPlayer)
+            val inset = (MushafTypography.Metrics.frameStroke.value + MushafTypography.Metrics.frameGap.value) * density
+            assertTrue(g.footer.bottom <= g.frame.bottom - inset)
+            assertTrue(g.text.bottom <= g.footer.top)
+        }
+    }
+
+    @Test
     fun theFooterNeverTouchesThePlayerBar() {
         widths.forEach { width ->
             val g = geo(width, withBar = true)

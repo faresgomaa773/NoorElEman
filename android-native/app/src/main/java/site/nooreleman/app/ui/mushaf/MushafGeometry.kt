@@ -76,7 +76,8 @@ object MushafGeometryCalc {
         } else {
             null
         }
-        val contentBottom = (playerBarBox?.top ?: heightPx) - if (playerBarVisible) footerGap else 0f
+        val frameContentBottom = frame.bottom - frameStroke - frameGap
+        val contentBottom = minOf(frameContentBottom, playerBarBox?.let { it.top - footerGap } ?: frameContentBottom)
 
         // الفوتر جوه الإطار، من تحت.
         val footer = Box(

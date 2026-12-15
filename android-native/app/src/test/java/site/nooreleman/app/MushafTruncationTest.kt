@@ -81,8 +81,8 @@ class MushafTruncationTest {
                             MushafPage(
                                 page = current.page,
                                 surahName = current.surahName,
-                                juzLabel = "الجزء",
-                                hizbLabel = "الحزب",
+                                juzNumber = 5,
+                                hizbNumber = 10,
                                 words = current.words,
                                 playingAyah = null,
                                 palette = MushafPalette.Light,
@@ -195,6 +195,23 @@ class MushafTruncationTest {
             checked += 1
         }
         assertEquals("عدد الكلمات المرسومة في صفحة ${page.page}", page.words.size, checked)
+
+        // عمود الهامش: ميداليتين بأرقام، كل واحدة على سطر واحد من غير نقاط.
+        for (tag in listOf("mushaf-margin-juz", "mushaf-margin-hizb")) {
+            val results = mutableListOf<TextLayoutResult>()
+            rule.onNodeWithTag(tag, useUnmergedTree = true)
+                .fetchSemanticsNode()
+                .config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+            val layout = results.firstOrNull()
+            assertTrue("مفيش TextLayoutResult في $tag", layout != null)
+            assertEquals("رقم $tag اتقسم على ${layout!!.lineCount} سطر", 1, layout.lineCount)
+            assertFalse("رقم $tag فيه نقاط قصّ", layout.isLineEllipsized(0))
+            val neededPx = ceil(layout.multiParagraph.maxIntrinsicWidth).toInt()
+            assertTrue(
+                "رقم $tag مضغوط: عرضه ${layout.size.width}px ومحتاج ${neededPx}px",
+                layout.size.width >= neededPx,
+            )
+        }
     }
 
     /** المقاسات التلاتة: الافتراضي، ١٨sp، ٢٤sp — بتحويلها لنسبة تكبير. */
@@ -221,6 +238,16 @@ class MushafTruncationTest {
             )
             pages.forEach { assertPageIsWhole(it, widthDp, heightDp, user = scale) }
         }
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-ldltr-w390dp-h844dp-xxhdpi")
+    fun wordsReadRightToLeftEvenWhenTheSystemIsLeftToRight() {
+        val page = pages.first { it.page == 1 }
+        show(page)
+        val firstLine = wordNodes().filter { ayahOf(it) == 1 }
+        assertEquals(4, firstLine.size)
+        assertTrue(firstLine.zipWithNext().all { (a, b) -> a.boundsInRoot.left >= b.boundsInRoot.right })
     }
 
     @Test

@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -47,9 +48,29 @@ class QuranFlowTest {
      * الـmain thread، فالضغط بييجي قبل ما القائمة تظهر لو استنينا waitForIdle بس.
      */
     private fun awaitTag(tag: String) {
-        rule.waitUntil(timeoutMillis = 10_000) {
-            rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
-        }
+        val deadline = System.nanoTime() + 10_000_000_000L
+        do {
+            rule.mainClock.advanceTimeByFrame()
+            rule.waitForIdle()
+            if (rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()) return
+        } while (System.nanoTime() < deadline)
+        error("Compose node did not appear: $tag")
+    }
+
+    @Test
+    fun readingOpensMushafChangesPagesAndSharesTheFontControl() {
+        openQuran()
+        rule.onNodeWithTag("surah-1").performClick()
+        awaitTag("ayah-1")
+        rule.onNodeWithTag("reading-open-mushaf").performClick()
+        awaitTag("mushaf-page-number-1")
+        rule.onNodeWithTag("reading-font-up").performClick()
+        rule.onNodeWithTag("reading-font-value").assertTextContains("115%", substring = true)
+        rule.onNodeWithTag("mushaf-next").performClick()
+        awaitTag("mushaf-page-number-2")
+        rule.onNodeWithTag("mushaf-close").performClick()
+        awaitTag("ayah-1")
+        rule.onNodeWithTag("reading-font-value").assertTextContains("115%", substring = true)
     }
 
     @Test

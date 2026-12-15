@@ -3,7 +3,6 @@ package site.nooreleman.app
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
@@ -48,17 +47,12 @@ class MushafPageRenderTest {
                 MushafPage(
                     page = page,
                     surahName = "النِّسَاء",
-                    juzLabel = "الجزء الخامس",
-                    hizbLabel = "الحزب العاشر",
+                    juzNumber = 5,
+                    hizbNumber = 10,
                     words = data,
                     playingAyah = 136,
                     palette = palette,
                     onAyahTap = {},
-                    playerBar = {
-                        Box(Modifier.fillMaxSize().testTagPlaceholder()) {
-                            Text("شريط المشغّل")
-                        }
-                    },
                 )
             }
         }
@@ -69,8 +63,6 @@ class MushafPageRenderTest {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
         }
     }
-
-    private fun Modifier.testTagPlaceholder() = this
 
     @Test
     @Config(qualifiers = "w360dp-h780dp-xxhdpi")

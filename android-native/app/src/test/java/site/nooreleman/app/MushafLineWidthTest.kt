@@ -14,6 +14,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import site.nooreleman.app.ui.mushaf.MushafGeometryCalc
 import site.nooreleman.app.ui.mushaf.MushafTypography
+import site.nooreleman.app.ui.theme.NoorTypography
 
 /**
  * مقاس خط المصحف: رقم واحد لكل الصفحات، محسوب من أوسع سطر في الـ٦٠٤ صفحة.
@@ -281,6 +282,42 @@ class MushafLineWidthTest {
             22.4,
             MushafTypography.pageSizeSp(small, 1.6f).toDouble(),
             0.01,
+        )
+    }
+
+    /**
+     * ليه عمود الهامش بيعرض أرقام بدل أسماء الجزء والحزب.
+     *
+     * أطول كلمة في الأسماء بتتقاس هنا بالمقاس الحقيقي؛ لو عرضها أكبر من
+     * العمود، الكلمة بتتلف حرف حرف — ونص متلفلف حرف حرف مش مقروء.
+     */
+    @Test
+    fun theMarginShowsNumbersBecauseTheLongestNameWouldNotFit() {
+        val label = NoorTypography.labelSmall
+        val words = listOf("الجزء", "الحزب", "الأول", "العاشر", "والعاشر", "العشرون", "الثلاثون", "الستون")
+        var widest = 0f
+        var widestWord = ""
+        for (word in words) {
+            val px = measurer.measure(word, label, maxLines = 1).size.width
+            val dp = px / density
+            println("عمود الهامش: «$word» = ${dp}dp")
+            if (dp > widest) {
+                widest = dp
+                widestWord = word
+            }
+        }
+        val column = MushafTypography.Metrics.marginColumn.value
+        println("أوسع كلمة «$widestWord» = ${widest}dp، وعرض العمود $column dp")
+        val g = geometry(360f, 780f)
+        val widenedColumn = kotlin.math.ceil(widest)
+        val widenedFit = MushafTypography.fontSizeFor(
+            g.text.width / density - (widenedColumn - column), g.lineHeight / density,
+        )
+        println("زيادة عرض العمود من $column إلى $widenedColumn dp تجعل مقاس الاتساع $widenedFit sp على 360dp")
+        assertTrue(widenedFit < 14f)
+        assertTrue(
+            "أوسع كلمة «$widestWord» بقت تدخل العمود ($widest ≤ $column) — راجع قرار الأرقام",
+            widest > column,
         )
     }
 
