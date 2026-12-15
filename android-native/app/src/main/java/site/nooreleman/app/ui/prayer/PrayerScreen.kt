@@ -1,5 +1,6 @@
 package site.nooreleman.app.ui.prayer
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -112,12 +113,18 @@ object PrayerUi {
  */
 @Composable
 fun PrayerRoute(
-    preferences: PrayerPreferences = PrayerPreferences.open(LocalContext.current),
     clock: () -> Instant = { Instant.now() },
     tickMillis: Long = 1_000L,
+    preferences: PrayerPreferences? = null,
+    openPreferences: (Context) -> PrayerPreferences = { PrayerPreferences.open(it) },
 ) {
+    val context = LocalContext.current
+    // القيمة الافتراضية بتتحسب مع كل recomposition، والمسار ده بيعيد الرسم كل
+    // ثانية — فلو فتحنا التفضيلات جوه توقيع الدالة، الحالة بتتبني من جديد كل
+    // ثانية. بنفتحها مرة واحدة وبنحتفظ بيها.
+    val store = remember(preferences, context) { preferences ?: openPreferences(context) }
     val deviceZone = remember { ZoneId.systemDefault() }
-    var location by remember(preferences) { mutableStateOf(preferences.location(deviceZone)) }
+    var location by remember(store) { mutableStateOf(store.location(deviceZone)) }
     var now by remember { mutableStateOf(clock()) }
 
     if (tickMillis > 0L) {
@@ -134,7 +141,7 @@ fun PrayerRoute(
         selected = location,
         onSelectCity = { city ->
             location = city
-            preferences.select(city)
+            store.select(city)
         },
     )
 }

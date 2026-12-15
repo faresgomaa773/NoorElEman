@@ -2,6 +2,9 @@ package site.nooreleman.app
 
 import android.content.Context
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
@@ -156,5 +159,37 @@ class PrayerScreenTest {
         rule.setContent { NoorTheme { PrayerScreen(state = state, selected = cairo, onSelectCity = {}) } }
         rule.waitForIdle()
         rule.onNodeWithTag("prayer-next-time").assertTextEquals(expected)
+    }
+
+    @Test
+    fun theRouteOpensPreferencesOnceAcrossRecompositionsAndKeepsTheChosenCity() {
+        var opened = 0
+        var bump by mutableStateOf(0)
+        val context: Context = ApplicationProvider.getApplicationContext()
+        PrayerPreferences.open(context).select(PrayerCities.byId("cairo")!!)
+
+        rule.setContent {
+            NoorTheme {
+                // قراءة bump جوه الكومبوزبل بتخلي أي تغيير فيه يعيد تركيب PrayerRoute
+                // — نفس اللي بيحصل كل ثانية في التشغيل الحقيقي.
+                bump
+                PrayerRoute(
+                    clock = { noon },
+                    tickMillis = 0L,
+                    openPreferences = { ctx ->
+                        opened += 1
+                        PrayerPreferences.open(ctx)
+                    },
+                )
+            }
+        }
+        rule.waitForIdle()
+        repeat(5) {
+            rule.runOnUiThread { bump += 1 }
+            rule.waitForIdle()
+        }
+
+        assertEquals(1, opened)
+        rule.onNodeWithTag("prayer-city").assertTextEquals("القاهرة")
     }
 }
