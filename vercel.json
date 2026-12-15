@@ -142,5 +142,6 @@
       "source": "/hadith/:categorySlug",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "ignoreCommand": "git fetch --deepen=10 --quiet || true; git rev-parse --verify HEAD^ >/dev/null 2>&1 && git diff --quiet HEAD^ HEAD -- . ':(exclude)ci-results' ':(exclude)android-native'"
 }
