@@ -3,6 +3,8 @@ package site.nooreleman.app
 import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -47,9 +49,11 @@ class QuranFlowTest {
      * الـmain thread، فالضغط بييجي قبل ما القائمة تظهر لو استنينا waitForIdle بس.
      */
     private fun awaitTag(tag: String) {
-        rule.waitUntil(timeoutMillis = 10_000) {
-            rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
-        }
+        // waitUntilExactlyOneExists بدل حلقة fetchSemanticsNodes بإيدينا:
+        // الحلقة اليدوية كانت بتقرا الـsemantics owner في لحظة إعادة تركيب
+        // فترمي NullPointerException من غير رسالة (حصل مرة في 20 تشغيل ضغط).
+        // الـAPI الرسمي بيتعامل مع دورة الحياة دي جواه.
+        rule.waitUntilExactlyOneExists(hasTestTag(tag), timeoutMillis = 10_000)
     }
 
     @Test
