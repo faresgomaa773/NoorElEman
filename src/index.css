@@ -137,7 +137,10 @@
     --text-title: 1.3rem;                        /* عنوان قسم */
     --text-lead: 0.9375rem;                      /* سطر توضيحي تحت العنوان */
     --text-body: 0.875rem;                       /* نص عادي */
-    --text-caption: 0.6875rem;                   /* لافتة صغيرة */
+    --text-label: 0.8125rem;                     /* 13px: رقاقة، لينك، وسم تفاعلي */
+    --text-caption: 0.75rem;                     /* 12px: لافتة صغيرة، أرضية العربي المقروء */
+    --leading-label: 1.6;
+    --leading-caption: 1.7;
     --leading-display: 1.24;
     --leading-title: 1.45;
     --leading-body: 1.8;
@@ -163,6 +166,22 @@
 
   html {
     direction: rtl;
+    /* منع قفزة الأفقي لما الدرج أو أي حاجة بتقفل سكرول */
+    scrollbar-gutter: stable;
+  }
+
+  /* عناوين العربي بتاخد سطرين متوازنين بدل كلمة سايبة في الآخر */
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: hsl(var(--gold-500) / 0.35);
+    color: hsl(var(--ink));
   }
 
   body {
@@ -232,6 +251,10 @@
 @keyframes pulse-soft {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.06); }
+}
+
+@keyframes skeleton-sweep {
+  100% { transform: translateX(-100%); }
 }
 
 @layer utilities {
@@ -342,8 +365,56 @@
   .eyebrow {
     font-size: var(--text-caption);
     font-weight: 700;
-    line-height: 1.6;
+    line-height: var(--leading-caption);
     color: hsl(var(--gold-ink));
+  }
+
+  /* نص تفاعلي صغير: رقاقة أو لينك. 13px هو أرضية العربي المقروء، مش 11 */
+  .text-label {
+    font-size: var(--text-label);
+    line-height: var(--leading-label);
+  }
+
+  .text-caption {
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  /* أرضية اللمس: 44×44 في كل حاجة بتتلمس، والحد الأدنى بيشتغل مع الارتفاع
+     بس من غير ما يكبّر عرض زرار أيقونة صغير */
+  .tap-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* فعل ثانوي جوه بانر ملوّن: سكاف غامق شفاف بدل أبيض شفاف، لأن الأبيض
+     على 15% أبيض فوق برتقالي فاتح كان تباينه 1.6:1 */
+  .hero-ghost {
+    background-color: hsl(0 0% 100% / 0.94);
+    border: 1px solid hsl(0 0% 100% / 0.55);
+    color: hsl(var(--ink));
+  }
+
+  .hero-ghost:hover {
+    background-color: hsl(0 0% 100%);
+    border-color: hsl(0 0% 100%);
+  }
+
+  /* هيكل تحميل بنفس شكل المحتوى، بدل سبينر في نص الشاشة */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background-color: hsl(var(--surface-sunken));
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(100%);
+    background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.55), transparent);
+    animation: skeleton-sweep 1.4s ease-in-out infinite;
   }
 
   .eyebrow-on-emerald {

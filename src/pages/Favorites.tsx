@@ -102,11 +102,11 @@ const Favorites = () => {
         keywords="مفضلتك, المفضلة, أذكار محفوظة, أدعية محفوظة, أحاديث محفوظة, نور الإيمان"
       />
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-800 via-teal-700 to-emerald-900 text-primary-foreground py-16">
+      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-800 via-teal-700 to-emerald-900 py-10 text-primary-foreground sm:py-14">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <Heart className="h-12 w-12 mx-auto mb-4 text-accent fill-accent/20" />
-          <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">مفضلتك</h1>
+          <h1 className="mb-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">مفضلتك</h1>
           <p className="text-primary-foreground/85 max-w-xl mx-auto">
             الأذكار والأدعية والأحاديث التي اخترتها لتكون قريبة منك في كل وقت
           </p>
@@ -326,7 +326,7 @@ const Favorites = () => {
                           onClick={() => handleCopy(item)}
                           aria-label="نسخ النص"
                           className={cn(
-                            "h-8 px-2.5 text-xs gap-1",
+                            "h-11 px-3 text-label gap-1",
                             nightMode && "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
                           )}
                         >
@@ -345,7 +345,7 @@ const Favorites = () => {
                           onClick={() => handleRemove(item)}
                           aria-label="إزالة من المفضلة"
                           className={cn(
-                            "h-8 px-2.5 text-xs gap-1 text-destructive hover:text-destructive hover:bg-destructive/10",
+                            "h-11 px-3 text-label gap-1 text-destructive hover:text-destructive hover:bg-destructive/10",
                             nightMode && "text-red-400 hover:bg-red-950/40"
                           )}
                         >
@@ -405,7 +405,7 @@ const Favorites = () => {
                           </button>
                           <span
                             className={cn(
-                              "text-[10px] sm:text-[11px] font-medium leading-none tabular-nums",
+                              "text-caption font-medium leading-none tabular-nums",
                               nightMode ? NIGHT_MODE_STYLES.mutedText : "text-muted-foreground"
                             )}
                           >
@@ -449,7 +449,7 @@ const Favorites = () => {
                     {item.source && (
                       <p
                         className={cn(
-                          "text-[11px] sm:text-xs mt-2 pt-2 border-t",
+                          "text-caption mt-2 border-t pt-2",
                           nightMode
                             ? cn(NIGHT_MODE_STYLES.mutedText, "border-[#283932]")
                             : "text-muted-foreground border-border/60"

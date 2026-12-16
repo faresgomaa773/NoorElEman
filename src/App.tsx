@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -27,10 +27,36 @@ const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const queryClient = new QueryClient();
 
 const PageLoader = () => (
-  <div className="flex min-h-[60vh] items-center justify-center">
-    <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+  <div
+    className="container space-y-4 pb-10 pt-3 md:space-y-5 md:pt-6"
+    role="status"
+    aria-live="polite"
+  >
+    <span className="sr-only">جاري تحميل الصفحة</span>
+    <div className="skeleton h-[210px] w-full rounded-[1.75rem] md:h-[240px]" />
+    <div className="grid grid-cols-4 gap-2 md:gap-3">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="skeleton h-[84px] rounded-2xl md:h-[68px]" />
+      ))}
+    </div>
+    <div className="skeleton h-[170px] w-full rounded-[1.5rem]" />
+    <div className="skeleton h-[120px] w-full rounded-[1.5rem]" />
   </div>
 );
+
+/**
+ * أي تنقّل بين صفحتين بيبدأ من فوق. من غير كده الواحد يضغط لينك تحت
+ * في الصفحة الطويلة، فتفتح الصفحة الجديدة وهو في نصها.
+ * اللينكات اللي فيها # بتسيب المتصفح ينزل على العنصر بنفسه.
+ */
+const ScrollToTop = () => {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [pathname, hash]);
+  return null;
+};
 
 const App = () => {
   useEffect(() => {
@@ -44,6 +70,7 @@ const App = () => {
           <Toaster />
           <Sonner />
           <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <ScrollToTop />
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/" element={<Index />} />

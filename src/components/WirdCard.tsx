@@ -92,7 +92,7 @@ export function WirdCard({ className }: { className?: string }) {
         </p>
 
         <div className="mb-4 rounded-xl bg-surface-muted p-3 ring-1 ring-inset ring-white/70">
-          <div className="mb-2 flex items-center justify-between text-[11px] text-muted-foreground">
+          <div className="mb-2 flex items-center justify-between text-caption text-muted-foreground">
             <span>ختمة في ٣٠ يوم</span>
             <span className="tabular-numbers">جزء كل يوم</span>
           </div>
@@ -137,10 +137,10 @@ export function WirdCard({ className }: { className?: string }) {
           <span className="eyebrow">وردك</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-primary ring-1 ring-inset ring-primary/15">
+          <span className="rounded-full bg-brand-50 px-2.5 py-1 text-caption font-semibold text-primary ring-1 ring-inset ring-primary/15">
             ختمة في {state.days === 30 ? "٣٠" : "٦٠"} يوم
           </span>
-          <span className="rounded-full bg-surface-muted px-2.5 py-1 text-[11px] text-ink-soft">
+          <span className="rounded-full bg-surface-muted px-2.5 py-1 text-caption text-ink-soft">
             وردك اليومي {progress.dailyJuz === 1 ? "جزء" : "نصف جزء"}
           </span>
         </div>
@@ -157,7 +157,7 @@ export function WirdCard({ className }: { className?: string }) {
           </span>
           <span className="text-xs font-semibold text-muted-foreground">% من الختمة</span>
         </p>
-        <p className="mb-0 text-[11px] text-muted-foreground">
+        <p className="mb-0 text-caption text-muted-foreground">
           فاضل <span className="font-semibold text-ink-soft tabular-numbers">{toArabicNumerals(progress.remainingJuz)}</span> جزء
         </p>
       </div>
@@ -199,7 +199,7 @@ export function WirdCard({ className }: { className?: string }) {
         )}
       </div>
 
-      <p className="mb-0 mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
+      <p className="mb-0 mt-3 flex items-start gap-1.5 text-caption leading-relaxed text-muted-foreground">
         <Check className="mt-0.5 h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
         محفوظ على جهازك فقط، من غير حساب. لو مسحت بيانات المتصفح بيروح معاها.
       </p>

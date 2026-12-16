@@ -228,12 +228,12 @@ const Quiz = () => {
   return (
     <Layout>
       <SEO />
-      <section className="relative overflow-hidden bg-gradient-to-br from-yellow-600 via-amber-600 to-orange-700 text-primary-foreground py-16">
+      <section className="relative overflow-hidden bg-gradient-to-br from-amber-700 via-orange-700 to-rose-800 py-10 text-primary-foreground sm:py-14">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb items={[{ label: "الاختبار الديني" }]} className="mb-5 text-primary-foreground/80" />
           <Trophy className="h-12 w-12 mx-auto mb-4 text-accent" />
-          <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">الاختبار الديني</h1>
+          <h1 className="mb-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">الاختبار الديني</h1>
           <p className="text-primary-foreground/85">اختبر معلوماتك واجمع النقاط لتتصدر القائمة</p>
         </div>
       </section>
@@ -242,7 +242,7 @@ const Quiz = () => {
         {!user && (
           <div className="mb-6 bg-accent-soft border border-accent/30 rounded-xl p-4 flex items-center justify-between gap-3 flex-wrap">
             <p className="text-sm text-foreground">
-              <Sparkles className="inline h-4 w-4 text-accent ml-1" />
+              <Sparkles className="ml-1 inline h-4 w-4 text-gold-ink" />
               سجّل دخولك عشان إجاباتك تتصحح وتتحسب لك نقاط
             </p>
             <Button asChild size="sm" variant="gold">
@@ -283,7 +283,7 @@ const Quiz = () => {
             )}
             <div className="grid grid-cols-3 gap-3 max-w-md mx-auto mb-8">
               <div className="bg-accent-soft border border-accent/30 rounded-xl p-3">
-                <Target className="h-4 w-4 text-accent mx-auto mb-1" />
+                <Target className="mx-auto mb-1 h-4 w-4 text-gold-ink" />
                 <p className="text-xs text-muted-foreground">الدقة</p>
                 <p className="font-display font-bold text-foreground">{accuracy}%</p>
               </div>
@@ -322,14 +322,14 @@ const Quiz = () => {
                     key={streak}
                     initial={{ scale: 0.5, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    className="inline-flex items-center gap-1 bg-accent/20 border border-accent/30 rounded-full px-2.5 py-0.5 text-accent font-bold"
+                    className="inline-flex items-center gap-1 rounded-full border border-gold-500/35 bg-gold-50 px-2.5 py-0.5 text-gold-ink font-bold"
                   >
                     🔥 {streak}
                   </motion.span>
                 )}
                 <span>
                   سؤال {idx + 1} / {questions.length} •{" "}
-                  <span className="text-accent font-bold">{score} نقطة</span>
+                  <span className="text-gold-ink font-bold">{score} نقطة</span>
                 </span>
               </div>
             </div>
@@ -463,7 +463,7 @@ const Quiz = () => {
 
                     {revealedExplanation && (
                       <div className="bg-accent-soft border border-accent/30 rounded-xl p-4 flex items-start gap-3">
-                        <BookOpen className="h-5 w-5 text-accent shrink-0 mt-0.5" />
+                        <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-gold-ink" />
                         <div className="text-sm text-foreground/90 leading-relaxed">
                           <span className="font-display font-semibold block mb-1 text-foreground">
                             الشرح

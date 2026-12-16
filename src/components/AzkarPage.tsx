@@ -137,32 +137,32 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
 
   return (
     <Layout>
-      <section className={`relative overflow-hidden bg-gradient-to-br ${gradient} text-primary-foreground py-16`}>
+      <section className={`relative overflow-hidden bg-gradient-to-br ${gradient} text-primary-foreground py-10 sm:py-14`}>
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
-          <PageBreadcrumb items={[{ label: title }]} className="mb-5 text-primary-foreground/80" />
-          <Icon className="h-12 w-12 mx-auto mb-4 text-accent" />
-          <h1 className="font-display text-4xl md:text-5xl font-bold mb-3">{title}</h1>
-          <p className="text-primary-foreground/85 max-w-xl mx-auto mb-5">{subtitle}</p>
-          <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+          <PageBreadcrumb items={[{ label: title }]} className="mb-5" />
+          <Icon className="mx-auto mb-3 h-10 w-10 text-accent-on-emerald" />
+          <h1 className="mb-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">{title}</h1>
+          <p className="mx-auto mb-5 max-w-xl text-[0.95rem] leading-relaxed text-white/90 sm:text-base">{subtitle}</p>
+          <div className="flex flex-wrap items-center justify-center gap-2 text-label">
             {category === "morning" ? (
               <SmartLink
                 to="/evening"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
+                className="hero-ghost inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-smooth"
               >
                 انتقل إلى أذكار المساء الكاملة
               </SmartLink>
             ) : (
               <SmartLink
                 to="/morning"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
+                className="hero-ghost inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-smooth"
               >
                 انتقل إلى أذكار الصباح الكاملة
               </SmartLink>
             )}
             <SmartLink
               to="/duas"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 font-medium text-primary-foreground transition-smooth"
+              className="hero-ghost inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-smooth"
             >
               تصفّح الأدعية المأثورة من القرآن والسنة
             </SmartLink>
@@ -201,7 +201,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                 placeholder="ابحث في الأذكار أو الفضل أو المصدر..."
                 aria-label="ابحث في الأذكار"
                 className={cn(
-                  "pr-9 pl-9 h-10 rounded-xl",
+                  "h-11 rounded-xl pr-10 pl-10",
                   nightMode && "bg-[#15241F] border-[#263B33] text-[#EAE3D2] placeholder:text-[#8FA39A]"
                 )}
               />
@@ -210,7 +210,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="مسح البحث"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute left-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -246,15 +246,39 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
           </div>
 
           {loading ? (
-            <div className="text-center text-muted-foreground py-12">جاري التحميل...</div>
+            <div className="grid gap-4 sm:gap-5" aria-hidden="true">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="rounded-2xl border border-border bg-card p-4 shadow-soft">
+                  <div className="skeleton h-4 w-24" />
+                  <div className="skeleton mt-4 h-5 w-full" />
+                  <div className="skeleton mt-2 h-5 w-11/12" />
+                  <div className="skeleton mt-2 h-5 w-2/3" />
+                  <div className="mt-4 flex gap-2">
+                    <div className="skeleton h-11 w-24 rounded-xl" />
+                    <div className="skeleton h-11 w-24 rounded-xl" />
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : isError ? (
-            <div className="text-center py-12" role="alert">
-              <p className="text-destructive mb-4">تعذّر تحميل الأذكار، حاول مرة أخرى.</p>
-              <Button variant="outline" onClick={() => refetch()}>إعادة المحاولة</Button>
+            <div className="rounded-2xl border border-destructive/25 bg-destructive/5 px-5 py-10 text-center" role="alert">
+              <p className="mb-4 font-semibold text-destructive">تعذّر تحميل الأذكار، حاول مرة أخرى.</p>
+              <Button variant="outline" className="h-11" onClick={() => refetch()}>إعادة المحاولة</Button>
             </div>
           ) : filteredAzkar.length === 0 ? (
-            <div className="text-center text-muted-foreground py-12">
-              {searchQuery ? "لا توجد أذكار مطابقة لبحثك." : "لا توجد أذكار حالياً."}
+            <div className="rounded-2xl border border-dashed border-border bg-card px-5 py-12 text-center">
+              <Search className="mx-auto mb-3 h-6 w-6 text-muted-foreground" aria-hidden="true" />
+              <p className="mb-1 font-semibold text-foreground">
+                {searchQuery ? "لا توجد أذكار مطابقة لبحثك" : "لا توجد أذكار حالياً"}
+              </p>
+              <p className="mb-0 text-label text-muted-foreground">
+                {searchQuery ? "جرّب كلمة أقصر أو امسح البحث." : "جرّب تحديث الصفحة بعد شوية."}
+              </p>
+              {searchQuery && (
+                <Button variant="outline" className="mt-4 h-11" onClick={() => setSearchQuery("")}>
+                  امسح البحث
+                </Button>
+              )}
             </div>
           ) : (
             <div ref={listRef} className="grid gap-4 sm:gap-5">
@@ -328,7 +352,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                       >
                         <span
                           className={cn(
-                            "sm:hidden inline-flex items-center justify-center h-6 w-6 me-2 rounded-full text-[11px] font-bold align-middle tabular-nums",
+                            "sm:hidden inline-flex items-center justify-center h-6 w-6 me-2 rounded-full text-caption font-bold align-middle tabular-nums",
                             nightMode
                               ? "bg-[#24362F] text-[#E5C158]"
                               : "bg-primary/10 text-primary"
@@ -356,7 +380,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                         </button>
                         <span
                           className={cn(
-                            "text-[10px] sm:text-[11px] font-medium leading-none tabular-nums",
+                            "text-caption font-medium leading-none tabular-nums",
                             nightMode ? NIGHT_MODE_STYLES.mutedText : "text-muted-foreground"
                           )}
                         >
@@ -371,7 +395,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                             aria-pressed={fav}
                             aria-label={fav ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
                             className={cn(
-                              "h-11 w-10",
+                              "h-11 w-11",
                               fav
                                 ? "text-rose-500 hover:text-rose-600"
                                 : nightMode
@@ -387,7 +411,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                             size="icon"
                             onClick={() => reset(z.id)}
                             className={cn(
-                              "h-11 w-10",
+                              "h-11 w-11",
                               nightMode
                                 ? "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
                                 : "text-muted-foreground hover:text-foreground"
@@ -423,7 +447,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                     {z.source && (
                       <p
                         className={cn(
-                          "text-[11px] sm:text-xs mt-1.5",
+                          "text-caption sm:text-xs mt-1.5",
                           nightMode ? NIGHT_MODE_STYLES.mutedText : "text-muted-foreground"
                         )}
                       >

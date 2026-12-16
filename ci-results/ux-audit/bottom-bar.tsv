@@ -1,0 +1,6 @@
+label	kind	w_dp	h_dp	font_sp	text
+tab-home	target+text	82.0	73.7	11.0	الرئيسية
+tab-quran	target+text	82.0	73.7	11.0	القرآن
+tab-adhkar	target+text	82.3	73.7	11.0	الأذكار
+tab-prayer	target+text	82.3	73.7	11.0	المواقيت
+tab-profile	target+text	82.3	73.7	11.0	حسابي

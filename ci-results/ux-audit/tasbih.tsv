@@ -1,0 +1,4 @@
+label	kind	w_dp	h_dp	font_sp	text
+عدّاد التسبيح	text	50.7	15.7	11.0	عدّاد التسبيح
+tasbih-tap	target+text	180.0	180.0	34.0	0
+tasbih-reset	target+text	86.3	48.0	14.0	تصفير العدّاد

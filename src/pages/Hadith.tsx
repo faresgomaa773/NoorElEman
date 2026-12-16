@@ -22,6 +22,7 @@ import {
   ChevronLeft,
   ListFilter,
 } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
 import { SEO } from "@/components/SEO";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { Layout } from "@/components/Layout";
@@ -451,7 +452,7 @@ const Hadith = () => {
       />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-800 via-teal-800 to-amber-900 text-primary-foreground py-16">
+      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-800 py-10 text-primary-foreground sm:py-14">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb
@@ -469,15 +470,15 @@ const Hadith = () => {
                   : [{ label: "مكتبة كتب الحديث الشريف الكاملة" }]
             }
           />
-          <ScrollText className="h-12 w-12 mx-auto mb-4 text-accent" />
-          <h1 className="font-display text-4xl md:text-5xl font-bold mb-3 text-primary-foreground">
+          <ScrollText className="mx-auto mb-3 h-10 w-10 text-accent-on-emerald" />
+          <h1 className="mb-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl text-primary-foreground">
             {selectedBook
               ? `${selectedBook.title} كاملاً`
               : activeCategoryMeta
                 ? `الأحاديث النبوية — ${activeCategoryMeta.category}`
                 : "موسوعة مجموعات كتب الحديث الشريف الكاملة"}
           </h1>
-          <p className="text-primary-foreground/85 max-w-2xl mx-auto">
+          <p className="mx-auto max-w-2xl text-[0.95rem] leading-relaxed text-white/90 sm:text-base">
             {selectedBook
               ? `${selectedBook.fullTitle} — ${selectedBook.author} (${selectedBook.deathHijri})`
               : activeCategoryMeta?.description ??
@@ -600,7 +601,7 @@ const Hadith = () => {
                         type="button"
                         onClick={() => handleSelectBook(b)}
                         className={cn(
-                          "px-3 py-1.5 rounded-xl text-xs font-medium transition-smooth whitespace-nowrap",
+                          "min-h-11 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-nowrap",
                           isCurrent
                             ? "bg-primary text-primary-foreground shadow-soft"
                             : nightMode
@@ -643,7 +644,7 @@ const Hadith = () => {
                         placeholder="ابحث في الأبواب..."
                         aria-label="ابحث في أبواب الكتاب"
                         className={cn(
-                          "h-9 pr-9 pl-8 text-xs rounded-xl",
+                          "h-11 rounded-xl pr-10 pl-9 text-label",
                           nightMode &&
                             "bg-[#15241F] border-[#263B33] text-[#EAE3D2] placeholder:text-[#8FA39A]"
                         )}
@@ -681,7 +682,7 @@ const Hadith = () => {
                       <span
                         aria-hidden="true"
                         className={cn(
-                          "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                          "rounded-full px-1.5 py-0.5 text-caption font-bold tabular-nums",
                           activeSectionNumber === "all"
                             ? "bg-white/20 text-primary-foreground"
                             : "bg-background/80 text-muted-foreground"
@@ -718,7 +719,7 @@ const Hadith = () => {
                             <span
                               aria-hidden="true"
                               className={cn(
-                                "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                                "rounded-full px-1.5 py-0.5 text-caption font-bold tabular-nums",
                                 isActive
                                   ? "bg-white/20 text-primary-foreground"
                                   : "bg-background/80 text-muted-foreground"
@@ -826,9 +827,11 @@ const Hadith = () => {
 
               {/* Hadiths List in Book */}
               {paginatedBookHadiths.length === 0 ? (
-                <div className="text-center text-muted-foreground py-12">
-                  لا توجد أحاديث مطابقة لبحثك في {selectedBook.title}.
-                </div>
+                <EmptyState
+                  icon={Search}
+                  title="لا توجد أحاديث مطابقة"
+                  hint={`مفيش نتائج لبحثك في ${selectedBook.title}. جرّب كلمة أقصر أو امسح البحث.`}
+                />
               ) : (
                 <div className="grid gap-4">
                   {paginatedBookHadiths.map((entry) => {
@@ -891,7 +894,7 @@ const Hadith = () => {
                               onClick={() => handleCopyBookHadith(selectedBook, entry)}
                               aria-label="نسخ الحديث"
                               className={cn(
-                                "h-8 px-2.5 gap-1 text-xs whitespace-nowrap shrink-0",
+                                "h-11 gap-1 px-3 text-label whitespace-nowrap shrink-0",
                                 nightMode &&
                                   "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
                               )}
@@ -919,7 +922,7 @@ const Hadith = () => {
                               aria-pressed={fav}
                               aria-label={fav ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
                               className={cn(
-                                "gap-1.5 h-8 whitespace-nowrap shrink-0",
+                                "h-11 gap-1.5 whitespace-nowrap shrink-0 text-label",
                                 fav
                                   ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
                                   : nightMode &&
@@ -1238,7 +1241,7 @@ const Hadith = () => {
                     type="button"
                     onClick={() => handleSelectCategory("all")}
                     className={cn(
-                      "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-smooth whitespace-nowrap shrink-0",
+                      "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-nowrap shrink-0 sm:text-sm",
                       filter === "all"
                         ? "bg-primary text-primary-foreground shadow-soft"
                         : nightMode
@@ -1250,7 +1253,7 @@ const Hadith = () => {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums",
+                        "rounded-full px-1.5 py-0.5 text-caption font-bold tabular-nums",
                         filter === "all"
                           ? "bg-white/20 text-primary-foreground"
                           : "bg-background/80 text-muted-foreground"
@@ -1265,7 +1268,7 @@ const Hadith = () => {
                       type="button"
                       onClick={() => handleSelectCategory(cat)}
                       className={cn(
-                        "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-smooth whitespace-nowrap shrink-0",
+                        "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-nowrap shrink-0 sm:text-sm",
                         filter === cat
                           ? "bg-primary text-primary-foreground shadow-soft"
                           : nightMode
@@ -1277,7 +1280,7 @@ const Hadith = () => {
                       <span
                         aria-hidden="true"
                         className={cn(
-                          "rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums",
+                          "rounded-full px-1.5 py-0.5 text-caption font-bold tabular-nums",
                           filter === cat
                             ? "bg-white/20 text-primary-foreground"
                             : "bg-background/80 text-muted-foreground"
@@ -1290,11 +1293,15 @@ const Hadith = () => {
                 </div>
 
                 {filtered.length === 0 ? (
-                  <div className="text-center text-muted-foreground py-12">
-                    {searchQuery
-                      ? "لا توجد أحاديث مطابقة لبحثك."
-                      : "لا توجد أحاديث في هذا القسم حالياً."}
-                  </div>
+                  <EmptyState
+                    icon={Search}
+                    title={
+                      searchQuery
+                        ? "لا توجد أحاديث مطابقة لبحثك"
+                        : "لا توجد أحاديث في هذا القسم حالياً"
+                    }
+                    hint={searchQuery ? "جرّب كلمة أقصر أو امسح البحث." : "جرّب قسماً تانياً من الأبواب فوق."}
+                  />
                 ) : (
                   <div className="grid gap-5">
                     {filtered.map((h, idx) => {
@@ -1364,7 +1371,7 @@ const Hadith = () => {
                                 onClick={() => handleCopyHadith(h)}
                                 aria-label="نسخ الحديث"
                                 className={cn(
-                                  "h-8 px-2.5 gap-1 text-xs whitespace-nowrap shrink-0",
+                                  "h-11 gap-1 px-3 text-label whitespace-nowrap shrink-0",
                                   nightMode &&
                                     "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
                                 )}
@@ -1385,7 +1392,7 @@ const Hadith = () => {
                                 aria-pressed={fav}
                                 aria-label={fav ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
                                 className={cn(
-                                  "gap-1.5 h-8 whitespace-nowrap shrink-0",
+                                  "h-11 gap-1.5 whitespace-nowrap shrink-0 text-label",
                                   fav
                                     ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
                                     : nightMode &&
@@ -1419,7 +1426,7 @@ const Hadith = () => {
                             <button
                               type="button"
                               onClick={() => toggleExplanation(h.id)}
-                              className="w-full flex items-center justify-between gap-2 text-right text-xs sm:text-sm font-semibold cursor-pointer"
+                              className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg py-2 text-right text-label font-semibold sm:text-sm"
                             >
                               <span
                                 className={cn(
