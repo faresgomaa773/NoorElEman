@@ -13,13 +13,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 import site.nooreleman.app.data.TasbihCounter
 import site.nooreleman.app.ui.tasbih.TasbihCounterCard
 import site.nooreleman.app.ui.theme.NoorTheme
 
 /** العدّاد: كل ضغطة تزوّد فورًا، والعدد المحفوظ بيتقري من كائن جديد. */
 @RunWith(AndroidJUnit4::class)
-class TasbihCounterInstrumentedTest {
+@Config(sdk = [34])
+class TasbihCounterTest {
 
     @get:Rule
     val rule = createComposeRule()

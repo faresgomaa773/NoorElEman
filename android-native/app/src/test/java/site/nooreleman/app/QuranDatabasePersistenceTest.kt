@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 import site.nooreleman.app.data.QuranDatabase
 
 /**
@@ -14,7 +15,8 @@ import site.nooreleman.app.data.QuranDatabase
  * الاختبار بيتأكد إن الملف بيفتح على الجهاز وفيه العدد المتوقع.
  */
 @RunWith(AndroidJUnit4::class)
-class QuranDatabaseInstrumentedTest {
+@Config(sdk = [34])
+class QuranDatabasePersistenceTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 

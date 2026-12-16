@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 import site.nooreleman.app.data.ReadingPreferences
 
 /**
@@ -13,7 +14,8 @@ import site.nooreleman.app.data.ReadingPreferences
  * الاختبار بيشتغل على جهاز/إيموليتور حقيقي (androidTest).
  */
 @RunWith(AndroidJUnit4::class)
-class ReadingStateInstrumentedTest {
+@Config(sdk = [34])
+class ReadingStateTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
