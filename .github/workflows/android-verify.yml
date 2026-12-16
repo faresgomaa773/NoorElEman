@@ -70,7 +70,24 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew assembleDebug assembleRelease testDebugUnitTest --stacktrace 2>&1 | tee /tmp/verify.log
+          # Maven Central بيرد 429 (Too Many Requests) لما تشغيلات كتير تطلب
+          # نفس التبعيات. بنعيد المحاولة على 429 بس — مش على أي فشل، عشان
+          # اختبار فاشل مايتخفيش ورا إعادة محاولة.
+          for attempt in 1 2 3; do
+            if ./gradlew assembleDebug assembleRelease testDebugUnitTest \
+              --stacktrace --no-daemon --console=plain 2>&1 | tee /tmp/verify.log; then
+              exit 0
+            fi
+            if grep -q "status code 429" /tmp/verify.log; then
+              echo "::warning::Maven Central رد 429 — محاولة $attempt من 3"
+              sleep $((attempt * 30))
+            else
+              echo "::error::البناء فشل لسبب مش 429 — مفيش إعادة محاولة"
+              exit 1
+            fi
+          done
+          echo "::error::Maven Central فضل يرد 429 بعد ٣ محاولات"
+          exit 1
 
       # lint منفصل عن الاختبارات: في نداء Gradle واحد، أول فشل في الاختبارات
       # بيوقف الـbuild قبل ما lint يشتغل خالص، والتقرير مايتكتبش أبدًا.
