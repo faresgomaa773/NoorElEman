@@ -22,6 +22,20 @@ class TasbihCounter(private val prefs: SharedPreferences) {
             prefs.edit().putBoolean(KEY_HAPTICS, value).apply()
         }
 
+    /** الذكر المختار: معرّف من أذكار المصدر (AdhkarData)، مش نص مكتوب هنا. */
+    var dhikrId: String
+        get() = prefs.getString(KEY_DHIKR, DEFAULT_DHIKR) ?: DEFAULT_DHIKR
+        set(value) {
+            prefs.edit().putString(KEY_DHIKR, value).apply()
+        }
+
+    /** الهدف: عدد التكرار، أو 0 يعني «حر» من غير سقف. */
+    var target: Int
+        get() = prefs.getInt(KEY_TARGET, 0)
+        set(value) {
+            prefs.edit().putInt(KEY_TARGET, value.coerceAtLeast(0)).apply()
+        }
+
     fun increment(): Int {
         val next = count + 1
         prefs.edit().putInt(KEY_COUNT, next).commit()
@@ -34,6 +48,11 @@ class TasbihCounter(private val prefs: SharedPreferences) {
 
     companion object {
         private const val KEY_COUNT = "tasbih_count"
+        private const val KEY_DHIKR = "tasbih_dhikr"
+        private const val KEY_TARGET = "tasbih_target"
+
+        /** «سبحان الله وبحمده» (azkar-m-21) هو الافتراضي. */
+        const val DEFAULT_DHIKR = "azkar-m-21"
         private const val KEY_HAPTICS = "tasbih_haptics"
 
         fun open(context: Context): TasbihCounter {

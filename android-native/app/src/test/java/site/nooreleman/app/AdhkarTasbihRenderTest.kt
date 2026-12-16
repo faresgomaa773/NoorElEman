@@ -9,10 +9,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -78,6 +80,25 @@ class AdhkarTasbihRenderTest {
         rule.onNodeWithTag("tasbih-tap").performClick()
         rule.onNodeWithTag("tasbih-tap").performClick()
         assertEquals(2, TasbihCounter(prefs).count)
+    }
+
+    /**
+     * هل صندوق نص العنوان بيتعدى حدود الشاشة؟ لو أيوه يبقى overflow حقيقي،
+     * ولو لأ يبقى اللي بيبان «مقصوص» هو شكل الجليف مش قص.
+     */
+    @Test
+    fun titleBoxStaysInsideItsParent() {
+        render("ux-adhkar-titlebox.png") {
+            AdhkarScreen(category = AdhkarCategory.Morning, progress = progress())
+        }
+        val title = rule.onNodeWithTag("adhkar-title", useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        val root = rule.onNodeWithTag("screen-adhkar", useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        println("UX-BOUNDS title=$title root=$root")
+        assertTrue("صندوق العنوان فوق حرف الشاشة: $title", title.top.value >= root.top.value)
+        assertTrue("صندوق العنوان تحت حرف الشاشة: $title", title.bottom.value <= root.bottom.value)
+        assertTrue("صندوق العنوان أوسع من الشاشة: $title", title.left.value >= root.left.value && title.right.value <= root.right.value)
     }
 
     private fun render(fileName: String, content: @Composable () -> Unit) {

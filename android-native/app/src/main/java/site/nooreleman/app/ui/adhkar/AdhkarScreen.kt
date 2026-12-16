@@ -185,7 +185,8 @@ private fun AdhkarCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = if (complete) "تم ✓" else "${arabicDigits(count.toString())} / ${arabicDigits(item.repeatCount.toString())}",
+                    // صيغة لفظية مش كسر: «٠/١» في سياق RTL بيتقلب بصريًا (bidi).
+                    text = if (complete) "تم ✓" else "${arabicDigits(count.toString())} من ${arabicDigits(item.repeatCount.toString())}",
                     style = MaterialTheme.typography.labelLarge,
                     color = if (complete) MaterialTheme.colorScheme.onPrimary
                     else MaterialTheme.colorScheme.onPrimaryContainer,
