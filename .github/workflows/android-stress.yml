@@ -24,7 +24,8 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      max-parallel: 5
+      # ٣ بدل ٥: عشرين تشغيل متوازي بيضربوا Maven Central بـ429.
+      max-parallel: 3
       matrix:
         run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     steps:

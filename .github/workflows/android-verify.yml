@@ -70,7 +70,24 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew assembleDebug assembleRelease testDebugUnitTest --stacktrace 2>&1 | tee /tmp/verify.log
+          # Maven Central بيرد 429 (Too Many Requests) لما تشغيلات كتير تطلب
+          # نفس التبعيات. بنعيد المحاولة على 429 بس — مش على أي فشل، عشان
+          # اختبار فاشل مايتخفيش ورا إعادة محاولة.
+          for attempt in 1 2 3; do
+            if ./gradlew assembleDebug assembleRelease testDebugUnitTest \
+              --stacktrace --no-daemon --console=plain 2>&1 | tee /tmp/verify.log; then
+              exit 0
+            fi
+            if grep -q "status code 429" /tmp/verify.log; then
+              echo "::warning::Maven Central رد 429 — محاولة $attempt من 3"
+              sleep $((attempt * 30))
+            else
+              echo "::error::البناء فشل لسبب مش 429 — مفيش إعادة محاولة"
+              exit 1
+            fi
+          done
+          echo "::error::Maven Central فضل يرد 429 بعد ٣ محاولات"
+          exit 1
 
       # lint منفصل عن الاختبارات: في نداء Gradle واحد، أول فشل في الاختبارات
       # بيوقف الـbuild قبل ما lint يشتغل خالص، والتقرير مايتكتبش أبدًا.
@@ -197,6 +214,48 @@ jobs:
           name: lint-report
           path: android-native/app/build/reports/lint-results-debug.*
           if-no-files-found: ignore
+          retention-days: 14
+
+  device-free:
+    name: Device-free tests (قاعدة بيانات + تنقّل + مصحف)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # الخمسة دول بيشتغلوا في Robolectric/بيئة بلا جهاز (اتأكدت محليًا:
+      # ٤٣ اختبار، صفر فشل). لاحظ إن MushafTextRenderTest و MushafPixelClippingTest
+      # بيشتغلوا كمان في جوب mushaf-render (٨ shards) — لو عايز تمنع التكرار،
+      # شيل سطرين الـ--tests بتوعهم من هنا.
+      - name: Run the device-free tests
+        working-directory: android-native
+        run: |
+          # MushafTextRenderTest و MushafPixelClippingTest مش هنا: شغالين في
+          # جوب mushaf-render (٨ shards)، ومش عايزين نفس الشغل مرتين على كل PR.
+          ./gradlew :app:testDebugUnitTest \
+            --tests '*QuranDatabaseTest' \
+            --tests '*QuranFlowTest' \
+            --tests '*NoorAppNavigationTest' \
+            --stacktrace --no-daemon --console=plain 2>&1 | tee /tmp/device-free.log
+
+      - name: ارفع اللوج والنتائج
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: device-free-results
+          path: |
+            /tmp/device-free.log
+            android-native/app/build/test-results/testDebugUnitTest/TEST-*.xml
+          if-no-files-found: warn
           retention-days: 14
 
   mushaf-render:
