@@ -1,0 +1,56 @@
+name: Web verify (tests + lint)
+
+# مفيش أي جوب في الريبو كان بيشغّل vitest: الويب كان بيتحقق منه في فيرسال
+# بالبناء بس، وأرقام اختبارات الويب كانت محلية عند الوكيل مش على CI.
+# الجوب ده بسيط ومقصود: npm ci + vitest + eslint، من غير build كامل.
+
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+      - "vitest.config.ts"
+      - "tsconfig*.json"
+      - "eslint.config.*"
+      - ".github/workflows/web-verify.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Tests
+        run: npx vitest run --reporter=verbose 2>&1 | tee /tmp/vitest.log
+
+      - name: Lint
+        run: npx eslint .
+
+      - name: ارفع لوج الاختبارات (لو فشلت)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-vitest-log
+          path: /tmp/vitest.log
+          if-no-files-found: warn
+          retention-days: 7
