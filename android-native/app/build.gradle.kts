@@ -75,3 +75,12 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     debugImplementation(libs.compose.ui.test.manifest)
 }
+
+
+// لقطات شاشة المواقيت بتتولّد من PrayerScreenRenderTest جوّه ci-results/ على
+// مستوى الريبو، وخطوة صارمة في CI بتفشل لو الصور ناقصة. المجلد لازم يكون
+// output للتاسك: من غيره أي cache hit أو UP-TO-DATE بيمنع تنفيذ الاختبار،
+// فالصور مش بتتكتب، والجوب بيفضل شكله أخضر لأن XML النتائج جاي من الكاش.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    outputs.dir(file("../../ci-results"))
+}
