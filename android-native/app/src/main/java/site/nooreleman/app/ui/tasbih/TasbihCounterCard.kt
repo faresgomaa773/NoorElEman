@@ -172,6 +172,17 @@ fun TasbihCounterCard(
             )
         }
 
+        // تلميح أول مرة: الصفر العربي في Fustat شكله نقطة، فبنقول للمستخدم
+        // يعمل إيه. بيختفي أول ما العد يبدأ.
+        if (count == 0) {
+            Text(
+                text = "اضغط للتسبيح",
+                style = MaterialTheme.typography.labelSmall,
+                color = NoorColors.InkMuted,
+                modifier = Modifier.testTag("tasbih-hint"),
+            )
+        }
+
         Text(
             text = when {
                 done -> "تم ✓"
