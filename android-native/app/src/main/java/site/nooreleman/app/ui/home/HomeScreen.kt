@@ -241,16 +241,16 @@ private fun TodayTimesCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
                 color = MaterialTheme.colorScheme.outlineVariant,
                 shape = RoundedCornerShape(NoorRadius.banner),
             )
-            .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.sm)
+            .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.md)
             .testTag("home-times"),
-        verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
     ) {
         site.nooreleman.app.prayer.Prayer.entries.forEach { prayer ->
             val active = state.next?.prayer == prayer
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 40.dp)
+                    .heightIn(min = 56.dp)
                     .testTag("home-times-${prayer.name.lowercase()}"),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -273,16 +273,16 @@ private fun TodayTimesCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
 /** حبّات الاختصارات السريعة: صفّين، تلاتة في كل صف زي إسلام بوك. */
 @Composable
 private fun QuickPills(onNavigate: (String) -> Unit) {
+    // وجهات شغالة بس: الأذكار لسه PlaceholderScreen فمش هنا، والقرآن والمصحف
+    // وجهة واحدة، فالشرائح أربعة والصفّين اتنين-اتنين.
     val pills = listOf(
         "المواقيت" to "prayer",
-        "الأذكار" to "adhkar",
-        "القرآن" to "quran",
-        "التنزيلات" to "downloads",
         "المصحف" to "quran",
+        "التنزيلات" to "downloads",
         "حسابي" to "profile",
     )
     Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
-        pills.chunked(3).forEach { row ->
+        pills.chunked(2).forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
