@@ -222,11 +222,11 @@ jobs:
       - name: Run the device-free tests
         working-directory: android-native
         run: |
+          # MushafTextRenderTest و MushafPixelClippingTest مش هنا: شغالين في
+          # جوب mushaf-render (٨ shards)، ومش عايزين نفس الشغل مرتين على كل PR.
           ./gradlew :app:testDebugUnitTest \
             --tests '*QuranDatabaseTest' \
             --tests '*QuranFlowTest' \
-            --tests '*MushafTextRenderTest' \
-            --tests '*MushafPixelClippingTest' \
             --tests '*NoorAppNavigationTest' \
             --stacktrace --no-daemon --console=plain 2>&1 | tee /tmp/device-free.log
 
