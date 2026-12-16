@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import site.nooreleman.app.prayer.HijriDates
 import site.nooreleman.app.prayer.PrayerCities
 import site.nooreleman.app.prayer.PrayerLocation
@@ -46,6 +47,7 @@ import site.nooreleman.app.ui.prayer.PrayerUi
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
+import site.nooreleman.app.ui.theme.QuranTextStyle
 import site.nooreleman.app.ui.theme.arabicDigits
 import java.time.Instant
 import java.time.LocalDate
@@ -76,14 +78,31 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
         ) {
             HomeHeader(today)
+            VerseLine()
             val prayerState = remember(city, now) { PrayerUi.state(city, now) }
             PrayerHeroCard(state = prayerState, city = city, now = now)
             TodayTimesCard(state = prayerState, city = city)
             QuickPills(onNavigate)
-            SectionGrid(onNavigate)
             Spacer(Modifier.height(NoorSpacing.lg))
         }
     }
+}
+
+/**
+ * سطر آية واحد فوق كارت الصلاة: هوية من غير بانر.
+ * بخط المصحف وبحجم هادي (١٦sp) عشان يفضل زينة مش عنوان.
+ */
+@Composable
+private fun VerseLine() {
+    Text(
+        text = "﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾",
+        style = QuranTextStyle.copy(fontSize = 16.sp, lineHeight = 30.sp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("home-verse"),
+    )
 }
 
 /** هيدر مسطّح: اسم التطبيق في النص، والتاريخ الهجري في حبّة على اليمين. */
@@ -293,60 +312,6 @@ private fun QuickPills(onNavigate: (String) -> Unit) {
     }
 }
 
-/** شبكة الأقسام: دايرة ملوّنة + ليبل، زي شبكة إسلام بوك. */
-@Composable
-private fun SectionGrid(onNavigate: (String) -> Unit) {
-    val sections = listOf(
-        Triple("القرآن", Icons.Filled.PlayArrow, "quran"),
-        Triple("المواقيت", Icons.Filled.DateRange, "prayer"),
-        Triple("الأذكار", Icons.Filled.Star, "adhkar"),
-        Triple("حسابي", Icons.Filled.Person, "profile"),
-    )
-    Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.md)) {
-        sections.chunked(2).forEach { row ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
-            ) {
-                row.forEach { (label, icon, route) ->
-                    SectionTile(label, icon, Modifier.weight(1f)) { onNavigate(route) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SectionTile(label: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(NoorRadius.chip))
-            .clickable(onClick = onClick)
-            .padding(vertical = NoorSpacing.sm)
-            .testTag("home-tile-$label"),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-        }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-    }
-}
 
 /**
  * سطر التاريخ الهجري: «الثلاثاء، ٦ رجب ١٤٤٨ هـ».
