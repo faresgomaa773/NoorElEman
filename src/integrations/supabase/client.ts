@@ -1,7 +1,8 @@
 import { createClient, type SupabaseClient, type Session } from "@supabase/supabase-js";
 import type { Database } from "./types";
 import { supabaseConfigProblem } from "./config";
-import { DEFAULT_AZKAR, DEFAULT_DUAS, DEFAULT_QUESTIONS } from "@/data/islamicData";
+import { DEFAULT_AZKAR, DEFAULT_DUAS } from "@/data/islamicData";
+import { DEFAULT_QUESTIONS } from "@/data/quizQuestions";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
@@ -69,6 +70,14 @@ function setTableRows(table: TableName, rows: Record<string, unknown>[]): void {
 const ADMIN_ONLY_TABLES = new Set<TableName>(["azkar", "duas", "questions", "user_roles"]);
 
 const NOT_AVAILABLE = "تسجيل الدخول غير متاح في هذه النسخة، والمحتوى بيتقرأ من نسخة ثابتة.";
+
+/**
+ * Scoring moved to the server, so the answer key is not in the bundle any
+ * more. Without a reachable server there is nothing here that can say whether
+ * an answer was right, and guessing would be worse than saying so.
+ */
+const QUIZ_OFFLINE =
+  "تصحيح الإجابة محتاج اتصال وتسجيل دخول. من غير اتصال، الاختبار تدريب من غير نقاط ولا تصحيح.";
 
 function createLocalQueryBuilder(table: TableName) {
   let op: "select" | "insert" | "update" | "delete" = "select";
@@ -186,35 +195,6 @@ function createLocalQueryBuilder(table: TableName) {
   return builder;
 }
 
-/**
- * Scoring for the quiz runs here only when there is no Supabase project
- * configured (or the server has no submit function yet). Nothing is stored:
- * without an account there is nowhere to keep points.
- */
-function scoreAnswerLocally(questionId: string, selectedAnswer: string) {
-  const normalized = selectedAnswer.toLowerCase();
-  if (!["a", "b", "c", "d"].includes(normalized)) {
-    return { data: null, error: { message: "خيار غير صالح." } };
-  }
-  const questions = getTableRows("questions") as unknown as Database["public"]["Tables"]["questions"]["Row"][];
-  const question = questions.find((q) => q.id === questionId);
-  if (!question) {
-    return { data: null, error: { message: "السؤال مش موجود." } };
-  }
-  const isCorrect = question.correct_answer.toLowerCase() === normalized;
-  return {
-    data: [
-      {
-        is_correct: isCorrect,
-        points_earned: isCorrect ? question.points : 0,
-        correct_answer: question.correct_answer,
-        explanation: question.explanation ?? "",
-      },
-    ],
-    error: null,
-  };
-}
-
 function executeLocalRpc(fnName: string, args?: Record<string, unknown>) {
   if (fnName === "get_public_questions") {
     const questions = getTableRows("questions") as unknown as Database["public"]["Tables"]["questions"]["Row"][];
@@ -233,7 +213,9 @@ function executeLocalRpc(fnName: string, args?: Record<string, unknown>) {
   }
 
   if (fnName === "submit_quiz_answer") {
-    return scoreAnswerLocally(String(args?._question_id ?? ""), String(args?._selected_answer ?? ""));
+    // The answer key is server-side only (src/data/quizAnswers.ts), so there is
+    // nothing local that can score an answer. Say that instead of guessing.
+    return { data: null, error: { message: QUIZ_OFFLINE } };
   }
 
   if (fnName === "admin_get_questions") {

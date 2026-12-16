@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  نفس قواعد data_extraction_rules.xml لأندرويد ٨–١١ (fullBackupContent).
+  التفضيلات وملفات الصوت مستثناة من النسخ السحابي.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="file" path="quran-audio" />
+</full-backup-content>

@@ -11,24 +11,19 @@ import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy, Check, X, Sparkles, LogIn, BookOpen, Award, Target } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { DEFAULT_QUESTIONS } from "@/data/islamicData";
+import { DEFAULT_QUESTIONS, type PublicQuestion } from "@/data/quizQuestions";
 import { useAuth } from "@/hooks/useAuth";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 
-interface Question {
-  id: string;
-  question_text: string;
-  option_a: string;
-  option_b: string;
-  option_c: string;
-  option_d: string;
-  points: number;
-  category: string;
-  explanation: string | null;
-}
+/**
+ * What the browser is allowed to know about a question. `correct_answer` and
+ * `explanation` are not here: they live on the server (src/data/quizAnswers.ts
+ * and public.questions) and arrive only in the response to an answer.
+ */
+type Question = PublicQuestion;
 
 const QUIZ_ROUND_SIZE = 10;
 
@@ -49,6 +44,8 @@ const Quiz = () => {
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
+  /** true when the current answer was played without an account (practice). */
+  const [practice, setPractice] = useState(false);
   const [correctAnswer, setCorrectAnswer] = useState<string | null>(null);
   const [revealedExplanation, setRevealedExplanation] = useState<string | null>(null);
   const [lastEarned, setLastEarned] = useState(0);
@@ -128,49 +125,30 @@ const Quiz = () => {
     setSelected(opt);
     setSubmitting(true);
 
-    let result: {
-      is_correct: boolean;
-      points_earned: number;
-      correct_answer: string;
-      explanation: string | null;
-    } | null = null;
-
-    // A signed-in player is scored by the server, so the answer key in the
-    // bundle is never the thing that decides points. Anonymous play, or a
-    // server that has not been migrated yet, still scores locally.
-    if (user) {
-      const { data, error } = await supabase.rpc("submit_quiz_answer", {
-        _question_id: current.id,
-        _selected_answer: opt,
-      });
-
-      if (!error && data && data.length > 0) {
-        result = data[0] as {
-          is_correct: boolean;
-          points_earned: number;
-          correct_answer: string;
-          explanation: string | null;
-        };
-      }
+    // The answer key lives on the server (src/data/quizAnswers.ts never reaches
+    // the bundle), so a signed-in player is scored by submit_quiz_answer and
+    // nothing is decided here.
+    if (!user) {
+      // Practice: playable, but nothing here can say what is right, and there
+      // is no account to keep points on. Say that instead of pretending.
+      setPractice(true);
+      setRevealed(true);
+      setSubmitting(false);
+      return;
     }
 
-    if (!result) {
-      const fallbackQ = DEFAULT_QUESTIONS.find((q) => q.id === current.id);
-      if (fallbackQ) {
-        const isCorrect = fallbackQ.correct_answer.toLowerCase() === opt.toLowerCase();
-        result = {
-          is_correct: isCorrect,
-          points_earned: isCorrect ? fallbackQ.points : 0,
-          correct_answer: fallbackQ.correct_answer,
-          explanation: fallbackQ.explanation,
-        };
-      }
-    }
+    const { data, error } = await supabase.rpc("submit_quiz_answer", {
+      _question_id: current.id,
+      _selected_answer: opt,
+    });
+    const result = !error && Array.isArray(data) ? data[0] : null;
 
     if (!result) {
       toast({
-        title: "حدث خطأ",
-        description: "تعذر التحقق من الإجابة. حاول مرة أخرى.",
+        title: "تعذر تصحيح الإجابة",
+        description:
+          error?.message ??
+          "محتاج اتصال بالنت عشان نصحح ونحسب النقاط. حاول تاني بعد شوية.",
         variant: "destructive",
       });
       setSelected(null);
@@ -178,18 +156,19 @@ const Quiz = () => {
       return;
     }
 
+    setPractice(false);
     setCorrectAnswer(result.correct_answer);
-    setRevealedExplanation(result.explanation ?? current.explanation);
+    setRevealedExplanation(result.explanation ?? null);
     setLastEarned(result.points_earned ?? 0);
     if (result.is_correct) {
       setScore((s) => s + (result.points_earned ?? 0));
       setCorrectCount((c) => c + 1);
       setStreak((st) => {
-        const next = st + 1;
-        setBestStreak((b) => Math.max(b, next));
-        if (next === 3) toast({ title: "🔥 سلسلة رائعة!", description: "ثلاث إجابات صحيحة متتالية" });
-        if (next === 5) toast({ title: "⚡ مذهل!", description: "خمس إجابات صحيحة متتالية" });
-        return next;
+        const nextStreak = st + 1;
+        setBestStreak((b) => Math.max(b, nextStreak));
+        if (nextStreak === 3) toast({ title: "🔥 سلسلة رائعة!", description: "ثلاث إجابات صحيحة متتالية" });
+        if (nextStreak === 5) toast({ title: "⚡ مذهل!", description: "خمس إجابات صحيحة متتالية" });
+        return nextStreak;
       });
     } else {
       setStreak(0);
@@ -201,10 +180,14 @@ const Quiz = () => {
   const next = () => {
     if (idx + 1 >= questions.length) {
       setDone(true);
-      toast({ title: "أتممت الاختبار!", description: `حصلت على ${score} نقطة` });
+      toast({
+        title: "أتممت الاختبار!",
+        description: user ? `حصلت على ${score} نقطة` : "الجولة دي كانت تدريب من غير نقاط",
+      });
     } else {
       setIdx((i) => i + 1);
       setSelected(null);
+      setPractice(false);
       setRevealed(false);
       setCorrectAnswer(null);
       setRevealedExplanation(null);
@@ -215,6 +198,7 @@ const Quiz = () => {
   const restart = () => {
     setIdx(0);
     setSelected(null);
+    setPractice(false);
     setRevealed(false);
     setCorrectAnswer(null);
     setRevealedExplanation(null);
@@ -259,7 +243,7 @@ const Quiz = () => {
           <div className="mb-6 bg-accent-soft border border-accent/30 rounded-xl p-4 flex items-center justify-between gap-3 flex-wrap">
             <p className="text-sm text-foreground">
               <Sparkles className="inline h-4 w-4 text-accent ml-1" />
-              سجّل دخولك لحفظ نقاطك في لوحة المتصدرين
+              سجّل دخولك عشان إجاباتك تتصحح وتتحسب لك نقاط
             </p>
             <Button asChild size="sm" variant="gold">
               <Link to="/auth">
@@ -283,9 +267,20 @@ const Quiz = () => {
               <Trophy className="h-10 w-10 text-accent-foreground" />
             </div>
             <h2 className="font-display text-3xl font-bold mb-2">أحسنت!</h2>
-            <p className="text-muted-foreground mb-6">حصلت على</p>
-            <p className="font-display text-6xl font-bold text-primary mb-2">{score}</p>
-            <p className="text-sm text-muted-foreground mb-4">نقطة من أصل {totalPossible}</p>
+            {user ? (
+              <>
+                <p className="text-muted-foreground mb-6">حصلت على</p>
+                <p className="font-display text-6xl font-bold text-primary mb-2">{score}</p>
+                <p className="text-sm text-muted-foreground mb-4">نقطة من أصل {totalPossible}</p>
+              </>
+            ) : (
+              <>
+                <p className="text-muted-foreground mb-6">الجولة دي كانت تدريب من غير نقاط</p>
+                <p className="text-sm text-muted-foreground mb-4">
+                  سجّل دخول عشان إجاباتك تتصحح على السيرفر وتتحسب لك نقاط.
+                </p>
+              </>
+            )}
             <div className="grid grid-cols-3 gap-3 max-w-md mx-auto mb-8">
               <div className="bg-accent-soft border border-accent/30 rounded-xl p-3">
                 <Target className="h-4 w-4 text-accent mx-auto mb-1" />
@@ -363,7 +358,11 @@ const Quiz = () => {
                     const isCorrect = correctAnswer !== null && opt.key === correctAnswer;
                     let cls =
                       "border-border bg-card hover:border-primary/40 hover:bg-primary/5";
-                    if (revealed) {
+                    if (revealed && practice) {
+                      cls = isSelected
+                        ? "border-primary bg-primary/5 text-foreground"
+                        : "border-border bg-card opacity-60";
+                    } else if (revealed) {
                       if (isCorrect)
                         cls = "border-success bg-success/10 text-foreground shadow-soft";
                       else if (isSelected)
@@ -405,7 +404,28 @@ const Quiz = () => {
                   })}
                 </div>
 
-                {revealed && (
+                {revealed && practice && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mb-4 bg-accent-soft border border-accent/30 rounded-xl p-4"
+                  >
+                    <p className="font-display font-bold text-foreground mb-1 flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-accent" /> تدريب من غير حساب
+                    </p>
+                    <p className="text-sm text-foreground/80 leading-relaxed">
+                      اختيارك اتسجل، لكن الإجابة الصح والنقاط محتاجة حساب: التصحيح بيحصل على
+                      السيرفر عشان مفتاح الإجابات مايبقاش في المتصفح.
+                    </p>
+                    <Button asChild size="sm" variant="gold" className="mt-3">
+                      <Link to="/auth">
+                        <LogIn className="h-4 w-4" /> سجّل دخول وكمّل بنقاط
+                      </Link>
+                    </Button>
+                  </motion.div>
+                )}
+
+                {revealed && !practice && (
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}

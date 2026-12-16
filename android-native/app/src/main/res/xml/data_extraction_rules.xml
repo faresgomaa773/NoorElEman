@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  النسخ الاحتياطي السحابي (أندرويد ١٢+) بيستثني تفضيلات الاستخدام: المحفوظات،
+  موضع القراءة، المدينة المختارة للمواقيت، وعدّاد التسبيح. دي بيانات عبادة
+  شخصية، ومش محتاجينها تطلع لسحابة جوجل.
+  النقل المباشر بين جهازين مسموح، عشان المستخدم ينقل بياناته لما يغيّر تليفونه.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="quran-audio" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="." />
+        <include domain="file" path="quran-audio" />
+    </device-transfer>
+</data-extraction-rules>

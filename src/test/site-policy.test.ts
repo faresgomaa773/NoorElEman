@@ -432,8 +432,9 @@ describe("Content Security Policy", () => {
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'self'");
-    // Audio comes from several reciter hosts, so media stays broad on https.
-    expect(csp).toContain("media-src 'self' blob: https:");
+    // Audio comes from several reciter hosts, so media lists them by name
+    // instead of allowing every https origin (see csp-allowlist.test.ts).
+    expect(csp).toContain("media-src 'self' blob: https://cdn.islamic.network");
     expect(global?.headers.some((header) => header.key === "X-Frame-Options" && header.value === "DENY")).toBe(true);
   });
 });

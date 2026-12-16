@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { DEFAULT_QUESTIONS } from "../data/islamicData";
+import { DEFAULT_QUESTIONS } from "../data/quizQuestions";
 
 // The quiz sends the question id to submit_quiz_answer, which takes a uuid, and
 // the seed inserts the same rows into public.questions. Both only work if every

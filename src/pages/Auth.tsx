@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Layout } from "@/components/Layout";
 import { SEO } from "@/components/SEO";
 import { useToast } from "@/hooks/use-toast";
+import { formatAuthError } from "@/lib/auth-messages";
 
 const signUpSchema = v.object({
   displayName: v.pipe(
@@ -36,26 +37,8 @@ const signInSchema = v.object({
   password: v.pipe(v.string(), v.minLength(1, "يرجى إدخال كلمة المرور")),
 });
 
-const formatAuthError = (msg: string): string => {
-  const lower = msg.toLowerCase();
-  if (lower.includes("weak") || lower.includes("easy to guess") || lower.includes("pwned")) {
-    return "كلمة المرور ضعيفة أو شائعة جداً، يرجى اختيار كلمة مرور أقوى تحتوي على حروف وأرقام.";
-  }
-  if (lower.includes("invalid login credentials")) {
-    return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-  }
-  if (lower.includes("already registered") || lower.includes("already exists") || lower.includes("مسجّل بالفعل")) {
-    return "هذا البريد الإلكتروني مسجّل بالفعل، يمكنك تسجيل الدخول مباشرة.";
-  }
-  if (lower.includes("email not confirmed")) {
-    return "يرجى تأكيد بريدك الإلكتروني أو إعادة المحاولة.";
-  }
-  if (lower.includes("rate limit") || lower.includes("too many requests")) {
-    return "تم إرسال طلبات كثيرة، يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.";
-  }
-  return msg;
-};
-
+const GENERIC_AUTH_FAILURE =
+  "مش قادرين نكمل الطلب ده دلوقتي. راجع البيانات وجرّب تاني بعد شوية.";
 const Auth = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -100,15 +83,10 @@ const Auth = () => {
 
     if (error) {
       setLoading(false);
-      const formatted = formatAuthError(error.message);
-      toast({ title: "تعذر إنشاء الحساب", description: formatted, variant: "destructive" });
-      if (
-        error.message.toLowerCase().includes("already") ||
-        error.message.includes("مسجّل بالفعل")
-      ) {
-        setSharedEmail(parsed.output.email);
-        setActiveTab("signin");
-      }
+      // One message for every signup failure. Saying "this email is already
+      // registered" tells anyone with a script which addresses have accounts,
+      // and switching to the sign-in tab says the same thing without words.
+      toast({ title: "تعذر إنشاء الحساب", description: formatAuthError(error.message), variant: "destructive" });
       return;
     }
 
