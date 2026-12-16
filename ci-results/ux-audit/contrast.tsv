@@ -15,4 +15,4 @@ Gold700 على Gold50	#846315	#FCF8ED	5.24	4.5	pass
 Gold700 على Surface	#846315	#FEFDFB	5.47	4.5	pass
 AccentInk على Gold50	#755F15	#FCF8ED	5.81	4.5	pass
 Error على Surface	#CE2C31	#FEFDFB	5.13	4.5	pass
-Border على Surface (ديكوري)	#E0DBD2	#FEFDFB	1.36	1.0	pass
+Border على Surface (غير نصي)	#E0DBD2	#FEFDFB	1.36	1.5	FAIL
