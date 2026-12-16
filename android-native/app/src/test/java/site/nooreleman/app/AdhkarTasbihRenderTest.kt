@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -77,8 +78,13 @@ class AdhkarTasbihRenderTest {
         prefs.edit().clear().commit()
         val counter = TasbihCounter(prefs)
         render("ux-tasbih-screen.png") { TasbihScreen(counter = counter) }
+        // النص المرسوم رقم عربي-هندي، مش جليف ناقص: ٠ قبل الضغط و٢ بعده.
+        rule.onNodeWithTag("tasbih-count", useUnmergedTree = true)
+            .assertTextEquals(site.nooreleman.app.ui.theme.arabicDigits("0"))
         rule.onNodeWithTag("tasbih-tap").performClick()
         rule.onNodeWithTag("tasbih-tap").performClick()
+        rule.onNodeWithTag("tasbih-count", useUnmergedTree = true)
+            .assertTextEquals(site.nooreleman.app.ui.theme.arabicDigits("2"))
         assertEquals(2, TasbihCounter(prefs).count)
     }
 
