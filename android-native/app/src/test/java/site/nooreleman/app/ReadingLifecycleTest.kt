@@ -2,6 +2,7 @@ package site.nooreleman.app
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -87,7 +88,10 @@ class ReadingLifecycleTest {
         tester.emulateSavedInstanceStateRestore()
         rule.waitForIdle()
         awaitTag("reading-font-value")
-        rule.onNodeWithTag("reading-font-value").assertIsDisplayed()
+        // مش بنشترط إنه ظاهر على الشاشة: لما أهداف اللمس كبرت لـ48dp نزل
+        // الصف شوية وبقى تحت حد الشاشة في المقاس الافتراضي للاختبار.
+        // اللي يهم هنا إن القيمة اتستعادت واتعرضت فعلًا — فبنقارن النص.
+        rule.onNodeWithTag("reading-font-value").assertTextContains("١١٥٪", substring = true)
         assertEquals(1, ReadingPreferences.open(ApplicationProvider.getApplicationContext()).fontStep)
     }
 
