@@ -9,11 +9,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import site.nooreleman.app.data.AdhkarCategory
+import site.nooreleman.app.data.AdhkarProgress
+import site.nooreleman.app.data.TasbihCounter
+import site.nooreleman.app.ui.adhkar.AdhkarScreen
 import site.nooreleman.app.ui.downloads.DownloadsScreen
 import site.nooreleman.app.ui.home.HomeScreen
 import site.nooreleman.app.ui.licenses.LicensesScreen
@@ -23,7 +28,9 @@ import site.nooreleman.app.ui.licenses.LicensesScreen
 import site.nooreleman.app.ui.placeholder.PlaceholderScreen
 import site.nooreleman.app.ui.prayer.PrayerRoute
 import site.nooreleman.app.ui.quran.ReadingScreen
+import site.nooreleman.app.ui.quran.IndexTab
 import site.nooreleman.app.ui.quran.SurahIndexScreen
+import site.nooreleman.app.ui.tasbih.TasbihScreen
 import site.nooreleman.app.ui.theme.MinTouchTarget
 
 /**
@@ -87,8 +94,34 @@ fun NoorApp(modifier: Modifier = Modifier) {
                     startAyah = ayah.takeIf { it > 0 },
                 )
             }
+            composable("adhkar/{period}") { entry ->
+                val period = entry.arguments?.getString("period")
+                AdhkarScreen(
+                    category = if (period == "evening") AdhkarCategory.Evening else AdhkarCategory.Morning,
+                    progress = AdhkarProgress.open(LocalContext.current),
+                    onBack = { navController.popBackStack() },
+                )
+            }
             composable(NoorDestination.Adhkar.route) {
-                PlaceholderScreen(tag = "screen-adhkar", title = "الأذكار", description = "أذكار الصباح والمساء بعدّادات محلية في الخطوة الجاية.")
+                AdhkarScreen(
+                    category = AdhkarCategory.Morning,
+                    progress = AdhkarProgress.open(LocalContext.current),
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable("tasbih") {
+                TasbihScreen(
+                    counter = TasbihCounter.open(LocalContext.current),
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable("bookmarks") {
+                SurahIndexScreen(
+                    onOpenDownloads = { navController.navigate("downloads") },
+                    onOpenSurah = { surah -> navController.navigate("quran/$surah") },
+                    onOpenAyah = { surah, ayah -> navController.navigate("quran/$surah?ayah=$ayah") },
+                    initialTab = IndexTab.Bookmarks,
+                )
             }
             composable(NoorDestination.Prayer.route) { PrayerRoute() }
             composable(NoorDestination.Profile.route) {

@@ -273,13 +273,12 @@ private fun TodayTimesCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
 /** حبّات الاختصارات السريعة: صفّين، تلاتة في كل صف زي إسلام بوك. */
 @Composable
 private fun QuickPills(onNavigate: (String) -> Unit) {
-    // وجهات شغالة بس: الأذكار لسه PlaceholderScreen فمش هنا، والقرآن والمصحف
-    // وجهة واحدة، فالشرائح أربعة والصفّين اتنين-اتنين.
+    // أفعال مش وجهات: كل شريحة بتفتح حاجة الشريط السفلي مش بيفتحها.
     val pills = listOf(
-        "المواقيت" to "prayer",
-        "المصحف" to "quran",
-        "التنزيلات" to "downloads",
-        "حسابي" to "profile",
+        "أذكار الصباح" to "adhkar/morning",
+        "أذكار المساء" to "adhkar/evening",
+        "السبحة" to "tasbih",
+        "المفضلة" to "bookmarks",
     )
     Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
         pills.chunked(2).forEach { row ->
