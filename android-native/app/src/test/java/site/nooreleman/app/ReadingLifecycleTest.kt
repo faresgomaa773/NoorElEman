@@ -73,6 +73,9 @@ class ReadingLifecycleTest {
     }
 
     @Test
+    // مقاس تليفون حقيقي: الاختبار بيشترط إن صف حجم الخط يبقى ظاهر على الشاشة،
+    // والمقاس الافتراضي للاختبار (٣٢٠×٤٧٠dp) أصغر من أي جهاز فعلي.
+    @Config(qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xxhdpi")
     fun theFontSizeSurvivesTheScreenBeingRebuilt() {
         val tester = StateRestorationTester(rule)
         tester.setContent {
@@ -88,10 +91,12 @@ class ReadingLifecycleTest {
         tester.emulateSavedInstanceStateRestore()
         rule.waitForIdle()
         awaitTag("reading-font-value")
-        // مش بنشترط إنه ظاهر على الشاشة: لما أهداف اللمس كبرت لـ48dp نزل
-        // الصف شوية وبقى تحت حد الشاشة في المقاس الافتراضي للاختبار.
-        // اللي يهم هنا إن القيمة اتستعادت واتعرضت فعلًا — فبنقارن النص.
-        rule.onNodeWithTag("reading-font-value").assertTextContains("١١٥٪", substring = true)
+        // الاختبار متثبّت على مقاس تليفون حقيقي (٤١١×٨٩١dp) في @Config،
+        // فبنشترط الاتنين: القيمة اتستعادت، والصف ظاهر على الشاشة.
+        // لو ظهر إنه مش ظاهر على المقاس ده، تبقى مشكلة تخطيط في الشاشة نفسها.
+        rule.onNodeWithTag("reading-font-value")
+            .assertTextContains("١١٥٪", substring = true)
+            .assertIsDisplayed()
         assertEquals(1, ReadingPreferences.open(ApplicationProvider.getApplicationContext()).fontStep)
     }
 
