@@ -6,6 +6,14 @@ name: Android verify (build + instrumented)
 
 on:
   pull_request:
+    # فروع الويب ما تتحاسبش على جوب أندرويد مش بتلمسه. الملفات المولّدة
+    # (Dimens/Type/Color.kt) بتتولد من design/tokens.json، فالتوكنز
+    # والسكربت المولّد بيفتحوا البوابة كمان.
+    paths:
+      - "android-native/**"
+      - "design/tokens.json"
+      - "scripts/generate-design-tokens.mjs"
+      - ".github/workflows/android-verify.yml"
   workflow_dispatch:
 
 permissions:
@@ -258,6 +266,16 @@ jobs:
             | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+
+      - name: Probe KVM (تشخيص بس، مش إصلاح)
+        run: |
+          echo "== /dev/kvm =="
+          ls -l /dev/kvm || echo "لا يوجد /dev/kvm على المشغّل ده"
+          echo "== vmx/svm في /proc/cpuinfo =="
+          echo "vmx=$(grep -c vmx /proc/cpuinfo || true)"
+          echo "svm=$(grep -c svm /proc/cpuinfo || true)"
+          echo "== مجموعات المستخدم =="
+          id
 
       - name: Run the instrumented tests
         uses: reactivecircus/android-emulator-runner@v2.32.0
