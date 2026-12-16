@@ -36,22 +36,36 @@ object PrayerCalculator {
         val safeFajr = sunrise.minusMillis(nightMillis / 2)
         val fajr = if (angleFajr == null || safeFajr.isAfter(angleFajr)) safeFajr else angleFajr
 
-        val ishaInterval = if (HijriDates.isRamadan(date)) {
-            PrayerParams.RAMADAN_ISHA_MINUTES
+        // العشاء: طريقة بزاوية (زي رابطة العالم الإسلامي)، وطريقة بمدة بعد
+        // المغرب (زي أم القرى، و١٢٠ دقيقة في رمضان). لو الطريقة بزاوية والزاوية
+        // مش متحقة في خطوط العرض العالية، بنستخدم نفس قاعدة الفجر في الاتجاه
+        // التاني: نص الليل بعد المغرب.
+        val isha = if (params.ishaByAngle) {
+            val byAngle = instantAt(date, today.hourAngle(-params.ishaAngle!!, afterTransit = true))
+            val halfNight = sunset.plusMillis(nightMillis / 2)
+            when {
+                byAngle == null -> halfNight
+                halfNight.isBefore(byAngle) -> halfNight
+                else -> byAngle
+            }
         } else {
-            params.ishaIntervalMinutes
+            val ishaInterval = if (HijriDates.isRamadan(date)) {
+                PrayerParams.RAMADAN_ISHA_MINUTES
+            } else {
+                params.ishaIntervalMinutes
+            }
+            sunset.plusSeconds(ishaInterval * 60L)
         }
-        val isha = sunset.plusSeconds(ishaInterval * 60L)
 
         return PrayerDay(
             date = date,
             times = mapOf(
-                Prayer.Fajr to roundedMinute(fajr),
-                Prayer.Sunrise to roundedMinute(sunrise),
-                Prayer.Dhuhr to roundedMinute(transit),
-                Prayer.Asr to roundedMinute(asr),
-                Prayer.Maghrib to roundedMinute(sunset),
-                Prayer.Isha to roundedMinute(isha),
+                Prayer.Fajr to adjusted(fajr, Prayer.Fajr, params),
+                Prayer.Sunrise to adjusted(sunrise, Prayer.Sunrise, params),
+                Prayer.Dhuhr to adjusted(transit, Prayer.Dhuhr, params),
+                Prayer.Asr to adjusted(asr, Prayer.Asr, params),
+                Prayer.Maghrib to adjusted(sunset, Prayer.Maghrib, params),
+                Prayer.Isha to adjusted(isha, Prayer.Isha, params),
             ),
         )
     }
@@ -78,6 +92,15 @@ object PrayerCalculator {
         val seconds = floor((hours - (wholeHours + minutes / 60)) * 60 * 60)
         val dayStart = date.atStartOfDay().toInstant(ZoneOffset.UTC)
         return dayStart.plusSeconds((wholeHours * 3600 + minutes * 60 + seconds).toLong())
+    }
+
+    /**
+     * زيادة الطريقة (زي +١ دقيقة للظهر عند رابطة العالم الإسلامي) بتتطبق قبل
+     * التقريب، بنفس ترتيب المكتبة: roundedMinute(dateByAddingMinutes(raw, adj)).
+     */
+    private fun adjusted(instant: Instant, prayer: Prayer, params: PrayerParams): Instant {
+        val minutes = params.adjustments[prayer] ?: 0
+        return roundedMinute(if (minutes == 0) instant else instant.plusSeconds(minutes * 60L))
     }
 
     /** التقريب لأقرب دقيقة، زي المكتبة: ٣٠ ثانية أو أكتر تطلع لفوق. */
