@@ -37,9 +37,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import site.nooreleman.app.data.PrayerPreferences
 import site.nooreleman.app.prayer.HijriDates
@@ -61,8 +66,25 @@ import site.nooreleman.app.ui.theme.arabicDigits
 import java.time.Instant
 import java.time.ZoneId
 
-/** السطر الصغير اللي بيقول إن الهجري تقويم أم القرى المنشور، مش رؤية. */
+/** الملاحظة اللي بتقول إن الهجري تقويم أم القرى المنشور، مش رؤية. */
 internal const val HijriSourceNote = "حسب تقويم أم القرى"
+
+/**
+ * سطر التاريخ الهجري ومعه الملاحظة بأقواس صغيرة على نفس السطر:
+ * «الثلاثاء · ٦ رجب ١٤٤٨ (حسب تقويم أم القرى)». الملاحظة أصغر من التاريخ
+ * (10sp مقابل 12sp) وأطموس، عشان تفضل ملاحظة مش جزء من التاريخ.
+ */
+internal fun hijriLine(state: PrayerUiState): AnnotatedString = buildAnnotatedString {
+    append(state.dateLine)
+    if (state.hijri != null) {
+        append(" (")
+        withStyle(SpanStyle(fontSize = HijriSourceNoteSize)) { append(HijriSourceNote) }
+        append(")")
+    }
+}
+
+/** حجم الملاحظة: أصغر من سطر التاريخ (12sp) بدرجة. */
+internal val HijriSourceNoteSize = 10.sp
 
 /** كل اللي الشاشة بتحتاجه لعرض لحظة معيّنة. */
 data class PrayerUiState(
@@ -253,23 +275,15 @@ private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) 
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
                 Spacer(Modifier.height(NoorSpacing.xs))
+                // التاريخ الهجري تقويم منشور (أم القرى) مش رؤية، والملاحظة دي
+                // جنبه في نفس السطر بأقواس صغيرة ومطموسة: التاريخين بيفضلوا
+                // ملزوقين، والملاحظة مش بتفصل بينهم.
                 Text(
-                    text = state.dateLine,
+                    text = hijriLine(state),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f),
                     modifier = Modifier.testTag("prayer-hijri"),
                 )
-                // التاريخ الهجري تقويم منشور (أم القرى) مش رؤية: السطر ده صغير
-                // ومطموس تحت الهجري مباشرة، عشان ما يبقاش عنوان ولا يزاحم التاريخ.
-                if (state.hijri != null) {
-                    Text(
-                        text = HijriSourceNote,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Normal,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f),
-                        modifier = Modifier.testTag("prayer-hijri-source"),
-                    )
-                }
                 Text(
                     text = state.gregorian,
                     style = MaterialTheme.typography.bodySmall,
