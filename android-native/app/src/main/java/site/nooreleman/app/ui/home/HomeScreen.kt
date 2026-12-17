@@ -294,33 +294,30 @@ private fun TodayTimesCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
             Text("مواقيت الصلاة", style = MaterialTheme.typography.titleMedium, color = NoorColors.Ink)
             Text(city.name, style = MaterialTheme.typography.labelSmall, color = NoorColors.InkMuted)
         }
-        site.nooreleman.app.prayer.Prayer.entries.chunked(3).forEach { rowPrayers ->
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
-                rowPrayers.forEach { prayer ->
-                    val active = state.next?.prayer == prayer
-                    Column(
-                        modifier = Modifier.weight(1f)
-                            .heightIn(min = MinTouchTarget)
-                            .clip(RoundedCornerShape(NoorRadius.button))
-                            .background(if (active) NoorColors.Emerald100 else NoorColors.SurfaceMuted)
-                            .padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.sm)
-                            .testTag("home-times-${prayer.name.lowercase()}"),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
-                    ) {
-                        Text(
-                            PrayerFormat.name(prayer),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (active) NoorColors.Emerald700 else NoorColors.InkSoft,
-                        )
-                        Text(
-                            PrayerFormat.clock(state.day.localTime(prayer, city.zone)),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (active) NoorColors.Emerald700 else NoorColors.Ink,
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                        )
-                    }
-                }
+        site.nooreleman.app.prayer.Prayer.entries.forEach { prayer ->
+            val active = state.next?.prayer == prayer
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .heightIn(min = MinTouchTarget)
+                    .clip(RoundedCornerShape(NoorRadius.button))
+                    .background(if (active) NoorColors.Emerald100 else NoorColors.SurfaceMuted)
+                    .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.sm)
+                    .testTag("home-times-${prayer.name.lowercase()}"),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    PrayerFormat.name(prayer),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (active) NoorColors.Emerald700 else NoorColors.InkSoft,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                )
+                Text(
+                    PrayerFormat.clock(state.day.localTime(prayer, city.zone)),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (active) NoorColors.Emerald700 else NoorColors.Ink,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                )
             }
         }
     }
