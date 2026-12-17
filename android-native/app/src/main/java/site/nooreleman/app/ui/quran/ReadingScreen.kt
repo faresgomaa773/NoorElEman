@@ -82,6 +82,8 @@ import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorColors
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
+import site.nooreleman.app.ui.theme.MushafTextStyle
+import site.nooreleman.app.ui.theme.NoorIcons
 import site.nooreleman.app.ui.theme.QuranTextStyle
 import site.nooreleman.app.ui.theme.arabicDigits
 
@@ -135,8 +137,8 @@ fun ReadingScreen(
 
     var fontStep by remember(surahNumber) { mutableIntStateOf(preferences.fontStep) }
     var lineStep by remember(surahNumber) { mutableIntStateOf(preferences.lineStep) }
-    val ayahStyle = QuranTextStyle.scaled(ReadingPreferences.FONT_STEPS[fontStep])
-        .copy(lineHeight = QuranTextStyle.lineHeight * ReadingPreferences.LINE_STEPS[lineStep])
+    val ayahStyle = MushafTextStyle.scaled(ReadingPreferences.FONT_STEPS[fontStep])
+        .copy(lineHeight = MushafTextStyle.lineHeight * ReadingPreferences.LINE_STEPS[lineStep])
 
     // الموضع اللي وقف عنده، بيتقرأ مرة واحدة عند الفتح.
     val startIndex = remember(surahNumber, startAyah) {
@@ -390,16 +392,36 @@ private fun ReadingHeader(
             )
         }
         RoundButton(tag = "reading-line-down", label = "تقليل تباعد الأسطر", onClick = onTighterLines) {
-            Text(text = "≡-", style = MaterialTheme.typography.titleMedium, color = NoorColors.InkSoft)
+            Icon(
+                imageVector = NoorIcons.LineTighter,
+                contentDescription = "تقليل تباعد الأسطر",
+                tint = NoorColors.InkSoft,
+                modifier = Modifier.size(20.dp),
+            )
         }
         RoundButton(tag = "reading-line-up", label = "زيادة تباعد الأسطر", onClick = onWiderLines) {
-            Text(text = "≡+", style = MaterialTheme.typography.titleMedium, color = NoorColors.InkSoft)
+            Icon(
+                imageVector = NoorIcons.LineWider,
+                contentDescription = "زيادة تباعد الأسطر",
+                tint = NoorColors.InkSoft,
+                modifier = Modifier.size(20.dp),
+            )
         }
         RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) {
-            Text(text = "أ-", style = MaterialTheme.typography.titleMedium, color = NoorColors.InkSoft)
+            Icon(
+                imageVector = NoorIcons.TextSmaller,
+                contentDescription = "تصغير الخط",
+                tint = NoorColors.InkSoft,
+                modifier = Modifier.size(20.dp),
+            )
         }
         RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = onLargerFont) {
-            Text(text = "أ+", style = MaterialTheme.typography.titleMedium, color = NoorColors.InkSoft)
+            Icon(
+                imageVector = NoorIcons.TextLarger,
+                contentDescription = "تكبير الخط",
+                tint = NoorColors.InkSoft,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }

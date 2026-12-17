@@ -18,6 +18,21 @@ val Fustat = FontFamily(
 val Amiri = FontFamily(Font(R.font.amiri_regular, FontWeight.Normal))
 
 /**
+ * خط المصحف: `amiri_quran` مصمّم لعلامات الضبط القرآنية (الرموز الصغيرة فوق
+ * وتحت الحروف)، و`amiri_regular` مش مصمّم لها — وده اللي كان بيخلّي التشكيل
+ * في قارئ الآيات متفرّق. الملف كان مشحون مع التطبيق ومستخدم في وضع الصفحة بس.
+ */
+val AmiriQuran = FontFamily(Font(R.font.amiri_quran, FontWeight.Normal))
+
+/** نص الآيات في القارئ: خط المصحف، مش الخط العادي. */
+val MushafTextStyle = TextStyle(
+    fontFamily = AmiriQuran,
+    fontWeight = FontWeight.Normal,
+    fontSize = 21.sp,
+    lineHeight = 44.sp,
+)
+
+/**
  * ملف مولّد من design/tokens.json. متعدّلوش بإيد.
  * ارتفاعات السطر مظبوطة للعربي: 1.8 للنص، 2.1 لنص القرآن.
  */
