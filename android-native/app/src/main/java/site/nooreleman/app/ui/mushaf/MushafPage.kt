@@ -159,24 +159,45 @@ fun MushafPage(
             mushafPageRows(words, words.firstOrNull()?.surah ?: 0)
         }
         val rowCount = rows.size.coerceAtLeast(1)
-        // السطور بتتقسم على ارتفاع النص كله، مش بارتفاع ثابت ٤٠dp — عشان
-        // الصفحة تملا الإطار زي المطبوع ومايفضلش فراغ تحت.
-        val lineHeightDp = viewport.availableLineHeight / density
-        // المقاس من مقاس الشاشة: أكبر حجم يدخل الـ١٥ سطر في العرض **والطول**
-        // مع بعض، بحد أدنى ١٣٫٥sp (اللي بيدخل على ٣٦٠) وبحد أقصى ١٨sp.
-        val fittedSp = minOf(
-            MushafTypography.fontSizeFor(textWidthDp, lineHeightDp),
-            // احتياطي بعرض الوردة: أوسع سطر لازم يدخل ومعاه وردة رقم آية لو كان
-            // هو نفسه آخر سطر في الآية.
-            MushafTypography.fontSizeFor(textWidthDp - MushafTypography.Metrics.rosetteSize.value, lineHeightDp),
-        ).coerceIn(MushafTypography.Metrics.minPageSizeSp, MushafTypography.Metrics.maxPageSizeSp)
+        val textHeightDp = viewport.text.height / density
+        // حجم الخط بيتحدد من أوسع سطر في **الصفحة دي** مش من أوسع سطر في المصحف:
+        // صفحة الفاتحة سطورها قصيرة فبتاخد خط أكبر، وصفحة ٥٠ بتاخد خط أصغر.
+        val reference = 20f
+        val referenceStyle = remember { MushafTypography.wordStyle(reference) }
+        val widestRowText = remember(rows) {
+            rows.filterIsInstance<MushafRow.Words>()
+                .maxByOrNull { row ->
+                    val plain = MushafLineText.build(row.words, IntArray(row.words.size)).text
+                    measurer.measure(plain, referenceStyle, maxLines = 1).size.width
+                }
+                ?.let { row -> MushafLineText.build(row.words, IntArray(row.words.size)).text }
+                .orEmpty()
+        }
+        val widestLineEm = remember(widestRowText) {
+            if (widestRowText.isEmpty()) {
+                0f
+            } else {
+                measurer.measure(widestRowText, referenceStyle, maxLines = 1).size.width / density / reference
+            }
+        }
+        val fittedSp = MushafTypography.pageSizeFor(widestLineEm, textWidthDp)
         val fontSizeSp = fittedSp * userFontScale.coerceAtLeast(1f)
+        // التباعد = ارتفاع النص ÷ عدد السطور، بنسبة محصورة بين 1.6 و4.5 من حجم الخط.
+        val rowHeightDp = MushafTypography.rowHeightFor(textHeightDp, rowCount, fontSizeSp)
         val renderedSizeDp = with(densityObject) { fontSizeSp.sp.toDp().value }
-        val rowHeightDp = maxOf(lineHeightDp * MushafLineBreaker.LINES_PER_PAGE / rowCount, MushafTypography.lineBoxDp(renderedSizeDp))
-        val paperWidth = viewportWidth + (MushafTypography.requiredWidthDp(renderedSizeDp) - textWidthDp)
-            .coerceAtLeast(0f)
-        val paperHeight = viewportHeight +
-            (rowHeightDp * rowCount - viewport.text.height / density).coerceAtLeast(0f)
+        // عرض الورقة من أوسع سطر **في الصفحة دي**، مش من أوسع سطر في المصحف:
+        // صفحة ١ بخط ٢٨sp سطورها بتدخل، فمفيش تمرير أفقي ولا رسالة سحب.
+        val pageWidestDp = if (widestRowText.isEmpty()) {
+            0f
+        } else {
+            measurer.measure(
+                widestRowText,
+                MushafTypography.wordStyle(renderedSizeDp),
+                maxLines = 1,
+            ).size.width / density + 2f
+        }
+        val paperWidth = viewportWidth + (pageWidestDp - textWidthDp).coerceAtLeast(0f)
+        val paperHeight = viewportHeight
         val geometry = geometry(paperWidth, paperHeight)
         val scrollsHorizontally = paperWidth > viewportWidth + 0.5f
 

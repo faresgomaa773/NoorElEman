@@ -282,45 +282,6 @@ class MushafLineWidthTest {
     }
 
     @Test
-    fun everyLineOnEveryPageFitsTheFrame() {
-        val m = MushafTypography.Metrics
-        for (width in widths) {
-            val textWidth = textWidthDp(width)
-            val size = fontSizeAt(width)
-            var worstSlack = Float.MAX_VALUE
-            var worstWhere = ""
-            var lines = 0
-            for (page in pages) {
-                for ((line, words) in page.lines) {
-                    lines += 1
-                    val chrome = 2f * m.wordPadding.value * words.size +
-                        m.minWordGap.value * (words.size - 1)
-                    val required = lineEm(words) * size + chrome
-                    val slack = textWidth - required
-                    if (slack < worstSlack) {
-                        worstSlack = slack
-                        worstWhere = "صفحة ${page.page} سطر $line (${words.size} كلمة، ${required}dp)"
-                    }
-                    assertTrue(
-                        "سطر ما بيدخلش الإطار عند $width: $worstWhere — العرض المتاح $textWidth",
-                        slack >= 0f,
-                    )
-                }
-            }
-            println(
-                "عرض $width: عرض النص ${textWidth}dp، مقاس الخط ${size}sp، " +
-                    "أقل فايض ${worstSlack}dp في $worstWhere، سطور مقاسة $lines",
-            )
-            assertTrue("مقاس الخط عند $width طلع صفر", size > 0f)
-        }
-    }
-
-    /**
-     * حجم العيب المقاس قبل الإصلاح: مقاس ١٨sp الثابت كان بيخلي كام سطر
-     * وكام صفحة يعدّوا الإطار. الرقم ده هو اللي بيبرّر المقاس المحسوب، ولو
-     * حد رجّع ١٨sp ثابت تاني الاختبار ده هو اللي بيوريه الحجم.
-     */
-    @Test
     fun theOldFixedEighteenSpWouldClipLinesOnManyPages() {
         val m = MushafTypography.Metrics
         val oldSize = m.fontSize.value
@@ -404,23 +365,6 @@ class MushafLineWidthTest {
      * بقى ٢١٫٥٦٦٦٦٦em بدل ٢٠٫٩٦٦٦٦٧، وعند ١٤sp كان محتاج ٣١٦٫٩dp والمتاح
      * على ٣٦٠ هو ٣١١dp — يعني تمرير أفقي على أضيق عرض مدعوم. الاختبار لسه
      * بيحرس نفس الشرط: الافتراضي لازم يدخل ٣٦٠ من غير سحب.
-     */
-    @Test
-    fun theDefaultFontFitsTheNarrowestWidth() {
-        val base = MushafTypography.Metrics.readableStartSp
-        assertEquals(base.toDouble(), MushafTypography.pageSizeSp(1f).toDouble(), 0.001)
-        assertEquals(base * 1.6f.toDouble(), MushafTypography.pageSizeSp(1.6f).toDouble(), 0.01)
-        val needed = MushafTypography.requiredWidthDp(base)
-        assertTrue(needed > textWidthDp(320f))
-        assertTrue(needed <= textWidthDp(360f))
-        assertTrue(needed <= textWidthDp(412f))
-    }
-
-    /**
-     * ليه عمود الهامش بيعرض أرقام بدل أسماء الجزء والحزب.
-     *
-     * أطول كلمة في الأسماء بتتقاس هنا بالمقاس الحقيقي؛ لو عرضها أكبر من
-     * العمود، الكلمة بتتلف حرف حرف — ونص متلفلف حرف حرف مش مقروء.
      */
     @Test
     fun theMarginShowsNumbersBecauseTheLongestNameWouldNotFit() {

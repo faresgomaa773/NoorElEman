@@ -80,6 +80,32 @@ object MushafTypography {
     /** One 14sp baseline. Narrow displays pan the whole paper instead of shrinking its text. */
     fun pageSizeSp(userScale: Float): Float = Metrics.readableStartSp * userScale.coerceAtLeast(1f)
 
+    /**
+     * حجم خط الصفحة: أكبر حجم يخلّي **أوسع سطر في الصفحة نفسها** يدخل عرض
+     * النص، بين [Metrics.minPageSizeSp] و[Metrics.maxPageSizeSp].
+     *
+     * صفحة الفاتحة سطورها قصيرة، فبتاخد خط أكبر؛ وصفحة فيها ١٥ سطر طويل
+     * بتاخد خط أصغر. ده اللي المصحف المطبوع بيعمله: الإطار واحد والحجم
+     * بيتغيّر مع الصفحة.
+     */
+    fun pageSizeFor(widestLineEm: Float, textWidthDp: Float): Float {
+        val m = Metrics
+        if (widestLineEm <= 0f || textWidthDp <= 0f) return m.minPageSizeSp
+        val fit = (textWidthDp - m.widthRoundingReserve.value) / widestLineEm
+        return fit.coerceIn(m.minPageSizeSp, m.maxPageSizeSp)
+    }
+
+    /**
+     * ارتفاع السطر: ارتفاع النص المتاح ÷ عدد السطور، بحد أدنى [Metrics.minRowHeightEm]
+     * وبحد أقصى [Metrics.maxRowHeightEm] من حجم الخط.
+     */
+    fun rowHeightFor(textHeightDp: Float, rowCount: Int, sizeSp: Float): Float {
+        val m = Metrics
+        if (rowCount <= 0) return sizeSp * m.minRowHeightEm
+        val even = textHeightDp / rowCount
+        return even.coerceIn(m.minRowHeightEm * sizeSp, m.maxRowHeightEm * sizeSp)
+    }
+
     /** ارتفاع صندوق السطر عند مقاس معيّن — عشان علامات التشكيل ما تتقصش. */
     fun lineBoxDp(sizeSp: Float): Float = Metrics.lineBoxEm * sizeSp + Metrics.heightRoundingReserve.value
 
@@ -157,6 +183,12 @@ object MushafTypography {
          * على أي شاشة. المقاس الفعلي بينهم بيتحدد من عرض وارتفاع الشاشة.
          */
         const val minPageSizeSp = 13.5f
-        const val maxPageSizeSp = 18f
+        const val maxPageSizeSp = 28f
+
+        /** أقل تباعد سطر نسبةً لحجم الخط (عشان العلامات ما تتداخلش). */
+        const val minRowHeightEm = 1.6f
+
+        /** أكبر تباعد سطر نسبةً لحجم الخط. */
+        const val maxRowHeightEm = 4.5f
     }
 }
