@@ -1,8 +1,8 @@
 # نتيجة جوب build
 
-- الكوميت: 49a4cc219a12d9c356b1ec55fe5618dcf6b0978a
-- الفرع: app/prayer-settings
-- وقت التشغيل: 2026-12-17 12:47 UTC
+- الكوميت: 1a58c9ab6e43f7902b5de1048a4bbdc64b7a06c1
+- الفرع: build/integration-apk
+- وقت التشغيل: 2026-12-17 12:51 UTC
 
 ## أحجام الـAPK
 - android-native/app/build/outputs/apk/debug/app-debug.apk: 21428979 بايت
@@ -153,9 +153,9 @@
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
-	... 55 more
+	... 25 more
 
 
-BUILD FAILED in 2m 52s
-90 actionable tasks: 63 executed, 27 from cache
+BUILD FAILED in 3m 4s
+89 actionable tasks: 58 executed, 31 from cache
 ```
