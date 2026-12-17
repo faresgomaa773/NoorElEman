@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
@@ -141,6 +142,7 @@ fun MushafPage(
         val densityObject = LocalDensity.current
         val density = densityObject.density
         val metrics = MushafTypography.Metrics
+        val measurer = rememberTextMeasurer()
         val viewportWidth = maxWidth.value
         val viewportHeight = (maxHeight.value - if (playerBar != null) metrics.playerBarHeight.value else 0f)
             .coerceAtLeast(1f)
@@ -267,26 +269,33 @@ fun MushafPage(
                                 is MushafRow.Words -> {
                                     val basmala = row.words.singleOrNull()?.isOpeningBasmala == true
                                     // آخر سطر في السورة أو في الصفحة بيتوسّط زي المطبوع،
-                                    // مش بيتشدّ لآخر العرض (الشدّ بيفتح فراغات بشعة بين كلمتين).
+                                    // مش بيتشدّ لآخر العرض.
                                     val lastOfSurah = index == rows.lastIndex || rows[index + 1] is MushafRow.SurahHeader
+                                    val centred = basmala || lastOfSurah
+                                    // الضبط بالكشيدة: نقص عرض السطر بيتوزّع حروف كشيدة
+                                    // جوه الكلمات. الباقي بعد الكشيدة بيتوزّع مسافات بحد
+                                    // أقصى صغير ([MAX_WORD_GAP_DP]).
+                                    val justified = remember(row.line, fontSizeSp, textWidthDp) {
+                                        if (centred) {
+                                            JustifiedLine(row.words.map { it.text }, 0f, Arrangement.Center)
+                                        } else {
+                                            justifyRow(row.words, fontSizeSp, textWidthDp, measurer, density)
+                                        }
+                                    }
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .height(rowHeightDp.dp)
                                             .testTag("mushaf-line-${row.line}"),
-                                        horizontalArrangement = if (basmala || lastOfSurah) {
-                                            Arrangement.Center
-                                        } else {
-                                            Arrangement.SpaceBetween
-                                        },
+                                        horizontalArrangement = justified.arrangement,
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        row.words.forEach { word ->
+                                        row.words.forEachIndexed { wordIndex, word ->
                                             // الكلمة ووردة رقمها مجموعة واحدة، عشان الوردة
                                             // تفضل ملا زقة لآخر كلمة في الآية وما تتقذفش للطرف التاني.
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 WordBox(
-                                                    word = word,
+                                                    word = word.copy(text = justified.texts[wordIndex]),
                                                     palette = palette,
                                                     fontSizeSp = fontSizeSp,
                                                     highlighted = !word.isOpeningBasmala && playingAyah != null && word.ayah == playingAyah,
@@ -372,6 +381,48 @@ fun MushafPage(
             }
         }
     }
+}
+
+/** سطر بعد الضبط: نصوص الكلمات، والفراغ بينها، وترتيب الـRow. */
+private data class JustifiedLine(
+    val texts: List<String>,
+    val gapDp: Float,
+    val arrangement: Arrangement.Horizontal,
+)
+
+/** أقصى فراغ مسموح بين كلمتين بعد الكشيدة — الباقي بيفضل فاضي ومش بيتشد. */
+private const val MaxWordGapDp = 4f
+
+/**
+ * ضبط سطر واحد: قياس الكلمات بالخط الحقيقي، توزيع النقص كشيدة، والباقي
+ * مسافات بحد أقصى [MaxWordGapDp]. القياس والرسم من نفس الستايل.
+ */
+private fun justifyRow(
+    words: List<PageWord>,
+    fontSizeSp: Float,
+    textWidthDp: Float,
+    measurer: androidx.compose.ui.text.TextMeasurer,
+    density: Float,
+): JustifiedLine {
+    val style = MushafTypography.wordStyle(fontSizeSp)
+    fun widthDp(text: String): Float = measurer.measure(text, style, maxLines = 1).size.width / density
+    val padding = 2f * MushafTypography.Metrics.wordPadding.value
+    val rosette = if (words.lastOrNull()?.isAyahEnd == true) MushafTypography.Metrics.rosetteSize.value else 0f
+    val natural = words.sumOf { (widthDp(it.text) + padding).toDouble() }.toFloat() + rosette
+    val kashidaWidth = widthDp(MushafKashida.TATWEEL.toString())
+    val stretched = MushafKashida.justifyLine(words.map { it.text }, natural, textWidthDp, kashidaWidth)
+    val added = stretched.sumOf { text -> text.count { it == MushafKashida.TATWEEL } }
+    val stretchedWidth = natural + added * kashidaWidth
+    val gap = if (words.size > 1) {
+        ((textWidthDp - stretchedWidth) / (words.size - 1)).coerceIn(0f, MaxWordGapDp)
+    } else {
+        0f
+    }
+    return JustifiedLine(
+        texts = stretched,
+        gapDp = gap,
+        arrangement = if (gap > 0f) Arrangement.spacedBy(gap.dp) else Arrangement.Start,
+    )
 }
 
 @Composable

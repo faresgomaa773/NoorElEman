@@ -13,6 +13,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import site.nooreleman.app.ui.mushaf.MushafGeometryCalc
+import site.nooreleman.app.ui.mushaf.MushafKashida
 import site.nooreleman.app.ui.mushaf.MushafTypography
 import site.nooreleman.app.ui.theme.NoorTypography
 
@@ -194,6 +195,59 @@ class MushafLineWidthTest {
                 "مسافات: عرض $width، مقاس $size sp، أقصى تمدد مسافة ${maxGap}dp في $maxWhere، " +
                     "المتوسط ${(sum / count.coerceAtLeast(1))}dp، سطور ${count}",
             )
+        }
+    }
+
+    /**
+     * بوابه الكشيدة: أقصى فراغ بين كلمتين على أي سطر في الـ٦٠٤ صفحه بعد الضبط
+     * بالكشيدة، وكام سطر لسه ما قدرش يملا العرض بعد ما استنفد الكشيدة.
+     */
+    @Test
+    fun theWordGapAfterKashidaIsMeasured() {
+        val m = MushafTypography.Metrics
+        for (width in widths) {
+            val g = geometry(width)
+            val size = MushafTypography.fontSizeFor(g.text.width / density, g.lineHeight / density)
+                .coerceIn(m.minPageSizeSp, m.maxPageSizeSp)
+            val textWidth = g.text.width / density
+            val style = MushafTypography.wordStyle(size)
+            fun widthDp(text: String): Float = measurer.measure(text, style, maxLines = 1).size.width / density
+            val kashidaWidth = widthDp(MushafKashida.TATWEEL.toString())
+            var maxGap = 0f
+            var maxWhere = ""
+            var sum = 0.0
+            var count = 0
+            var shortLines = 0
+            var worstShort = 0f
+            for (page in pages) {
+                for ((line, words) in page.lines) {
+                    if (words.size < 2) continue
+                    val chrome = 2f * m.wordPadding.value * words.size +
+                        (if ((page.page to line) in ayahEndLines) m.rosetteSize.value else 0f)
+                    val natural = lineEm(words) * size + chrome
+                    val stretched = MushafKashida.justifyLine(words, natural, textWidth, kashidaWidth)
+                    val added = stretched.sumOf { text -> text.count { it == MushafKashida.TATWEEL } }
+                    val stretchedWidth = natural + added * kashidaWidth
+                    val gap = ((textWidth - stretchedWidth) / (words.size - 1)).coerceIn(0f, 4f)
+                    sum += gap
+                    count += 1
+                    if (gap > maxGap) {
+                        maxGap = gap
+                        maxWhere = "صفحة ${page.page} سطر $line (${words.size} كلمة)"
+                    }
+                    val leftover = textWidth - stretchedWidth - gap * (words.size - 1)
+                    if (leftover > 1f) {
+                        shortLines += 1
+                        if (leftover > worstShort) worstShort = leftover
+                    }
+                }
+            }
+            println(
+                "بعد الكشيدة: عرض $width، مقاس $size sp، أقصى فراغ ${maxGap}dp في $maxWhere، " +
+                    "المتوسط ${(sum / count.coerceAtLeast(1))}dp، سطور ما اكتملتش $shortLines " +
+                    "(أسوأ نقص ${worstShort}dp) من $count",
+            )
+            assertTrue("الفراغ بعد الكشيدة أكبر من ٤dp على $width", maxGap <= 4.01f)
         }
     }
 
