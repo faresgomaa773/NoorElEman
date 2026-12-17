@@ -377,8 +377,12 @@ private fun buildJustifiedLine(
     fun widthDp(text: String): Float = measurer.measure(text, style, maxLines = 1).size.width / density
     val kashidaWidth = widthDp(MushafKashida.TATWEEL.toString())
     if (kashidaWidth <= 0f) return plain
+    // عرض العلامات بيتخصم من الهدف، لأن العلامة بتتضاف بعد حساب الكشيدة —
+    // من غير كده الحلقة كانت بتشيل كشيدة زيادة والسطر يطلع قصير.
+    val markers = words.count { it.isAyahEnd }
+    val markerWidth = if (markers == 0) 0f else markers * widthDp(MushafLineText.marker(words.first().ayah))
     // هامش أمان بسيط: السطر ما يوصلش لآخر بكسل، عشان ما يتلفّش ولا يتقص.
-    val target = textWidthDp - 2f
+    val target = textWidthDp - 2f - markerWidth
     val natural = widthDp(plain.text)
     val deficit = target - natural
     if (deficit <= 0f) return plain
