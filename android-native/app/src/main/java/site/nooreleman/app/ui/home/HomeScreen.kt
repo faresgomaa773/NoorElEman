@@ -14,19 +14,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.NightsStay
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -246,12 +241,12 @@ private fun TodayTimesCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
 @Composable
 private fun QuickPills(onNavigate: (String) -> Unit) {
     val actions = listOf(
-        QuickAction("أذكار الصباح", "adhkar/morning", Icons.Filled.WbSunny),
-        QuickAction("أذكار المساء", "adhkar/evening", Icons.Filled.NightsStay),
-        QuickAction("القرآن الكريم", "quran", Icons.Filled.Book),
-        QuickAction("السبحة", "tasbih", Icons.Filled.SelfImprovement),
-        QuickAction("البحث", "search", Icons.Filled.Search),
-        QuickAction("الأدعية والأحاديث", "duas", Icons.Filled.Favorite),
+        QuickAction("أذكار الصباح", "adhkar/morning", Icons.Filled.DateRange),
+        QuickAction("أذكار المساء", "adhkar/evening", Icons.Filled.Star),
+        QuickAction("القرآن الكريم", "quran", Icons.Filled.PlayArrow),
+        QuickAction("السبحة", "tasbih", Icons.Filled.Star),
+        QuickAction("البحث", "search", Icons.Filled.DateRange),
+        QuickAction("الأدعية والأحاديث", "duas", Icons.Filled.Star),
         QuickAction("المفضلة", "bookmarks", Icons.Filled.Star),
     )
     Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
