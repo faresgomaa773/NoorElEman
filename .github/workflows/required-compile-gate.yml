@@ -1,0 +1,117 @@
+name: Required compile gate
+
+# بوابة واحدة صغيرة ومقصودة: الكود مش بيبني = البوابة حمرا.
+#
+# السبب: النهاردة main اتكسر مرتين بكوميتات دخلت من غير ما حد يبني.
+# الجوبات اللي كانت موجودة (android-verify / android-debug-apk) كاملة
+# وبطيئة وواحد منهم بيركض على إيموليتور، فمفيش check صغير تقدر تخليه
+# required. البوابة دي مالهاش أي علاقة بالإيموليتور: بتشغّل الكومبايل بس.
+#
+# اسم الـjob (required-compile-gate) هو اسم الـcheck اللي بيظهر على الـPR،
+# وهو اللي يتحدد required من إعدادات الريبو (مش من هنا).
+#
+# ملاحظة عن «آخر base»: بنعمل checkout لـ refs/pull/<n>/merge، وده الكوميت
+# اللي GitHub بيبنيه من آخر base + الفرع. فأي تشغيل للبوابة بيختبر آخر base
+# وقت التشغيل. عشان تتشغّل تاني لوحدها لما main يتحرك، لازم إعداد
+# «Require branches to be up to date before merging» يتفعّل — ساعتها GitHub
+# بيجبر الفرع يتحدّث، والتحديث بيعمل synchronize فالبوابة بتتشغّل من جديد.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # PR جديد بيلغي التشغيل القديم لنفس الـPR، مش لنفس الـref بس.
+  group: required-compile-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  required-compile-gate:
+    name: required-compile-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # refs/pull/<n>/merge = آخر base + الفرع. لو الـPR فيه تعارض، الـref ده
+      # مش موجود والخطوة بتفشل — وده صح: كود مش قابل للدمج مش قابل للبناء.
+      - name: Checkout the PR merge commit (latest base)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || '' }}
+          fetch-depth: 0
+
+      - name: Work out what changed
+        id: changed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "${BASE_SHA:-}" ]; then
+            # الـmerge ref عادةً جاي بتاريخ كامل، فبنحاول نلاقي الـbase محليًا
+            # الأول وبنجيبُه بس لو مش موجود.
+            git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null || git fetch --no-tags origin "$BASE_SHA"
+            files=$(git diff --name-only "$BASE_SHA" HEAD)
+          else
+            # workflow_dispatch: مفيش PR، فبني كل حاجة بدل ما نخمّن.
+            files=$(git ls-files)
+          fi
+          echo "الملفات اللي اتغيّرت:"; printf '%s\n' "$files"
+
+          android=false
+          web=false
+          if printf '%s\n' "$files" | grep -Eq '^(android-native/|design/tokens\.json|scripts/generate-design-tokens\.mjs|scripts/build-quran-db\.mjs|scripts/build-mushaf-lines\.mjs)'; then
+            android=true
+          fi
+          if printf '%s\n' "$files" | grep -Eq '^(src/|public/|scripts/|package\.json|package-lock\.json|vite\.config\.ts|vitest\.config\.ts|tsconfig[^/]*\.json|eslint\.config\.|index\.html)'; then
+            web=true
+          fi
+          # أي تغيير في الوركفلوز أو إعدادات البناء بيفتح الاتنين.
+          if printf '%s\n' "$files" | grep -Eq '^(\.github/workflows/|gradle/|android-native/gradle)'; then
+            android=true
+            web=true
+          fi
+          echo "android=$android" >> "$GITHUB_OUTPUT"
+          echo "web=$web" >> "$GITHUB_OUTPUT"
+
+      # شرط مقصود: لو مفيش أي بناء اتشغّل، البوابة بتفشل ومش بتقول أخضر.
+      - name: Fail when nothing was actually built
+        if: steps.changed.outputs.android != 'true' && steps.changed.outputs.web != 'true'
+        run: |
+          echo "::error::مفيش أي كود اتغيّر في الـPR، فمفيش بناء اتشغّل — والبوابة مش بتقول أخضر من غير بناء. لو التغيير مش كود (توثيق/صور)، ده مش PR محتاج البوابة دي."
+          exit 1
+
+      - name: Set up JDK 21
+        if: steps.changed.outputs.android == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        if: steps.changed.outputs.android == 'true'
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Android compiles (debug)
+        if: steps.changed.outputs.android == 'true'
+        working-directory: android-native
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew :app:compileDebugKotlin --stacktrace --console=plain 2>&1 | tail -60
+
+      - name: Set up Node 22
+        if: steps.changed.outputs.web == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Web builds
+        if: steps.changed.outputs.web == 'true'
+        run: |
+          set -o pipefail
+          npm ci --no-audit --no-fund
+          npm run build
