@@ -85,12 +85,20 @@ data class MushafPalette(
 }
 
 /** كلمة في الصفحة جاهزة للعرض: نصّها من قاعدتنا، ومكانها من جدول التخطيط. */
-data class PageWord(val text: String, val surah: Int, val ayah: Int, val line: Int, val position: Int) {
+data class PageWord(
+    val text: String,
+    val surah: Int,
+    val ayah: Int,
+    val line: Int,
+    val position: Int,
+    /** آخر كلمة في الآية: بعدها بتتحط وردة رقم الآية. */
+    val isAyahEnd: Boolean = false,
+) {
     val isOpeningBasmala: Boolean get() = position == 0
 }
 
 internal fun QuranDatabase.pageWords(page: Int): List<PageWord> = wordsOnPage(page).map {
-    PageWord(it.word, it.surah, it.ayah, it.line, it.position)
+    PageWord(it.word, it.surah, it.ayah, it.line, it.position, it.isAyahEnd)
 }
 
 /**
@@ -137,7 +145,9 @@ fun MushafPage(
         )
         val viewport = geometry(viewportWidth, viewportHeight)
         val textWidthDp = viewport.text.width / density
-        val lineHeightDp = viewport.lineHeight / density
+        // السطور بتتقسم على ارتفاع النص كله، مش بارتفاع ثابت ٤٠dp — عشان
+        // الصفحة تملا الإطار زي المطبوع ومايفضلش فراغ تحت.
+        val lineHeightDp = viewport.availableLineHeight / density
         val fontSizeSp = MushafTypography.pageSizeSp(userFontScale)
         val renderedSizeDp = with(densityObject) { fontSizeSp.sp.toDp().value }
         val rowHeightDp = maxOf(lineHeightDp, MushafTypography.lineBoxDp(renderedSizeDp))
@@ -232,6 +242,11 @@ fun MushafPage(
                                         highlighted = !word.isOpeningBasmala && playingAyah != null && word.ayah == playingAyah,
                                         onTap = onAyahTap?.let { callback -> { callback(word.ayah) } },
                                     )
+                                    // وردة رقم الآية بعد آخر كلمة في الآية، من نفس بيانات
+                                    // page_lines: آخر كلمة = position يساوي عدد كلمات الآية.
+                                    if (word.isAyahEnd) {
+                                        AyahRosette(number = word.ayah.toString(), palette = palette)
+                                    }
                                 }
                             }
                         }

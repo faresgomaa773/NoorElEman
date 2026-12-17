@@ -104,6 +104,59 @@ class MushafLineWidthTest {
         return MushafTypography.fontSizeFor(g.text.width / density, g.lineHeight / density)
     }
 
+    /**
+     * كل سطر لازم يدخل الإطار حتى وهو شايل وردة رقم آية في آخره.
+     *
+     * الوردة بتاخد [MushafTypography.Metrics.rosetteSize] من عرض السطر،
+     * فالسطر اللي فيه آخر آية محتاج مساحة أكتر من السطر العادي بنفس الكلمات.
+     * الاختبار ده بيقيس المقاس اللي الصفحة بترسم بيه فعلًا (pageSizeSp).
+     */
+    @Test
+    fun everyLineFitsEvenWithItsAyahRosette() {
+        val m = MushafTypography.Metrics
+        val size = MushafTypography.pageSizeSp(1f)
+        for (width in widths) {
+            val textWidth = textWidthDp(width)
+            var worstSlack = Float.MAX_VALUE
+            var where = ""
+            var rosetteLines = 0
+            for (page in pages) {
+                for ((line, words) in page.lines) {
+                    val ends = (page.page to line) in ayahEndLines
+                    if (ends) rosetteLines += 1
+                    val chrome = 2f * m.wordPadding.value * words.size +
+                        m.minWordGap.value * (words.size - 1) +
+                        if (ends) m.rosetteSize.value else 0f
+                    val required = lineEm(words) * size + chrome
+                    val slack = textWidth - required
+                    if (slack < worstSlack) {
+                        worstSlack = slack
+                        where = "صفحة ${page.page} سطر $line (${words.size} كلمة، ${required}dp" +
+                            if (ends) "، مع وردة)" else ")"
+                    }
+                    assertTrue(
+                        "سطر ما بيدخلش مع الوردة عند $width: $where — العرض المتاح $textWidth",
+                        slack >= 0f,
+                    )
+                }
+            }
+            println(
+                "وردة: عرض $width، مقاس $size sp، أقل فايض $worstSlack dp في $where، " +
+                    "سطور بتنتهي بآية $rosetteLines",
+            )
+        }
+    }
+
+    /** السطور اللي آخر كلمة فيها آخر آية — من نفس دالة قراءة الصفحة. */
+    private val ayahEndLines: Set<Pair<Int, Int>> by lazy {
+        val db = site.nooreleman.app.data.QuranDatabase.open(ApplicationProvider.getApplicationContext())
+        try {
+            db.pageLinesEndingAyah()
+        } finally {
+            db.close()
+        }
+    }
+
     @Test
     fun theStoredWidestLineIsStillTheWidestLine() {
         val measured = widest

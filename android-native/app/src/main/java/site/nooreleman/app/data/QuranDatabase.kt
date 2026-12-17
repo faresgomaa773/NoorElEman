@@ -188,7 +188,12 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
         val ayah: Int,
         val position: Int,
         val word: String,
-    )
+        /** عدد كلمات الآية كلها في `ayahs.text` — بيه بيتعرف آخر كلمة في الآية. */
+        val ayahWordCount: Int = 0,
+    ) {
+        /** آخر كلمة في الآية: هنا بتتحط وردة رقم الآية. */
+        val isAyahEnd: Boolean get() = ayahWordCount > 0 && position == ayahWordCount
+    }
 
     /** كل كلمات صفحة، بترتيب سطرها وموضعها — نصّها جاهز للعرض. */
     fun wordsOnPage(page: Int): List<PageWordPlace> =
@@ -209,7 +214,70 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
                     )
                 }
             }
+        }.let { places ->
+            val counts = ayahWordCounts(places.map { it.surah to it.ayah }.distinct())
+            places.map { it.copy(ayahWordCount = counts[it.surah to it.ayah] ?: 0) }
         }
+
+    /**
+     * عدد كلمات كل آية، من `ayahs.text` نفسها — نفس العمود اللي البوابة
+     * بتقارن بيه كود-بوينت بكود-بوينت، فمفيش عدّ من مصدر تاني.
+     */
+    private fun ayahWordCounts(ayahs: List<Pair<Int, Int>>): Map<Pair<Int, Int>, Int> {
+        val out = HashMap<Pair<Int, Int>, Int>(ayahs.size)
+        for ((surah, ayah) in ayahs) {
+            db.rawQuery(
+                "SELECT text FROM ayahs WHERE surah = ? AND number_in_surah = ?",
+                arrayOf(surah.toString(), ayah.toString()),
+            ).use { cursor ->
+                if (cursor.moveToFirst()) {
+                    out[surah to ayah] = cursor.getString(0)
+                        .split(' ', '\n', '\t', '\u00A0')
+                        .count { it.isNotBlank() }
+                }
+            }
+        }
+        return out
+    }
+
+    /**
+     * السطور اللي آخر كلمة فيها آخر آية، في المصحف كله — استعلامين بس.
+     *
+     * بيستخدمه اختبار عرض السطر مع وردة رقم الآية؛ والحساب نفسه هو نفس
+     * اللي [wordsOnPage] بيعمله لصفحة واحدة.
+     */
+    fun pageLinesEndingAyah(): Set<Pair<Int, Int>> {
+        val counts = HashMap<Pair<Int, Int>, Int>()
+        db.rawQuery("SELECT surah, number_in_surah, text FROM ayahs", null).use { cursor ->
+            while (cursor.moveToNext()) {
+                counts[cursor.getInt(0) to cursor.getInt(1)] = cursor.getString(2)
+                    .split(' ', '\n', '\t', '\u00A0')
+                    .count { it.isNotBlank() }
+            }
+        }
+        val out = HashSet<Pair<Int, Int>>()
+        var pendingPage = -1
+        var pendingLine = -1
+        var pendingEnd = false
+        db.rawQuery(
+            "SELECT page, line, surah, ayah, position FROM page_lines ORDER BY page, line, ayah, position",
+            null,
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                val page = cursor.getInt(0)
+                val line = cursor.getInt(1)
+                if (page != pendingPage || line != pendingLine) {
+                    if (pendingEnd) out += pendingPage to pendingLine
+                    pendingPage = page
+                    pendingLine = line
+                }
+                val key = cursor.getInt(2) to cursor.getInt(3)
+                pendingEnd = cursor.getInt(4) == (counts[key] ?: -1)
+            }
+        }
+        if (pendingEnd) out += pendingPage to pendingLine
+        return out
+    }
 
     /** كلمات سطر معيّن: (رقم السطر، رقم الآية، ترتيب الكلمة في الآية). */
     fun wordsOnLine(page: Int, line: Int): List<Triple<Int, Int, Int>> =
