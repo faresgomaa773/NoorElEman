@@ -19,7 +19,7 @@ import {
   NIGHT_MODE_STYLES,
   useReadingSettings,
 } from "@/hooks/useReadingSettings";
-import { useFavorites } from "@/hooks/useFavorites";
+import { useBookmarks } from "@/hooks/useBookmarks";
 import { useToast } from "@/hooks/use-toast";
 import { filterDuas, mergeUniqueDuas } from "@/lib/quranAndQuizUtils";
 import { cn } from "@/lib/utils";
@@ -44,7 +44,7 @@ const Duas = () => {
   const matchedSlugMeta = categorySlug ? DUA_CATEGORY_SLUGS[categorySlug] : undefined;
   const [filter, setFilter] = useState<string>(matchedSlugMeta?.category ?? "all");
 
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isBookmarked, toggle } = useBookmarks();
   const { toast } = useToast();
   const {
     settings,
@@ -93,14 +93,7 @@ const Duas = () => {
   };
 
   const handleToggleFavorite = (d: Dua) => {
-    const added = toggleFavorite({
-      sourceId: d.id,
-      type: "dua",
-      title: d.title,
-      text: d.text,
-      category: d.category,
-      source: d.source,
-    });
+    const added = toggle("dua", d.id);
     toast({
       title: added ? "تمت الإضافة إلى مفضلتك" : "تمت الإزالة من المفضلة",
       description: added ? "يمكنك الرجوع إليها في صفحة مفضلتك" : undefined,
@@ -325,7 +318,7 @@ const Duas = () => {
           ) : (
             <div ref={listRef} className="grid gap-5">
               {filtered.map((d, idx) => {
-                const fav = isFavorite("dua", d.id);
+                const fav = isBookmarked("dua", d.id);
                 const copied = copiedId === d.id;
                 return (
                   <motion.article

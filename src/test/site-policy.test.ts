@@ -257,7 +257,12 @@ describe("Legacy local accounts", () => {
     localStorage.setItem("al_noor_local_db_accounts", JSON.stringify([{ email: "a@b.c" }]));
     localStorage.setItem("al_noor_local_db_session", "local-token-1");
     localStorage.setItem("al_noor_regular_signup_users_v1", "[]");
-    localStorage.setItem("al_noor_favorites", JSON.stringify([{ id: "1" }]));
+    // المفتاح الحقيقي اللي بيانات المستخدم بتتخزن فيه. لو التنظيف لمسه،
+    // الاختبار ده بيفشل — قبل كده كان بيحمي اسم قديم ماحدش بيكتبه.
+    localStorage.setItem(
+      "al_noor_favorites_v1",
+      JSON.stringify([{ id: "azkar:azkar-m-1", type: "azkar", sourceId: "azkar-m-1" }])
+    );
 
     const { clearLegacyLocalAccounts } = await import("../lib/legacy-local-accounts");
     clearLegacyLocalAccounts();
@@ -265,8 +270,14 @@ describe("Legacy local accounts", () => {
     expect(localStorage.getItem("al_noor_local_db_accounts")).toBeNull();
     expect(localStorage.getItem("al_noor_local_db_session")).toBeNull();
     expect(localStorage.getItem("al_noor_regular_signup_users_v1")).toBeNull();
-    expect(localStorage.getItem("al_noor_favorites")).not.toBeNull();
+    expect(localStorage.getItem("al_noor_favorites_v1")).not.toBeNull();
     expect(localStorage.getItem("al_noor_legacy_local_auth_cleared_v1")).not.toBeNull();
+  });
+
+  it("never lists the real favourites key among the keys it deletes", () => {
+    const source = readFileSync("src/lib/legacy-local-accounts.ts", "utf8");
+    expect(source).not.toContain("al_noor_favorites_v1");
+    expect(source).not.toContain("al_noor_bookmarks_v2");
   });
 });
 

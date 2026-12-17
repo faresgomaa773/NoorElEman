@@ -17,7 +17,7 @@ import {
   NIGHT_MODE_STYLES,
   useReadingSettings,
 } from "@/hooks/useReadingSettings";
-import { useFavorites } from "@/hooks/useFavorites";
+import { useBookmarks } from "@/hooks/useBookmarks";
 import { ReadingModeToolbar } from "@/components/ReadingModeToolbar";
 import { filterAzkar, mergeUniqueAzkar } from "@/lib/quranAndQuizUtils";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [searchQuery, setSearchQuery] = useState("");
   const { toast } = useToast();
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isBookmarked, toggle } = useBookmarks();
   const {
     settings,
     activeTheme,
@@ -116,16 +116,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
   };
 
   const handleToggleFavorite = (z: Zikr) => {
-    const added = toggleFavorite({
-      sourceId: z.id,
-      type: "azkar",
-      title,
-      text: z.text,
-      category,
-      repeat_count: z.repeat_count,
-      virtue: z.virtue,
-      source: z.source,
-    });
+    const added = toggle("azkar", z.id);
     toast({
       title: added ? "تمت الإضافة إلى مفضلتك" : "تمت الإزالة من المفضلة",
       description: added ? "يمكنك الرجوع إليها في صفحة مفضلتك" : undefined,
@@ -287,7 +278,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                 const done = count >= z.repeat_count;
                 const progress = (count / z.repeat_count) * 100;
                 const remaining = Math.max(0, z.repeat_count - count);
-                const fav = isFavorite("azkar", z.id);
+                const fav = isBookmarked("azkar", z.id);
                 return (
                   <motion.div
                     key={z.id}
