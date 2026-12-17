@@ -6,6 +6,15 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
+    <!--
+        إشعارات الصلاة: منبّهات دقيقة. USE_EXACT_ALARM هي الأساس (بتتاخد
+        تلقائي ومفيش رفض)، والكود بيتعامل مع SCHEDULE_EXACT_ALARM كمان لو
+        الإعلان ده اترفض في المراجعة.
+    -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".NoorApplication"
         android:allowBackup="true"
@@ -30,6 +39,28 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- منبّه الصلاة نفسه: بيعرض الإشعار ويعيد جدولة الباقي. -->
+        <receiver
+            android:name=".notifications.AlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="site.nooreleman.app.ACTION_PRAYER_ALARM" />
+            </intent-filter>
+        </receiver>
+
+        <!-- إعادة الجدولة بعد الريستارت/تغيير الوقت/تحديث التطبيق/تغيّر الصلاحية. -->
+        <receiver
+            android:name=".notifications.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!--
             الصوت بيعيش في خدمة مش في الشاشة، عشان يكمّل لما يخرج من التطبيق.
