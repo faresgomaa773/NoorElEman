@@ -54,11 +54,17 @@ object QuranData {
      * ملاحظة: الشاشة ما بتقولش للمستخدم إن دي نتايج «تقريبية» — ده لسه
      * ناقص، ومحتاج علامة تطلع من هنا للواجهة.
      */
-    suspend fun search(context: Context, query: String): List<SearchHit> = withContext(Dispatchers.IO) {
-        QuranDatabase.open(context).use { db ->
-            val strict = db.search(query)
-            if (strict.isNotEmpty()) strict else db.searchLoose(query)
+    suspend fun search(context: Context, query: String, limit: Int = 50): List<SearchHit> =
+        withContext(Dispatchers.IO) {
+            QuranDatabase.open(context).use { db ->
+                val strict = db.search(query, limit = limit)
+                if (strict.isNotEmpty()) strict else db.searchLoose(query, limit = limit)
+            }
         }
+
+    /** عدد مطابقات الاستعلام في الآيات — بيتعرض في شاشة البحث. */
+    suspend fun searchCount(context: Context, query: String): Int = withContext(Dispatchers.IO) {
+        QuranDatabase.open(context).use { db -> db.countSearch(query) }
     }
 
     /** المحفوظات كاملة، بترتيب السورة والآية، ومعاها اسم السورة. */

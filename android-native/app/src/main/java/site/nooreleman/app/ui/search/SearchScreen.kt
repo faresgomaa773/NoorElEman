@@ -60,30 +60,37 @@ fun SearchScreen(
     onBack: () -> Unit = {},
     onOpen: (String) -> Unit = {},
     staticLoader: (suspend () -> List<SearchResult>)? = null,
-    ayahLoader: (suspend (String) -> List<SearchResult>)? = null,
+    ayahLoader: (suspend (String, Int) -> SearchLoader.Ayahs)? = null,
 ) {
     val context = LocalContext.current
     val loadStatics: suspend () -> List<SearchResult> = staticLoader ?: { UnifiedSearch.staticResults(context) }
-    val loadAyahs: suspend (String) -> List<SearchResult> = ayahLoader ?: { query ->
-        SearchLoader.ayahs(context, query)
+    val loadAyahs: suspend (String, Int) -> SearchLoader.Ayahs = ayahLoader ?: { query, limit ->
+        SearchLoader.ayahs(context, query, limit)
     }
     var query by remember { mutableStateOf("") }
     var statics by remember { mutableStateOf<List<SearchResult>>(emptyList()) }
     var ayahs by remember { mutableStateOf<List<SearchResult>>(emptyList()) }
+    var ayahTotal by remember { mutableStateOf(0) }
+    var ayahLimit by remember { mutableStateOf(SearchLoader.PAGE) }
     var searching by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { statics = loadStatics() }
 
-    LaunchedEffect(query) {
+    // «شوف الباقي» بتزوّد الحد وتعيد نفس الاستعلام؛ وأي حرف جديد في الخانة
+    // بيرجّع الحد لأول صفحة (شوف onValueChange تحت).
+    LaunchedEffect(query, ayahLimit) {
         val trimmed = query.trim()
         if (trimmed.length < MIN_QUERY) {
             ayahs = emptyList()
+            ayahTotal = 0
             searching = false
             return@LaunchedEffect
         }
         searching = true
         delay(200)
-        ayahs = loadAyahs(trimmed)
+        val page = loadAyahs(trimmed, ayahLimit)
+        ayahs = page.results
+        ayahTotal = page.total
         searching = false
     }
 
@@ -121,7 +128,12 @@ fun SearchScreen(
                     )
                     OutlinedTextField(
                         value = query,
-                        onValueChange = { query = it },
+                        onValueChange = { typed ->
+                            if (typed != query) {
+                                query = typed
+                                ayahLimit = SearchLoader.PAGE
+                            }
+                        },
                         singleLine = true,
                         label = { Text("دوّر في القرآن والأذكار والأدعية والأحاديث") },
                         keyboardOptions = KeyboardOptions(
@@ -163,9 +175,10 @@ fun SearchScreen(
             }
 
             sections.forEach { (kind, results) ->
+                val shownCount = if (kind == SearchKind.Ayah && ayahTotal > 0) ayahTotal else results.size
                 item(key = "section-${kind.name}") {
                     Text(
-                        text = "${kind.label} (${arabicDigits(results.size.toString())})",
+                        text = "${kind.label} (${arabicDigits(shownCount.toString())})",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
@@ -175,6 +188,20 @@ fun SearchScreen(
                 }
                 items(results, key = { it.id }) { result ->
                     ResultRow(result = result, onOpen = onOpen)
+                }
+                if (kind == SearchKind.Ayah && ayahTotal > results.size) {
+                    item(key = "more-ayahs") {
+                        TextButton(
+                            onClick = { ayahLimit = ayahTotal },
+                            modifier = Modifier
+                                .heightIn(min = MinTouchTarget)
+                                .testTag("search-more-ayahs"),
+                        ) {
+                            Text(
+                                "شوف الباقي — ${arabicDigits((ayahTotal - results.size).toString())} آية",
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -205,6 +232,14 @@ private fun ResultRow(result: SearchResult, onOpen: (String) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+        result.note?.let { note ->
+            Text(
+                text = note,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("search-note-${result.id}"),
             )
         }
     }

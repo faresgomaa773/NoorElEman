@@ -25,6 +25,8 @@ data class SearchResult(
     val route: String,
     /** كلمات بتتطابق ومش بتتعرض: راوي، فضل، مصدر، أسماء بديلة. */
     val keywords: String = "",
+    /** ملاحظة صغيرة تحت النتيجة، زي «المطابقة في البسملة». */
+    val note: String? = null,
 )
 
 /**

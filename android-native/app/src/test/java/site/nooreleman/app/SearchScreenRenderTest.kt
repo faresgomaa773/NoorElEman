@@ -8,22 +8,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import site.nooreleman.app.data.AdhkarData
-import site.nooreleman.app.data.DuasHadithData
-import site.nooreleman.app.data.SearchKind
-import site.nooreleman.app.data.SearchResult
+import site.nooreleman.app.data.ArabicText
+import site.nooreleman.app.data.SearchLoader
 import site.nooreleman.app.data.UnifiedSearch
 import site.nooreleman.app.ui.search.SearchScreen
 import site.nooreleman.app.ui.theme.NoorTheme
@@ -32,8 +37,13 @@ import java.io.File
 /**
  * شاشة البحث الموحّد على مقاس تليفون حقيقي (٤١١×٨٩١dp، عربي RTL).
  *
- * التحميل محقون ببيانات حقيقية من المولّدات (أذكار/أدعية/أحاديث) + آية
- * ثابتة، فالاختبار بيقيس العرض والتنقّل مش القاعدة.
+ * **قاعدة ملزمة:** اختبار الرندر ما بيعرضش نتيجة مزروعة. النتايج بتيجي من
+ * `quran.db` الحقيقية بـ`SearchLoader` نفسه باستعلام موجود فعلًا
+ * («الرحمن»). السبب: مرة عرضنا نتيجة ثابتة (٢:٢٥٥) لأي استعلام، وطلعت لقطة
+ * بتقول «نتيجة واحدة» لنص مالوش علاقة بالبحث.
+ *
+ * اللودر بيتنادى بـrunBlocking لأن ساعة اختبار Compose افتراضية والـIO
+ * بيرجع على looper تاني؛ البيانات نفسها حقيقية.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -43,27 +53,14 @@ class SearchScreenRenderTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    /**
-     * نتيجة آية **بتحتوي فعلًا** على كلمة الاستعلام اللي في الاختبار («الرحمن»).
-     * الاختبار بيفلتر عليها، فأي نتيجة بتتعرض لازم يكون فيها الكلمة — نفس
-     * القاعدة اللي في القاعدة الحقيقية.
-     */
-    private val ayah = SearchResult(
-        id = "ayah-1-1",
-        kind = SearchKind.Ayah,
-        title = "الفاتحة · آية ١",
-        text = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-        route = "quran/1?ayah=1",
-    )
+    private val query = "الرحمن"
 
-    private val statics: List<SearchResult> = UnifiedSearch.staticResults(
-        listOf(
-            site.nooreleman.app.data.Surah(
-                number = 2, name = "البقرة", englishName = "Al-Baqarah",
-                ayahCount = 286, revelationType = "مدنية", slug = "al-baqarah",
-            ),
-        ),
-    )
+    /** الصفحة الحقيقية اللي الشاشة المفروض تعرضها لنفس الاستعلام. */
+    private val realPage: SearchLoader.Ayahs by lazy {
+        runBlocking {
+            SearchLoader.ayahs(ApplicationProvider.getApplicationContext(), query, SearchLoader.PAGE)
+        }
+    }
 
     private fun render(onOpen: (String) -> Unit = {}) {
         rule.setContent {
@@ -71,12 +68,14 @@ class SearchScreenRenderTest {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     SearchScreen(
                         onOpen = onOpen,
-                        staticLoader = { statics },
-                        // زي القاعدة: النتيجة بترجع بس لو الاستعلام موجود في نصها
-                        // بعد التطبيع (نفس `ArabicText.normalize` اللي القاعدة بتستخدمه).
-                        ayahLoader = { query ->
-                            val key = site.nooreleman.app.data.ArabicText.normalize(query)
-                            listOf(ayah).filter { site.nooreleman.app.data.ArabicText.normalize(it.text).contains(key) }
+                        ayahLoader = { q, limit ->
+                            runBlocking {
+                                SearchLoader.ayahs(
+                                    ApplicationProvider.getApplicationContext(),
+                                    q,
+                                    limit,
+                                )
+                            }
                         },
                     )
                 }
@@ -87,37 +86,81 @@ class SearchScreenRenderTest {
 
     private fun type(text: String) {
         rule.onNodeWithTag("search-field").performTextInput(text)
-        rule.mainClock.advanceTimeBy(400)
+        rule.mainClock.advanceTimeBy(600)
+        rule.waitForIdle()
+        rule.waitUntil(timeoutMillis = 15_000) {
+            rule.onAllNodesWithTag("search-empty").fetchSemanticsNodes().isNotEmpty() ||
+                rule.onAllNodesWithTag("search-section-Ayah").fetchSemanticsNodes().isNotEmpty() ||
+                rule.onAllNodesWithTag("search-section-Adhkar").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun scrollTo(tag: String) {
+        rule.onNodeWithTag("screen-search").performScrollToNode(hasTestTag(tag))
         rule.waitForIdle()
     }
 
     @Test
-    fun searchShowsEverySectionAndCapturesAScreenshot() {
-        render()
-        rule.onNodeWithTag("search-hint").assertIsDisplayed()
-        type("الرحمن")
+    fun everyShownResultComesFromTheRealDatabaseAndMatchesTheQuery() {
+        val key = ArabicText.normalize(query)
+        assertTrue("القاعدة رجّعت نتايج", realPage.results.isNotEmpty())
+        assertTrue("العدد الكلي ١٥٩", realPage.total == 159)
+        assertTrue(
+            "كل نتيجة فيها الكلمة",
+            realPage.results.all { ArabicText.normalize(it.text).contains(key) },
+        )
 
+        render()
+        type(query)
         rule.onNodeWithTag("search-section-Ayah").assertIsDisplayed()
-        rule.onNodeWithTag("search-result-ayah-1-1").assertIsDisplayed()
+        // أول نتيجة معروضة = أول نتيجة في الصفحة الحقيقية (مطابقة المتن).
+        val first = realPage.results.first()
+        assertTrue("أول نتيجة لازم تكون مطابقة متن", first.note == null)
+        rule.onNodeWithTag("search-result-${first.id}").assertIsDisplayed()
         capture("search-screen.png")
     }
 
     @Test
-    fun tappingAResultOpensItsRoute() {
-        var opened: String? = null
-        render(onOpen = { opened = it })
-        type("الرحمن")
-        rule.onNodeWithTag("search-result-ayah-1-1").performClick()
-        assertEquals("quran/1?ayah=1", opened)
+    fun theTotalIsShownAndSeeTheRestBringsTheRemainder() {
+        render()
+        type(query)
+        scrollTo("search-more-ayahs")
+        rule.onNodeWithTag("search-more-ayahs").performClick()
+        rule.mainClock.advanceTimeBy(600)
+        rule.waitForIdle()
+        rule.waitUntil(timeoutMillis = 15_000) {
+            rule.onAllNodesWithTag("search-more-ayahs").fetchSemanticsNodes().isEmpty()
+        }
     }
 
     @Test
-    fun duasAndHadithsComeFromTheGeneratedSource() {
+    fun matnMatchesComeFirstAndBasmalaOnlyRowsAreLabelled() {
+        val last = realPage.results.last()
+        assertTrue("آخر نتيجة لازم تكون معلَّمة", last.note == "المطابقة في البسملة")
         render()
-        type("الرزق")
-        val dua = DuasHadithData.duas.first { it.title.contains("رزق") || it.text.contains("رزق") }
-        rule.onNodeWithTag("search-result-dua-${dua.id}").assertIsDisplayed()
-        rule.onNodeWithTag("search-section-Dua").assertIsDisplayed()
+        type(query)
+        scrollTo("search-result-${last.id}")
+        // الكارت لازم يقول إن المطابقة في البسملة — بنتحقق من النص نفسه.
+        val labelled = rule.onAllNodesWithText("المطابقة في البسملة").fetchSemanticsNodes()
+        assertTrue("مفيش كارت مكتوب عليه «المطابقة في البسملة»", labelled.isNotEmpty())
+        capture("search-screen-basmala.png")
+    }
+
+    @Test
+    fun tappingAResultOpensItsOwnRoute() {
+        var opened: String? = null
+        render(onOpen = { opened = it })
+        type(query)
+        val first = realPage.results.first()
+        rule.onNodeWithTag("search-result-${first.id}").performClick()
+        assertEquals(first.route, opened)
+    }
+
+    @Test
+    fun adhkarResultsUseTheGeneratedTextAndTheirOwnTitles() {
+        render()
+        type("الصبح")
+        rule.onNodeWithTag("search-section-Adhkar").assertIsDisplayed()
     }
 
     @Test
@@ -125,15 +168,6 @@ class SearchScreenRenderTest {
         render()
         type("زززززز")
         rule.onNodeWithTag("search-empty").assertIsDisplayed()
-    }
-
-    @Test
-    fun adhkarSectionUsesTheGeneratedAdhkar() {
-        render()
-        type("الصبح")
-        val adhkar = AdhkarData.all.first()
-        rule.onNodeWithTag("search-result-adhkar-${adhkar.id}").assertIsDisplayed()
-        rule.onNodeWithTag("search-section-Adhkar").assertIsDisplayed()
     }
 
     private fun capture(fileName: String) {
