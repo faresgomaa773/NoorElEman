@@ -34,7 +34,7 @@ import {
   NIGHT_MODE_STYLES,
   useReadingSettings,
 } from "@/hooks/useReadingSettings";
-import { useFavorites } from "@/hooks/useFavorites";
+import { useBookmarks } from "@/hooks/useBookmarks";
 import { useToast } from "@/hooks/use-toast";
 import {
   DEFAULT_HADITHS,
@@ -207,7 +207,7 @@ const Hadith = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [collapsedExplanations, setCollapsedExplanations] = useState<Record<string, boolean>>({});
 
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isBookmarked, toggle } = useBookmarks();
   const { toast } = useToast();
   const {
     settings,
@@ -318,15 +318,7 @@ const Hadith = () => {
   };
 
   const handleToggleFavorite = (h: HadithItem) => {
-    const added = toggleFavorite({
-      sourceId: h.id,
-      type: "hadith",
-      title: `${h.title} — عن ${h.narrator}`,
-      text: h.text,
-      category: h.category,
-      virtue: h.explanation,
-      source: `${h.source} (${h.grade})`,
-    });
+    const added = toggle("hadith", h.id);
     toast({
       title: added ? "تمت الإضافة إلى مفضلتك" : "تمت الإزالة من المفضلة",
       description: added ? "يمكنك الرجوع للحديث في صفحة مفضلتك" : undefined,
@@ -338,15 +330,7 @@ const Hadith = () => {
     entry: HadithBookEntry
   ) => {
     const favId = `${book.edition}-${entry.hadithnumber}`;
-    const added = toggleFavorite({
-      sourceId: favId,
-      type: "hadith",
-      title: `${book.title} — حديث رقم ${toArabicNumerals(entry.hadithnumber)} (${entry.sectionTitle})`,
-      text: entry.text,
-      category: book.title,
-      virtue: `${entry.sectionTitle} • ${book.fullTitle}`,
-      source: `${book.title} (${entry.grade})`,
-    });
+    const added = toggle("hadith", favId);
     toast({
       title: added ? "تمت الإضافة إلى مفضلتك" : "تمت الإزالة من المفضلة",
       description: added ? "يمكنك الرجوع للحديث في صفحة مفضلتك" : undefined,
@@ -836,7 +820,7 @@ const Hadith = () => {
                 <div className="grid gap-4">
                   {paginatedBookHadiths.map((entry) => {
                     const favKey = `${selectedBook.edition}-${entry.hadithnumber}`;
-                    const fav = isFavorite("hadith", favKey);
+                    const fav = isBookmarked("hadith", favKey);
                     const copied = copiedId === favKey;
 
                     return (
@@ -1305,7 +1289,7 @@ const Hadith = () => {
                 ) : (
                   <div className="grid gap-5">
                     {filtered.map((h, idx) => {
-                      const fav = isFavorite("hadith", h.id);
+                      const fav = isBookmarked("hadith", h.id);
                       const copied = copiedId === h.id;
                       const isExplanationCollapsed = Boolean(collapsedExplanations[h.id]);
 

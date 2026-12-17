@@ -30,9 +30,12 @@ import {
   Search,
   ChevronRight,
   ChevronLeft,
+  Bookmark,
 } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useBookmarks } from "@/hooks/useBookmarks";
+import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useQuranAudio } from "@/contexts/QuranAudioContext";
 import { buildAyahPlaylist, buildOfflineAyahUrls } from "@/lib/quranAndQuizUtils";
@@ -200,6 +203,11 @@ const Quran = () => {
   });
   const [reciter, setReciter] = useState<string>("ar.husary");
   const [shareAyah, setShareAyah] = useState<Ayah | null>(null);
+  const { isBookmarked, toggle: toggleBookmark } = useBookmarks();
+  const { toast } = useToast();
+  const ayahSaved = Boolean(
+    shareAyah && selected && isBookmarked("ayah", `${selected.number}:${shareAyah.numberInSurah}`)
+  );
   const [hifzAyah, setHifzAyah] = useState<Ayah | null>(null);
   const [audioOffline, setAudioOffline] = useState<"idle" | "busy" | "cached" | "partial">("idle");
   const [downloadProgress, setDownloadProgress] = useState<DownloadProgress | null>(null);
@@ -1294,6 +1302,26 @@ const Quran = () => {
                 )}
               </div>
               <div className="flex items-center gap-2">
+                <Button
+                  variant={ayahSaved ? "default" : "outline"}
+                  size="sm"
+                  className="min-h-11 gap-1.5"
+                  aria-label={ayahSaved ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
+                  onClick={() => {
+                    if (!shareAyah || !selected) return;
+                    const added = toggleBookmark(
+                      "ayah",
+                      `${selected.number}:${shareAyah.numberInSurah}`
+                    );
+                    toast({
+                      title: added ? "تمت الإضافة إلى مفضلتك" : "تمت الإزالة من المفضلة",
+                      description: added ? "يمكنك الرجوع إليها في صفحة مفضلتك" : undefined,
+                    });
+                  }}
+                >
+                  <Bookmark className={ayahSaved ? "h-4 w-4 fill-current" : "h-4 w-4"} />
+                  <span>{ayahSaved ? "محفوظة" : "حفظ"}</span>
+                </Button>
                 <ShareCardButton
                   text={stripLeadingBasmalah(shareAyah.text, selected.number, shareAyah.numberInSurah)}
                   reference={`سورة ${cleanSurahName} • الآية ${toArabicNumerals(shareAyah.numberInSurah)}`}

@@ -11,11 +11,14 @@ import {
   Moon,
   BookMarked,
   ArrowLeft,
+  BookOpen,
 } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
-import { useFavorites, type FavoriteItem } from "@/hooks/useFavorites";
+import { useBookmarks } from "@/hooks/useBookmarks";
+import { useBookmarkContents, type BookmarkContent } from "@/hooks/useBookmarkContents";
+import { parseAyahRefId, type BookmarkType } from "@/lib/bookmarks";
 import {
   FONT_SIZE_CLASSES,
   NIGHT_MODE_STYLES,
@@ -25,10 +28,31 @@ import { ReadingModeToolbar } from "@/components/ReadingModeToolbar";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
-type FilterType = "all" | "azkar" | "dua" | "hadith";
+type FilterType = "all" | BookmarkType;
 
+const TYPE_LABELS: Record<BookmarkType, string> = {
+  ayah: "الآيات",
+  azkar: "الأذكار",
+  dua: "الأدعية",
+  hadith: "الأحاديث",
+};
+
+const TYPE_SINGULAR: Record<BookmarkType, string> = {
+  ayah: "آية",
+  azkar: "ذكر",
+  dua: "دعاء",
+  hadith: "حديث شريف",
+};
+
+/**
+ * صفحة المفضلة الموحّدة.
+ *
+ * المفضلة بتحفظ مرجع كل عنصر (نوع + معرّف)، والنص بيتحل هنا من مصدره، فالصفحة
+ * بتعرض نفس العناصر المحفوظة على أي جهاز بعد ما المزامنة تتوصل.
+ */
 const Favorites = () => {
-  const { favorites, removeFavorite, clearFavorites } = useFavorites();
+  const { bookmarks, remove, clear } = useBookmarks();
+  const { contents, pending } = useBookmarkContents(bookmarks);
   const [filter, setFilter] = useState<FilterType>("all");
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -49,13 +73,10 @@ const Favorites = () => {
   const fontClass = FONT_SIZE_CLASSES[fontSize].azkar;
 
   const filtered =
-    filter === "all"
-      ? favorites
-      : favorites.filter((item) => item.type === filter);
+    filter === "all" ? bookmarks : bookmarks.filter((item) => item.type === filter);
 
-  const azkarCount = favorites.filter((f) => f.type === "azkar").length;
-  const duaCount = favorites.filter((f) => f.type === "dua").length;
-  const hadithCount = favorites.filter((f) => f.type === "hadith").length;
+  const countOf = (type: BookmarkType) =>
+    bookmarks.filter((item) => item.type === type).length;
 
   const increment = (id: string, max: number) => {
     setCounts((prev) => {
@@ -72,34 +93,42 @@ const Favorites = () => {
     setCounts((prev) => ({ ...prev, [id]: 0 }));
   };
 
-  const handleCopy = async (item: FavoriteItem) => {
+  const handleCopy = async (content: BookmarkContent) => {
     try {
-      await navigator.clipboard.writeText(item.text);
-      setCopiedId(item.id);
+      await navigator.clipboard.writeText(content.text);
+      setCopiedId(content.id);
       toast({ title: "تم النسخ", description: "تم نسخ النص إلى الحافظة" });
-      setTimeout(() => setCopiedId((prev) => (prev === item.id ? null : prev)), 2000);
+      setTimeout(() => setCopiedId((prev) => (prev === content.id ? null : prev)), 2000);
     } catch {
       toast({ title: "تعذّر النسخ", variant: "destructive" });
     }
   };
 
-  const handleRemove = (item: FavoriteItem) => {
-    removeFavorite(item.id);
+  const handleRemove = (id: string) => {
+    remove(id);
     toast({ title: "تمت الإزالة من مفضلتك" });
   };
 
   const handleClearAll = () => {
-    clearFavorites();
+    clear();
     setCounts({});
     toast({ title: "تم مسح المفضلة بالكامل" });
+  };
+
+  const referenceLabel = (item: { type: BookmarkType; refId: string }) => {
+    if (item.type === "ayah") {
+      const parsed = parseAyahRefId(item.refId);
+      return parsed ? `الآية ${parsed.surah}:${parsed.ayah}` : item.refId;
+    }
+    return item.refId;
   };
 
   return (
     <Layout>
       <SEO
-        title="مفضلتك | الأذكار والأدعية والأحاديث المحفوظة | نور الإيمان"
-        description="تصفّح الأذكار والأدعية والأحاديث النبوية التي حفظتها في مفضلتك لقراءتها والمداومة عليها يومياً."
-        keywords="مفضلتك, المفضلة, أذكار محفوظة, أدعية محفوظة, أحاديث محفوظة, نور الإيمان"
+        title="مفضلتك | الأذكار والأدعية والأحاديث والآيات المحفوظة | نور الإيمان"
+        description="تصفّح الآيات والأذكار والأدعية والأحاديث النبوية التي حفظتها في مفضلتك لقراءتها والمداومة عليها يومياً."
+        keywords="مفضلتك, المفضلة, آيات محفوظة, أذكار محفوظة, أدعية محفوظة, أحاديث محفوظة, نور الإيمان"
       />
 
       <section className="relative overflow-hidden bg-gradient-to-br from-emerald-800 via-teal-700 to-emerald-900 py-10 text-primary-foreground sm:py-14">
@@ -108,7 +137,7 @@ const Favorites = () => {
           <Heart className="h-12 w-12 mx-auto mb-4 text-accent fill-accent/20" />
           <h1 className="mb-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">مفضلتك</h1>
           <p className="text-primary-foreground/85 max-w-xl mx-auto">
-            الأذكار والأدعية والأحاديث التي اخترتها لتكون قريبة منك في كل وقت
+            الآيات والأذكار والأدعية والأحاديث التي اخترتها لتكون قريبة منك في كل وقت
           </p>
         </div>
       </section>
@@ -135,7 +164,7 @@ const Favorites = () => {
           />
 
           {/* Filter Tabs & Clear All */}
-          {favorites.length > 0 && (
+          {bookmarks.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
               <div
                 className={cn(
@@ -146,10 +175,11 @@ const Favorites = () => {
                 )}
               >
                 {[
-                  { id: "all" as FilterType, label: `الكل (${favorites.length})` },
-                  { id: "azkar" as FilterType, label: `الأذكار (${azkarCount})` },
-                  { id: "dua" as FilterType, label: `الأدعية (${duaCount})` },
-                  { id: "hadith" as FilterType, label: `الأحاديث (${hadithCount})` },
+                  { id: "all" as FilterType, label: `الكل (${bookmarks.length})` },
+                  { id: "ayah" as FilterType, label: `${TYPE_LABELS.ayah} (${countOf("ayah")})` },
+                  { id: "azkar" as FilterType, label: `${TYPE_LABELS.azkar} (${countOf("azkar")})` },
+                  { id: "dua" as FilterType, label: `${TYPE_LABELS.dua} (${countOf("dua")})` },
+                  { id: "hadith" as FilterType, label: `${TYPE_LABELS.hadith} (${countOf("hadith")})` },
                 ].map((tab) => {
                   const active = filter === tab.id;
                   return (
@@ -191,7 +221,7 @@ const Favorites = () => {
           )}
 
           {/* Content */}
-          {favorites.length === 0 ? (
+          {bookmarks.length === 0 ? (
             <div
               className={cn(
                 "rounded-2xl border p-8 sm:p-12 text-center",
@@ -212,10 +242,16 @@ const Favorites = () => {
                   nightMode ? NIGHT_MODE_STYLES.mutedText : "text-muted-foreground"
                 )}
               >
-                يمكنك حفظ الأذكار والأدعية التي تقرؤها باستمرار بالضغط على زر القلب في صفحات الأذكار والأدعية للوصول السريع إليها هنا.
+                يمكنك حفظ الآيات والأذكار والأدعية والأحاديث التي تقرؤها باستمرار بالضغط على زر القلب في صفحات المصحف والأذكار والأدعية والأحاديث للوصول السريع إليها هنا.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Button asChild variant="emerald">
+                  <Link to="/quran">
+                    <BookOpen className="h-4 w-4" />
+                    <span>المصحف الشريف</span>
+                  </Link>
+                </Button>
+                <Button asChild variant="outline">
                   <Link to="/morning">
                     <Sun className="h-4 w-4" />
                     <span>أذكار الصباح</span>
@@ -248,23 +284,18 @@ const Favorites = () => {
           ) : (
             <div className="grid gap-4 sm:gap-5">
               {filtered.map((item) => {
+                const content = contents.get(`${item.type}:${item.refId}`);
                 const isZikr = item.type === "azkar";
-                const maxRepeat = item.repeat_count ?? 1;
-                const count = counts[item.id] ?? 0;
+                const maxRepeat = content?.repeat_count ?? 1;
+                const count = counts[content?.id ?? `${item.type}:${item.refId}`] ?? 0;
                 const done = isZikr && count >= maxRepeat;
                 const progress = isZikr ? (count / maxRepeat) * 100 : 0;
                 const remaining = Math.max(0, maxRepeat - count);
-
-                const categoryLabel =
-                  item.category === "morning"
-                    ? "أذكار الصباح"
-                    : item.category === "evening"
-                      ? "أذكار المساء"
-                      : item.category;
+                const rowId = content?.id ?? `${item.type}:${item.refId}`;
 
                 return (
                   <motion.article
-                    key={item.id}
+                    key={rowId}
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     className={cn(
@@ -306,43 +337,45 @@ const Favorites = () => {
                             nightMode ? "text-[#E5C158]" : "text-primary"
                           )}
                         >
-                          {item.title || categoryLabel}
+                          {content?.title || TYPE_LABELS[item.type]}
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span>{isZikr ? "ذكر" : item.type === "hadith" ? "حديث شريف" : "دعاء"}</span>
-                        {item.title && item.title !== categoryLabel && (
+                        <span>{TYPE_SINGULAR[item.type]}</span>
+                        {content?.category && content.category !== content.title && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span>{categoryLabel}</span>
+                            <span>{content.category}</span>
                           </>
                         )}
                       </div>
 
                       <div className="flex items-center gap-1.5">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => handleCopy(item)}
-                          aria-label="نسخ النص"
-                          className={cn(
-                            "h-11 px-3 text-label gap-1",
-                            nightMode && "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
-                          )}
-                        >
-                          {copiedId === item.id ? (
-                            <Check className="h-3.5 w-3.5 text-success" />
-                          ) : (
-                            <Copy className="h-3.5 w-3.5" />
-                          )}
-                          <span>{copiedId === item.id ? "تم النسخ" : "نسخ"}</span>
-                        </Button>
+                        {content && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleCopy(content)}
+                            aria-label="نسخ النص"
+                            className={cn(
+                              "h-11 px-3 text-label gap-1",
+                              nightMode && "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
+                            )}
+                          >
+                            {copiedId === content.id ? (
+                              <Check className="h-3.5 w-3.5 text-success" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                            <span>{copiedId === content.id ? "تم النسخ" : "نسخ"}</span>
+                          </Button>
+                        )}
 
                         <Button
                           type="button"
                           size="sm"
                           variant="ghost"
-                          onClick={() => handleRemove(item)}
+                          onClick={() => handleRemove(rowId)}
                           aria-label="إزالة من المفضلة"
                           className={cn(
                             "h-11 px-3 text-label gap-1 text-destructive hover:text-destructive hover:bg-destructive/10",
@@ -356,76 +389,89 @@ const Favorites = () => {
                     </div>
 
                     {/* Main Content & Optional Azkar Counter */}
-                    <div className="flex items-start gap-3">
-                      {isZikr ? (
-                        <button
-                          type="button"
-                          onClick={() => increment(item.id, maxRepeat)}
-                          disabled={done}
-                          className={cn(
-                            "flex-1 min-w-0 text-right font-quran tracking-wide rounded-xl px-2 py-1.5 transition-smooth cursor-pointer break-words",
-                            fontClass,
-                            done
-                              ? nightMode
-                                ? "text-emerald-300 bg-emerald-950/40"
-                                : "text-success/90 bg-success/10"
-                              : nightMode
-                                ? "text-[#EAE3D2] hover:bg-[#1F2F29]"
-                                : "text-inherit hover:bg-accent/15"
-                          )}
-                        >
-                          {item.text}
-                        </button>
-                      ) : (
-                        <p
-                          className={cn(
-                            "flex-1 min-w-0 font-quran tracking-wide break-words mb-2",
-                            fontClass
-                          )}
-                        >
-                          {item.text}
-                        </p>
-                      )}
-
-                      {isZikr && (
-                        <div className="flex flex-col items-center gap-1 shrink-0">
+                    {content ? (
+                      <div className="flex items-start gap-3">
+                        {isZikr ? (
                           <button
                             type="button"
-                            onClick={() => increment(item.id, maxRepeat)}
+                            onClick={() => increment(rowId, maxRepeat)}
                             disabled={done}
-                            aria-label="عدّ الذكر"
                             className={cn(
-                              "relative h-12 w-12 sm:h-14 sm:w-14 rounded-2xl font-display font-extrabold text-lg sm:text-xl transition-spring shadow-soft tabular-nums",
+                              "flex-1 min-w-0 text-right font-quran tracking-wide rounded-xl px-2 py-1.5 transition-smooth cursor-pointer break-words",
+                              fontClass,
                               done
-                                ? "bg-success text-success-foreground"
-                                : "bg-gradient-emerald text-primary-foreground hover:scale-105 active:scale-95"
+                                ? nightMode
+                                  ? "text-emerald-300 bg-emerald-950/40"
+                                  : "text-success/90 bg-success/10"
+                                : nightMode
+                                  ? "text-[#EAE3D2] hover:bg-[#1F2F29]"
+                                  : "text-inherit hover:bg-accent/15"
                             )}
                           >
-                            {done ? <Check className="h-5 w-5 mx-auto" /> : remaining}
+                            {content.text}
                           </button>
-                          <span
+                        ) : (
+                          <p
                             className={cn(
-                              "text-caption font-medium leading-none tabular-nums",
-                              nightMode ? NIGHT_MODE_STYLES.mutedText : "text-muted-foreground"
+                              "flex-1 min-w-0 font-quran tracking-wide break-words mb-2",
+                              fontClass
                             )}
                           >
-                            {count}/{maxRepeat}
-                          </span>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => resetCounter(item.id)}
-                            className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                            aria-label="إعادة"
-                          >
-                            <RotateCcw className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      )}
-                    </div>
+                            {content.text}
+                          </p>
+                        )}
 
-                    {item.virtue && (
+                        {isZikr && (
+                          <div className="flex flex-col items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => increment(rowId, maxRepeat)}
+                              disabled={done}
+                              aria-label="عدّ الذكر"
+                              className={cn(
+                                "relative h-12 w-12 sm:h-14 sm:w-14 rounded-2xl font-display font-extrabold text-lg sm:text-xl transition-spring shadow-soft tabular-nums",
+                                done
+                                  ? "bg-success text-success-foreground"
+                                  : "bg-gradient-emerald text-primary-foreground hover:scale-105 active:scale-95"
+                              )}
+                            >
+                              {done ? <Check className="h-5 w-5 mx-auto" /> : remaining}
+                            </button>
+                            <span
+                              className={cn(
+                                "text-caption font-medium leading-none tabular-nums",
+                                nightMode ? NIGHT_MODE_STYLES.mutedText : "text-muted-foreground"
+                              )}
+                            >
+                              {count}/{maxRepeat}
+                            </span>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => resetCounter(rowId)}
+                              className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                              aria-label="إعادة"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <p
+                        className={cn(
+                          "text-sm leading-relaxed",
+                          nightMode ? NIGHT_MODE_STYLES.mutedText : "text-muted-foreground"
+                        )}
+                      >
+                        {pending
+                          ? "بنحمّل النص…"
+                          : `مش قادرين نعرض نص ${TYPE_SINGULAR[item.type]} دلوقتي (${referenceLabel(item)}). العنصر محفوظ زي ما هو، والنص بيرجع أول ما الاتصال يرجع.`}
+                      </p>
+                    )}
+
+                    {content?.virtue && (
                       <div
                         className={cn(
                           "rounded-xl border p-2.5 sm:p-3 mt-3 mb-2 text-xs sm:text-sm leading-relaxed",
@@ -440,13 +486,13 @@ const Favorites = () => {
                             nightMode ? NIGHT_MODE_STYLES.virtueLabel : "text-accent-foreground"
                           )}
                         >
-                          الفضل:{" "}
+                          {item.type === "hadith" ? "الشرح: " : "الفضل: "}
                         </span>
-                        {item.virtue}
+                        {content.virtue}
                       </div>
                     )}
 
-                    {item.source && (
+                    {content?.source && (
                       <p
                         className={cn(
                           "text-caption mt-2 border-t pt-2",
@@ -455,7 +501,7 @@ const Favorites = () => {
                             : "text-muted-foreground border-border/60"
                         )}
                       >
-                        {item.source}
+                        {content.source}
                       </p>
                     )}
                   </motion.article>
