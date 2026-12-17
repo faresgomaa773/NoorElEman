@@ -30,6 +30,7 @@ import site.nooreleman.app.ui.licenses.LicensesScreen
 import site.nooreleman.app.ui.placeholder.PlaceholderScreen
 import site.nooreleman.app.ui.prayer.PrayerRoute
 import site.nooreleman.app.ui.search.SearchScreen
+import site.nooreleman.app.ui.qibla.QiblaRoute
 import site.nooreleman.app.ui.quran.ReadingScreen
 import site.nooreleman.app.ui.quran.IndexTab
 import site.nooreleman.app.ui.quran.SurahIndexScreen
@@ -138,7 +139,10 @@ fun NoorApp(modifier: Modifier = Modifier) {
                     initialTab = IndexTab.Bookmarks,
                 )
             }
-            composable(NoorDestination.Prayer.route) { PrayerRoute() }
+            composable(NoorDestination.Prayer.route) {
+                PrayerRoute(onOpenQibla = { navController.navigate("qibla") })
+            }
+            composable("qibla") { QiblaRoute(onBack = { navController.popBackStack() }) }
             composable(NoorDestination.Profile.route) {
                 PlaceholderScreen(
                     tag = "screen-profile",

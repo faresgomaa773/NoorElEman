@@ -1,5 +1,6 @@
 package site.nooreleman.app.ui.qibla
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -25,11 +27,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import site.nooreleman.app.data.PrayerPreferences
@@ -41,6 +48,7 @@ import site.nooreleman.app.qibla.CompassState
 import site.nooreleman.app.qibla.SensorCompassSource
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorSpacing
+import kotlinx.coroutines.delay
 import site.nooreleman.app.ui.theme.arabicDigits
 import java.time.ZoneId
 import java.util.Locale
@@ -64,7 +72,15 @@ data class QiblaUiState(
 
     val bearingText: String get() = QiblaFormat.degrees(bearingDegrees)
 
-    val turnText: String get() = QiblaFormat.degrees(turnDegrees.toDouble())
+    /** الرقم بيتعرض بس لو القراءة موثوقة: رقم انحراف جنب «عايز معايرة» تناقض. */
+    val turnText: String get() = if (compass == CompassState.Reliable) {
+        QiblaFormat.degrees(turnDegrees.toDouble())
+    } else {
+        "—"
+    }
+
+    /** السهم بيتـرسم بس لو فيه اتجاه صالح. */
+    val showNeedle: Boolean get() = compass == CompassState.Reliable && azimuthDegrees != null
 
     /** في اتجاه القبلة؟ الحالة لازم تكون موثوقة، مش مجرد رقم قريب. */
     val aligned: Boolean
@@ -141,24 +157,59 @@ fun QiblaScreen(
             modifier = Modifier.testTag("qibla-city"),
         )
 
+        // الدايرة بتاخد الفراغ اللي في النص: علامة الشمال ثابتة فوق، والسهم
+        // بيلف بالنسبة لها بالفرق بين اتجاه الجهاز وزاوية القبلة.
         Box(
-            modifier = Modifier.fillMaxWidth().padding(vertical = NoorSpacing.md),
+            modifier = Modifier.fillMaxWidth().weight(1f),
             contentAlignment = Alignment.Center,
         ) {
             Box(
                 modifier = Modifier
-                    .size(220.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(2.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                    .fillMaxHeight()
+                    .aspectRatio(1f)
                     .testTag("qibla-dial"),
-                contentAlignment = Alignment.Center,
             ) {
+                val ringColor = MaterialTheme.colorScheme.outline
+                val needleColor = MaterialTheme.colorScheme.primary
+                Canvas(modifier = Modifier.fillMaxSize().testTag("qibla-arrow")) {
+                    val center = Offset(size.width / 2f, size.height / 2f)
+                    val radius = size.minDimension / 2f - 6.dp.toPx()
+                    drawCircle(
+                        color = ringColor,
+                        radius = radius,
+                        center = center,
+                        style = Stroke(width = 2.dp.toPx()),
+                    )
+                    // علامة الشمال: خط من المركز لفوق.
+                    drawLine(
+                        color = ringColor,
+                        start = center,
+                        end = Offset(center.x, center.y - radius),
+                        strokeWidth = 3.dp.toPx(),
+                    )
+                    if (state.showNeedle) {
+                        rotate(degrees = state.turnDegrees, pivot = center) {
+                            val head = Offset(center.x, center.y - radius * 0.78f)
+                            val tailLeft = Offset(center.x - radius * 0.14f, center.y + radius * 0.12f)
+                            val tailRight = Offset(center.x + radius * 0.14f, center.y + radius * 0.12f)
+                            val path = Path().apply {
+                                moveTo(head.x, head.y)
+                                lineTo(tailLeft.x, tailLeft.y)
+                                lineTo(tailRight.x, tailRight.y)
+                                close()
+                            }
+                            drawPath(path = path, color = needleColor)
+                        }
+                    }
+                }
                 Text(
-                    text = "▲",
-                    fontSize = 72.sp,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.rotate(state.turnDegrees).testTag("qibla-arrow"),
+                    text = "ش",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = NoorSpacing.xs)
+                        .testTag("qibla-north"),
                 )
             }
         }
@@ -208,9 +259,19 @@ fun QiblaRoute(
     val store = remember(context) { preferences ?: PrayerPreferences.open(context) }
     val source = remember(context) { compass ?: SensorCompassSource(context) }
     val deviceZone = remember { ZoneId.systemDefault() }
-    val city = remember(store) { store.location(deviceZone) }
+    var city by remember(store) { mutableStateOf(store.location(deviceZone)) }
     var reading by remember { mutableStateOf<CompassReading?>(null) }
     var calibrateTick by remember { mutableIntStateOf(0) }
+
+    // المدينة بتتقرا تاني كل ثانية: المستخدم بيغيّر المدينة في شاشة المواقيت
+    // ويرجع، والقبلة لازم تتبع المدينة المختارة من غير ما يعيد تشغيل التطبيق.
+    LaunchedEffect(store) {
+        while (true) {
+            delay(CITY_REFRESH_MILLIS)
+            val fresh = store.location(deviceZone)
+            if (fresh.id != city.id) city = fresh
+        }
+    }
 
     DisposableEffect(source, calibrateTick) {
         val stop = source.start { reading = it }
@@ -223,3 +284,6 @@ fun QiblaRoute(
         onCalibrate = { calibrateTick++ },
     )
 }
+
+/** كل قد إيه بنقرا المدينة المختارة تاني (بالمللي ثانية). */
+internal const val CITY_REFRESH_MILLIS = 1_000L
