@@ -172,23 +172,24 @@ private fun DrawScope.drawCardinals(
 }
 
 private fun DrawScope.drawNeedle(center: Offset, radius: Float, color: androidx.compose.ui.graphics.Color) {
-    // الرأس: مثلث ممتلئ لفوق. المؤخرة: خط رفيع في الاتجاه التاني.
-    val head = pointOn(center, radius * 0.72f, 0f)
-    val left = pointOn(center, radius * 0.40f, -7f)
-    val right = pointOn(center, radius * 0.40f, 7f)
-    val path = Path().apply {
-        moveTo(head.x, head.y)
-        lineTo(left.x, left.y)
-        lineTo(right.x, right.y)
+    // إبرة واحدة متصلة بتعدّي على المحور: رأس مثلث + ساق + قرص صغير في النص
+    // يربطهم. (قبل كده كان الرأس والذيل منفصلين وكان فيه فراغ بينهم.)
+    val tip = pointOn(center, radius * 0.72f, 0f)
+    val baseLeft = pointOn(center, radius * 0.18f, -9f)
+    val baseRight = pointOn(center, radius * 0.18f, 9f)
+    val head = Path().apply {
+        moveTo(tip.x, tip.y)
+        lineTo(baseLeft.x, baseLeft.y)
+        lineTo(baseRight.x, baseRight.y)
         close()
     }
-    drawPath(path, color)
-    drawLine(
-        color = color.copy(alpha = 0.45f),
-        start = pointOn(center, radius * 0.38f, 180f),
-        end = center,
-        strokeWidth = 3.dp.toPx(),
-    )
+    drawPath(head, color)
+    // الساق: من قاعدة الرأس للمحور، ومن المحور للخلف — خط واحد متصل.
+    drawLine(color = color, start = center, end = pointOn(center, radius * 0.20f, 0f), strokeWidth = 4.dp.toPx())
+    drawLine(color = color, start = center, end = pointOn(center, radius * 0.42f, 180f), strokeWidth = 4.dp.toPx())
+    // قرص المحور.
+    drawCircle(color = color, radius = 5.dp.toPx(), center = center)
+    drawCircle(color = androidx.compose.ui.graphics.Color.White, radius = 2.dp.toPx(), center = center)
 }
 
 /** أيقونة الكعبة: بيت بغطاء وباب — مش مربع. */

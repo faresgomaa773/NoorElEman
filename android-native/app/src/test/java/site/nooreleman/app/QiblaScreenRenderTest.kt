@@ -68,7 +68,7 @@ class QiblaScreenRenderTest {
         rule.onNodeWithTag("qibla-arrow").assertIsDisplayed()
         rule.onNodeWithTag("qibla-bearing").assertTextEquals("القبلة ٢٤٣٫٨° من الشمال")
         rule.onNodeWithTag("qibla-turn").assertTextEquals("انحراف السهم: ٤٠٫٠°")
-        rule.onNodeWithTag("qibla-status").assertTextEquals("لف التليفون لحد ما السهم يبقى لفوق")
+        rule.onNodeWithTag("qibla-status").assertTextEquals("لف التليفون لحد ما علامة الكعبة تبقى فوق")
         rule.onNodeWithTag("qibla-calibrate").assertIsDisplayed()
         capture("qibla-screen.png")
 

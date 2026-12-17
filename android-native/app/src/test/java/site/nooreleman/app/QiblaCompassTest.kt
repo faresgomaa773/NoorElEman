@@ -32,7 +32,7 @@ class QiblaCompassTest {
         val bearing = Qibla.bearing(riyadh.latitude, riyadh.longitude)
         val state = QiblaUi.state(riyadh, CompassReading((bearing - 40).toFloat(), CompassState.Reliable))
         assertFalse(state.aligned)
-        assertEquals("لف التليفون لحد ما السهم يبقى لفوق", state.status)
+        assertEquals("لف التليفون لحد ما علامة الكعبة تبقى فوق", state.status)
         assertEquals(40f, state.turnDegrees, 0.05f)
     }
 
