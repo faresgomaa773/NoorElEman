@@ -67,8 +67,8 @@ fun DuasScreen(onBack: () -> Unit = {}) {
                 .testTag("screen-duas")
                 .statusBarsPadding()
                 .padding(horizontal = NoorSpacing.screen),
-            verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
-            contentPadding = PaddingValues(top = NoorSpacing.xxl, bottom = NoorSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+            contentPadding = PaddingValues(top = NoorSpacing.lg, bottom = NoorSpacing.lg),
         ) {
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
@@ -124,7 +124,7 @@ fun DuasScreen(onBack: () -> Unit = {}) {
                         text = "لا توجد أدعية متاحة",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = NoorSpacing.xl).testTag("duas-empty"),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = NoorSpacing.lg).testTag("duas-empty"),
                     )
                 }
             }
@@ -151,7 +151,7 @@ private fun CategoryChip(
                 if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
             )
             .clickable { onClick() }
-            .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm)
+            .padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.sm)
             .testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
