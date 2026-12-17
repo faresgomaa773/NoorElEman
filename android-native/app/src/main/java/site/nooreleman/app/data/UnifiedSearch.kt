@@ -100,12 +100,8 @@ object UnifiedSearch {
     }
 
     /**
-     * كل عناصر الأقسام اللي بتتحمّل مرة واحدة (السور والأذكار). الآيات مش
-     * هنا: بتتسأل من القاعدة بـFTS وقت الكتابة.
-     *
-     * قسمي الأدعية والأحاديث بيتضافوا هنا بمجرد ما `DuasHadithData` يبقى في
-     * main (الملف المولّد لسه في PR #98) — الكود بتاعهم جاهز ومش معتمد على
-     * حاجة تانية.
+     * كل عناصر الأقسام اللي بتتحمّل مرة واحدة (السور والأذكار والأدعية
+     * والأحاديث). الآيات مش هنا: بتتسأل من القاعدة بـFTS وقت الكتابة.
      */
     fun staticResults(surahs: List<Surah>): List<SearchResult> {
         val surahResults = surahs.map { surah ->
@@ -137,7 +133,28 @@ object UnifiedSearch {
                 ).joinToString(" "),
             )
         }
-        return surahResults + adhkarResults
+        val duaResults = DuasHadithData.duas.map { dua ->
+            SearchResult(
+                id = "dua-${dua.id}",
+                kind = SearchKind.Dua,
+                title = dua.title,
+                text = dua.text,
+                route = "duas",
+                keywords = listOfNotNull(dua.category, dua.source).joinToString(" "),
+            )
+        }
+        val hadithResults = DuasHadithData.hadiths.map { hadith ->
+            SearchResult(
+                id = "hadith-${hadith.id}",
+                kind = SearchKind.Hadith,
+                title = hadith.title,
+                text = hadith.text,
+                route = "hadith",
+                keywords = listOf(hadith.narrator, hadith.category, hadith.source, hadith.grade, hadith.explanation)
+                    .joinToString(" "),
+            )
+        }
+        return surahResults + adhkarResults + duaResults + hadithResults
     }
 
     /** نتيجة الآية بشكل موحّد، عشان الآيات تتعرض زي باقي الأقسام. */

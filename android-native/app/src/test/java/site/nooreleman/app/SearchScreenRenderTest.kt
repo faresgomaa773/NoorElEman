@@ -21,6 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import site.nooreleman.app.data.AdhkarData
+import site.nooreleman.app.data.DuasHadithData
 import site.nooreleman.app.data.SearchKind
 import site.nooreleman.app.data.SearchResult
 import site.nooreleman.app.data.UnifiedSearch
@@ -108,6 +109,15 @@ class SearchScreenRenderTest {
         type("الرحمن")
         rule.onNodeWithTag("search-result-ayah-1-1").performClick()
         assertEquals("quran/1?ayah=1", opened)
+    }
+
+    @Test
+    fun duasAndHadithsComeFromTheGeneratedSource() {
+        render()
+        type("الرزق")
+        val dua = DuasHadithData.duas.first { it.title.contains("رزق") || it.text.contains("رزق") }
+        rule.onNodeWithTag("search-result-dua-${dua.id}").assertIsDisplayed()
+        rule.onNodeWithTag("search-section-Dua").assertIsDisplayed()
     }
 
     @Test

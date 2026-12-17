@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import site.nooreleman.app.data.AdhkarData
+import site.nooreleman.app.data.DuasHadithData
 import site.nooreleman.app.data.SearchKind
 import site.nooreleman.app.data.SearchResult
 import site.nooreleman.app.data.Surah
@@ -87,6 +88,8 @@ class UnifiedSearchTest {
         val all = UnifiedSearch.staticResults(surahs)
         assertEquals(2, all.count { it.kind == SearchKind.Surah })
         assertEquals(AdhkarData.all.size, all.count { it.kind == SearchKind.Adhkar })
+        assertEquals(DuasHadithData.duas.size, all.count { it.kind == SearchKind.Dua })
+        assertEquals(DuasHadithData.hadiths.size, all.count { it.kind == SearchKind.Hadith })
         assertTrue("كل نتيجة لازم يكون ليها مسار", all.all { it.route.isNotBlank() })
         assertTrue("المعرّفات مكررة", all.map { it.id }.distinct().size == all.size)
         // سورة الفاتحة بتوصل لصفحة القراءة.
