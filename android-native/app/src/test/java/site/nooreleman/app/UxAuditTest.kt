@@ -11,6 +11,14 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextLayoutResult
@@ -75,12 +83,50 @@ class UxAuditTest {
     // ---------- الشاشات ----------
 
     @Test
-    fun home() = audit("home") {
+    fun home() = audit("home", scrollToTag = LAST_PILL) {
         HomeScreen(
             today = LocalDate.parse("2026-12-15"),
             now = Instant.parse("2026-12-15T10:07:42Z"),
             city = PrayerCities.byId("makkah")!!,
         )
+    }
+
+    /**
+     * آخر حبّة لازم تنزل كاملة للشاشة بعد التمرير: البوابة بتقيس المقاس الحقيقي
+     * والمقاس الظاهر، والاختبار ده يضمن إن اللي مقصوص بالسكرول بيتفتح كامل.
+     */
+    @Test
+    fun homeScrollsTheLastPillFullyIntoView() {
+        rule.setContent {
+            NoorTheme {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    HomeScreen(
+                        today = LocalDate.parse("2026-12-15"),
+                        now = Instant.parse("2026-12-15T10:07:42Z"),
+                        city = PrayerCities.byId("makkah")!!,
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasTestTag(LAST_PILL))
+        rule.waitForIdle()
+
+        val visible = rule.onNodeWithTag(LAST_PILL).fetchSemanticsNode().boundsInRoot
+        val w = visible.width / density
+        val h = visible.height / density
+        println("آخر حبّة بعد التمرير: ${fmt(w)}x${fmt(h)}dp")
+        assertTrue("آخر حبّة لازم تبان كاملة (>=48dp): ${fmt(w)}x${fmt(h)}dp", h >= 48f && w >= 48f)
+        assertTrue(
+            "آخر حبّة لازم تكون جوه الشاشة بالكامل: bottom=${fmt(visible.bottom / density)}",
+            visible.bottom <= rule.onRoot().fetchSemanticsNode().size.height,
+        )
+
+        val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
+        val dir = File("../../ci-results").absoluteFile.apply { mkdirs() }
+        File(dir, "home-bottom.png").outputStream().use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
     }
 
     @Test
@@ -139,6 +185,9 @@ class UxAuditTest {
         val label: String,
         val w: Float,
         val h: Float,
+        /** المقاس اللي المستخدم بيلمسه فعلًا (boundsInRoot، مقصوص عند حدود الشاشة). */
+        val visibleW: Float,
+        val visibleH: Float,
         val fontSizeSp: Float?,
         val target: Boolean,
         val text: String,
@@ -146,17 +195,31 @@ class UxAuditTest {
         val offscreen: Boolean = false,
     )
 
-    private fun audit(screen: String, content: @Composable () -> Unit) {
+    private fun audit(
+        screen: String,
+        scrollToTag: String? = null,
+        content: @Composable () -> Unit,
+    ) {
         rule.setContent {
             NoorTheme {
                 Surface(modifier = Modifier.fillMaxSize()) { content() }
             }
         }
         rule.waitForIdle()
-        val rows = collect(rule.onRoot().fetchSemanticsNode())
+        val topRows = collect(rule.onRoot().fetchSemanticsNode())
 
-        val tsv = StringBuilder("label\tkind\tw_dp\th_dp\tfont_sp\ttext\n")
-        for (row in rows) {
+        // تمريرة تانية بعد التمرير لآخر المحتوى: العنصر اللي مقصوص فوق/تحت لازم
+        // يبان كامل في واحدة من التمريرتين، وإلا يبقى مش قابل للوصول.
+        var endRows = topRows
+        if (scrollToTag != null) {
+            rule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasTestTag(scrollToTag))
+            rule.waitForIdle()
+            endRows = collect(rule.onRoot().fetchSemanticsNode())
+        }
+        val rows = topRows + endRows
+
+        val tsv = StringBuilder("label\tkind\tw_dp\th_dp\tvisible_w\tvisible_h\tfont_sp\ttext\n")
+        for (row in topRows) {
             val kind = when {
                 row.offscreen -> "offscreen"
                 row.target && row.text.isNotEmpty() -> "target+text"
@@ -165,14 +228,23 @@ class UxAuditTest {
                 else -> "container"
             }
             tsv.append(
-                "${row.label}\t$kind\t${fmt(row.w)}\t${fmt(row.h)}\t" +
-                    "${row.fontSizeSp?.let { fmt(it) } ?: ""}\t${row.text.replace('\t', ' ')}\n",
+                "${row.label}\t$kind\t${fmt(row.w)}\t${fmt(row.h)}\t${fmt(row.visibleW)}\t" +
+                    "${fmt(row.visibleH)}\t${row.fontSizeSp?.let { fmt(it) } ?: ""}\t" +
+                    "${row.text.replace('\t', ' ')}\n",
             )
         }
         File(outDir, "$screen.tsv").writeText(tsv.toString())
 
-        val targets = rows.filter { it.target && !it.offscreen }
+        val targets = rows.filter { it.target }
+        // بوابة ١: المقاس الحقيقي للعقدة ≥ ٤٨ (هدف لمس صغير فعلًا).
         val small = targets.filter { it.w < 48f || it.h < 48f }
+        // بوابة ٢: كل هدف لازم يبان كامل (٤٨dp ظاهرة على الأقل) في تمريرة من
+        // الاتنين — فالمقصوص بالسكرول لازم يكون قابل للوصول كامل، ومش بنرخّي.
+        val visibleTargets = targets
+            .filter { !it.offscreen && minOf(it.visibleW, it.visibleH) >= 48f }
+            .map { it.label }
+            .toSet()
+        val unreachable = targets.filter { it.label !in visibleTargets }.distinctBy { it.label }
         val smallestTarget = targets.minOfOrNull { min(it.w, it.h) } ?: 0f
         val fontSizes = rows.filterNot { it.offscreen }.mapNotNull { it.fontSizeSp }
         val minFont = fontSizes.minOrNull()
@@ -181,20 +253,28 @@ class UxAuditTest {
 
         File(outDir, "$screen-gate.tsv").writeText(
             buildString {
-                append("screen\ttargets\tbelow48\tmin_target_dp\tmin_font_sp\tbelow12sp\n")
+                append("screen\ttargets\tbelow48\tunreachable\tmin_target_dp\tmin_font_sp\tbelow12sp\n")
                 append(
-                    "$screen\t${targets.size}\t${small.size}\t${fmt(smallestTarget)}\t" +
+                    "$screen\t${targets.size}\t${small.size}\t${unreachable.size}\t${fmt(smallestTarget)}\t" +
                         "${minFont?.let { fmt(it) } ?: ""}\t$below12\n",
                 )
                 for (row in small) append("SMALL\t${row.label}\t${fmt(row.w)}x${fmt(row.h)}dp\n")
+                for (row in unreachable) {
+                    append("UNREACHABLE\t${row.label}\t${fmt(row.visibleW)}x${fmt(row.visibleH)}dp\n")
+                }
                 for (row in tiny) append("TINY\t${row.label}\t${fmt(row.fontSizeSp!!)}sp\t${row.text.take(30)}\n")
             },
         )
 
         assertTrue(
-            "$screen: أهداف لمس أصغر من 48dp (${small.size}): " +
+            "$screen: أهداف لمس مقاسها الحقيقي أصغر من 48dp (${small.size}): " +
                 small.joinToString { "${it.label} ${fmt(it.w)}x${fmt(it.h)}dp" },
             small.isEmpty(),
+        )
+        assertTrue(
+            "$screen: أهداف مش بتبان كاملة في أي وضع تمرير (${unreachable.size}): " +
+                unreachable.joinToString { "${it.label} ${fmt(it.visibleW)}x${fmt(it.visibleH)}dp" },
+            unreachable.isEmpty(),
         )
         assertTrue(
             "$screen: نص أصغر من 11sp (${tiny.size}): " +
@@ -231,6 +311,8 @@ class UxAuditTest {
                         label = label.ifEmpty { "(بلا وسم)" },
                         w = rawW,
                         h = rawH,
+                        visibleW = bounds.width / density,
+                        visibleH = bounds.height / density,
                         fontSizeSp = fontSp,
                         target = target,
                         text = text,
@@ -272,6 +354,9 @@ class UxAuditTest {
     private fun fmt(v: Float): String = String.format(Locale.ROOT, "%.1f", v)
 
     private companion object {
+        /** آخر حبّة في قائمة الاختصارات — آخر عنصر قابل للمس في الرئيسية. */
+        const val LAST_PILL = "home-pill-bookmarks-المفضلة"
+
         val CLOCK: Instant = Instant.parse("2026-12-15T10:07:42Z")
 
         /** 4.5 لنص عادي، 3.0 لنص كبير (≥18.66sp عريض أو ≥24sp). */
