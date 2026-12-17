@@ -32,7 +32,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import site.nooreleman.app.data.BookmarkType
+import site.nooreleman.app.data.Bookmarks
 import site.nooreleman.app.data.DuaItem
+import site.nooreleman.app.ui.favorites.FavoriteButton
 import site.nooreleman.app.data.DuasHadithData
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorRadius
@@ -52,6 +56,9 @@ fun DuasScreen(onBack: () -> Unit = {}) {
     val items = remember(category) {
         category?.let { DuasHadithData.duasIn(it) } ?: DuasHadithData.duas
     }
+
+    val context = LocalContext.current
+    val bookmarks = remember(context) { Bookmarks.open(context) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         LazyColumn(
@@ -112,7 +119,7 @@ fun DuasScreen(onBack: () -> Unit = {}) {
             }
 
             items(items, key = { it.id }) { dua ->
-                DuaCard(dua)
+                DuaCard(dua, bookmarks)
             }
         }
     }
@@ -151,7 +158,7 @@ private fun CategoryChip(
 }
 
 @Composable
-private fun DuaCard(dua: DuaItem) {
+private fun DuaCard(dua: DuaItem, bookmarks: Bookmarks) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -183,5 +190,11 @@ private fun DuaCard(dua: DuaItem) {
                 modifier = Modifier.testTag("dua-source-${dua.id}"),
             )
         }
+        FavoriteButton(
+            bookmarks = bookmarks,
+            type = BookmarkType.DUA,
+            refId = dua.id,
+            tag = "dua-favorite-${dua.id}",
+        )
     }
 }

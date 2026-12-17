@@ -35,6 +35,7 @@ import site.nooreleman.app.ui.qibla.QiblaRoute
 import site.nooreleman.app.ui.quran.ReadingScreen
 import site.nooreleman.app.ui.quran.IndexTab
 import site.nooreleman.app.ui.quran.SurahIndexScreen
+import site.nooreleman.app.ui.favorites.FavoritesScreen
 import site.nooreleman.app.ui.tasbih.TasbihScreen
 import site.nooreleman.app.ui.theme.MinTouchTarget
 
@@ -133,12 +134,7 @@ fun NoorApp(modifier: Modifier = Modifier) {
                 HadithScreen(onBack = { navController.popBackStack() })
             }
             composable("bookmarks") {
-                SurahIndexScreen(
-                    onOpenDownloads = { navController.navigate("downloads") },
-                    onOpenSurah = { surah -> navController.navigate("quran/$surah") },
-                    onOpenAyah = { surah, ayah -> navController.navigate("quran/$surah?ayah=$ayah") },
-                    initialTab = IndexTab.Bookmarks,
-                )
+                FavoritesScreen(onBack = { navController.popBackStack() })
             }
             composable(NoorDestination.Prayer.route) {
                 PrayerRoute(
