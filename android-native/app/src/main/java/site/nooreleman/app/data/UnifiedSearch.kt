@@ -71,6 +71,26 @@ object UnifiedSearch {
             .map { it.first }
     }
 
+    private const val BASMALA = "بسم الله الرحمن الرحيم"
+
+    /**
+     * أول ٤ كلمات من نص الذكر، من غير أي صياغة من عندنا.
+     *
+     * لو الذكر بيبدأ بالبسملة بنعدّيها: أغلب الأذكار بتبدأ بيها، فالعنوان
+     * بيها بيخلي ست نتايج كلهم بنفس العنوان — اللي هو بالظبط اللي مش عايزينه.
+     * بنعدّي كلمات، مش بنكتب كلمات.
+     */
+    private fun dhikrTitle(text: String): String {
+        val words = text.trim().split(' ').filter { it.isNotBlank() }
+        if (words.isEmpty()) return ""
+        val startsWithBasmala = words.size > 4 &&
+            ArabicText.normalize(words.take(4).joinToString(" ")) == ArabicText.normalize(BASMALA)
+        val body = if (startsWithBasmala) words.drop(4) else words
+        if (body.isEmpty()) return words.take(4).joinToString(" ")
+        val head = body.take(4).joinToString(" ")
+        return if (body.size > 4) "$head…" else head
+    }
+
     /** الآية اللي اسمها كده، لو الاستعلام اسم معروف. */
     fun aliasAyah(query: String): Pair<Int, Int>? {
         val phrase = normalize(query)
@@ -103,10 +123,14 @@ object UnifiedSearch {
             SearchResult(
                 id = "adhkar-${item.id}",
                 kind = SearchKind.Adhkar,
-                title = if (morning) "أذكار الصباح" else "أذكار المساء",
+                // عنوان الذكر = أول كلماته من المصدر. اسم التصنيف («أذكار
+                // الصباح») بيفضل في الكلمات المفتاحية للبحث، بس مش عنوان
+                // كل نتيجة — وإلا ست نتايج بيبانوا كأنهم مكررين.
+                title = dhikrTitle(item.text),
                 text = item.text,
                 route = if (morning) "adhkar/morning" else "adhkar/evening",
                 keywords = listOfNotNull(
+                    if (morning) "أذكار الصباح" else "أذكار المساء",
                     item.virtue,
                     item.source,
                     if (morning) MORNING_KEYWORDS else EVENING_KEYWORDS,
