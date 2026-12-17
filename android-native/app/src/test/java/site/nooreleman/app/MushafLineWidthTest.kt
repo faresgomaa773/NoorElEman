@@ -252,12 +252,18 @@ class MushafLineWidthTest {
     /**
      * المقاس الافتراضي: الاتساع، وإلا الحد المقروء — والتكبير ما ينزلش تحت
      * الاتساع أبدًا (بيزوّد سحب، مش قصّ).
+     *
+     * الرقم اتغيّر من ١٤ لـ١٣٫٥ لما الخط اتبدّل لخط مجمع الملك فهد: أوسع سطر
+     * بقى ٢١٫٥٦٦٦٦٦em بدل ٢٠٫٩٦٦٦٦٧، وعند ١٤sp كان محتاج ٣١٦٫٩dp والمتاح
+     * على ٣٦٠ هو ٣١١dp — يعني تمرير أفقي على أضيق عرض مدعوم. الاختبار لسه
+     * بيحرس نفس الشرط: الافتراضي لازم يدخل ٣٦٠ من غير سحب.
      */
     @Test
-    fun theDefaultFontStaysAt14SpOnAllWidths() {
-        assertEquals(14.0, MushafTypography.pageSizeSp(1f).toDouble(), 0.001)
-        assertEquals(22.4, MushafTypography.pageSizeSp(1.6f).toDouble(), 0.01)
-        val needed = MushafTypography.requiredWidthDp(14f)
+    fun theDefaultFontFitsTheNarrowestWidth() {
+        val base = MushafTypography.Metrics.readableStartSp
+        assertEquals(base.toDouble(), MushafTypography.pageSizeSp(1f).toDouble(), 0.001)
+        assertEquals(base * 1.6f.toDouble(), MushafTypography.pageSizeSp(1.6f).toDouble(), 0.01)
+        val needed = MushafTypography.requiredWidthDp(base)
         assertTrue(needed > textWidthDp(320f))
         assertTrue(needed <= textWidthDp(360f))
         assertTrue(needed <= textWidthDp(412f))

@@ -76,6 +76,14 @@ val appLicenses: List<LicenseEntry> = listOf(
         copyright = "Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri).",
     ),
     LicenseEntry(
+        name = "KFGQPC HAFS Uthmanic Script",
+        licenseId = "KFGQPC EULA",
+        licenseName = "KFGQPC Electronic End-User License Agreement (2010)",
+        usage = "خط نص الآيات في القارئ ووضع صفحة المصحف (\u2066kfgqpc_hafs.ttf\u2069)، الإصدار 2.2. الاتفاقية بتسمح بالاستخدام والنسخ والتوزيع مجانًا، وبتمنع بيع الخط نفسه أو تعديله أو فكّه، فالملف بيتشحن زي ما هو بالظبط بدون subsetting. النص الكامل في \u2066assets/licenses/kfgqpc-hafs-EULA.txt\u2069.",
+        url = "https://qurancomplex.gov.sa",
+        copyright = "Copyright (c) 2010 by King Fahd Glorious Quran Printing Complex (KFGQPC), AlMadinah AlMunawarrah, Kingdom of Saudi Arabia. All Rights Reserved.",
+    ),
+    LicenseEntry(
         name = "Fustat",
         licenseId = "OFL-1.1",
         licenseName = "SIL Open Font License 1.1",

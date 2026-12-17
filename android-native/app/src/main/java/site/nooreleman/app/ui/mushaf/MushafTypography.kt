@@ -11,9 +11,12 @@ import site.nooreleman.app.R
 /**
  * خط صفحة المصحف — نقطة تبديل واحدة.
  *
- * المستخدم دلوقتي **Amiri Quran** برخصة SIL OFL 1.1، فالشحن مسموح حتى لو
- * التطبيق فيه فلوس. خط مجمع الملك فهد (KFGQPC) أقرب للمطبوع لكن رخصته
- * بتمنع البيع وسؤال الاشتراكات لسه مفتوح، فمش بنشحنه.
+ * المستخدم **KFGQPC HAFS Uthmanic Script** (الإصدار 2.2) من مجمع الملك فهد
+ * لطباعة المصحف الشريف، بعد ما قُرئت اتفاقيته من جدول الأسماء جوه ملف الخط
+ * نفسه: الاستخدام والنسخ والتوزيع مسموح مجانًا، وممنوع بيع الخط نفسه أو تعديله
+ * أو فكّه. عشان كده الملف بيتشحن زي ما هو بدون subsetting، والاتفاقية بتتشحن
+ * معاه في `assets/licenses/kfgqpc-hafs-EULA.txt` ومذكورة في `NOTICE`
+ * وفي شاشة «مصادر وتراخيص».
  *
  * عشان تبديله بعدين يبقى تغيير واحد: غيّر [fontRes] وخلاص — مفيش أي مكان
  * تاني في الشاشة بيعرف اسم الخط.
@@ -21,7 +24,7 @@ import site.nooreleman.app.R
 object MushafTypography {
 
     /** الملف الوحيد المسؤول عن شكل الحروف. */
-    val fontRes: Int = R.font.amiri_quran
+    val fontRes: Int = R.font.kfgqpc_hafs
 
     val family: FontFamily = FontFamily(Font(fontRes, weight = FontWeight.Normal))
 
@@ -136,7 +139,7 @@ object MushafTypography {
          * بالخط الحقيقي، والاختبار بيفشل لو الرقم مابقاش مطابق للبيانات،
          * وساعتها غيّره للرقم اللي الاختبار بيطبعه.
          */
-        const val widestLineEm = 20.966667f
+        const val widestLineEm = 21.566666f
         const val widestLineWords = 12
 
         /**
@@ -144,9 +147,9 @@ object MushafTypography {
          * مقاس بنفس طريقة [widestLineEm] — الرقم ده بيحدد أقصى مقاس خط
          * مسموح قبل ما علامات التشكيل تتقص فوق أو تحت.
          */
-        const val lineBoxEm = 2.45f
+        const val lineBoxEm = 1.7583334f
 
         /** المقاس الأساسي للقراءة على كل العروض بدون تصغير. */
-        const val readableStartSp = 14f
+        const val readableStartSp = 13.5f
     }
 }

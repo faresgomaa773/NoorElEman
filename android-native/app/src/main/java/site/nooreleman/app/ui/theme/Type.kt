@@ -18,15 +18,22 @@ val Fustat = FontFamily(
 val Amiri = FontFamily(Font(R.font.amiri_regular, FontWeight.Normal))
 
 /**
- * خط المصحف: `amiri_quran` مصمّم لعلامات الضبط القرآنية (الرموز الصغيرة فوق
- * وتحت الحروف)، و`amiri_regular` مش مصمّم لها — وده اللي كان بيخلّي التشكيل
- * في قارئ الآيات متفرّق. الملف كان مشحون مع التطبيق ومستخدم في وضع الصفحة بس.
+ * خط المصحف: KFGQPC HAFS Uthmanic Script (الإصدار 2.2) من مجمع الملك فهد
+ * لطباعة المصحف الشريف. ده الخط اللي بيستخدمه القارئ وصفحة المصحف.
+ *
+ * الرخصة (اتفاقية المجمع، مقروءة من جدول الأسماء جوه ملف الخط):
+ * الاستخدام والنسخ والتوزيع مجانًا، وممنوع بيع الخط نفسه أو تعديله أو فكّه.
+ * النص الكامل: `assets/licenses/kfgqpc-hafs-EULA.txt`، ومذكور في `NOTICE`
+ * وفي شاشة «مصادر وتراخيص». الملف مشحون زي ما هو بدون subsetting.
  */
+val KfgqpcHafs = FontFamily(Font(R.font.kfgqpc_hafs, FontWeight.Normal))
+
+/** نسخة أميري قرآن — باقية للرجوع وللمقارنة، ومش مستخدمة في الرسم دلوقتي. */
 val AmiriQuran = FontFamily(Font(R.font.amiri_quran, FontWeight.Normal))
 
 /** نص الآيات في القارئ: خط المصحف، مش الخط العادي. */
 val MushafTextStyle = TextStyle(
-    fontFamily = AmiriQuran,
+    fontFamily = KfgqpcHafs,
     fontWeight = FontWeight.Normal,
     fontSize = 21.sp,
     lineHeight = 44.sp,
