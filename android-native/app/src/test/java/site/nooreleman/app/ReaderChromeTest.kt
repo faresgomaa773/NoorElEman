@@ -34,6 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import site.nooreleman.app.ui.quran.ReadingScreen
+import site.nooreleman.app.ui.mushaf.MushafTypography
 import site.nooreleman.app.ui.theme.MushafTextStyle
 import site.nooreleman.app.ui.theme.NoorTheme
 import site.nooreleman.app.ui.theme.QuranTextStyle
@@ -76,8 +77,9 @@ class ReaderChromeTest {
         val readerStyle = capture("reader-style")
 
         rule.runOnUiThread {
+            // خط المصحف اللي التطبيق بيرسم بيه فعلًا (نقطة تبديل واحدة).
             style.value = TextStyle(
-                fontFamily = FontFamily(Font(R.font.amiri_quran, FontWeight.Normal)),
+                fontFamily = MushafTypography.family,
                 fontSize = 21.sp,
                 lineHeight = 44.sp,
             )

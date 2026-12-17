@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -273,20 +276,31 @@ private fun ReaderMushaf(
     // the resulting page back into the request, which would load it again and
     // detach the page layout just as the first result becomes visible.
     val requested = selectedPage
+    // الصفحة اللي بعدها واللي قبلها بيتحملوا في الخلفية، فالتقليب بالسحب بيعرض
+    // صفحة جاهزة بدل ما يبان «بنفتح صفحة المصحف…».
+    val cache = remember(surahNumber, ayah) { mutableStateMapOf<Int, ReaderMushafPage>() }
     val state = rememberLoaded(requested) {
-        withContext(Dispatchers.IO) {
+        cache[requested] ?: withContext(Dispatchers.IO) {
             QuranDatabase.open(context).use { db ->
                 val page = if (requested > 0) requested else requireNotNull(db.pageOf(surahNumber, ayah))
-                val words = db.pageWords(page)
-                val first = words.first { !it.isOpeningBasmala }
-                val title = requireNotNull(db.surah(first.surah)).name
-                val juz = requireNotNull(db.ayah(first.surah, first.ayah)).juz
-                ReaderMushafPage(page, title, juz, words)
+                readMushafPage(db, page).also { cache[page] = it }
             }
         }
     }
     val data = (state as? LoadState.Ready)?.value
     val currentPage = data?.page?.takeIf { requested == 0 || it == requested }
+    LaunchedEffect(currentPage) {
+        val page = currentPage ?: return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            QuranDatabase.open(context).use { db ->
+                for (neighbour in listOf(page - 1, page + 1)) {
+                    if (neighbour in 1..MUSHAF_PAGE_COUNT && cache[neighbour] == null) {
+                        cache[neighbour] = readMushafPage(db, neighbour)
+                    }
+                }
+            }
+        }
+    }
     Column(modifier.fillMaxWidth().navigationBarsPadding().testTag("screen-mushaf-reader")) {
         // The app can be hosted by an LTR activity. The toolbar still starts on
         // the right and the auto-mirrored Android icon must point right.
@@ -306,9 +320,18 @@ private fun ReaderMushaf(
                 ) { Text("السابق", maxLines = 1) }
                 RoundButton(
                     tag = "mushaf-next", label = "الصفحة التالية",
-                    enabled = currentPage != null && currentPage < 604,
+                    enabled = currentPage != null && currentPage < MUSHAF_PAGE_COUNT,
                     onClick = { currentPage?.let { selectedPage = it + 1 } },
                 ) { Text("التالي", maxLines = 1) }
+                Text(
+                    // «١ من ٦٠٤» بدل «١ / ٦٠٤»: الشرطة المايلة بتتلخبط في RTL.
+                    text = currentPage?.let {
+                        "${arabicDigits(it.toString())} من ${arabicDigits(MUSHAF_PAGE_COUNT.toString())}"
+                    } ?: "",
+                    modifier = Modifier.testTag("mushaf-page-counter"),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                )
                 Text(
                     text = arabicDigits(ReadingPreferences.label(fontScale)),
                     modifier = Modifier.weight(1f).testTag("reading-font-value"),
@@ -324,6 +347,27 @@ private fun ReaderMushaf(
             is LoadState.Failed -> Text("تعذّر فتح صفحة المصحف.", modifier = Modifier.testTag("mushaf-load-failed"))
             is LoadState.Ready -> {
                 val page = state.value
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("mushaf-swipe")
+                        .pointerInput(page.page) {
+                            var travelled = 0f
+                            val threshold = 48.dp.toPx()
+                            detectHorizontalDragGestures(
+                                onDragStart = { travelled = 0f },
+                                onDragEnd = {
+                                    // في RTL السحب لليسار (إزاحة سالبة) = الصفحة اللي بعدها.
+                                    if (travelled <= -threshold && page.page < MUSHAF_PAGE_COUNT) {
+                                        selectedPage = page.page + 1
+                                    } else if (travelled >= threshold && page.page > 1) {
+                                        selectedPage = page.page - 1
+                                    }
+                                },
+                                onHorizontalDrag = { _, amount -> travelled += amount },
+                            )
+                        },
+                ) {
                 MushafPage(
                     page = page.page,
                     surahName = page.surahName,
@@ -333,9 +377,13 @@ private fun ReaderMushaf(
                     playingAyah = null,
                     palette = if (isSystemInDarkTheme()) MushafPalette.Dark else MushafPalette.Light,
                     onAyahTap = null,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxSize(),
                     userFontScale = fontScale,
+                    surahNameOf = { number ->
+                        page.names[number] ?: page.surahName
+                    },
                 )
+                }
             }
         }
     }
@@ -346,7 +394,22 @@ private data class ReaderMushafPage(
     val surahName: String,
     val juz: Int,
     val words: List<PageWord>,
+    /** أسماء كل سورة في الصفحة — للصفحات اللي فيها أكتر من سورة. */
+    val names: Map<Int, String> = emptyMap(),
 )
+
+/** عدد صفحات المصحف. */
+private const val MUSHAF_PAGE_COUNT = 604
+
+/** صفحة مصحف كاملة من قاعدة البيانات: كلماتها واسم السورة والجزء وأسماء سورها. */
+private fun readMushafPage(db: QuranDatabase, page: Int): ReaderMushafPage {
+    val words = db.pageWords(page)
+    val first = words.first { !it.isOpeningBasmala }
+    val title = requireNotNull(db.surah(first.surah)).name
+    val juz = requireNotNull(db.ayah(first.surah, first.ayah)).juz
+    val names = words.map { it.surah }.distinct().associateWith { requireNotNull(db.surah(it)).name }
+    return ReaderMushafPage(page, title, juz, words, names)
+}
 
 /** بيوسّع حجم النص وسطر السطر بنفس النسبة، عشان المسافات تفضل متناسبة. */
 private fun TextStyle.scaled(scale: Float): TextStyle =
