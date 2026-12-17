@@ -132,6 +132,18 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
         return searchIn(column = "search_loose", key = ArabicText.normalizeLoose(query), limit = limit)
     }
 
+    /**
+     * عدد المطابقات الكلي في العمود ده — بيتعرض في الشاشة («١٥٩ آية») بدل
+     * سقف صامت، وبيحدد إذا كان فيه «شوف الباقي».
+     */
+    fun countSearch(query: String, column: String = "search_text"): Int {
+        val key = ArabicText.normalize(query)
+        if (key.isEmpty()) return 0
+        return db.rawQuery("SELECT COUNT(*) FROM ayahs WHERE $column LIKE ?", arrayOf("%$key%")).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        }
+    }
+
     private fun searchIn(column: String, key: String, limit: Int): List<SearchHit> {
         if (key.isEmpty()) return emptyList()
         return db.rawQuery(
