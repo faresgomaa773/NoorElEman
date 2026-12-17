@@ -1,6 +1,7 @@
 package site.nooreleman.app.data
 
 import android.content.Context
+import site.nooreleman.app.ui.theme.arabicDigits
 
 /** نوع النتيجة — بيحدد عنوان القسم في شاشة البحث. */
 enum class SearchKind(val label: String) {
@@ -89,8 +90,8 @@ object UnifiedSearch {
             ArabicText.normalize(words.take(4).joinToString(" ")) == ArabicText.normalize(BASMALA)
         val body = if (startsWithBasmala) words.drop(4) else words
         if (body.isEmpty()) return words.take(4).joinToString(" ")
-        val head = body.take(4).joinToString(" ")
-        return if (body.size > 4) "$head…" else head
+        // من غير «…»: العنوان بيقف عند آخر كلمة كاملة، والباقي تحت في الكارت.
+        return body.take(4).joinToString(" ")
     }
 
     /** الآية اللي اسمها كده، لو الاستعلام اسم معروف. */
@@ -163,7 +164,8 @@ object UnifiedSearch {
     fun ayahResult(hit: SearchHit): SearchResult = SearchResult(
         id = "ayah-${hit.surah}-${hit.numberInSurah}",
         kind = SearchKind.Ayah,
-        title = "${hit.surahName} · آية ${hit.numberInSurah}",
+        // أرقام عربية-هندية زي باقي الشاشات — كانت لاتينية هنا وبس.
+        title = "${hit.surahName} · آية ${arabicDigits(hit.numberInSurah.toString())}",
         text = hit.text,
         route = "quran/${hit.surah}?ayah=${hit.numberInSurah}",
         keywords = "الجزء ${hit.juz} الصفحة ${hit.page}",

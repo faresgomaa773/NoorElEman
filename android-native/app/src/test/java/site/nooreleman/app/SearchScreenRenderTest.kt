@@ -7,6 +7,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -124,6 +125,8 @@ class SearchScreenRenderTest {
     fun theTotalIsShownAndSeeTheRestBringsTheRemainder() {
         render()
         type(query)
+        // العنوان بيعرض الإجمالي (١٥٩) قبل الضغط.
+        rule.onNodeWithTag("search-section-Ayah").assertTextEquals("الآيات (١٥٩)")
         scrollTo("search-more-ayahs")
         rule.onNodeWithTag("search-more-ayahs").performClick()
         rule.mainClock.advanceTimeBy(600)
@@ -131,6 +134,9 @@ class SearchScreenRenderTest {
         rule.waitUntil(timeoutMillis = 15_000) {
             rule.onAllNodesWithTag("search-more-ayahs").fetchSemanticsNodes().isEmpty()
         }
+        // وبعد الضغط العنوان لسه الإجمالي — الرقم مش بيغيّر معناه.
+        scrollTo("search-section-Ayah")
+        rule.onNodeWithTag("search-section-Ayah").assertTextEquals("الآيات (١٥٩)")
     }
 
     @Test
