@@ -44,6 +44,7 @@ import site.nooreleman.app.data.Surah
 import site.nooreleman.app.ui.theme.QuranTextStyle
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorColors
+import site.nooreleman.app.ui.theme.arabicDigits
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 
@@ -217,7 +218,7 @@ private fun SurahList(surahs: List<Surah>, onOpenSurah: (Int) -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = surah.number.toString(),
+                        text = arabicDigits(surah.number.toString()),
                         style = MaterialTheme.typography.labelSmall,
                         color = NoorColors.Emerald500,
                     )
@@ -229,7 +230,7 @@ private fun SurahList(surahs: List<Surah>, onOpenSurah: (Int) -> Unit) {
                         color = NoorColors.Ink,
                     )
                     Text(
-                        text = "${surah.ayahCount} آية · ${if (surah.revelationType == "Meccan") "مكية" else "مدنية"}",
+                        text = "${arabicDigits(surah.ayahCount.toString())} آية · ${if (surah.revelationType == "Meccan") "مكية" else "مدنية"}",
                         style = MaterialTheme.typography.bodySmall,
                         color = NoorColors.InkMuted,
                     )
@@ -262,7 +263,7 @@ private fun JuzList(juz: List<Juz>, onOpenSurah: (Int) -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = item.number.toString(),
+                        text = arabicDigits(item.number.toString()),
                         style = MaterialTheme.typography.labelSmall,
                         color = NoorColors.Gold700,
                     )
@@ -274,7 +275,7 @@ private fun JuzList(juz: List<Juz>, onOpenSurah: (Int) -> Unit) {
                         color = NoorColors.Ink,
                     )
                     Text(
-                        text = "يبدأ من سورة ${item.startSurah} · آية ${item.startAyah}",
+                        text = "يبدأ من سورة ${arabicDigits(item.startSurah.toString())} · آية ${arabicDigits(item.startAyah.toString())}",
                         style = MaterialTheme.typography.bodySmall,
                         color = NoorColors.InkMuted,
                     )
@@ -340,7 +341,7 @@ private fun SearchResults(state: LoadState<List<SearchHit>>, onOpenAyah: (Int, I
                             color = NoorColors.Ink,
                         )
                         Text(
-                            text = "${hit.surahName} · آية ${hit.numberInSurah}",
+                            text = "${hit.surahName} · آية ${arabicDigits(hit.numberInSurah.toString())}",
                             style = MaterialTheme.typography.labelSmall,
                             color = NoorColors.InkMuted,
                         )
@@ -394,7 +395,7 @@ private fun BookmarkList(saved: List<SavedAyah>, onOpenAyah: (Int, Int) -> Unit)
                     color = NoorColors.Ink,
                 )
                 Text(
-                    text = "${ayah.surahName} · آية ${ayah.numberInSurah}",
+                    text = "${ayah.surahName} · آية ${arabicDigits(ayah.numberInSurah.toString())}",
                     style = MaterialTheme.typography.labelSmall,
                     color = NoorColors.InkMuted,
                 )

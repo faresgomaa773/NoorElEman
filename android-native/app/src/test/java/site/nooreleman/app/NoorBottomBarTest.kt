@@ -43,6 +43,22 @@ class NoorBottomBarTest {
         assertEquals("أيقونات مكررة: $names", names.size, names.distinct().size)
     }
 
+    /**
+     * رموز محجوزة لمعاني تانية في التطبيق: القلب والنجمة والعلامة معناها
+     * «مفضل» في القارئ والمفضلة. لو ظهرت في الناف بار يبقى نفس الرمز لمعنيين.
+     */
+    @Test
+    fun theNavBarDoesNotBorrowFavouriteSymbols() {
+        val banned = setOf("NoorHeart", "NoorStar", "NoorBookmark", "NoorFavorite")
+        val names = NoorDestination.entries.map { it.icon.name }
+        assertTrue("الناف بار فيه رمز محجوز للمفضلة: ${names.filter { it in banned }}", names.none { it in banned })
+        assertEquals(
+            "طقم الناف بار اتغيّر من غير مراجعة: $names",
+            listOf("NoorHome", "NoorQuran", "NoorTasbih", "NoorPrayer", "NoorProfile"),
+            names,
+        )
+    }
+
     @Test
     fun onlyOneActiveIndicatorIsDrawn() {
         val current = mutableStateOf(NoorDestination.Home)

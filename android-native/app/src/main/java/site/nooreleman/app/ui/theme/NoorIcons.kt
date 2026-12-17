@@ -92,16 +92,24 @@ object NoorIcons {
         moveTo(12.8f, 4.2f); lineTo(12.8f, 18.4f); lineTo(22.5f, 20.6f); lineTo(22.5f, 6.4f); close()
     }
 
-    /** قلب: الأذكار ذكر القلب. */
-    val Adhkar: ImageVector = icon("NoorAdhkar") {
-        moveTo(12f, 21f)
-        curveTo(5.33f, 16.67f, 2f, 12.5f, 2f, 8.5f)
-        curveTo(2f, 5.5f, 3.5f, 4f, 6.5f, 4f)
-        curveTo(8.83f, 4f, 10.67f, 7.5f, 12f, 7.5f)
-        curveTo(13.33f, 5.17f, 15.17f, 4f, 17.5f, 4f)
-        curveTo(20.5f, 4f, 22f, 5.5f, 22f, 8.5f)
-        curveTo(22f, 12.5f, 18.67f, 16.67f, 12f, 21f)
-        close()
+    /**
+     * سبحة: خرزات في حلقة وخيط. مش رمز مستخدم في أي شاشة تانية —
+     * القلب والنجمة والعلامة محجوزين للمفضلة.
+     */
+    val Adhkar: ImageVector = icon("NoorTasbih") {
+        bar(10.7f, 1.9f, 2.6f, 2.6f)
+        bar(14.81f, 3.24f, 2.6f, 2.6f)
+        bar(17.36f, 6.74f, 2.6f, 2.6f)
+        bar(17.36f, 11.06f, 2.6f, 2.6f)
+        bar(14.81f, 14.56f, 2.6f, 2.6f)
+        bar(10.7f, 15.9f, 2.6f, 2.6f)
+        bar(6.59f, 14.56f, 2.6f, 2.6f)
+        bar(4.04f, 11.06f, 2.6f, 2.6f)
+        bar(4.04f, 6.74f, 2.6f, 2.6f)
+        bar(6.59f, 3.24f, 2.6f, 2.6f)
+        // الخيط والحبّة الكبيرة تحت
+        bar(11.1f, 17.6f, 1.8f, 2.6f)
+        bar(10.2f, 20.1f, 3.6f, 2.6f)
     }
 
     /** مسجد: قبة وجسم ومآذن. */
