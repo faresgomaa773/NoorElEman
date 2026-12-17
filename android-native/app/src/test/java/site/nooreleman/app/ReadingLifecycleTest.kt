@@ -2,6 +2,7 @@ package site.nooreleman.app
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -72,6 +73,9 @@ class ReadingLifecycleTest {
     }
 
     @Test
+    // مقاس تليفون حقيقي: الاختبار بيشترط إن صف حجم الخط يبقى ظاهر على الشاشة،
+    // والمقاس الافتراضي للاختبار (٣٢٠×٤٧٠dp) أصغر من أي جهاز فعلي.
+    @Config(qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xxhdpi")
     fun theFontSizeSurvivesTheScreenBeingRebuilt() {
         val tester = StateRestorationTester(rule)
         tester.setContent {
@@ -87,7 +91,12 @@ class ReadingLifecycleTest {
         tester.emulateSavedInstanceStateRestore()
         rule.waitForIdle()
         awaitTag("reading-font-value")
-        rule.onNodeWithTag("reading-font-value").assertIsDisplayed()
+        // الاختبار متثبّت على مقاس تليفون حقيقي (٤١١×٨٩١dp) في @Config،
+        // فبنشترط الاتنين: القيمة اتستعادت، والصف ظاهر على الشاشة.
+        // لو ظهر إنه مش ظاهر على المقاس ده، تبقى مشكلة تخطيط في الشاشة نفسها.
+        rule.onNodeWithTag("reading-font-value")
+            .assertTextContains("١١٥٪", substring = true)
+            .assertIsDisplayed()
         assertEquals(1, ReadingPreferences.open(ApplicationProvider.getApplicationContext()).fontStep)
     }
 

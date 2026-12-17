@@ -20,7 +20,7 @@ import site.nooreleman.app.ui.theme.NoorTheme
 
 /** العدّاد: كل ضغطة تزوّد فورًا، والعدد المحفوظ بيتقري من كائن جديد. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xxhdpi")
 class TasbihCounterTest {
 
     @get:Rule
@@ -63,8 +63,9 @@ class TasbihCounterTest {
     private fun assertVisibleAndSpokenCount(expected: Int) {
         // The clickable card merges its descendants for accessibility. The
         // visual counter's tag lives on the underlying Text node.
+        // العدّاد بيعرض أرقام عربية-هندية زي باقي التطبيق (المواقيت مثلاً).
         rule.onNodeWithTag("tasbih-count", useUnmergedTree = true)
-            .assertIsDisplayed().assertTextEquals(expected.toString())
+            .assertIsDisplayed().assertTextEquals(site.nooreleman.app.ui.theme.arabicDigits(expected.toString()))
         rule.onNodeWithTag("tasbih-tap")
             .assertContentDescriptionContains("العدد الحالي $expected", substring = true)
     }

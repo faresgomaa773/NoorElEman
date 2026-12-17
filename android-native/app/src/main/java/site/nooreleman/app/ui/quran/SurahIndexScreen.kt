@@ -50,7 +50,7 @@ import site.nooreleman.app.ui.theme.NoorSpacing
 /** أقل عدد حروف قبل ما البحث يشتغل، عشان ما نبحثش بحرف واحد. */
 private const val MIN_QUERY = 2
 
-private enum class IndexTab(val label: String) {
+enum class IndexTab(val label: String) {
     Surahs("السور"),
     Juz("الأجزاء"),
     Bookmarks("المحفوظات"),
@@ -62,9 +62,10 @@ fun SurahIndexScreen(
     onOpenSurah: (Int) -> Unit,
     onOpenAyah: (Int, Int) -> Unit = { surah, _ -> onOpenSurah(surah) },
     onOpenDownloads: (() -> Unit)? = null,
+    initialTab: IndexTab = IndexTab.Surahs,
 ) {
     val context = LocalContext.current
-    var tab by remember { mutableStateOf(IndexTab.Surahs) }
+    var tab by remember { mutableStateOf(initialTab) }
     var query by remember { mutableStateOf("") }
     val surahs = rememberLoaded("surahs") { QuranData.surahs(context) }
     val juz = rememberLoaded("juz") { QuranData.juz(context) }

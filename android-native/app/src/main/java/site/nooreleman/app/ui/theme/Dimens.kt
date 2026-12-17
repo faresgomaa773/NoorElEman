@@ -20,5 +20,9 @@ object NoorRadius {
     val banner = 28.dp
 }
 
-/** أقل مساحة لمس، زي الويب. */
-val MinTouchTarget = 44.dp
+/**
+ * أقل مساحة لمس في التطبيق. الانحراف عن الويب مقصود وموثّق:
+ * الويب بيستخدم touchTargetDp = 44px (إرشاد الويب)، وأندرويد بيطلب 48dp
+ * كحد أدنى لإمكانية الوصول، فالتطبيق بياخد touchTargetDpAndroid.
+ */
+val MinTouchTarget = 48.dp
