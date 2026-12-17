@@ -49,7 +49,10 @@ class MushafPageShotTest {
 
     private fun shot(name: String, page: Int, surahName: String, juz: Int) {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val words = QuranDatabase.open(context).use { db -> db.pageWords(page) }
+        val database = QuranDatabase.open(context)
+        val words = database.pageWords(page)
+        val names = database.surahs().associate { it.number to it.name }
+        database.close()
         require(words.isNotEmpty()) { "الصفحة $page مفيهاش كلمات في page_lines" }
         rule.setContent {
             NoorTheme {
@@ -64,6 +67,7 @@ class MushafPageShotTest {
                         palette = MushafPalette.Light,
                         onAyahTap = null,
                         modifier = Modifier.fillMaxSize(),
+                        surahNameOf = { names[it] ?: surahName },
                     )
                 }
             }

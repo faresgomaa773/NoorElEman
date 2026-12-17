@@ -125,6 +125,11 @@ fun MushafPage(
      * التكبير بيوسّع الصفحة وتتسحب أفقيًا — ما بيقصّش كلمة.
      */
     userFontScale: Float = 1f,
+    /**
+     * اسم أي سورة برقمها — للصفحات اللي فيها أكتر من سورة (٥٤ صفحة).
+     * الافتراضي بيرجع اسم شريط الصفحة، فالسلوك القديم ما بيتغيّرش.
+     */
+    surahNameOf: (Int) -> String = { surahName },
 ) {
     BoxWithConstraints(
         modifier = modifier
@@ -136,7 +141,6 @@ fun MushafPage(
         val densityObject = LocalDensity.current
         val density = densityObject.density
         val metrics = MushafTypography.Metrics
-        val byLine = remember(words) { words.groupBy { it.line } }
         val viewportWidth = maxWidth.value
         val viewportHeight = (maxHeight.value - if (playerBar != null) metrics.playerBarHeight.value else 0f)
             .coerceAtLeast(1f)
@@ -145,16 +149,22 @@ fun MushafPage(
         )
         val viewport = geometry(viewportWidth, viewportHeight)
         val textWidthDp = viewport.text.width / density
+        // صفوف الصفحة: سطور كلمات، وأشرطة سور تبدأ في وسط الصفحة. السطر الفاضي
+        // اللي هو عنوان أول سورة مش بيتحجز، لأن شريط الصفحة فوق بيقول اسمها.
+        val rows = remember(words) {
+            mushafPageRows(words, words.firstOrNull()?.surah ?: 0)
+        }
+        val rowCount = rows.size.coerceAtLeast(1)
         // السطور بتتقسم على ارتفاع النص كله، مش بارتفاع ثابت ٤٠dp — عشان
         // الصفحة تملا الإطار زي المطبوع ومايفضلش فراغ تحت.
         val lineHeightDp = viewport.availableLineHeight / density
         val fontSizeSp = MushafTypography.pageSizeSp(userFontScale)
         val renderedSizeDp = with(densityObject) { fontSizeSp.sp.toDp().value }
-        val rowHeightDp = maxOf(lineHeightDp, MushafTypography.lineBoxDp(renderedSizeDp))
+        val rowHeightDp = maxOf(lineHeightDp * MushafLineBreaker.LINES_PER_PAGE / rowCount, MushafTypography.lineBoxDp(renderedSizeDp))
         val paperWidth = viewportWidth + (MushafTypography.requiredWidthDp(renderedSizeDp) - textWidthDp)
             .coerceAtLeast(0f)
         val paperHeight = viewportHeight +
-            (rowHeightDp * MushafLineBreaker.LINES_PER_PAGE - viewport.text.height / density).coerceAtLeast(0f)
+            (rowHeightDp * rowCount - viewport.text.height / density).coerceAtLeast(0f)
         val geometry = geometry(paperWidth, paperHeight)
         val scrollsHorizontally = paperWidth > viewportWidth + 0.5f
 
@@ -226,26 +236,67 @@ fun MushafPage(
                             .width((geometry.text.width / density).dp)
                             .testTag("mushaf-lines"),
                     ) {
-                        (1..MushafLineBreaker.LINES_PER_PAGE).forEach { line ->
-                            val lineWords = byLine[line].orEmpty()
-                            val basmala = lineWords.singleOrNull()?.isOpeningBasmala == true
-                            Row(
-                                modifier = Modifier.fillMaxWidth().height(rowHeightDp.dp).testTag("mushaf-line-$line"),
-                                horizontalArrangement = if (basmala) Arrangement.Center else Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                lineWords.forEach { word ->
-                                    WordBox(
-                                        word = word,
-                                        palette = palette,
-                                        fontSizeSp = fontSizeSp,
-                                        highlighted = !word.isOpeningBasmala && playingAyah != null && word.ayah == playingAyah,
-                                        onTap = onAyahTap?.let { callback -> { callback(word.ayah) } },
+                        rows.forEachIndexed { index, row ->
+                            when (row) {
+                                is MushafRow.SurahHeader -> Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(rowHeightDp.dp)
+                                        .testTag("mushaf-surah-header-${row.surah}"),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "سُورَةُ ${surahNameOf(row.surah)}",
+                                        style = MaterialTheme.typography.titleMedium.copy(
+                                            fontFamily = MushafTypography.family,
+                                        ),
+                                        color = palette.ink,
+                                        maxLines = 1,
                                     )
-                                    // وردة رقم الآية بعد آخر كلمة في الآية، من نفس بيانات
-                                    // page_lines: آخر كلمة = position يساوي عدد كلمات الآية.
-                                    if (word.isAyahEnd) {
-                                        AyahRosette(number = word.ayah.toString(), palette = palette)
+                                }
+
+                                is MushafRow.Words -> {
+                                    val basmala = row.words.singleOrNull()?.isOpeningBasmala == true
+                                    // آخر سطر في السورة أو في الصفحة بيتوسّط زي المطبوع،
+                                    // مش بيتشدّ لآخر العرض (الشدّ بيفتح فراغات بشعة بين كلمتين).
+                                    val lastOfSurah = index == rows.lastIndex || rows[index + 1] is MushafRow.SurahHeader
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(rowHeightDp.dp)
+                                            .testTag("mushaf-line-${row.line}"),
+                                        horizontalArrangement = if (basmala || lastOfSurah) {
+                                            Arrangement.Center
+                                        } else {
+                                            Arrangement.SpaceBetween
+                                        },
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        row.words.forEach { word ->
+                                            // الكلمة ووردة رقمها مجموعة واحدة، عشان الوردة
+                                            // تفضل ملا زقة لآخر كلمة في الآية وما تتقذفش للطرف التاني.
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                WordBox(
+                                                    word = word,
+                                                    palette = palette,
+                                                    fontSizeSp = fontSizeSp,
+                                                    highlighted = !word.isOpeningBasmala && playingAyah != null && word.ayah == playingAyah,
+                                                    onTap = onAyahTap?.let { callback -> { callback(word.ayah) } },
+                                                )
+                                                // وردة رقم الآية بعد آخر كلمة في الآية، من نفس بيانات
+                                                // page_lines: آخر كلمة = position يساوي عدد كلمات الآية.
+                                                if (word.isAyahEnd) {
+                                                    // مسافة صغيرة بين الكلمة والوردة، عشان علامات
+                                                    // التشكيل اللي بتطلع بره صندوق الكلمة ما تتغطّاش.
+                                                    AyahRosette(
+                                                        number = word.ayah.toString(),
+                                                        palette = palette,
+                                                        modifier = Modifier.padding(start = 3.dp),
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -363,9 +414,9 @@ private fun MarginMedallion(number: Int, label: String, palette: MushafPalette, 
 
 /** رقم الآية في دايرة ذهبية — بيتحط بعد آخر كلمة في الآية. */
 @Composable
-fun AyahRosette(number: String, palette: MushafPalette) {
+fun AyahRosette(number: String, palette: MushafPalette, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(MushafTypography.Metrics.rosetteSize)
             .clip(CircleShape)
             .background(palette.rosetteFill)

@@ -188,11 +188,15 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
         val ayah: Int,
         val position: Int,
         val word: String,
-        /** عدد كلمات الآية كلها في `ayahs.text` — بيه بيتعرف آخر كلمة في الآية. */
-        val ayahWordCount: Int = 0,
+        /**
+         * آخر موضع (position) للآية في المصحف كله، من `page_lines` نفسها.
+         * البسملة مخزّنة كصف واحد بموضع ٠، فعدد كلمات `ayahs.text` مش هو
+         * المرجع — المرجع آخر موضع فعلي في التخطيط.
+         */
+        val ayahLastPosition: Int = 0,
     ) {
         /** آخر كلمة في الآية: هنا بتتحط وردة رقم الآية. */
-        val isAyahEnd: Boolean get() = ayahWordCount > 0 && position == ayahWordCount
+        val isAyahEnd: Boolean get() = ayahLastPosition > 0 && position == ayahLastPosition
     }
 
     /** كل كلمات صفحة، بترتيب سطرها وموضعها — نصّها جاهز للعرض. */
@@ -215,26 +219,25 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
                 }
             }
         }.let { places ->
-            val counts = ayahWordCounts(places.map { it.surah to it.ayah }.distinct())
-            places.map { it.copy(ayahWordCount = counts[it.surah to it.ayah] ?: 0) }
+            val lastPositions = ayahLastPositions(places.map { it.surah to it.ayah }.distinct())
+            places.map { it.copy(ayahLastPosition = lastPositions[it.surah to it.ayah] ?: 0) }
         }
 
     /**
-     * عدد كلمات كل آية، من `ayahs.text` نفسها — نفس العمود اللي البوابة
-     * بتقارن بيه كود-بوينت بكود-بوينت، فمفيش عدّ من مصدر تاني.
+     * آخر موضع لكل آية، من `page_lines` — مش من عدّ كلمات `ayahs.text`،
+     * لأن البسملة مخزّنة كصف واحد بموضع ٠ والعدّ بيتلخبط بسببها.
      */
-    private fun ayahWordCounts(ayahs: List<Pair<Int, Int>>): Map<Pair<Int, Int>, Int> {
+    private fun ayahLastPositions(ayahs: List<Pair<Int, Int>>): Map<Pair<Int, Int>, Int> {
+        if (ayahs.isEmpty()) return emptyMap()
+        val filter = ayahs.joinToString(" OR ") { "(surah = ? AND ayah = ?)" }
+        val args = ayahs.flatMap { listOf(it.first.toString(), it.second.toString()) }.toTypedArray()
         val out = HashMap<Pair<Int, Int>, Int>(ayahs.size)
-        for ((surah, ayah) in ayahs) {
-            db.rawQuery(
-                "SELECT text FROM ayahs WHERE surah = ? AND number_in_surah = ?",
-                arrayOf(surah.toString(), ayah.toString()),
-            ).use { cursor ->
-                if (cursor.moveToFirst()) {
-                    out[surah to ayah] = cursor.getString(0)
-                        .split(' ', '\n', '\t', '\u00A0')
-                        .count { it.isNotBlank() }
-                }
+        db.rawQuery(
+            "SELECT surah, ayah, MAX(position) FROM page_lines WHERE $filter GROUP BY surah, ayah",
+            args,
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                out[cursor.getInt(0) to cursor.getInt(1)] = cursor.getInt(2)
             }
         }
         return out
@@ -247,12 +250,10 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
      * اللي [wordsOnPage] بيعمله لصفحة واحدة.
      */
     fun pageLinesEndingAyah(): Set<Pair<Int, Int>> {
-        val counts = HashMap<Pair<Int, Int>, Int>()
-        db.rawQuery("SELECT surah, number_in_surah, text FROM ayahs", null).use { cursor ->
+        val lastPositions = HashMap<Pair<Int, Int>, Int>()
+        db.rawQuery("SELECT surah, ayah, MAX(position) FROM page_lines GROUP BY surah, ayah", null).use { cursor ->
             while (cursor.moveToNext()) {
-                counts[cursor.getInt(0) to cursor.getInt(1)] = cursor.getString(2)
-                    .split(' ', '\n', '\t', '\u00A0')
-                    .count { it.isNotBlank() }
+                lastPositions[cursor.getInt(0) to cursor.getInt(1)] = cursor.getInt(2)
             }
         }
         val out = HashSet<Pair<Int, Int>>()
@@ -272,7 +273,7 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
                     pendingLine = line
                 }
                 val key = cursor.getInt(2) to cursor.getInt(3)
-                pendingEnd = cursor.getInt(4) == (counts[key] ?: -1)
+                pendingEnd = cursor.getInt(4) == (lastPositions[key] ?: -1)
             }
         }
         if (pendingEnd) out += pendingPage to pendingLine
