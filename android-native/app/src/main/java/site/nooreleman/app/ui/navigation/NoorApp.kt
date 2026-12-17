@@ -20,6 +20,8 @@ import site.nooreleman.app.data.AdhkarProgress
 import site.nooreleman.app.data.TasbihCounter
 import site.nooreleman.app.ui.adhkar.AdhkarScreen
 import site.nooreleman.app.ui.downloads.DownloadsScreen
+import site.nooreleman.app.ui.duas.DuasScreen
+import site.nooreleman.app.ui.hadith.HadithScreen
 import site.nooreleman.app.ui.home.HomeScreen
 import site.nooreleman.app.ui.licenses.LicensesScreen
 import androidx.navigation.NavType
@@ -114,6 +116,12 @@ fun NoorApp(modifier: Modifier = Modifier) {
                     counter = TasbihCounter.open(LocalContext.current),
                     onBack = { navController.popBackStack() },
                 )
+            }
+            composable("duas") {
+                DuasScreen(onBack = { navController.popBackStack() })
+            }
+            composable("hadith") {
+                HadithScreen(onBack = { navController.popBackStack() })
             }
             composable("bookmarks") {
                 SurahIndexScreen(

@@ -45,6 +45,7 @@ class SessionRecitationController(
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = sync()
 
         override fun onPlayerError(error: PlaybackException) {
+            if (released) return
             state = state.copy(isPlaying = false, isLoading = false, hasError = true)
         }
     }
@@ -118,6 +119,11 @@ class SessionRecitationController(
         pending.addListener(
             {
                 val connected = runCatching { pending.get() }.getOrNull()
+                // الشاشة اتقفلت قبل ما الاتصال يخلص: بنسيب كل حاجة ومش بنكتب
+                // حالة. الكتابة بعد الفك هي اللي كانت بتوقع الشجرة
+                // (LayoutNode should be attached to an owner) في اختبارات
+                // دورة الحياة وفي الاستخدام الحقيقي برضه.
+                if (released) return@addListener
                 if (connected == null) {
                     // الخدمة مش متاحة (نادرًا: النظام منع ربطها).
                     state = state.copy(isLoading = false, hasError = true)
@@ -156,6 +162,7 @@ class SessionRecitationController(
 
     /** بيقرا الحالة من الجلسة نفسها، فالواجهة ما بتخترعش حالة موازية. */
     private fun sync() {
+        if (released) return
         val c = controller ?: return
         val position = PlaybackSessionConfig.trackFromMediaId(c.currentMediaItem?.mediaId)
         val ui = PlaybackSessionConfig.ui(
