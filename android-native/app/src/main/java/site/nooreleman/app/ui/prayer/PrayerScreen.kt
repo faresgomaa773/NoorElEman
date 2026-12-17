@@ -61,6 +61,9 @@ import site.nooreleman.app.ui.theme.arabicDigits
 import java.time.Instant
 import java.time.ZoneId
 
+/** السطر الصغير اللي بيقول إن الهجري تقويم أم القرى المنشور، مش رؤية. */
+internal const val HijriSourceNote = "حسب تقويم أم القرى"
+
 /** كل اللي الشاشة بتحتاجه لعرض لحظة معيّنة. */
 data class PrayerUiState(
     val location: PrayerLocation,
@@ -256,6 +259,17 @@ private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) 
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f),
                     modifier = Modifier.testTag("prayer-hijri"),
                 )
+                // التاريخ الهجري تقويم منشور (أم القرى) مش رؤية: السطر ده صغير
+                // ومطموس تحت الهجري مباشرة، عشان ما يبقاش عنوان ولا يزاحم التاريخ.
+                if (state.hijri != null) {
+                    Text(
+                        text = HijriSourceNote,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Normal,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f),
+                        modifier = Modifier.testTag("prayer-hijri-source"),
+                    )
+                }
                 Text(
                     text = state.gregorian,
                     style = MaterialTheme.typography.bodySmall,

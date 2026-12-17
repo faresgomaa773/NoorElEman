@@ -11,9 +11,11 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.font.FontWeight
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -132,6 +134,39 @@ class PrayerScreenTest {
         // نفس الساعة اللي بتغذّي الميلادي والعدّاد: الثلاثاء ١٥ ديسمبر ٢٠٢٦ = ٦ رجب ١٤٤٨.
         rule.onNodeWithTag("prayer-hijri").assertTextEquals("الثلاثاء · ٦ رجب ١٤٤٨")
         rule.onNodeWithTag("prayer-gregorian").assertTextEquals("١٥ ديسمبر ٢٠٢٦")
+    }
+
+    /**
+     * السطر اللي بيقول إن الهجري تقويم أم القرى: موجود، نصه ثابت، وأصغر من
+     * سطر التاريخ فعلًا (بالقياس على `TextLayoutResult` مش بالعين)، ومش عريض.
+     */
+    @Test
+    fun theHijriLineSaysItFollowsTheUmmAlQuraCalendarInSmallerText() {
+        renderScreen()
+        rule.onNodeWithTag("prayer-hijri-source").assertTextEquals("حسب تقويم أم القرى")
+
+        val hijri = textStyle("prayer-hijri")
+        val note = textStyle("prayer-hijri-source")
+        assertTrue(
+            "خط السطر (${note.fontSize}) لازم يكون أصغر من خط الهجري (${hijri.fontSize})",
+            note.fontSize.value < hijri.fontSize.value,
+        )
+        assertEquals(
+            "السطر ده مش عنوان: وزن الخط عادي مش عريض",
+            FontWeight.Normal,
+            note.fontWeight,
+        )
+        // والسطر مش مطبوع لما مفيش تاريخ هجري أصلًا.
+        assertEquals(12f, hijri.fontSize.value, 0.01f)
+        assertEquals(11f, note.fontSize.value, 0.01f)
+    }
+
+    private fun textStyle(tag: String): androidx.compose.ui.text.TextStyle {
+        val node = rule.onNodeWithTag(tag).fetchSemanticsNode()
+        val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult]
+            .action!!.invoke(results)
+        return results.first().layoutInput.style
     }
 
     @Test
