@@ -17,10 +17,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // مفتاح الديبج بيتستخدم لتوقيع نسخة التكامل عشان تتثبت على تليفون عادي.
+    // ده فرع بناء/تجربة مش نشر، والريبو مفيهوش keystore.
+    signingConfigs {
+        val debugKeystore = File(System.getProperty("user.home"), ".android/debug.keystore")
+        if (debugKeystore.exists()) {
+            create("integrationDebugKey") {
+                storeFile = debugKeystore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfigs.findByName("integrationDebugKey")?.let { signingConfig = it }
         }
     }
 
