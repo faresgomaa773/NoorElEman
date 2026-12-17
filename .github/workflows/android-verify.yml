@@ -383,6 +383,19 @@ jobs:
             tail -40 ci-results/sdkmanager.log
             exit "$INSTALL_EXIT"
           fi
+          # adb وemulator مش في الـPATH بعد التسطيب، وده اللي خلّى خطوة الإقلاع
+          # تقول "adb: command not found" وboot_completed تفضل فاضية.
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          if [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          fi
+          # مكان ثابت للـAVD يشوفه avdmanager وemulator الاتنين. من غيره
+          # الإيموليتور قال "Unknown AVD name [ci34]" لأن لكل واحد مسار بحث مختلف.
+          mkdir -p "$HOME/.android/avd"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          ls -l "$ANDROID_HOME/platform-tools/adb" "$ANDROID_HOME/emulator/emulator" \
+            >> ci-results/sdkmanager.log 2>&1 || true
 
       - name: Create the AVD
         run: |
@@ -408,6 +421,17 @@ jobs:
             tail -40 ci-results/sdkmanager.log
             exit "$CREATE_EXIT"
           fi
+          # بوابة: الإيموليتور لازم يشوف الـAVD اللي لسه اتعمل. لو مش شايفه،
+          # نفشل هنا برسالة واضحة بدل ما نفشل في الإقلاع بسبب غامض.
+          echo "ANDROID_AVD_HOME=[$ANDROID_AVD_HOME]" >> ci-results/sdkmanager.log
+          ls -la "$HOME/.android/avd" >> ci-results/sdkmanager.log 2>&1 || true
+          "$ANDROID_HOME/emulator/emulator" -list-avds > /tmp/avds.txt 2>> ci-results/sdkmanager.log || true
+          cat /tmp/avds.txt >> ci-results/sdkmanager.log 2>&1 || true
+          if ! grep -qx "ci34" /tmp/avds.txt; then
+            echo "::error::الإيموليتور مش شايف الـAVD ci34 (شوف ci-results/sdkmanager.log)"
+            tail -40 ci-results/sdkmanager.log
+            exit 1
+          fi
 
       # الإيموليتور بيتشغّل هنا بنفسنا مش جوه action: الـaction بيكتب خروجه
       # في لوج الخطوة اللي مش مقروء من غير صلاحيات أدمن، فلما الإقلاع يفشل
@@ -428,24 +452,26 @@ jobs:
             -gpu swiftshader_indirect -accel "$ACCEL" -verbose \
             >> ci-results/emulator.log 2>&1 &
           echo "emulator_pid=$!" >> ci-results/emulator.log
-          adb start-server >> ci-results/emulator.log 2>&1 || true
-          timeout 300 adb wait-for-device >> ci-results/emulator.log 2>&1 || true
+          ADB=$(command -v adb || echo "$ANDROID_HOME/platform-tools/adb")
+          echo "adb_bin=[$ADB]" >> ci-results/emulator.log
+          "$ADB" start-server >> ci-results/emulator.log 2>&1 || true
+          timeout 300 "$ADB" wait-for-device >> ci-results/emulator.log 2>&1 || true
           boot=""
           for i in $(seq 1 150); do
-            boot=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            boot=$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
             [ "$boot" = "1" ] && break
             sleep 2
           done
           echo "boot_completed=[$boot]" >> ci-results/emulator.log
-          adb devices -l >> ci-results/emulator.log 2>&1 || true
+          "$ADB" devices -l >> ci-results/emulator.log 2>&1 || true
           if [ "$boot" != "1" ]; then
             echo "::error::الإيموليتور ماقلعش (boot_completed فارغ) — اللوج في ci-results/emulator.log"
             tail -80 ci-results/emulator.log
             exit 1
           fi
-          adb shell settings put global window_animation_scale 0 || true
-          adb shell settings put global transition_animation_scale 0 || true
-          adb shell settings put global animator_duration_scale 0 || true
+          "$ADB" shell settings put global window_animation_scale 0 || true
+          "$ADB" shell settings put global transition_animation_scale 0 || true
+          "$ADB" shell settings put global animator_duration_scale 0 || true
 
       - name: Run the instrumented tests
         working-directory: android-native
@@ -456,7 +482,7 @@ jobs:
             echo "pwd=$(pwd)"
             adb devices 2>&1 || true
             adb shell getprop sys.boot_completed 2>&1 || true
-          } > ../ci-results/adb-diag.txt 2>&1
+          } > ../ci-results/adb-diag.txt 2>&1 || true
           set +e
           set -x
           ./gradlew connectedDebugAndroidTest \
