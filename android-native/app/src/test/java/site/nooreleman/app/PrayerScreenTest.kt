@@ -11,9 +11,11 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.font.FontWeight
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -130,8 +132,39 @@ class PrayerScreenTest {
     fun theDateLineShowsTheHijriDateInArabicDigits() {
         renderScreen()
         // نفس الساعة اللي بتغذّي الميلادي والعدّاد: الثلاثاء ١٥ ديسمبر ٢٠٢٦ = ٦ رجب ١٤٤٨.
-        rule.onNodeWithTag("prayer-hijri").assertTextEquals("الثلاثاء · ٦ رجب ١٤٤٨")
+        rule.onNodeWithTag("prayer-hijri").assertTextEquals("الثلاثاء · ٦ رجب ١٤٤٨ (حسب تقويم أم القرى)")
         rule.onNodeWithTag("prayer-gregorian").assertTextEquals("١٥ ديسمبر ٢٠٢٦")
+    }
+
+    /**
+     * الملاحظة على نفس سطر التاريخ بأقواس صغيرة: السطر ما بيتكسّرش، والملاحظة
+     * أصغر من التاريخ فعلًا — بالقياس على `TextLayoutResult` مش بالعين.
+     */
+    @Test
+    fun theSourceNoteSitsOnTheHijriLineInSmallerText() {
+        renderScreen()
+        rule.onNodeWithTag("prayer-hijri")
+            .assertTextEquals("الثلاثاء · ٦ رجب ١٤٤٨ (حسب تقويم أم القرى)")
+
+        val layout = textLayout("prayer-hijri")
+        assertEquals("سطر التاريخ ما يتكسّرش لسطرين", 1, layout.lineCount)
+        val annotated = layout.layoutInput.text
+        val note = annotated.spanStyles.single()
+        assertEquals("حجم الملاحظة", 10f, note.item.fontSize.value, 0.01f)
+        assertEquals("حجم التاريخ", 12f, layout.layoutInput.style.fontSize.value, 0.01f)
+        assertEquals(
+            "الملاحظة هي آخر حاجة في السطر، جوّه الأقواس",
+            "الثلاثاء · ٦ رجب ١٤٤٨ (حسب تقويم أم القرى)",
+            annotated.text,
+        )
+    }
+
+    private fun textLayout(tag: String): androidx.compose.ui.text.TextLayoutResult {
+        val node = rule.onNodeWithTag(tag).fetchSemanticsNode()
+        val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult]
+            .action!!.invoke(results)
+        return results.first()
     }
 
     @Test

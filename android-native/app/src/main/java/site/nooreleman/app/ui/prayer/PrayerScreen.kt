@@ -1,6 +1,7 @@
 package site.nooreleman.app.ui.prayer
 
 import android.content.Context
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,6 +25,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,24 +37,54 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import site.nooreleman.app.data.PrayerPreferences
 import site.nooreleman.app.prayer.HijriDates
 import site.nooreleman.app.prayer.NextPrayer
 import site.nooreleman.app.prayer.Prayer
 import site.nooreleman.app.prayer.PrayerCalculator
+import site.nooreleman.app.data.SettingsPreferences
+import site.nooreleman.app.prayer.CalculationMethodId
+import site.nooreleman.app.prayer.CalculationMethods
 import site.nooreleman.app.prayer.PrayerCities
 import site.nooreleman.app.prayer.PrayerDay
 import site.nooreleman.app.prayer.PrayerLocation
+import site.nooreleman.app.prayer.PrayerParams
 import site.nooreleman.app.prayer.PrayerSchedule
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
+import site.nooreleman.app.ui.theme.arabicDigits
 import java.time.Instant
 import java.time.ZoneId
+
+/** الملاحظة اللي بتقول إن الهجري تقويم أم القرى المنشور، مش رؤية. */
+internal const val HijriSourceNote = "حسب تقويم أم القرى"
+
+/**
+ * سطر التاريخ الهجري ومعه الملاحظة بأقواس صغيرة على نفس السطر:
+ * «الثلاثاء · ٦ رجب ١٤٤٨ (حسب تقويم أم القرى)». الملاحظة أصغر من التاريخ
+ * (10sp مقابل 12sp) وأطموس، عشان تفضل ملاحظة مش جزء من التاريخ.
+ */
+internal fun hijriLine(state: PrayerUiState): AnnotatedString = buildAnnotatedString {
+    append(state.dateLine)
+    if (state.hijri != null) {
+        append(" (")
+        withStyle(SpanStyle(fontSize = HijriSourceNoteSize)) { append(HijriSourceNote) }
+        append(")")
+    }
+}
+
+/** حجم الملاحظة: أصغر من سطر التاريخ (12sp) بدرجة. */
+internal val HijriSourceNoteSize = 10.sp
 
 /** كل اللي الشاشة بتحتاجه لعرض لحظة معيّنة. */
 data class PrayerUiState(
@@ -72,6 +104,14 @@ data class PrayerUiState(
     val dateLine: String get() = hijri?.let { "$weekday · $it" } ?: weekday
 }
 
+/** إزاحة دقائق على كل مواقيت اليوم — نفس اللي المستخدم شايفه. */
+private fun PrayerDay.shifted(minutes: Int): PrayerDay =
+    if (minutes == 0) {
+        this
+    } else {
+        copy(times = times.mapValues { (_, at) -> at.plusSeconds(minutes * 60L) })
+    }
+
 object PrayerUi {
 
     /**
@@ -84,9 +124,17 @@ object PrayerUi {
      * مفيش حقل هنا بياخد وقته من ساعة تانية، عشان مايحصلش تناقض بين اليوم
      * الميلادي والهجري واسم اليوم.
      */
-    fun state(location: PrayerLocation, now: Instant): PrayerUiState? {
+    fun state(
+        location: PrayerLocation,
+        now: Instant,
+        params: PrayerParams = PrayerParams.UmmAlQura,
+        adhanOffsetMinutes: Int = 0,
+    ): PrayerUiState? {
         val today = now.atZone(location.zone).toLocalDate()
-        val days = PrayerCalculator.days(location, today.minusDays(1), 3)
+        // الإزاحة بتتطبق قبل حساب «الصلاة القادمة» والعدّاد، عشان اللي بيتعرض
+        // في الجدول هو نفسه اللي العدّاد بيعدّ له.
+        val days = PrayerCalculator.days(location, today.minusDays(1), 3, params)
+            .map { it.shifted(adhanOffsetMinutes) }
         val day = days.firstOrNull { it.date == today } ?: return null
         val next = PrayerSchedule.next(days, now)
         // اليوم بيتحدد من لحظة الصلاة نفسها، مش من «النهارده»: بعد العشاء الصلاة
@@ -123,9 +171,13 @@ fun PrayerRoute(
     // ثانية — فلو فتحنا التفضيلات جوه توقيع الدالة، الحالة بتتبني من جديد كل
     // ثانية. بنفتحها مرة واحدة وبنحتفظ بيها.
     val store = remember(preferences, context) { preferences ?: openPreferences(context) }
+    val settings = remember(context) { SettingsPreferences.open(context) }
     val deviceZone = remember { ZoneId.systemDefault() }
     var location by remember(store) { mutableStateOf(store.location(deviceZone)) }
     var now by remember { mutableStateOf(clock()) }
+    // الطريقة والإزاحة من التخزين — الحالة بتتغيّر فورًا مع أي تعديل.
+    var method by remember(settings) { mutableStateOf(settings.calculationMethod) }
+    var offsetMinutes by remember(settings) { mutableIntStateOf(settings.adhanOffsetMinutes) }
 
     if (tickMillis > 0L) {
         LaunchedEffect(tickMillis) {
@@ -137,11 +189,27 @@ fun PrayerRoute(
     }
 
     PrayerScreen(
-        state = PrayerUi.state(location, now),
+        state = PrayerUi.state(
+            location = location,
+            now = now,
+            params = CalculationMethods.byId(method),
+            adhanOffsetMinutes = offsetMinutes,
+        ),
         selected = location,
         onSelectCity = { city ->
             location = city
             store.select(city)
+        },
+        method = method,
+        onMethodChange = { next ->
+            method = next
+            settings.calculationMethod = next
+        },
+        offsetMinutes = offsetMinutes,
+        onOffsetChange = { next ->
+            val clamped = next.coerceIn(SettingsPreferences.MIN_OFFSET, SettingsPreferences.MAX_OFFSET)
+            offsetMinutes = clamped
+            settings.adhanOffsetMinutes = clamped
         },
     )
 }
@@ -156,6 +224,10 @@ fun PrayerScreen(
     selected: PrayerLocation,
     onSelectCity: (PrayerLocation) -> Unit,
     modifier: Modifier = Modifier,
+    method: CalculationMethodId = CalculationMethodId.UmmAlQura,
+    onMethodChange: (CalculationMethodId) -> Unit = {},
+    offsetMinutes: Int = 0,
+    onOffsetChange: (Int) -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -171,7 +243,12 @@ fun PrayerScreen(
         } else {
             NextPrayerCard(state = state, onSelectCity = onSelectCity)
             PrayerRowsCard(state)
-            MethodLine()
+            PrayerSettingsCard(
+                method = method,
+                onMethodChange = onMethodChange,
+                offsetMinutes = offsetMinutes,
+                onOffsetChange = onOffsetChange,
+            )
         }
     }
 }
@@ -198,8 +275,11 @@ private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) 
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
                 Spacer(Modifier.height(NoorSpacing.xs))
+                // التاريخ الهجري تقويم منشور (أم القرى) مش رؤية، والملاحظة دي
+                // جنبه في نفس السطر بأقواس صغيرة ومطموسة: التاريخين بيفضلوا
+                // ملزوقين، والملاحظة مش بتفصل بينهم.
                 Text(
-                    text = state.dateLine,
+                    text = hijriLine(state),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f),
                     modifier = Modifier.testTag("prayer-hijri"),
@@ -350,18 +430,105 @@ private fun PrayerRow(prayer: Prayer, clock: String, active: Boolean) {
     }
 }
 
+/**
+ * إعدادات الحساب اللي بتأثر على المواقيت نفسها: الطريقة والإزاحة.
+ *
+ * الطريقة بتتغيّر بالضغط على السطر (بيلف على الطرق الخمسة)، والإزاحة بزرار
+ * − و + بحدود `SettingsPreferences` (−٥ لـ+١٥ دقيقة). الاتنين بيتحفظوا فورًا.
+ */
 @Composable
-private fun MethodLine() {
-    Text(
-        text = "طريقة الحساب: أم القرى · محسوبة على الجهاز بدون نت",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
+private fun PrayerSettingsCard(
+    method: CalculationMethodId,
+    onMethodChange: (CalculationMethodId) -> Unit,
+    offsetMinutes: Int,
+    onOffsetChange: (Int) -> Unit,
+) {
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = NoorSpacing.sm)
-            .testTag("prayer-method"),
-    )
+            .clip(RoundedCornerShape(NoorRadius.card))
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = MinTouchTarget)
+                .clickable {
+                    val next = CalculationMethodId.entries[
+                        (CalculationMethodId.entries.indexOf(method) + 1) % CalculationMethodId.entries.size,
+                    ]
+                    onMethodChange(next)
+                }
+                .testTag("prayer-method"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = "طريقة الحساب",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = method.label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("prayer-method-value"),
+            )
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = MinTouchTarget),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = "إزاحة الأذان",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(
+                    onClick = { onOffsetChange(offsetMinutes - 1) },
+                    enabled = offsetMinutes > SettingsPreferences.MIN_OFFSET,
+                    modifier = Modifier
+                        .heightIn(min = MinTouchTarget)
+                        .testTag("prayer-offset-down"),
+                ) { Text("−") }
+                Text(
+                    text = offsetLabel(offsetMinutes),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("prayer-offset-value"),
+                )
+                TextButton(
+                    onClick = { onOffsetChange(offsetMinutes + 1) },
+                    enabled = offsetMinutes < SettingsPreferences.MAX_OFFSET,
+                    modifier = Modifier
+                        .heightIn(min = MinTouchTarget)
+                        .testTag("prayer-offset-up"),
+                ) { Text("+") }
+            }
+        }
+        Text(
+            text = "المواقيت محسوبة على الجهاز بدون نت، وبتتغيّر فورًا مع أي تعديل هنا.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = NoorSpacing.xs),
+        )
+    }
+}
+
+/** «بدون إزاحة» بدل «٠ دقيقة» عشان المستخدم يفهم إن مفيش تعديل. */
+internal fun offsetLabel(minutes: Int): String = when {
+    minutes == 0 -> "بدون إزاحة"
+    minutes > 0 -> "${arabicDigits(minutes.toString())} دقيقة بعد الوقت"
+    else -> "${arabicDigits((-minutes).toString())} دقيقة قبل الوقت"
 }
 
 @Composable

@@ -64,7 +64,7 @@ class PrayerScreenRenderTest {
 
         // مكة: ١٣:٠٧:٤٢ محلي، والعصر ١٥:٢٠ → باقي ٢:١٢:١٨ بالظبط.
         rule.onNodeWithTag("prayer-city").assertTextEquals("مكة المكرمة")
-        rule.onNodeWithTag("prayer-hijri").assertTextEquals("الثلاثاء · ٦ رجب ١٤٤٨")
+        rule.onNodeWithTag("prayer-hijri").assertTextEquals("الثلاثاء · ٦ رجب ١٤٤٨ (حسب تقويم أم القرى)")
         rule.onNodeWithTag("prayer-gregorian").assertTextEquals("١٥ ديسمبر ٢٠٢٦")
         rule.onNodeWithTag("prayer-next-name").assertTextEquals("العصر")
         rule.onNodeWithTag("prayer-next-time").assertTextEquals("٣:٢٠ م")
@@ -76,7 +76,7 @@ class PrayerScreenRenderTest {
 
         // القاهرة: ١٢:٠٧:٤٢ محلي (نفس اللحظة، منطقة تانية)، والعصر ١٤:٣٨ → ٢:٣٠:١٨.
         rule.onNodeWithTag("prayer-city").assertTextEquals("القاهرة")
-        rule.onNodeWithTag("prayer-hijri").assertTextEquals("الثلاثاء · ٦ رجب ١٤٤٨")
+        rule.onNodeWithTag("prayer-hijri").assertTextEquals("الثلاثاء · ٦ رجب ١٤٤٨ (حسب تقويم أم القرى)")
         rule.onNodeWithTag("prayer-gregorian").assertTextEquals("١٥ ديسمبر ٢٠٢٦")
         rule.onNodeWithTag("prayer-next-time").assertTextEquals("٢:٣٨ م")
         rule.onNodeWithTag("prayer-countdown").assertTextEquals("٠٢:٣٠:١٨")
