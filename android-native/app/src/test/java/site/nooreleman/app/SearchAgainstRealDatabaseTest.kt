@@ -82,4 +82,31 @@ class SearchAgainstRealDatabaseTest {
             assertEquals("عدد المطابقات في المتن اتغيّر", 46, hits.size - onlyBasmala)
         }
     }
+
+    @Test
+    fun theLoaderRanksMatnMatchesBeforeBasmalaOnesAndLabelsThem() = kotlinx.coroutines.runBlocking {
+        val page = site.nooreleman.app.data.SearchLoader.ayahs(
+            ApplicationProvider.getApplicationContext(),
+            query,
+            limit = 50,
+        )
+        assertEquals("العدد الكلي", 159, page.total)
+        assertEquals("حجم الصفحة", 50, page.results.size)
+        val basmala = ArabicText.normalize("بسم الله الرحمن الرحيم")
+        val flagged = page.results.filter { it.note == "المطابقة في البسملة" }
+        val clean = page.results.filter { it.note == null }
+        assertTrue("فيه نتايج متن", clean.isNotEmpty())
+        assertTrue(
+            "معلَّم مش من البسملة",
+            flagged.all { !ArabicText.normalize(it.text).replace(basmala, "").contains(normalizedQuery) },
+        )
+        assertTrue(
+            "غير معلَّم مطابقته من البسملة",
+            clean.all { ArabicText.normalize(it.text).replace(basmala, "").contains(normalizedQuery) },
+        )
+        val firstFlagged = page.results.indexOfFirst { it.note != null }
+        if (firstFlagged >= 0) {
+            assertTrue("معلَّم قبل غير معلَّم", page.results.drop(firstFlagged).all { it.note != null })
+        }
+    }
 }
