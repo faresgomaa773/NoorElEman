@@ -17,6 +17,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -123,15 +124,37 @@ class ReaderChromeTest {
             "reading-line-down" to "تقليل تباعد الأسطر",
         )
 
+        assertToolbarIcons(expected)
+
+        // نفس الشرط على شريط وضع صفحة المصحف — الشريطين منفصلين في الكود،
+        // والبوابة القديمة كانت بتشوف الأول بس.
+        rule.onNodeWithTag("reading-open-mushaf").performClick()
+        rule.waitUntil(timeoutMillis = 20_000) {
+            rule.onAllNodes(hasTestTag("mushaf-page-number-1")).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.waitForIdle()
+        assertToolbarIcons(
+            mapOf(
+                "reading-font-up" to "تكبير الخط",
+                "reading-font-down" to "تصغير الخط",
+                "mushaf-close" to "عرض الآيات",
+                "mushaf-previous" to "الصفحة السابقة",
+                "mushaf-next" to "الصفحة التالية",
+            ),
+        )
+    }
+
+    /** كل زر في شريط: مفيش حروف نص مرسومة، وفيه وصف للقارئ الشاشي. */
+    private fun assertToolbarIcons(expected: Map<String, String>) {
         for ((tag, label) in expected) {
             val config = rule.onNodeWithTag(tag).fetchSemanticsNode().config
             assertFalse(
                 "الزر $tag بيرسم حروف نص بدل أيقونة: ${config.getOrNull(SemanticsProperties.Text)}",
-                config.contains(SemanticsProperties.Text)
+                config.contains(SemanticsProperties.Text),
             )
             assertTrue(
                 "الزر $tag مالوش وصف للقارئ الشاشي",
-                config.getOrNull(SemanticsProperties.ContentDescription)?.contains(label) == true
+                config.getOrNull(SemanticsProperties.ContentDescription)?.contains(label) == true,
             )
         }
     }

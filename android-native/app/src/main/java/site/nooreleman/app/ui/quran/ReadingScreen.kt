@@ -28,6 +28,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
@@ -317,12 +319,17 @@ private fun ReaderMushaf(
                     tag = "mushaf-previous", label = "الصفحة السابقة",
                     enabled = currentPage != null && currentPage > 1,
                     onClick = { currentPage?.let { selectedPage = it - 1 } },
-                ) { Text("السابق", maxLines = 1) }
+                ) {
+                    // في RTL السابق على اليمين واللي بعده على الشمال.
+                    Icon(Icons.Filled.KeyboardArrowRight, contentDescription = "الصفحة السابقة", modifier = Modifier.size(20.dp))
+                }
                 RoundButton(
                     tag = "mushaf-next", label = "الصفحة التالية",
                     enabled = currentPage != null && currentPage < MUSHAF_PAGE_COUNT,
                     onClick = { currentPage?.let { selectedPage = it + 1 } },
-                ) { Text("التالي", maxLines = 1) }
+                ) {
+                    Icon(Icons.Filled.KeyboardArrowLeft, contentDescription = "الصفحة التالية", modifier = Modifier.size(20.dp))
+                }
                 Text(
                     // «١ من ٦٠٤» بدل «١ / ٦٠٤»: الشرطة المايلة بتتلخبط في RTL.
                     text = currentPage?.let {
@@ -338,8 +345,14 @@ private fun ReaderMushaf(
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                 )
-                RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) { Text("أ-") }
-                RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = onLargerFont) { Text("أ+") }
+                // أيقونات vector مش حروف نص: «أ-» و«أ+» بتتلخبط في RTL وبتتحول
+                // لـ«+f» و«→|» (نفس العيب اللي اتصلح في شريط قايمة الآيات).
+                RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) {
+                    Icon(NoorIcons.TextSmaller, contentDescription = "تصغير الخط", modifier = Modifier.size(18.dp))
+                }
+                RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = onLargerFont) {
+                    Icon(NoorIcons.TextLarger, contentDescription = "تكبير الخط", modifier = Modifier.size(18.dp))
+                }
             }
         }
         when (state) {
