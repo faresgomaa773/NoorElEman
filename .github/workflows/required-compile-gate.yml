@@ -76,12 +76,18 @@ jobs:
           echo "android=$android" >> "$GITHUB_OUTPUT"
           echo "web=$web" >> "$GITHUB_OUTPUT"
 
-      # شرط مقصود: لو مفيش أي بناء اتشغّل، البوابة بتفشل ومش بتقول أخضر.
-      - name: Fail when nothing was actually built
+      # قرار مقصود: PR مالوش كود يعدّي، بس بتعليق صريح إن مفيش بناء اتشغّل.
+      # الغرض من البوابة منع كود مكسور، مش منع توثيق. الحالات اللي بتفشل بس:
+      # فيه تغيير كود والبناء فشل، أو الـmerge ref مش موجود (تعارض).
+      - name: No buildable changes (skipped, not green-by-default)
         if: steps.changed.outputs.android != 'true' && steps.changed.outputs.web != 'true'
         run: |
-          echo "::error::مفيش أي كود اتغيّر في الـPR، فمفيش بناء اتشغّل — والبوابة مش بتقول أخضر من غير بناء. لو التغيير مش كود (توثيق/صور)، ده مش PR محتاج البوابة دي."
-          exit 1
+          echo "::notice::No buildable changes — compile gate skipped (no code touched in this PR)."
+          {
+            echo "### No buildable changes — compile gate skipped"
+            echo ""
+            echo "الـPR ده مش بيلمس كود، فمفيش بناء اتشغّل. البوابة عدّت من غير بناء بشكل صريح، مش لأن البناء نجح."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up JDK 21
         if: steps.changed.outputs.android == 'true'
