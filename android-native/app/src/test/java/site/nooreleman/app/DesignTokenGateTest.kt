@@ -30,10 +30,8 @@ class DesignTokenGateTest {
     private val allowed = listOf(
         Allowed(
             "mushaf/MushafPage.kt",
-            colors = 14,
             fontSizes = 1,
-            why = "بالِت ورق وحبر المصحف (فاتح/غامق) — مش ألوان تطبيق، ومقصود إنها محلية " +
-                "ومقاسة في لقطات المصحف؛ ومقاس رقم الآية جوه الوردة.",
+            why = "مقاس رقم الآية جوه وردة الصفحة (٩sp) — مقصود ومقاس في لقطات المصحف.",
         ),
         Allowed(
             "mushaf/MushafTypography.kt",
@@ -41,41 +39,15 @@ class DesignTokenGateTest {
             why = "مقاس خط المصحف بيتحسب من مقاس الصفحة والقياسات في MushafPageLayoutTest.",
         ),
         Allowed(
-            "adhkar/AdhkarScreen.kt",
-            fontSizes = 2,
-            why = "مقاس نص الذكر (خط القرآن) لكل شاشة — مستني توكن من صاحب التصميم.",
-        ),
-        Allowed(
-            "duas/DuasScreen.kt",
-            fontSizes = 2,
-            why = "مقاس نص الدعاء — مستني توكن.",
-        ),
-        Allowed(
-            "hadith/HadithScreen.kt",
-            fontSizes = 2,
-            why = "مقاس نص الحديث — مستني توكن.",
-        ),
-        Allowed(
-            "favorites/FavoritesScreen.kt",
-            fontSizes = 2,
-            why = "مقاس نص المفضلة — مستني توكن.",
-        ),
-        Allowed(
-            "tasbih/TasbihCounterCard.kt",
-            fontSizes = 2,
+            "prayer/PrayerScreen.kt",
+            fontSizes = 1,
             spacing = 1,
-            why = "مقاس عدّاد التسبيح — مستني توكن.",
+            why = "مقاس سطر مصدر التاريخ الهجري + مسافة الشريط.",
         ),
         Allowed(
             "qibla/QiblaDial.kt",
             fontSizes = 1,
-            why = "مقاس نص الدرجات على قرص القبلة — مستني توكن.",
-        ),
-        Allowed(
-            "prayer/PrayerScreen.kt",
-            fontSizes = 1,
-            spacing = 1,
-            why = "مقاس سطر مصدر التاريخ الهجري — مستني توكن.",
+            why = "مقاس نص الدرجات على قرص القبلة.",
         ),
         Allowed(
             "quran/ReadingScreen.kt",
@@ -101,6 +73,11 @@ class DesignTokenGateTest {
             "search/SearchScreen.kt",
             spacing = 1,
             why = "مقاس أيقونة مؤشر التحميل.",
+        ),
+        Allowed(
+            "tasbih/TasbihCounterCard.kt",
+            spacing = 1,
+            why = "مسافة داخل كارت العدّاد.",
         ),
     )
 

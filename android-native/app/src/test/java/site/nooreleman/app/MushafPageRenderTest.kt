@@ -20,7 +20,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import site.nooreleman.app.ui.mushaf.MushafPage
-import site.nooreleman.app.ui.mushaf.MushafPalette
+import site.nooreleman.app.ui.theme.MushafPalette
 import site.nooreleman.app.data.QuranDatabase
 import java.io.File
 

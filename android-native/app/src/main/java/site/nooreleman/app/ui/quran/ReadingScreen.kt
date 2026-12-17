@@ -80,7 +80,7 @@ import site.nooreleman.app.data.QuranDatabase
 import site.nooreleman.app.data.ReadingPreferences
 import site.nooreleman.app.data.Surah
 import site.nooreleman.app.ui.mushaf.MushafPage
-import site.nooreleman.app.ui.mushaf.MushafPalette
+import site.nooreleman.app.ui.theme.MushafPalette
 import site.nooreleman.app.ui.mushaf.PageWord
 import site.nooreleman.app.ui.mushaf.pageWords
 import site.nooreleman.app.ui.theme.MinTouchTarget

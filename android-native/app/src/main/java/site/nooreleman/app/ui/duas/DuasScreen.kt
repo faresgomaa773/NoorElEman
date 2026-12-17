@@ -41,7 +41,7 @@ import site.nooreleman.app.data.DuasHadithData
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
-import site.nooreleman.app.ui.theme.QuranTextStyle
+import site.nooreleman.app.ui.theme.QuranTextSize
 import site.nooreleman.app.ui.theme.arabicDigits
 
 /**
@@ -187,7 +187,7 @@ private fun DuaCard(dua: DuaItem, bookmarks: Bookmarks) {
         )
         Text(
             text = dua.text,
-            style = QuranTextStyle.copy(fontSize = 20.sp, lineHeight = 44.sp),
+            style = QuranTextSize.L,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .fillMaxWidth()
