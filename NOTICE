@@ -18,6 +18,8 @@ NoorElEman — إشعارات المصادر والتراخيص
   https://openfontlicense.org
   Copyright 2010-2022 The Amiri Project Authors.
   الملف: app/src/main/res/font/amiri_regular.ttf
+  ملف تاني من نفس العائلة (نفس الترخيص والنسب): app/src/main/res/font/amiri_quran.ttf
+  وهو المستخدم في نص الآيات داخل القارئ ووضع صفحة المصحف.
 
 خط فسطاط (Fustat)
   https://github.com/Kief-Type-Foundry/Fustat
