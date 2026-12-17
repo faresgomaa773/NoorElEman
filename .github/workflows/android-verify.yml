@@ -18,6 +18,8 @@ on:
 
 permissions:
   contents: write
+  # تعليق عدد الاختبارات الـinstrumented على الـPR.
+  pull-requests: write
 
 jobs:
   build:
@@ -328,98 +330,152 @@ jobs:
 
       - name: Probe KVM (تشخيص بس، مش إصلاح)
         run: |
-          echo "== /dev/kvm =="
-          ls -l /dev/kvm || echo "لا يوجد /dev/kvm على المشغّل ده"
-          echo "== vmx/svm في /proc/cpuinfo =="
-          echo "vmx=$(grep -c vmx /proc/cpuinfo || true)"
-          echo "svm=$(grep -c svm /proc/cpuinfo || true)"
-          echo "== مجموعات المستخدم =="
-          id
+          mkdir -p ci-results
+          {
+            echo "== /dev/kvm =="
+            ls -l /dev/kvm || echo "لا يوجد /dev/kvm على المشغّل ده"
+            echo "== vmx/svm في /proc/cpuinfo =="
+            echo "vmx=$(grep -c vmx /proc/cpuinfo || true)"
+            echo "svm=$(grep -c svm /proc/cpuinfo || true)"
+            echo "== مجموعات المستخدم =="
+            id
+          } | tee ci-results/kvm.txt
+
+      - name: Install the emulator and the system image
+        run: |
+          mkdir -p ci-results
+          yes | sdkmanager --install \
+            "platform-tools" \
+            "emulator" \
+            "system-images;android-34;google_apis;x86_64" \
+            > ci-results/sdkmanager.log 2>&1
+          echo "sdkmanager_exit=$?" >> ci-results/sdkmanager.log
+
+      - name: Create the AVD
+        run: |
+          echo no | avdmanager create avd \
+            -n ci34 \
+            -k "system-images;android-34;google_apis;x86_64" \
+            -d pixel_6 \
+            --force >> ci-results/sdkmanager.log 2>&1
+          avdmanager list avd >> ci-results/sdkmanager.log 2>&1 || true
+
+      # الإيموليتور بيتشغّل هنا بنفسنا مش جوه action: الـaction بيكتب خروجه
+      # في لوج الخطوة اللي مش مقروء من غير صلاحيات أدمن، فلما الإقلاع يفشل
+      # الجوب كان بيقول «exit 2» وبس. دلوقتي كل حاجة في ci-results/emulator.log
+      # والمصنوعات بتترفع دايمًا.
+      - name: Boot the emulator (logged, and loud on failure)
+        run: |
+          mkdir -p ci-results
+          {
+            echo "start=$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            echo "android_home=[$ANDROID_HOME]"
+            ls -l /dev/kvm 2>&1 || true
+            if [ -w /dev/kvm ]; then echo "accel=on"; else echo "accel=off"; fi
+          } >> ci-results/emulator.log 2>&1
+          ACCEL=$([ -w /dev/kvm ] && echo on || echo off)
+          nohup "$ANDROID_HOME/emulator/emulator" -avd ci34 \
+            -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -accel "$ACCEL" -verbose \
+            >> ci-results/emulator.log 2>&1 &
+          echo "emulator_pid=$!" >> ci-results/emulator.log
+          adb start-server >> ci-results/emulator.log 2>&1 || true
+          timeout 300 adb wait-for-device >> ci-results/emulator.log 2>&1 || true
+          boot=""
+          for i in $(seq 1 150); do
+            boot=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            [ "$boot" = "1" ] && break
+            sleep 2
+          done
+          echo "boot_completed=[$boot]" >> ci-results/emulator.log
+          adb devices -l >> ci-results/emulator.log 2>&1 || true
+          if [ "$boot" != "1" ]; then
+            echo "::error::الإيموليتور ماقلعش (boot_completed فارغ) — اللوج في ci-results/emulator.log"
+            tail -80 ci-results/emulator.log
+            exit 1
+          fi
+          adb shell settings put global window_animation_scale 0 || true
+          adb shell settings put global transition_animation_scale 0 || true
+          adb shell settings put global animator_duration_scale 0 || true
 
       - name: Run the instrumented tests
-        uses: reactivecircus/android-emulator-runner@v2.32.0
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          working-directory: android-native
-          script: |
-            chmod +x gradlew
-            # تشخيص من أول لحظة: لو السكربت وقف عند gradle أو الإيموليتور
-            # مااقلعش، الملف ده بيفضل موجود ويترفع مع ci-results.
-            mkdir -p "../ci-results"
-            {
-              echo "start=$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
-              echo "pwd=$(pwd)"
-              echo "workspace=[$GITHUB_WORKSPACE]"
-              adb devices 2>&1 || true
-              adb shell getprop sys.boot_completed 2>&1 || true
-            } > "../ci-results/adb-diag.txt" 2>&1
-            set +e
-            # اللوج كامل في ci-results/instrumented.log: من غيره سبب الفشل كان
-            # مستخبي ورا "sh exit code 2" ومحتاج توثيق أدمن عشان يتقرأ.
-            # set -x كمان عشان لو السكربت نفسه وقع، السطر اللي وقع يبان.
-            set -x
-            ./gradlew connectedDebugAndroidTest \
-              -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
-              -Pandroid.testInstrumentationRunnerArguments.notClass=site.nooreleman.app.PrayerScreenshotHoldTest \
-              --stacktrace > "../ci-results/instrumented.log" 2>&1
-            GRADLE_EXIT=$?
-            set +x
-            set -e
-            export GRADLE_EXIT
+        working-directory: android-native
+        run: |
+          mkdir -p ../ci-results
+          {
+            echo "start=$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            echo "pwd=$(pwd)"
+            adb devices 2>&1 || true
+            adb shell getprop sys.boot_completed 2>&1 || true
+          } > ../ci-results/adb-diag.txt 2>&1
+          set +e
+          set -x
+          ./gradlew connectedDebugAndroidTest \
+            -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
+            -Pandroid.testInstrumentationRunnerArguments.notClass=site.nooreleman.app.PrayerScreenshotHoldTest \
+            --stacktrace > ../ci-results/instrumented.log 2>&1
+          GRADLE_EXIT=$?
+          set +x
+          set -e
+          echo "gradle_exit=$GRADLE_EXIT"
+          {
             echo "gradle_exit=$GRADLE_EXIT"
-            head -20 "../ci-results/instrumented.log" || true
-            echo "--- آخر 20 سطر ---"
-            tail -20 "../ci-results/instrumented.log" || true
-            # لقطة شاشة المواقيت من التطبيق الحقيقي: الاختبار بيكتبها في مجلد
-            # التطبيق الداخلي، وبنسحبها بـrun-as (التطبيق debug فمسموح).
-            # بنخلي الـAPK متسطّب بعد الجوب، وبنفشل لو اللقطة مش موجودة —
-            # عشان ما ينفعش يعدّي جوب من غير لقطة.
-            # السكربت ده بيشتغل جوه android-native، فالمسار لازم يكون مطلق
-            # عشان الملف ينزل في ci-results بتاع الريبو مش جوه android-native.
-            mkdir -p "../ci-results"
-            {
-              echo "gradle_exit=$GRADLE_EXIT"
-              echo "--- devices ---"
-              adb devices
-              echo "--- packages ---"
-              adb shell pm list packages | grep -i nooreleman || echo "التطبيق مش مسطّب"
-              echo "--- app files ---"
-              adb shell run-as site.nooreleman.app ls -l files 2>&1 || true
-              echo "--- app dir ---"
-              adb shell ls -ld /data/data/site.nooreleman.app 2>&1 || true
-            } >> "../ci-results/adb-diag.txt" 2>&1
-            # لقطة الشاشة الحقيقية: بنشغّل اختبار بيفتح شاشة المواقيت ويسيبها
-            # مفتوحة، وبناخد screencap من الجهاز نفسه في وسط المدة دي.
-            shoot() {
-              shot_city="$1"
-              shot_name="$2"
-              echo "--- shoot $shot_name ($shot_city) ---" >> "../ci-results/adb-diag.txt"
-              adb shell am instrument -w -e class site.nooreleman.app.PrayerScreenshotHoldTest \
-                -e city "$shot_city" site.nooreleman.app.test/androidx.test.runner.AndroidJUnitRunner \
-                > "../ci-results/instrument-$shot_name.txt" 2>&1 &
-              instrument_pid=$!
-              sleep 22
-              adb exec-out screencap -p > "../ci-results/$shot_name.png" 2>> "../ci-results/adb-diag.txt"
-              wait "$instrument_pid" || true
-              ls -l "../ci-results/$shot_name.png" >> "../ci-results/adb-diag.txt" 2>&1
-            }
-            shoot makkah prayer-screen
-            shoot cairo prayer-screen-city
-            cat "../ci-results/adb-diag.txt"
-            # نتيجة gradle نفسها لازم تفشّل الجوب: قبل كده كان الرقم بيتطبع
-            # وبعدها محدش بيستخدمه، فاختبار فاشل كان ممكن يعدّي لو اللقطتين اتصوّروا.
-            if [ "${GRADLE_EXIT:-0}" -ne 0 ]; then
-              echo "::error::الاختبارات الـinstrumented فشلت (gradle exit $GRADLE_EXIT)"
-              exit "$GRADLE_EXIT"
-            fi
-            # الفشل صريح: مفيش جوب أخضر من غير لقطتين حقيقيتين.
-            test -s "../ci-results/prayer-screen.png"
-            test -s "../ci-results/prayer-screen-city.png"
+            echo "--- devices ---"
+            adb devices || true
+            echo "--- packages ---"
+            adb shell pm list packages | grep -i nooreleman || echo "التطبيق مش مسطّب"
+            echo "--- app files ---"
+            adb shell run-as site.nooreleman.app ls -l files 2>&1 || true
+          } >> ../ci-results/adb-diag.txt 2>&1
+          shoot() {
+            shot_city="$1"
+            shot_name="$2"
+            echo "--- shoot $shot_name ($shot_city) ---" >> ../ci-results/adb-diag.txt
+            adb shell am instrument -w -e class site.nooreleman.app.PrayerScreenshotHoldTest \
+              -e city "$shot_city" site.nooreleman.app.test/androidx.test.runner.AndroidJUnitRunner \
+              > "../ci-results/instrument-$shot_name.txt" 2>&1 &
+            instrument_pid=$!
+            sleep 22
+            adb exec-out screencap -p > "../ci-results/$shot_name.png" 2>> ../ci-results/adb-diag.txt
+            wait "$instrument_pid" || true
+            ls -l "../ci-results/$shot_name.png" >> ../ci-results/adb-diag.txt 2>&1
+          }
+          shoot makkah prayer-screen
+          shoot cairo prayer-screen-city
+          cat ../ci-results/adb-diag.txt
+          if [ "$GRADLE_EXIT" -ne 0 ]; then
+            echo "::error::الاختبارات الـinstrumented فشلت (gradle exit $GRADLE_EXIT)"
+            exit "$GRADLE_EXIT"
+          fi
+          test -s ../ci-results/prayer-screen.png
+          test -s ../ci-results/prayer-screen-city.png
 
+      # صفر اختبار مش نجاح: بنعدّ اللي اشتغل فعلًا من تقارير الجهاز،
+      # وبنفشل لو العدد صفر أو فيه فشل، وبنكتب العدّ في ci-results
+      # عشان يتعلّق على الـPR.
+      - name: Count the tests that actually ran
+        if: always()
+        run: |
+          node scripts/instrumented-totals.mjs > /tmp/instrumented-count.md || STATUS=$?
+          cat /tmp/instrumented-count.md
+          mkdir -p ci-results
+          cp /tmp/instrumented-count.md ci-results/instrumented-count.md
+          exit "${STATUS:-0}"
+
+      - name: Post the instrumented totals on the PR
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -s ci-results/instrumented-count.md ]; then
+            gh pr comment "${{ github.event.pull_request.number }}" --body-file ci-results/instrumented-count.md
+          fi
+
+      - name: Stop the emulator
+        if: always()
+        run: |
+          adb emu kill >> ci-results/emulator.log 2>&1 || true
+          pkill -f "emulator -avd ci34" || true
 
       - name: Write the instrumented results into the repo
         if: always()
@@ -466,6 +522,10 @@ jobs:
             ci-results/instrumented.log
             ci-results/adb-diag.txt
             ci-results/instrument-*.txt
+            ci-results/emulator.log
+            ci-results/sdkmanager.log
+            ci-results/kvm.txt
+            ci-results/instrumented-count.md
           if-no-files-found: warn
           retention-days: 14
 
