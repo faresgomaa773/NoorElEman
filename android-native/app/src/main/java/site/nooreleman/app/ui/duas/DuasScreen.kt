@@ -169,7 +169,7 @@ private fun DuaCard(dua: DuaItem) {
         )
         Text(
             text = dua.text,
-            style = QuranTextStyle.copy(fontSize = 20.sp, lineHeight = 36.sp),
+            style = QuranTextStyle.copy(fontSize = 20.sp, lineHeight = 44.sp),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .fillMaxWidth()

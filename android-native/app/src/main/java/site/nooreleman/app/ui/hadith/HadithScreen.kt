@@ -194,14 +194,24 @@ private fun HadithCard(hadith: HadithItem) {
         )
         Text(
             text = hadith.text,
-            style = QuranTextStyle.copy(fontSize = 20.sp, lineHeight = 36.sp),
+            style = QuranTextStyle.copy(fontSize = 20.sp, lineHeight = 44.sp),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("hadith-text-${hadith.id}"),
         )
+        // الدرجة والمصدر حقلين منفصلين في `DEFAULT_HADITHS`، وبعض الأحاديث
+        // بتتكرر فيها كلمة زي «متفق عليه» في الاتنين. بنعرضهم بعنوانين
+        // («الدرجة»/«المصدر») بدل ما نلزقهم بـ«•» من عندنا، فالتكرار يبان
+        // إنه من المصدر مش مننا — والنص الديني نفسه ما اتلمسش.
         Text(
-            text = "${hadith.grade} • ${hadith.source}",
+            text = "الدرجة: ${hadith.grade}",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("hadith-grade-${hadith.id}"),
+        )
+        Text(
+            text = "المصدر: ${hadith.source}",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("hadith-source-${hadith.id}"),
