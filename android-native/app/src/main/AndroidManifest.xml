@@ -7,12 +7,17 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <!--
-        إشعارات الصلاة: منبّهات دقيقة. USE_EXACT_ALARM هي الأساس (بتتاخد
-        تلقائي ومفيش رفض)، والكود بيتعامل مع SCHEDULE_EXACT_ALARM كمان لو
-        الإعلان ده اترفض في المراجعة.
+        USE_EXACT_ALARM: منبّه وقت الصلاة لازم ييجي في وقته بالظبط. الصلاحية دي
+        بتتاخد تلقائي ومفيش رفض من المستخدم (تطبيق مواقيت = فئة ساعة المنبه)،
+        والكود بيفحص canScheduleExactAlarms() في كل جدولة وبيتعامل مع
+        SCHEDULE_EXACT_ALARM كمان لو الإعلان ده اترفض في المراجعة.
     -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- POST_NOTIFICATIONS: من غيرها مفيش تنبيه بيظهر من أندرويد ١٣، وبنطلبها
+         وقت ما المستخدم يشغّل الإشعارات مش أول ما يفتح التطبيق. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- RECEIVE_BOOT_COMPLETED: المنبّهات بتتلغي بعد إعادة التشغيل، فلازم
+         نجدولها تاني وإلا التليفون يفضل صامت. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application

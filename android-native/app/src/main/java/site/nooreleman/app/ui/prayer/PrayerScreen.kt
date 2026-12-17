@@ -165,6 +165,7 @@ fun PrayerRoute(
     tickMillis: Long = 1_000L,
     preferences: PrayerPreferences? = null,
     openPreferences: (Context) -> PrayerPreferences = { PrayerPreferences.open(it) },
+    onOpenNotifications: () -> Unit = {},
 ) {
     val context = LocalContext.current
     // القيمة الافتراضية بتتحسب مع كل recomposition، والمسار ده بيعيد الرسم كل
@@ -211,6 +212,7 @@ fun PrayerRoute(
             offsetMinutes = clamped
             settings.adhanOffsetMinutes = clamped
         },
+        onOpenNotifications = onOpenNotifications,
     )
 }
 
@@ -228,6 +230,7 @@ fun PrayerScreen(
     onMethodChange: (CalculationMethodId) -> Unit = {},
     offsetMinutes: Int = 0,
     onOffsetChange: (Int) -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -249,6 +252,15 @@ fun PrayerScreen(
                 offsetMinutes = offsetMinutes,
                 onOffsetChange = onOffsetChange,
             )
+
+            // الإشعارات بتتظبط على نفس المدينة والطريقة اللي فوق.
+            TextButton(
+                onClick = onOpenNotifications,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = MinTouchTarget)
+                    .testTag("open-notifications"),
+            ) { Text("إشعارات الصلاة") }
         }
     }
 }

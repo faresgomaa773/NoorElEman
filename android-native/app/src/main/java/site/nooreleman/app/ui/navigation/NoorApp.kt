@@ -28,6 +28,7 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import site.nooreleman.app.ui.licenses.LicensesScreen
 import site.nooreleman.app.ui.placeholder.PlaceholderScreen
+import site.nooreleman.app.ui.notifications.NotificationSettingsRoute
 import site.nooreleman.app.ui.prayer.PrayerRoute
 import site.nooreleman.app.ui.search.SearchScreen
 import site.nooreleman.app.ui.quran.ReadingScreen
@@ -138,7 +139,12 @@ fun NoorApp(modifier: Modifier = Modifier) {
                     initialTab = IndexTab.Bookmarks,
                 )
             }
-            composable(NoorDestination.Prayer.route) { PrayerRoute() }
+            composable(NoorDestination.Prayer.route) {
+                PrayerRoute(onOpenNotifications = { navController.navigate("notifications") })
+            }
+            composable("notifications") {
+                NotificationSettingsRoute(onBack = { navController.popBackStack() })
+            }
             composable(NoorDestination.Profile.route) {
                 PlaceholderScreen(
                     tag = "screen-profile",
