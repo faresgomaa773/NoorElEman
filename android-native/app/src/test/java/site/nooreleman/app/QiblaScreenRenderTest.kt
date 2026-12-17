@@ -1,0 +1,89 @@
+package site.nooreleman.app
+
+import android.graphics.Bitmap
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import site.nooreleman.app.prayer.PrayerCities
+import site.nooreleman.app.prayer.Qibla
+import site.nooreleman.app.qibla.CompassReading
+import site.nooreleman.app.qibla.CompassState
+import site.nooreleman.app.ui.qibla.QiblaScreen
+import site.nooreleman.app.ui.qibla.QiblaUi
+import site.nooreleman.app.ui.theme.NoorTheme
+import java.io.File
+
+/**
+ * شاشة القبلة بالرندر الحقيقي. الزاوية محسوبة من إحداثيات المدينة الحقيقية
+ * (مش رقم مزروع)، والقراءة اللي بتتغيّر هي مدخل الحساس بس.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xxhdpi")
+class QiblaScreenRenderTest {
+
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private val riyadh = PrayerCities.byId("riyadh")!!
+
+    private fun render(reading: CompassReading) {
+        val state = QiblaUi.state(riyadh, reading)
+        rule.setContent {
+            NoorTheme {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    QiblaScreen(state = state, onBack = {}, onCalibrate = {})
+                }
+            }
+        }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun showsTheCityTheBearingAndHowFarToTurn() {
+        val bearing = Qibla.bearing(riyadh.latitude, riyadh.longitude)
+        render(CompassReading((bearing - 40).toFloat(), CompassState.Reliable))
+
+        rule.onNodeWithTag("screen-qibla").assertIsDisplayed()
+        rule.onNodeWithTag("qibla-city").assertTextEquals(riyadh.name)
+        rule.onNodeWithTag("qibla-dial").assertIsDisplayed()
+        rule.onNodeWithTag("qibla-arrow").assertIsDisplayed()
+        rule.onNodeWithTag("qibla-bearing").assertTextEquals("القبلة ٢٤٣٫٨° من الشمال")
+        rule.onNodeWithTag("qibla-turn").assertTextEquals("انحراف السهم: ٤٠٫٠°")
+        rule.onNodeWithTag("qibla-status").assertTextEquals("لف التليفون لحد ما السهم يبقى لفوق")
+        rule.onNodeWithTag("qibla-calibrate").assertIsDisplayed()
+        capture("qibla-screen.png")
+    }
+
+    @Test
+    fun anUnreliableCompassShowsTheCalibrationMessageOnScreen() {
+        val bearing = Qibla.bearing(riyadh.latitude, riyadh.longitude)
+        render(CompassReading(bearing.toFloat(), CompassState.NeedsCalibration))
+        rule.onNodeWithTag("qibla-status")
+            .assertTextEquals("البوصلة عايزة معايرة — حرّك التليفون على شكل ٨")
+        capture("qibla-screen-calibration.png")
+    }
+
+    private fun capture(fileName: String) {
+        val bitmap: Bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
+        val outDir = File("../../ci-results").absoluteFile.apply { mkdirs() }
+        require(outDir.name == "ci-results" && outDir.isDirectory) { "مسار اللقطات غلط: $outDir" }
+        File(outDir, fileName).outputStream().use { stream ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+        }
+    }
+}
