@@ -1,2 +1,2 @@
-screen	targets	below48	unreachable	min_target_dp	min_font_sp	below12sp
-licenses	16	0	0	48.0	11.0	8
+screen	targets	below48	min_target_dp	min_font_sp	below12sp
+licenses	8	0	48.0	11.0	4
