@@ -42,12 +42,17 @@ class SearchScreenRenderTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
+    /**
+     * نتيجة آية **بتحتوي فعلًا** على كلمة الاستعلام اللي في الاختبار («الرحمن»).
+     * الاختبار بيفلتر عليها، فأي نتيجة بتتعرض لازم يكون فيها الكلمة — نفس
+     * القاعدة اللي في القاعدة الحقيقية.
+     */
     private val ayah = SearchResult(
-        id = "ayah-2-255",
+        id = "ayah-1-1",
         kind = SearchKind.Ayah,
-        title = "البقرة · آية ٢٥٥",
-        text = "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ",
-        route = "quran/2?ayah=255",
+        title = "الفاتحة · آية ١",
+        text = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+        route = "quran/1?ayah=1",
     )
 
     private val statics: List<SearchResult> = UnifiedSearch.staticResults(
@@ -66,8 +71,12 @@ class SearchScreenRenderTest {
                     SearchScreen(
                         onOpen = onOpen,
                         staticLoader = { statics },
-                        // زي القاعدة: استعلام مش موجود في النص بيرجع فاضي.
-                        ayahLoader = { query -> if (query.contains("ززز")) emptyList() else listOf(ayah) },
+                        // زي القاعدة: النتيجة بترجع بس لو الاستعلام موجود في نصها
+                        // بعد التطبيع (نفس `ArabicText.normalize` اللي القاعدة بتستخدمه).
+                        ayahLoader = { query ->
+                            val key = site.nooreleman.app.data.ArabicText.normalize(query)
+                            listOf(ayah).filter { site.nooreleman.app.data.ArabicText.normalize(it.text).contains(key) }
+                        },
                     )
                 }
             }
@@ -88,7 +97,7 @@ class SearchScreenRenderTest {
         type("الرحمن")
 
         rule.onNodeWithTag("search-section-Ayah").assertIsDisplayed()
-        rule.onNodeWithTag("search-result-ayah-2-255").assertIsDisplayed()
+        rule.onNodeWithTag("search-result-ayah-1-1").assertIsDisplayed()
         capture("search-screen.png")
     }
 
@@ -97,8 +106,8 @@ class SearchScreenRenderTest {
         var opened: String? = null
         render(onOpen = { opened = it })
         type("الرحمن")
-        rule.onNodeWithTag("search-result-ayah-2-255").performClick()
-        assertEquals("quran/2?ayah=255", opened)
+        rule.onNodeWithTag("search-result-ayah-1-1").performClick()
+        assertEquals("quran/1?ayah=1", opened)
     }
 
     @Test
