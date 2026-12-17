@@ -99,15 +99,15 @@ fun DuasScreen(onBack: () -> Unit = {}) {
                     horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
                     verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
                 ) {
-                    item(key = "all") {
-                        CategoryChip(
-                            label = "الكل",
-                            selected = category == null,
-                            tag = "duas-chip-all",
-                            onClick = { category = null },
-                        )
-                    }
-                    items(DuasHadithData.duaCategories, key = { it }) { name ->
+                    // داخل FlowRow إحنا مش في LazyListScope، فبنلف على التصنيفات
+                    // عادي بدل item/items.
+                    CategoryChip(
+                        label = "الكل",
+                        selected = category == null,
+                        tag = "duas-chip-all",
+                        onClick = { category = null },
+                    )
+                    DuasHadithData.duaCategories.forEach { name ->
                         CategoryChip(
                             label = name,
                             selected = category == name,

@@ -100,15 +100,15 @@ fun HadithScreen(onBack: () -> Unit = {}) {
                     horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
                     verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
                 ) {
-                    item(key = "all") {
-                        HadithChip(
-                            label = "الكل",
-                            selected = category == null,
-                            tag = "hadith-chip-all",
-                            onClick = { category = null },
-                        )
-                    }
-                    items(DuasHadithData.hadithCategories, key = { it }) { name ->
+                    // داخل FlowRow إحنا مش في LazyListScope، فبنلف على التصنيفات
+                    // عادي بدل item/items.
+                    HadithChip(
+                        label = "الكل",
+                        selected = category == null,
+                        tag = "hadith-chip-all",
+                        onClick = { category = null },
+                    )
+                    DuasHadithData.hadithCategories.forEach { name ->
                         HadithChip(
                             label = name,
                             selected = category == name,
