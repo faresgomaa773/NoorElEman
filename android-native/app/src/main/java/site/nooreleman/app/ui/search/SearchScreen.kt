@@ -46,6 +46,7 @@ import site.nooreleman.app.data.UnifiedSearch
 import site.nooreleman.app.ui.quran.QuranData
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorRadius
+import site.nooreleman.app.ui.theme.NoorIconSize
 import site.nooreleman.app.ui.theme.NoorSpacing
 import site.nooreleman.app.ui.theme.arabicDigits
 
@@ -192,7 +193,7 @@ fun SearchScreen(
                         horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        CircularProgressIndicator(modifier = Modifier.size(NoorIconSize.md), strokeWidth = 2.dp)
                         Text(
                             text = "بندوّر في المصحف…",
                             style = MaterialTheme.typography.bodyMedium,

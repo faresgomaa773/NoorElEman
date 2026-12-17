@@ -86,6 +86,7 @@ import site.nooreleman.app.ui.mushaf.pageWords
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorColors
 import site.nooreleman.app.ui.theme.NoorRadius
+import site.nooreleman.app.ui.theme.NoorIconSize
 import site.nooreleman.app.ui.theme.NoorSpacing
 import site.nooreleman.app.ui.theme.MushafTextStyle
 import site.nooreleman.app.ui.theme.NoorIcons
@@ -333,7 +334,7 @@ private fun ReaderMushaf(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RoundButton(tag = "mushaf-close", label = "عرض الآيات", onClick = onClose) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "عرض الآيات", modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "عرض الآيات", modifier = Modifier.size(NoorIconSize.sm))
                 }
                 RoundButton(
                     tag = "mushaf-previous", label = "الصفحة السابقة",
@@ -341,14 +342,14 @@ private fun ReaderMushaf(
                     onClick = { currentPage?.let { selectedPage = it - 1 } },
                 ) {
                     // في RTL السابق على اليمين واللي بعده على الشمال.
-                    Icon(Icons.Filled.KeyboardArrowRight, contentDescription = "الصفحة السابقة", modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.KeyboardArrowRight, contentDescription = "الصفحة السابقة", modifier = Modifier.size(NoorIconSize.md))
                 }
                 RoundButton(
                     tag = "mushaf-next", label = "الصفحة التالية",
                     enabled = currentPage != null && currentPage < MUSHAF_PAGE_COUNT,
                     onClick = { currentPage?.let { selectedPage = it + 1 } },
                 ) {
-                    Icon(Icons.Filled.KeyboardArrowLeft, contentDescription = "الصفحة التالية", modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.KeyboardArrowLeft, contentDescription = "الصفحة التالية", modifier = Modifier.size(NoorIconSize.md))
                 }
                 Text(
                     // «١ من ٦٠٤» بدل «١ / ٦٠٤»: الشرطة المايلة بتتلخبط في RTL.
@@ -368,10 +369,10 @@ private fun ReaderMushaf(
                 // أيقونات vector مش حروف نص: «أ-» و«أ+» بتتلخبط في RTL وبتتحول
                 // لـ«+f» و«→|» (نفس العيب اللي اتصلح في شريط قايمة الآيات).
                 RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) {
-                    Icon(NoorIcons.TextSmaller, contentDescription = "تصغير الخط", modifier = Modifier.size(18.dp))
+                    Icon(NoorIcons.TextSmaller, contentDescription = "تصغير الخط", modifier = Modifier.size(NoorIconSize.sm))
                 }
                 RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = onLargerFont) {
-                    Icon(NoorIcons.TextLarger, contentDescription = "تكبير الخط", modifier = Modifier.size(18.dp))
+                    Icon(NoorIcons.TextLarger, contentDescription = "تكبير الخط", modifier = Modifier.size(NoorIconSize.sm))
                 }
             }
         }
@@ -471,7 +472,7 @@ private fun ReadingHeader(
                 imageVector = Icons.Filled.ArrowBack,
                 contentDescription = "رجوع",
                 tint = NoorColors.InkSoft,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(NoorIconSize.sm),
             )
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -492,7 +493,7 @@ private fun ReadingHeader(
                 imageVector = NoorIcons.LineTighter,
                 contentDescription = "تقليل تباعد الأسطر",
                 tint = NoorColors.InkSoft,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(NoorIconSize.md),
             )
         }
         RoundButton(tag = "reading-line-up", label = "زيادة تباعد الأسطر", onClick = onWiderLines) {
@@ -500,7 +501,7 @@ private fun ReadingHeader(
                 imageVector = NoorIcons.LineWider,
                 contentDescription = "زيادة تباعد الأسطر",
                 tint = NoorColors.InkSoft,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(NoorIconSize.md),
             )
         }
         RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) {
@@ -508,7 +509,7 @@ private fun ReadingHeader(
                 imageVector = NoorIcons.TextSmaller,
                 contentDescription = "تصغير الخط",
                 tint = NoorColors.InkSoft,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(NoorIconSize.md),
             )
         }
         RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = onLargerFont) {
@@ -516,7 +517,7 @@ private fun ReadingHeader(
                 imageVector = NoorIcons.TextLarger,
                 contentDescription = "تكبير الخط",
                 tint = NoorColors.InkSoft,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(NoorIconSize.md),
             )
         }
     }
@@ -661,7 +662,7 @@ private fun PlayButton(ayah: Ayah, enabled: Boolean, isPlaying: Boolean, onPlay:
                 imageVector = Icons.Filled.PlayArrow,
                 contentDescription = "تشغيل",
                 tint = if (enabled) NoorColors.InkMuted else NoorColors.InkMuted.copy(alpha = 0.5f),
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(NoorIconSize.md),
             )
         }
     }
@@ -687,7 +688,7 @@ private fun BookmarkButton(ayah: Ayah, bookmarks: Bookmarks) {
             imageVector = Icons.Filled.Star,
             contentDescription = if (saved) "محفوظة" else "مش محفوظة",
             tint = if (saved) NoorColors.Gold500 else NoorColors.InkMuted.copy(alpha = 0.35f),
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(NoorIconSize.md),
         )
     }
 }
@@ -764,7 +765,7 @@ private fun PlayerBar(
                         imageVector = Icons.Filled.PlayArrow,
                         contentDescription = "تشغيل",
                         tint = NoorColors.Emerald500,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(NoorIconSize.md),
                     )
                 }
             }
@@ -791,7 +792,7 @@ private fun PlayerButton(tag: String, label: String, onClick: () -> Unit, conten
 private fun PauseGlyph(color: Color, description: String) {
     Row(
         modifier = Modifier
-            .size(20.dp)
+            .size(NoorIconSize.md)
             .semantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,

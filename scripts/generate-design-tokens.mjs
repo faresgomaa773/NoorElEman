@@ -59,6 +59,10 @@ const spacingLines = Object.entries(tokens.spacing)
 const radiusLines = Object.entries(tokens.radius)
   .map(([key, dp]) => `    val ${key} = ${dp}.dp`)
   .join("\n");
+const iconLines = Object.entries(tokens.iconSize)
+  .filter(([key]) => !key.startsWith("$"))
+  .map(([key, dp]) => `    val ${key} = ${dp}.dp`)
+  .join("\n");
 
 const dimensKt = `package site.nooreleman.app.ui.theme
 
@@ -71,6 +75,11 @@ ${spacingLines}
 
 object NoorRadius {
 ${radiusLines}
+}
+
+/** مقاسات الأيقونات المتكررة. */
+object NoorIconSize {
+${iconLines}
 }
 
 /**

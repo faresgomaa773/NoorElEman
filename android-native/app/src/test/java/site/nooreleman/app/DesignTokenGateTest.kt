@@ -42,7 +42,7 @@ class DesignTokenGateTest {
             "prayer/PrayerScreen.kt",
             fontSizes = 1,
             spacing = 1,
-            why = "مقاس سطر مصدر التاريخ الهجري + مسافة الشريط.",
+            why = "مقاس سطر مصدر التاريخ الهجري + نقطة مؤشر صغيرة (٦dp).",
         ),
         Allowed(
             "qibla/QiblaDial.kt",
@@ -51,33 +51,28 @@ class DesignTokenGateTest {
         ),
         Allowed(
             "quran/ReadingScreen.kt",
-            spacing = 17,
-            why = "مقاسات شريط القراءة والمصحف؛ الأغلب مسافات صغيرة داخل الشريط.",
+            spacing = 3,
+            why = "حجم أيقونة المؤشر (٢٨dp) وسماكة/ارتفاع شريط التقدّم (٥/١٤dp) — مش مسافات.",
         ),
         Allowed(
             "quran/SurahIndexScreen.kt",
             spacing = 2,
-            why = "مسافات فهرس السور.",
+            why = "مقاس شارة رقم الجزء (٣٢dp) في فهرس السور.",
         ),
         Allowed(
             "navigation/NoorBottomBar.kt",
-            spacing = 2,
-            why = "مقاس مؤشر النشاط في الناف بار.",
+            spacing = 1,
+            why = "مقاس خلفية مؤشر النشاط (٣٦dp) في الناف بار.",
         ),
         Allowed(
             "licenses/LicensesScreen.kt",
             spacing = 1,
-            why = "شكل الشارة (badge) في كارت الترخيص.",
-        ),
-        Allowed(
-            "search/SearchScreen.kt",
-            spacing = 1,
-            why = "مقاس أيقونة مؤشر التحميل.",
+            why = "شكل الشارة (badge) في كارت الترخيص: نصف قطر ٩٩٩dp = مستدير بالكامل.",
         ),
         Allowed(
             "tasbih/TasbihCounterCard.kt",
             spacing = 1,
-            why = "مسافة داخل كارت العدّاد.",
+            why = "قطر حلقة عدّاد التسبيح (١٥٠dp).",
         ),
     )
 

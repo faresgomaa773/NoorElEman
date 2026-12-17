@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorColors
 import site.nooreleman.app.ui.theme.NoorRadius
+import site.nooreleman.app.ui.theme.NoorIconSize
 import site.nooreleman.app.ui.theme.NoorSpacing
 
 /**
@@ -101,7 +102,7 @@ private fun NoorTab(
                 contentDescription = destination.label,
                 tint = tint,
                 // ٢٢dp جوّه حبّة ٣٦dp: أيقونة مقروءة من غير ما تزنق الحبّة.
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(NoorIconSize.lg),
             )
         }
         Text(
