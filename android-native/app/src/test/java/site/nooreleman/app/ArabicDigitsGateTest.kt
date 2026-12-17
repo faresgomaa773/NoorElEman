@@ -78,7 +78,8 @@ class ArabicDigitsGateTest {
     // تراخيص: أسماء التراخيص ومعرّفاتها ونصوص الحقوق نصوص قانونية بتتكتب زي ما هي
     // (CC BY 3.0، OFL-1.1، سنة الحقوق، روابط المستودعات). فالبوابة بتستثني كروت
     // الترخيص بس، وبتفضل صارمة على أي حاجة تانية في الشاشة (العنوان، الأزرار).
-    @Test fun licenses() = assertNoDigits("licenses", exemptTagPrefixes = listOf("license-")) { LicensesScreen() }
+    @Test fun licenceIdentifiersStayLatinButUiTextDoesNot() =
+        assertNoDigits("licenses", exemptTagPrefixes = listOf("license-")) { LicensesScreen() }
     @Test fun prayer() = assertNoDigits("prayer") { PrayerScreen(state = PrayerUi.state(makkah, now), selected = makkah, onSelectCity = {}) }
     @Test fun downloads() = assertNoDigits("downloads") { DownloadsScreen(onBack = {}) }
     @Test fun bottomBar() = assertNoDigits("bottom-bar") { NoorBottomBar(current = NoorDestination.Home, onSelect = {}) }
