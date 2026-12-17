@@ -151,5 +151,12 @@ object MushafTypography {
 
         /** المقاس الأساسي للقراءة على كل العروض بدون تصغير. */
         const val readableStartSp = 13.5f
+
+        /**
+         * حدود مقاس الصفحة: أقل مقاس هو اللي بيدخل على ٣٦٠، وأكبر مقاس مسموح
+         * على أي شاشة. المقاس الفعلي بينهم بيتحدد من عرض وارتفاع الشاشة.
+         */
+        const val minPageSizeSp = 13.5f
+        const val maxPageSizeSp = 18f
     }
 }

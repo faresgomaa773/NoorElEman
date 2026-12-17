@@ -158,7 +158,15 @@ fun MushafPage(
         // السطور بتتقسم على ارتفاع النص كله، مش بارتفاع ثابت ٤٠dp — عشان
         // الصفحة تملا الإطار زي المطبوع ومايفضلش فراغ تحت.
         val lineHeightDp = viewport.availableLineHeight / density
-        val fontSizeSp = MushafTypography.pageSizeSp(userFontScale)
+        // المقاس من مقاس الشاشة: أكبر حجم يدخل الـ١٥ سطر في العرض **والطول**
+        // مع بعض، بحد أدنى ١٣٫٥sp (اللي بيدخل على ٣٦٠) وبحد أقصى ١٨sp.
+        val fittedSp = minOf(
+            MushafTypography.fontSizeFor(textWidthDp, lineHeightDp),
+            // احتياطي بعرض الوردة: أوسع سطر لازم يدخل ومعاه وردة رقم آية لو كان
+            // هو نفسه آخر سطر في الآية.
+            MushafTypography.fontSizeFor(textWidthDp - MushafTypography.Metrics.rosetteSize.value, lineHeightDp),
+        ).coerceIn(MushafTypography.Metrics.minPageSizeSp, MushafTypography.Metrics.maxPageSizeSp)
+        val fontSizeSp = fittedSp * userFontScale.coerceAtLeast(1f)
         val renderedSizeDp = with(densityObject) { fontSizeSp.sp.toDp().value }
         val rowHeightDp = maxOf(lineHeightDp * MushafLineBreaker.LINES_PER_PAGE / rowCount, MushafTypography.lineBoxDp(renderedSizeDp))
         val paperWidth = viewportWidth + (MushafTypography.requiredWidthDp(renderedSizeDp) - textWidthDp)
@@ -345,13 +353,12 @@ fun MushafPage(
                             )
                         }
                         Text(
-                            text = "صفحة ${arabicDigits(page.toString())}",
-                            style = MaterialTheme.typography.labelSmall,
+                            // رقم الصفحة لوحده في نص الفوتر، من غير كلمة «صفحة»
+                            // ومن غير كبسولة — زي المصحف المطبوع.
+                            text = arabicDigits(page.toString()),
+                            style = MaterialTheme.typography.labelMedium,
                             color = palette.inkSoft,
-                            modifier = Modifier
-                                .testTag("mushaf-page-number-$page")
-                                .border(0.5.dp, palette.gold.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
-                                .padding(horizontal = 10.dp, vertical = 2.dp),
+                            modifier = Modifier.testTag("mushaf-page-number-$page"),
                         )
                     }
 

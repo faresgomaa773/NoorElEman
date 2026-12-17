@@ -157,6 +157,46 @@ class MushafLineWidthTest {
         }
     }
 
+    /**
+     * قياس الفايض قبل الكشيدة: لما السطر يتضبط بتوزيع المسافات، كل سطر
+     * بياخد (عرض النص − عرض كلماته) ويتوزع على الفراغات بين الكلمات.
+     * الرقم ده هو الأساس اللي الكشيدة لازم تقلله.
+     */
+    @Test
+    fun theSpaceStretchBeforeKashidaIsMeasured() {
+        val m = MushafTypography.Metrics
+        for (width in widths) {
+            val g = geometry(width)
+            val size = MushafTypography.fontSizeFor(g.text.width / density, g.lineHeight / density)
+                .coerceIn(m.minPageSizeSp, m.maxPageSizeSp)
+            val textWidth = g.text.width / density
+            var maxGap = 0f
+            var maxWhere = ""
+            var sum = 0.0
+            var count = 0
+            for (page in pages) {
+                for ((line, words) in page.lines) {
+                    if (words.size < 2) continue
+                    val chrome = 2f * m.wordPadding.value * words.size +
+                        (if ((page.page to line) in ayahEndLines) m.rosetteSize.value else 0f)
+                    val natural = lineEm(words) * size + chrome
+                    if (natural >= textWidth) continue
+                    val gap = (textWidth - natural) / (words.size - 1)
+                    sum += gap
+                    count += 1
+                    if (gap > maxGap) {
+                        maxGap = gap
+                        maxWhere = "صفحة ${page.page} سطر $line (${words.size} كلمة)"
+                    }
+                }
+            }
+            println(
+                "مسافات: عرض $width، مقاس $size sp، أقصى تمدد مسافة ${maxGap}dp في $maxWhere، " +
+                    "المتوسط ${(sum / count.coerceAtLeast(1))}dp، سطور ${count}",
+            )
+        }
+    }
+
     @Test
     fun theStoredWidestLineIsStillTheWidestLine() {
         val measured = widest
