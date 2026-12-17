@@ -84,3 +84,49 @@ console.log(rows[0]);
 console.log(rows.find((row) => row.startsWith("dammam\t2026-12-15")));
 console.log(rows.find((row) => row.startsWith("dammam\t2027-02-07")));
 console.log(rows.find((row) => row.startsWith("dammam\t2027-02-08")));
+
+// ---------------------------------------------------------------------------
+// مرجع الطرق التانية: نفس المكتبة، نفس المدن، ٣٠ يوم — لكل طريقة من الخمسة.
+//
+// ده اللي بيثبت إن إعدادات كل طريقة في `CalculationMethods` (Kotlin) مطابقة
+// لتعريف المكتبة، مش مكتوبة بالحدس. الاختبار `PrayerMethodsTest` بيقارن لحظة
+// بلحظة (UTC epoch seconds).
+// ---------------------------------------------------------------------------
+const METHOD_KEYS = [
+  { id: "umm_al_qura", adhan: "UmmAlQura" },
+  { id: "mwl", adhan: "MuslimWorldLeague" },
+  { id: "egyptian", adhan: "Egyptian" },
+  { id: "karachi", adhan: "Karachi" },
+  { id: "isna", adhan: "NorthAmerica" },
+];
+const METHOD_DAYS = 30;
+const methodRows = [];
+for (const method of METHOD_KEYS) {
+  for (const city of CITIES) {
+    const coordinates = new Coordinates(city.lat, city.lon);
+    for (let day = 0; day < METHOD_DAYS; day += 1) {
+      const civil = new Date(START + day * 86400000);
+      const params = CalculationMethod[method.adhan]();
+      if (method.id === "umm_al_qura" && hijriMonth(civil) === "9") params.ishaInterval = 120;
+      const times = new PrayerTimes(coordinates, civil, params);
+      const cells = [method.id, city.id, civil.toISOString().slice(0, 10)];
+      for (const key of KEYS) {
+        const value = times[key];
+        if (!Number.isFinite(value.getTime())) throw new Error(`${method.id} ${city.id} ${cells[2]} ${key} غير متاح`);
+        cells.push(String(Math.floor(value.getTime() / 1000)));
+      }
+      methodRows.push(cells.join("\t"));
+    }
+  }
+}
+const methodHeader = [
+  "# مرجع الطرق — مولّد من adhan-js، طريقة لكل صف.",
+  "# أعِد التوليد بـ: node scripts/build-prayer-fixtures.mjs",
+  "# كل خانة وقت = لحظة UTC بالثواني (epoch seconds).",
+  "# methods: id\tadhan-js",
+  ...METHOD_KEYS.map((m) => "# " + [m.id, m.adhan].join("\t")),
+  "# rows: method\tcity\tdate\tfajr\tsunrise\tdhuhr\tasr\tmaghrib\tisha",
+];
+const methodTarget = "android-native/app/src/test/resources/prayer-times-methods.tsv";
+writeFileSync(methodTarget, methodHeader.concat(methodRows).join("\n") + "\n");
+console.log(`methods rows=${methodRows.length} methods=${METHOD_KEYS.length} file=${methodTarget}`);
