@@ -48,7 +48,7 @@ export function ReadingModeToolbar({
     >
       {/* Top primary row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
           <Button
             type="button"
             size="sm"
@@ -74,7 +74,8 @@ export function ReadingModeToolbar({
             )}
           >
             {nightMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            <span>راحة العين (الوضع الليلي)</span>
+            <span className="sm:hidden">راحة العين</span>
+            <span className="hidden sm:inline">راحة العين (الوضع الليلي)</span>
           </Button>
         </div>
 
