@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -67,8 +67,8 @@ fun DuasScreen(onBack: () -> Unit = {}) {
                 .testTag("screen-duas")
                 .statusBarsPadding()
                 .padding(horizontal = NoorSpacing.screen),
-            verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
-            contentPadding = PaddingValues(top = NoorSpacing.xxl, bottom = NoorSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+            contentPadding = PaddingValues(top = NoorSpacing.lg, bottom = NoorSpacing.lg),
         ) {
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
@@ -95,9 +95,9 @@ fun DuasScreen(onBack: () -> Unit = {}) {
             }
 
             item(key = "chips") {
-                LazyRow(
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
-                    contentPadding = PaddingValues(vertical = NoorSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
                 ) {
                     item(key = "all") {
                         CategoryChip(
@@ -115,6 +115,17 @@ fun DuasScreen(onBack: () -> Unit = {}) {
                             onClick = { category = if (category == name) null else name },
                         )
                     }
+                }
+            }
+
+            if (items.isEmpty()) {
+                item(key = "duas-empty") {
+                    Text(
+                        text = "لا توجد أدعية متاحة",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = NoorSpacing.lg).testTag("duas-empty"),
+                    )
                 }
             }
 
@@ -140,7 +151,7 @@ private fun CategoryChip(
                 if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
             )
             .clickable { onClick() }
-            .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm)
+            .padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.sm)
             .testTag(tag),
         contentAlignment = Alignment.Center,
     ) {

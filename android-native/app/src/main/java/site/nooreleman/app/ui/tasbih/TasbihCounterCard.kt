@@ -120,7 +120,7 @@ fun TasbihCounterCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = MinTouchTarget)
-                        .clip(RoundedCornerShape(999.dp))
+                        .clip(RoundedCornerShape(NoorRadius.chip))
                         .background(
                             if (active) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.primaryContainer
@@ -150,9 +150,9 @@ fun TasbihCounterCard(
         Box(
             modifier = Modifier
                 .size(150.dp)
-                .clip(RoundedCornerShape(999.dp))
+                .clip(RoundedCornerShape(NoorRadius.chip))
                 .background(MaterialTheme.colorScheme.primaryContainer)
-                .border(2.dp, MaterialTheme.colorScheme.secondary, RoundedCornerShape(999.dp))
+                .border(2.dp, MaterialTheme.colorScheme.secondary, RoundedCornerShape(NoorRadius.chip))
                 .clickable {
                     if (counter.hapticsEnabled) {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -206,12 +206,12 @@ fun TasbihCounterCard(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = MinTouchTarget)
-                        .clip(RoundedCornerShape(999.dp))
+                        .clip(RoundedCornerShape(NoorRadius.chip))
                         .background(
                             if (active) MaterialTheme.colorScheme.secondaryContainer
                             else MaterialTheme.colorScheme.surface
                         )
-                        .border(1.dp, NoorColors.Border, RoundedCornerShape(999.dp))
+                        .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.chip))
                         .clickable {
                             target = value
                             counter.target = value

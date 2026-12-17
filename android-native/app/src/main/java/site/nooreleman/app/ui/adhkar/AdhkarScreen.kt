@@ -75,10 +75,10 @@ fun AdhkarScreen(
                 .testTag("screen-adhkar")
                 .statusBarsPadding()
                 .padding(horizontal = NoorSpacing.screen),
-            verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
             // حشو فوق أعلى من تحت: عنوان displayLarge ليه صعود فوق سطر الحروف،
             // ومن غير مساحة فوقه بيتقص عند حرف الشاشة.
-            contentPadding = PaddingValues(top = NoorSpacing.xxl, bottom = NoorSpacing.lg),
+            contentPadding = PaddingValues(top = NoorSpacing.lg, bottom = NoorSpacing.lg),
         ) {
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
@@ -114,6 +114,17 @@ fun AdhkarScreen(
                                 .testTag("adhkar-reset-all"),
                         ) { Text("تصفير الكل") }
                     }
+                }
+            }
+
+            if (items.isEmpty()) {
+                item(key = "adhkar-empty") {
+                    Text(
+                        text = "لا توجد أذكار متاحة",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = NoorSpacing.lg).testTag("adhkar-empty"),
+                    )
                 }
             }
 
@@ -179,7 +190,7 @@ private fun AdhkarCard(
             Box(
                 modifier = Modifier
                     .heightIn(min = MinTouchTarget)
-                    .clip(RoundedCornerShape(999.dp))
+                    .clip(RoundedCornerShape(NoorRadius.chip))
                     .background(
                         if (complete) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.primaryContainer

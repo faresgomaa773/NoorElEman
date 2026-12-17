@@ -129,7 +129,7 @@ fun DownloadsScreen(
                     modifier = Modifier
                         .background(
                     if (active) NoorColors.Emerald500 else NoorColors.SurfaceMuted,
-                    RoundedCornerShape(12.dp),
+                    RoundedCornerShape(NoorRadius.chip),
                 )
                         .clickable { tab = entry }
                         .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.xs)

@@ -482,9 +482,9 @@ private fun AyahList(
                     Box(
                         modifier = Modifier
                             .size(28.dp)
-                            .clip(RoundedCornerShape(999.dp))
+                            .clip(RoundedCornerShape(NoorRadius.chip))
                             .background(NoorColors.Emerald50)
-                            .border(1.dp, NoorColors.Emerald500.copy(alpha = 0.15f), RoundedCornerShape(999.dp)),
+                            .border(1.dp, NoorColors.Emerald500.copy(alpha = 0.15f), RoundedCornerShape(NoorRadius.chip)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -683,7 +683,7 @@ private fun PauseGlyph(color: Color, description: String) {
                 modifier = Modifier
                     .width(5.dp)
                     .height(14.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(RoundedCornerShape(NoorRadius.chip))
                     .background(color),
             )
         }

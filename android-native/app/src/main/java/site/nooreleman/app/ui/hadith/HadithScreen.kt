@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -68,8 +68,8 @@ fun HadithScreen(onBack: () -> Unit = {}) {
                 .testTag("screen-hadith")
                 .statusBarsPadding()
                 .padding(horizontal = NoorSpacing.screen),
-            verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
-            contentPadding = PaddingValues(top = NoorSpacing.xxl, bottom = NoorSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+            contentPadding = PaddingValues(top = NoorSpacing.lg, bottom = NoorSpacing.lg),
         ) {
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
@@ -96,9 +96,9 @@ fun HadithScreen(onBack: () -> Unit = {}) {
             }
 
             item(key = "chips") {
-                LazyRow(
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
-                    contentPadding = PaddingValues(vertical = NoorSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
                 ) {
                     item(key = "all") {
                         HadithChip(
@@ -116,6 +116,17 @@ fun HadithScreen(onBack: () -> Unit = {}) {
                             onClick = { category = if (category == name) null else name },
                         )
                     }
+                }
+            }
+
+            if (items.isEmpty()) {
+                item(key = "hadith-empty") {
+                    Text(
+                        text = "لا توجد أحاديث متاحة",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = NoorSpacing.lg).testTag("hadith-empty"),
+                    )
                 }
             }
 
@@ -141,7 +152,7 @@ private fun HadithChip(
                 if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
             )
             .clickable { onClick() }
-            .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm)
+            .padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.sm)
             .testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
@@ -183,7 +194,7 @@ private fun HadithCard(hadith: HadithItem, bookmarks: Bookmarks) {
                 modifier = Modifier
                     .clip(RoundedCornerShape(NoorRadius.chip))
                     .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.xs)
+                    .padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.sm)
                     .testTag("hadith-number-${hadith.id}"),
             )
             Text(
