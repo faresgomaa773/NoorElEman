@@ -341,24 +341,73 @@ jobs:
             id
           } | tee ci-results/kvm.txt
 
+      # sdkmanager على الـrunner مش مضمون إنه في الـPATH: في الصور الجديدة
+      # هو في $ANDROID_HOME/cmdline-tools/<version>/bin. أول محاولة نادت
+      # "sdkmanager" على طول ففشلت من غير ما نعرف السبب (واللوج كان متجاهَل
+      # من git بسبب *.log). هنا بنلاقيه بالمسار، بنطبع اللي لاقيناه،
+      # وبنقبل التراخيص في خطوة لوحدها.
       - name: Install the emulator and the system image
         run: |
           mkdir -p ci-results
-          yes | sdkmanager --install \
+          set -x
+          {
+            echo "== ANDROID_HOME=[$ANDROID_HOME] =="
+            ls "$ANDROID_HOME" 2>&1 || true
+            echo "== which sdkmanager =="
+            command -v sdkmanager || echo "sdkmanager مش في PATH"
+            echo "== cmdline-tools =="
+            ls -d "$ANDROID_HOME"/cmdline-tools/* 2>&1 || true
+            echo "== system images الموجودة =="
+            ls "$ANDROID_HOME"/system-images 2>&1 || true
+          } > ci-results/sdkmanager.log 2>&1
+          SDKMANAGER=$(command -v sdkmanager || true)
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          fi
+          echo "sdkmanager_bin=[$SDKMANAGER]" >> ci-results/sdkmanager.log
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::sdkmanager مش موجود على الـrunner — الإيموليتور مش هيتسطّب"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >> ci-results/sdkmanager.log 2>&1 || true
+          yes | "$SDKMANAGER" --install \
             "platform-tools" \
             "emulator" \
             "system-images;android-34;google_apis;x86_64" \
-            > ci-results/sdkmanager.log 2>&1
-          echo "sdkmanager_exit=$?" >> ci-results/sdkmanager.log
+            >> ci-results/sdkmanager.log 2>&1
+          INSTALL_EXIT=$?
+          echo "sdkmanager_exit=$INSTALL_EXIT" >> ci-results/sdkmanager.log
+          ls "$ANDROID_HOME"/system-images/android-34/google_apis/x86_64 >> ci-results/sdkmanager.log 2>&1 || true
+          if [ "$INSTALL_EXIT" -ne 0 ]; then
+            echo "::error::تسطيب صورة النظام فشل (sdkmanager exit $INSTALL_EXIT) — اللوج في ci-results/sdkmanager.log"
+            tail -40 ci-results/sdkmanager.log
+            exit "$INSTALL_EXIT"
+          fi
 
       - name: Create the AVD
         run: |
-          echo no | avdmanager create avd \
+          AVDMANAGER=$(command -v avdmanager || true)
+          if [ -z "$AVDMANAGER" ]; then
+            AVDMANAGER=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/avdmanager 2>/dev/null | head -1)
+          fi
+          echo "avdmanager_bin=[$AVDMANAGER]" >> ci-results/sdkmanager.log
+          if [ -z "$AVDMANAGER" ]; then
+            echo "::error::avdmanager مش موجود"
+            exit 1
+          fi
+          echo no | "$AVDMANAGER" create avd \
             -n ci34 \
             -k "system-images;android-34;google_apis;x86_64" \
             -d pixel_6 \
             --force >> ci-results/sdkmanager.log 2>&1
-          avdmanager list avd >> ci-results/sdkmanager.log 2>&1 || true
+          CREATE_EXIT=$?
+          echo "avdmanager_exit=$CREATE_EXIT" >> ci-results/sdkmanager.log
+          "$AVDMANAGER" list avd >> ci-results/sdkmanager.log 2>&1 || true
+          if [ "$CREATE_EXIT" -ne 0 ]; then
+            echo "::error::إنشاء الـAVD فشل (avdmanager exit $CREATE_EXIT)"
+            tail -40 ci-results/sdkmanager.log
+            exit "$CREATE_EXIT"
+          fi
 
       # الإيموليتور بيتشغّل هنا بنفسنا مش جوه action: الـaction بيكتب خروجه
       # في لوج الخطوة اللي مش مقروء من غير صلاحيات أدمن، فلما الإقلاع يفشل
@@ -510,6 +559,9 @@ jobs:
           mkdir -p ci-results
           cp -a /tmp/ci-ours/. ci-results/
           git add -A ci-results
+          # *.log متجاهَل في .gitignore، فلازم -f: من غير كده لوج الإيموليتور
+          # وsdkmanager ما يوصلوش الفرع، ويفضلوا حبيسين مصنوعات محتاجة صلاحيات.
+          git add -f ci-results/*.log 2>/dev/null || true
           git commit -m "ci: نتيجة جوب instrumented [skip ci]" || echo "لا تغيير في النتيجة"
           git push origin "HEAD:refs/heads/ci-artifacts"
 
