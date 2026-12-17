@@ -7,6 +7,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -62,7 +64,11 @@ class NotificationSettingsRenderTest {
             ),
         )
         rule.onNodeWithTag("screen-notifications").assertIsDisplayed()
-        rule.onNodeWithTag("notif-enabled").assertIsDisplayed()
+        // إذن النظام موجود ⇒ المفتاح شغال
+        rule.onNodeWithTag("notif-enabled").assertIsOn()
+        // والسهم في آخر الصفوف اللي بتتغيّر
+        rule.onNodeWithTag("notif-sound-chevron", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithTag("notif-reminder-chevron", useUnmergedTree = true).assertIsDisplayed()
         rule.onNodeWithTag("notif-sound-value", useUnmergedTree = true).assertTextEquals("تنبيه")
         rule.onNodeWithTag("notif-reminder-value", useUnmergedTree = true).assertTextEquals("قبلها ١٠ دقيقة")
         rule.onNodeWithTag("notif-degraded").assertDoesNotExist()
@@ -83,6 +89,8 @@ class NotificationSettingsRenderTest {
                 showBatteryHint = true,
             ),
         )
+        // الإذن مرفوض ⇒ المفتاح مايبنش شغال حتى لو التفضيل مفتوح
+        rule.onNodeWithTag("notif-enabled").assertIsOff()
         rule.onNodeWithTag("notif-sound-value", useUnmergedTree = true).assertTextEquals("صامت")
         rule.onNodeWithTag("notif-reminder-value", useUnmergedTree = true).assertTextEquals("بدون تذكير")
         // البانرات: تأخير المنبّه، والإشعارات المقفولة، وتوفير البطارية.

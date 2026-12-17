@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -94,8 +95,10 @@ fun NotificationSettingsCard(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+            // المفتاح مايبنش «شغال» وإذن النظام مرفوض: المستخدم ميقدرش يشغّل
+            // حاجة النظام مانعها. لمس المفتاح وقتها بيطلب الإذن.
             Switch(
-                checked = state.enabled,
+                checked = state.enabled && state.notificationsAllowed,
                 onCheckedChange = onEnabledChange,
                 modifier = Modifier.heightIn(min = MinTouchTarget).testTag("notif-enabled"),
             )
@@ -116,12 +119,16 @@ fun NotificationSettingsCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text("صوت التنبيه", style = MaterialTheme.typography.bodyMedium)
-            Text(
-                text = state.soundMode.arabicLabel(),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.testTag("notif-sound-value"),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = state.soundMode.arabicLabel(),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.testTag("notif-sound-value"),
+                )
+                Spacer(Modifier.width(NoorSpacing.xs))
+                Chevron(tag = "notif-sound-chevron")
+            }
         }
 
         Row(
@@ -138,12 +145,16 @@ fun NotificationSettingsCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text("تذكير قبل الصلاة", style = MaterialTheme.typography.bodyMedium)
-            Text(
-                text = reminderLabel(state.reminderMinutes),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.testTag("notif-reminder-value"),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = reminderLabel(state.reminderMinutes),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.testTag("notif-reminder-value"),
+                )
+                Spacer(Modifier.width(NoorSpacing.xs))
+                Chevron(tag = "notif-reminder-chevron")
+            }
         }
 
         if (state.degraded) {
@@ -226,4 +237,15 @@ private fun Banner(
             modifier = Modifier.heightIn(min = MinTouchTarget).testTag(actionTag),
         ) { Text(action) }
     }
+}
+
+/** سهم صغير في آخر الصفوف اللي بتتغيّر بالضغط (‹ = اتجاه أعمق في RTL). */
+@Composable
+private fun Chevron(tag: String) {
+    Text(
+        text = "‹",
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag(tag),
+    )
 }

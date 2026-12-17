@@ -91,15 +91,19 @@ fun NotificationSettingsScreen(
 }
 
 /** قراءة الحالة من التفضيلات + النظام. */
-internal fun notificationUiState(context: Context, settings: NotificationSettings): NotificationUiState =
-    NotificationUiState(
+internal fun notificationUiState(context: Context, settings: NotificationSettings): NotificationUiState {
+    // «متدهور» بيتاخد من نتيجة الجدولة الفعلية (ScheduleReport) مش من تفضيل
+    // محفوظ: لو النظام رفض المنبّهات الدقيقة، الجدولة نفسها هي اللي بتقول.
+    val report = PrayerNotificationScheduler.refresh(context)
+    return NotificationUiState(
         enabled = settings.enabled,
         soundMode = settings.soundMode,
         reminderMinutes = settings.reminderMinutes,
-        degraded = settings.enabled && !PrayerAlarmScheduler(context).exactAllowed(),
+        degraded = settings.enabled && report.degraded,
         notificationsAllowed = NotificationManagerCompat.from(context).areNotificationsEnabled(),
         showBatteryHint = !settings.batteryHintDismissed,
     )
+}
 
 /**
  * المسار: بيقرا التفضيلات، بيحفظ أي تغيير، وبيعيد الجدولة فورًا.
@@ -116,8 +120,8 @@ fun NotificationSettingsRoute(
     val store = remember(context) { settings ?: NotificationSettings.open(context) }
     var state by remember(store) { mutableStateOf(notificationUiState(context, store)) }
 
+    // notificationUiState بيعيد الجدولة بنفسه وبيقرا النتيجة، فمفيش جدولة مكررة.
     fun refresh() {
-        PrayerNotificationScheduler.refresh(context)
         state = notificationUiState(context, store)
     }
 
