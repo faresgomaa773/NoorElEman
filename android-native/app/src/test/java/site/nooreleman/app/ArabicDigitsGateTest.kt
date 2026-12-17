@@ -74,13 +74,21 @@ class ArabicDigitsGateTest {
     @Test fun hadith() = assertNoDigits("hadith") { HadithScreen() }
     @Test fun search() = assertNoDigits("search") { SearchScreen() }
     @Test fun favorites() = assertNoDigits("favorites") { FavoritesScreen() }
-    @Test fun licenses() = assertNoDigits("licenses") { LicensesScreen() }
+    //
+    // تراخيص: أسماء التراخيص ومعرّفاتها ونصوص الحقوق نصوص قانونية بتتكتب زي ما هي
+    // (CC BY 3.0، OFL-1.1، سنة الحقوق، روابط المستودعات). فالبوابة بتستثني كروت
+    // الترخيص بس، وبتفضل صارمة على أي حاجة تانية في الشاشة (العنوان، الأزرار).
+    @Test fun licenses() = assertNoDigits("licenses", exemptTagPrefixes = listOf("license-")) { LicensesScreen() }
     @Test fun prayer() = assertNoDigits("prayer") { PrayerScreen(state = PrayerUi.state(makkah, now), selected = makkah, onSelectCity = {}) }
     @Test fun downloads() = assertNoDigits("downloads") { DownloadsScreen(onBack = {}) }
     @Test fun bottomBar() = assertNoDigits("bottom-bar") { NoorBottomBar(current = NoorDestination.Home, onSelect = {}) }
 
     /** الشاشة بتترسم فعلًا، وبعدها بنقرا كل نصوصها وندوّر على [0-9]. */
-    private fun assertNoDigits(name: String, content: @Composable () -> Unit) {
+    private fun assertNoDigits(
+        name: String,
+        exemptTagPrefixes: List<String> = emptyList(),
+        content: @Composable () -> Unit,
+    ) {
         rule.setContent {
             NoorTheme { Surface(modifier = Modifier.fillMaxSize()) { content() } }
         }
@@ -91,18 +99,27 @@ class ArabicDigitsGateTest {
             }
         }
         rule.waitForIdle()
-        val nodes = mutableListOf<SemanticsNode>()
-        collect(rule.onRoot(useUnmergedTree = true).fetchSemanticsNode(), nodes)
-        val offenders = nodes.mapNotNull { node ->
+        val offenders = mutableListOf<String>()
+        var exemptWithDigits = 0
+        fun walk(node: SemanticsNode, exempt: Boolean) {
+            val tag = node.config.getOrNull(SemanticsProperties.TestTag)
+            val inside = exempt || (tag != null && exemptTagPrefixes.any { tag.startsWith(it) })
             val texts = node.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }
-            if (texts != null && texts.any { it in '0'..'9' }) "«${texts.take(70)}»" else null
+            if (texts != null && texts.any { it in '0'..'9' }) {
+                if (inside) exemptWithDigits++ else offenders += "«${texts.take(70)}»"
+            }
+            node.children.forEach { walk(it, inside) }
         }
+        walk(rule.onRoot(useUnmergedTree = true).fetchSemanticsNode(), exempt = false)
         assertTrue("$name فيها أرقام لاتينية: ${offenders.take(8)}", offenders.isEmpty())
-    }
-
-    private fun collect(node: SemanticsNode, out: MutableList<SemanticsNode>) {
-        out += node
-        node.children.forEach { collect(it, out) }
+        if (exemptTagPrefixes.isNotEmpty()) {
+            // الاستثناء مش لازم يكون فاضي: لو مفيش نص لاتيني جوه الكروت يبقى إحنا
+            // بنستثني منطقة غلط أو الاستثناء بقى بلا معنى.
+            assertTrue(
+                "$name: الاستثناء ${exemptTagPrefixes} مش لاقي أي نص فيه أرقام لاتينية",
+                exemptWithDigits > 0,
+            )
+        }
     }
 
     private fun countTexts(node: SemanticsNode): Int =

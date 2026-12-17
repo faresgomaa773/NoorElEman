@@ -72,7 +72,7 @@ class DownloadsScreenTest {
     fun theSurahsAreListedWithTheStorageSummary() {
         open(repository())
         rule.onNodeWithTag("download-row-surah:1").assertIsDisplayed()
-        rule.onNodeWithTag("download-status-surah:1").assertTextContains("0 ميجا", substring = true)
+        rule.onNodeWithTag("download-status-surah:1").assertTextContains("٠ ميجا", substring = true)
         rule.onNodeWithTag("downloads-storage").assertTextContains("المحمّل", substring = true)
     }
 
@@ -97,7 +97,7 @@ class DownloadsScreenTest {
         rule.waitUntil(timeoutMillis = 10_000) {
             rule.onAllNodesWithTag("download-start-surah:1").fetchSemanticsNodes().isNotEmpty()
         }
-        rule.onNodeWithTag("download-status-surah:1").assertTextContains("0 ميجا", substring = true)
+        rule.onNodeWithTag("download-status-surah:1").assertTextContains("٠ ميجا", substring = true)
     }
 
     @Test
