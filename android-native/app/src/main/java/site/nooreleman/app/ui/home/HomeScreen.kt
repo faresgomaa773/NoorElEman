@@ -277,6 +277,8 @@ private fun QuickPills(onNavigate: (String) -> Unit) {
     val pills = listOf(
         "أذكار الصباح" to "adhkar/morning",
         "أذكار المساء" to "adhkar/evening",
+        "الأدعية" to "duas",
+        "الحديث" to "hadith",
         "السبحة" to "tasbih",
         "المفضلة" to "bookmarks",
     )
