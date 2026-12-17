@@ -12,6 +12,9 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,6 +45,7 @@ class QiblaScreenRenderTest {
     private val riyadh = PrayerCities.byId("riyadh")!!
 
     private fun render(reading: CompassReading) {
+        rule.mainClock.autoAdvance = false
         val state = QiblaUi.state(riyadh, reading)
         rule.setContent {
             NoorTheme {
@@ -50,7 +54,7 @@ class QiblaScreenRenderTest {
                 }
             }
         }
-        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(600)
     }
 
     @Test
@@ -64,9 +68,42 @@ class QiblaScreenRenderTest {
         rule.onNodeWithTag("qibla-arrow").assertIsDisplayed()
         rule.onNodeWithTag("qibla-bearing").assertTextEquals("القبلة ٢٤٣٫٨° من الشمال")
         rule.onNodeWithTag("qibla-turn").assertTextEquals("انحراف السهم: ٤٠٫٠°")
-        rule.onNodeWithTag("qibla-status").assertTextEquals("لف التليفون لحد ما السهم يبقى لفوق")
+        rule.onNodeWithTag("qibla-status").assertTextEquals("لف التليفون لحد ما علامة الكعبة تبقى فوق")
         rule.onNodeWithTag("qibla-calibrate").assertIsDisplayed()
         capture("qibla-screen.png")
+
+        // البوابة على اتجاه السهم نفسه، بالبكسل: الانحراف +٤٠° (مع عقارب الساعة)
+        // معناه إن كتلة السهم لازم تكون على يمين المركز. لو الإشارة اتقلبت،
+        // الاختبار ده بيفشل.
+        val dial = rule.onNodeWithTag("qibla-dial").captureToImage().asAndroidBitmap()
+        var sumX = 0.0
+        var count = 0
+        for (y in 0 until dial.height) {
+            for (x in 0 until dial.width) {
+                val c = Color(dial.getPixel(x, y))
+                val luma = 0.299f * c.red + 0.587f * c.green + 0.114f * c.blue
+                if (luma < 0.45f) {
+                    sumX += x
+                    count++
+                }
+            }
+        }
+        assertTrue("لازم نلاقي بكسل السهم", count > 200)
+        val centroidX = sumX / count
+        val centerX = dial.width / 2.0
+        assertTrue(
+            "السهم لازم يميل يمين المركز عند +٤٠°: centroid=$centroidX center=$centerX",
+            centroidX > centerX + 2.0,
+        )
+    }
+
+    @Test
+    fun whenFacingTheQiblaTheDialSaysSoAndPulses() {
+        val bearing = Qibla.bearing(riyadh.latitude, riyadh.longitude)
+        render(CompassReading(bearing.toFloat(), CompassState.Reliable))
+        rule.onNodeWithTag("qibla-status").assertTextEquals("أنت في اتجاه القبلة")
+        rule.onNodeWithTag("qibla-turn").assertTextEquals("انحراف السهم: ٠٫٠°")
+        capture("qibla-screen-aligned.png")
     }
 
     @Test
@@ -75,6 +112,8 @@ class QiblaScreenRenderTest {
         render(CompassReading(bearing.toFloat(), CompassState.NeedsCalibration))
         rule.onNodeWithTag("qibla-status")
             .assertTextEquals("البوصلة عايزة معايرة — حرّك التليفون على شكل ٨")
+        // رقم الانحراف مش صالح وقت المعايرة، فالسطر بيقول «—» مش «٠٫٠°».
+        rule.onNodeWithTag("qibla-turn").assertTextEquals("انحراف السهم: —")
         capture("qibla-screen-calibration.png")
     }
 

@@ -165,6 +165,8 @@ fun PrayerRoute(
     tickMillis: Long = 1_000L,
     preferences: PrayerPreferences? = null,
     openPreferences: (Context) -> PrayerPreferences = { PrayerPreferences.open(it) },
+    onOpenQibla: () -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
 ) {
     val context = LocalContext.current
     // القيمة الافتراضية بتتحسب مع كل recomposition، والمسار ده بيعيد الرسم كل
@@ -211,6 +213,8 @@ fun PrayerRoute(
             offsetMinutes = clamped
             settings.adhanOffsetMinutes = clamped
         },
+        onOpenQibla = onOpenQibla,
+        onOpenNotifications = onOpenNotifications,
     )
 }
 
@@ -228,6 +232,8 @@ fun PrayerScreen(
     onMethodChange: (CalculationMethodId) -> Unit = {},
     offsetMinutes: Int = 0,
     onOffsetChange: (Int) -> Unit = {},
+    onOpenQibla: () -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -249,6 +255,27 @@ fun PrayerScreen(
                 offsetMinutes = offsetMinutes,
                 onOffsetChange = onOffsetChange,
             )
+
+            // القبلة والإشعارات بيتظبطوا على نفس المدينة والطريقة اللي فوق.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+            ) {
+                TextButton(
+                    onClick = onOpenQibla,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = MinTouchTarget)
+                        .testTag("open-qibla"),
+                ) { Text("اتجاه القبلة") }
+                TextButton(
+                    onClick = onOpenNotifications,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = MinTouchTarget)
+                        .testTag("open-notifications"),
+                ) { Text("إشعارات الصلاة") }
+            }
         }
     }
 }
