@@ -56,7 +56,7 @@ object MushafLineText {
      * يبني السطر: كلمة بكلمة، مع [kashidaCounts] كشيدة في كل كلمة، وعلامة
      * رقم الآية بعد آخر كلمة فيها.
      */
-    fun build(words: List<PageWord>, kashidaCounts: IntArray): BuiltLine {
+    fun build(words: List<PageWord>, kashidaCounts: IntArray, spacesBetween: Int = 1): BuiltLine {
         val text = StringBuilder()
         val owners = ArrayList<Int>(64)
         var markers = 0
@@ -76,8 +76,10 @@ object MushafLineText {
                 markers += 1
             }
             if (index != words.lastIndex) {
-                text.append(' ')
-                owners += 0
+                repeat(spacesBetween.coerceAtLeast(1)) {
+                    text.append(' ')
+                    owners += 0
+                }
             }
         }
         return BuiltLine(text.toString(), owners.toIntArray(), markers)

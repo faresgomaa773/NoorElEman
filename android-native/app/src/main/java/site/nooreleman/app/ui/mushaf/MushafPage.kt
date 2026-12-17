@@ -271,7 +271,7 @@ fun MushafPage(
                                 is MushafRow.Words -> {
                                     val basmala = row.words.singleOrNull()?.isOpeningBasmala == true
                                     // آخر سطر في السورة أو في الصفحة بيتوسّط زي المطبوع.
-                                    val lastOfSurah = index == rows.lastIndex || rows[index + 1] is MushafRow.SurahHeader
+                                    val lastOfSurah = index < rows.lastIndex && rows[index + 1] is MushafRow.SurahHeader
                                     val centred = basmala || lastOfSurah
                                     val built = remember(row.line, fontSizeSp, textWidthDp, centred) {
                                         buildJustifiedLine(row.words, fontSizeSp, textWidthDp, measurer, density, centred)
@@ -377,31 +377,57 @@ private fun buildJustifiedLine(
     fun widthDp(text: String): Float = measurer.measure(text, style, maxLines = 1).size.width / density
     val kashidaWidth = widthDp(MushafKashida.TATWEEL.toString())
     if (kashidaWidth <= 0f) return plain
-    // عرض العلامات بيتخصم من الهدف، لأن العلامة بتتضاف بعد حساب الكشيدة —
-    // من غير كده الحلقة كانت بتشيل كشيدة زيادة والسطر يطلع قصير.
-    val markers = words.count { it.isAyahEnd }
-    val markerWidth = if (markers == 0) 0f else markers * widthDp(MushafLineText.marker(words.first().ayah))
-    // هامش أمان بسيط: السطر ما يوصلش لآخر بكسل، عشان ما يتلفّش ولا يتقص.
-    val target = textWidthDp - 2f - markerWidth
+    // الهدف هو عرض مساحة النص كله. عرض العلامة والكشيدة بيتقاسوا جوّه السطر
+    // نفسه في حلقة الضبط، لأن قياسهم لوحدهم مش دقيق (التشكيل بيمتص جزء من العرض).
+    val target = textWidthDp - 2f
     val natural = widthDp(plain.text)
     val deficit = target - natural
     if (deficit <= 0f) return plain
-    val stretched = MushafKashida.justifyLine(
-        words = words.map { it.text },
-        naturalWidthDp = natural,
-        targetWidthDp = target,
-        measureKashidaDp = kashidaWidth,
-        maxStretchPerWord = MaxKashidaPerWord,
-    )
-    val counts = IntArray(words.size) { index -> stretched[index].count { it == MushafKashida.TATWEEL } }
-    var built = MushafLineText.build(words, counts)
+    // عرض الكشيدة جوّه الكلمة أقل بكتير من عرضها لوحدها (التشكيل بيمتص العرض)،
+    // فبنقيس الزيادة الحقيقية من لفة للفة ونستخدمها في اللفة اللي بعدها.
+    val counts = IntArray(words.size)
+    var built = plain
+    var width = natural
+    var delta = kashidaWidth
     var guard = 0
-    while (widthDp(built.text) > target && guard < 128) {
-        val index = counts.indices.maxByOrNull { counts[it] } ?: break
-        if (counts[index] == 0) break
-        counts[index] -= 1
+    while (width < target - 1f && guard < 12) {
+        val step = kotlin.math.round((target - width) / delta).toInt()
+        if (step <= 0) break
+        var left = step
+        while (left > 0) {
+            val index = counts.indices
+                .filter { counts[it] < MaxKashidaPerWord && MushafKashida.positions(words[it].text).isNotEmpty() }
+                .minByOrNull { counts[it] } ?: break
+            counts[index] += 1
+            left -= 1
+        }
+        if (left == step) break
+        val previous = width
         built = MushafLineText.build(words, counts)
+        width = widthDp(built.text)
+        val added = step - left
+        if (added > 0 && width > previous) delta = (width - previous) / added
         guard += 1
+    }
+    // الباقي بعد الكشيدة بيتسدّ بمسافات بحد أقصى ١٢dp (٣ مسافات تقريبًا).
+    if (width < target - 1f && words.size > 1) {
+        val spaceWidth = widthDp(" ")
+        if (spaceWidth > 0f) {
+            val gaps = words.size - 1
+            var extra = kotlin.math.round((target - width) / spaceWidth / gaps).toInt().coerceIn(0, 3)
+            // المسافات بتتزود واحدة واحدة لحد ما السطر يدخل الهدف — السطر اللي
+            // بيعدّي العرض بيتقص أول كلمة منه، وده ممنوع.
+            while (extra > 0) {
+                val candidate = MushafLineText.build(words, counts, spacesBetween = 1 + extra)
+                val candidateWidth = widthDp(candidate.text)
+                if (candidateWidth <= target) {
+                    built = candidate
+                    width = candidateWidth
+                    break
+                }
+                extra -= 1
+            }
+        }
     }
     return built
 }
