@@ -1,4 +1,14 @@
 label	kind	w_dp	h_dp	font_sp	text
 عدّاد التسبيح	text	50.7	15.7	11.0	عدّاد التسبيح
-tasbih-tap	target+text	180.0	180.0	34.0	0
+tasbih-dhikr	text	97.3	28.0	16.0	سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.
+tasbih-pick-azkar-m-21	target+text	379.0	48.0	12.0	سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.
+tasbih-pick-azkar-m-22	target+text	379.0	48.0	12.0	اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ.
+tasbih-pick-azkar-m-11	target+text	379.0	48.0	12.0	حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.
+tasbih-tap	target+text	150.0	150.0	34.0	٠
+tasbih-hint	text	58.0	15.7	11.0	اضغط للتسبيح
+tasbih-progress	text	97.0	20.0	14.0	حر — من غير هدف
+tasbih-target-0	target+text	89.0	48.0	14.0	حر
+tasbih-target-33	target+text	88.7	48.0	14.0	٣٣
+tasbih-target-99	target+text	88.7	48.0	14.0	٩٩
+tasbih-target-100	target+text	88.7	48.0	14.0	١٠٠
 tasbih-reset	target+text	86.3	48.0	14.0	تصفير العدّاد
