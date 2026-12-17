@@ -1,0 +1,132 @@
+package site.nooreleman.app.data
+
+import android.content.Context
+
+/** نوع النتيجة — بيحدد عنوان القسم في شاشة البحث. */
+enum class SearchKind(val label: String) {
+    Ayah("الآيات"),
+    Surah("السور"),
+    Adhkar("الأذكار"),
+    Dua("الأدعية"),
+    Hadith("الأحاديث"),
+}
+
+/**
+ * نتيجة بحث واحدة. [text] و[title] **مولّدين من المصدر** (الآيات من
+ * `quran.db`، والأذكار/الأدعية/الأحاديث من ملفات مولّدة من مصدر الموقع) —
+ * البحث مش بيكتب نص ديني، بس بيطابق ويعرض.
+ */
+data class SearchResult(
+    val id: String,
+    val kind: SearchKind,
+    val title: String,
+    val text: String,
+    /** المسار اللي بيتفتح لما المستخدم يدوس على النتيجة. */
+    val route: String,
+    /** كلمات بتتطابق ومش بتتعرض: راوي، فضل، مصدر، أسماء بديلة. */
+    val keywords: String = "",
+)
+
+/**
+ * البحث الموحّد: نفس قواعد الموقع (`src/lib/unified-search.ts`) —
+ * تطبيع بـ[ArabicText.normalize]، وكل كلمة في الاستعلام لازم تكون موجودة،
+ * والترتيب: عنوان مطابق تمامًا (٣) ← العنوان فيه العبارة (٢) ← باقي النص (١).
+ */
+object UnifiedSearch {
+
+    /** أسماء شائعة لآيات معيّنة. أسماء بس — مفيش نص قرآني مكتوب هنا. */
+    val ayahAliases: List<Triple<String, Int, Int>> = listOf(
+        Triple("آية الكرسي", 2, 255),
+        Triple("أعظم آية", 2, 255),
+        Triple("آية الدين", 2, 282),
+    )
+
+    /**
+     * أسماء يومية للأذكار: العنوان في التطبيق «أذكار الصباح»/«أذكار المساء»،
+     * والناس بتكتب «الصبح» و«المسا».
+     */
+    private const val MORNING_KEYWORDS = "الصبح صباح الفجر أذكار الصباح"
+    private const val EVENING_KEYWORDS = "المسا مساء المغرب أذكار المساء"
+
+    private fun normalize(text: String): String = ArabicText.normalize(text).lowercase()
+
+    /** أعلى نتيجة أولًا، وبعدين أول [limit] بس. */
+    fun section(items: List<SearchResult>, query: String, limit: Int = 6): List<SearchResult> {
+        val phrase = normalize(query)
+        if (phrase.isBlank()) return emptyList()
+        val words = phrase.split(' ').filter { it.isNotBlank() }
+        if (words.isEmpty()) return emptyList()
+        return items.mapNotNull { item ->
+            val title = normalize(item.title)
+            val full = "$title ${normalize(item.text)} ${normalize(item.keywords)}"
+            if (!words.all { full.contains(it) }) return@mapNotNull null
+            val score = when {
+                title == phrase -> 3
+                title.contains(phrase) -> 2
+                else -> 1
+            }
+            item to score
+        }.sortedByDescending { it.second }
+            .take(limit)
+            .map { it.first }
+    }
+
+    /** الآية اللي اسمها كده، لو الاستعلام اسم معروف. */
+    fun aliasAyah(query: String): Pair<Int, Int>? {
+        val phrase = normalize(query)
+        if (phrase.isBlank()) return null
+        val hit = ayahAliases.firstOrNull { normalize(it.first) == phrase } ?: return null
+        return hit.second to hit.third
+    }
+
+    /**
+     * كل عناصر الأقسام اللي بتتحمّل مرة واحدة (السور والأذكار). الآيات مش
+     * هنا: بتتسأل من القاعدة بـFTS وقت الكتابة.
+     *
+     * قسمي الأدعية والأحاديث بيتضافوا هنا بمجرد ما `DuasHadithData` يبقى في
+     * main (الملف المولّد لسه في PR #98) — الكود بتاعهم جاهز ومش معتمد على
+     * حاجة تانية.
+     */
+    fun staticResults(surahs: List<Surah>): List<SearchResult> {
+        val surahResults = surahs.map { surah ->
+            SearchResult(
+                id = "surah-${surah.number}",
+                kind = SearchKind.Surah,
+                title = "سورة ${surah.name}",
+                text = "${surah.ayahCount} آية",
+                route = "quran/${surah.number}",
+                keywords = "${surah.englishName} ${surah.slug} ${surah.revelationType}",
+            )
+        }
+        val adhkarResults = AdhkarData.all.map { item ->
+            val morning = item.category == AdhkarCategory.Morning
+            SearchResult(
+                id = "adhkar-${item.id}",
+                kind = SearchKind.Adhkar,
+                title = if (morning) "أذكار الصباح" else "أذكار المساء",
+                text = item.text,
+                route = if (morning) "adhkar/morning" else "adhkar/evening",
+                keywords = listOfNotNull(
+                    item.virtue,
+                    item.source,
+                    if (morning) MORNING_KEYWORDS else EVENING_KEYWORDS,
+                ).joinToString(" "),
+            )
+        }
+        return surahResults + adhkarResults
+    }
+
+    /** نتيجة الآية بشكل موحّد، عشان الآيات تتعرض زي باقي الأقسام. */
+    fun ayahResult(hit: SearchHit): SearchResult = SearchResult(
+        id = "ayah-${hit.surah}-${hit.numberInSurah}",
+        kind = SearchKind.Ayah,
+        title = "${hit.surahName} · آية ${hit.numberInSurah}",
+        text = hit.text,
+        route = "quran/${hit.surah}?ayah=${hit.numberInSurah}",
+        keywords = "الجزء ${hit.juz} الصفحة ${hit.page}",
+    )
+
+    /** حمولة الأقسام الثابتة، محمّلة مرة واحدة من القاعدة. */
+    suspend fun staticResults(context: Context): List<SearchResult> =
+        site.nooreleman.app.ui.quran.QuranData.surahs(context).let { staticResults(it) }
+}

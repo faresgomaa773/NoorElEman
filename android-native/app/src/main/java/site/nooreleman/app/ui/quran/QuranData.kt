@@ -32,6 +32,21 @@ object QuranData {
         QuranDatabase.open(context).use { it.ayahs(surah) }
     }
 
+    /** آية واحدة بشكل نتيجة بحث — بتستخدمها أسماء الآيات في البحث الموحّد. */
+    suspend fun ayahHit(context: Context, surah: Int, ayah: Int): SearchHit? = withContext(Dispatchers.IO) {
+        QuranDatabase.open(context).use { db ->
+            val found = db.ayah(surah, ayah) ?: return@use null
+            SearchHit(
+                surah = found.surah,
+                surahName = db.surah(found.surah)?.name.orEmpty(),
+                numberInSurah = found.numberInSurah,
+                text = found.text,
+                juz = found.juz,
+                page = found.page,
+            )
+        }
+    }
+
     /**
      * البحث: الأول صارم، ولو ما لاقاش حاجة والكلمة تنفع للبحث الفضفاض
      * (٣ حروف على الأقل بعد شيل الهمزة وحروف المد) بيجرّب الخطة التانية.
