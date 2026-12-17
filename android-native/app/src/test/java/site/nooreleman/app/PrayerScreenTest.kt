@@ -132,41 +132,39 @@ class PrayerScreenTest {
     fun theDateLineShowsTheHijriDateInArabicDigits() {
         renderScreen()
         // نفس الساعة اللي بتغذّي الميلادي والعدّاد: الثلاثاء ١٥ ديسمبر ٢٠٢٦ = ٦ رجب ١٤٤٨.
-        rule.onNodeWithTag("prayer-hijri").assertTextEquals("الثلاثاء · ٦ رجب ١٤٤٨")
+        rule.onNodeWithTag("prayer-hijri").assertTextEquals("الثلاثاء · ٦ رجب ١٤٤٨ (حسب تقويم أم القرى)")
         rule.onNodeWithTag("prayer-gregorian").assertTextEquals("١٥ ديسمبر ٢٠٢٦")
     }
 
     /**
-     * السطر اللي بيقول إن الهجري تقويم أم القرى: موجود، نصه ثابت، وأصغر من
-     * سطر التاريخ فعلًا (بالقياس على `TextLayoutResult` مش بالعين)، ومش عريض.
+     * الملاحظة على نفس سطر التاريخ بأقواس صغيرة: السطر ما بيتكسّرش، والملاحظة
+     * أصغر من التاريخ فعلًا — بالقياس على `TextLayoutResult` مش بالعين.
      */
     @Test
-    fun theHijriLineSaysItFollowsTheUmmAlQuraCalendarInSmallerText() {
+    fun theSourceNoteSitsOnTheHijriLineInSmallerText() {
         renderScreen()
-        rule.onNodeWithTag("prayer-hijri-source").assertTextEquals("حسب تقويم أم القرى")
+        rule.onNodeWithTag("prayer-hijri")
+            .assertTextEquals("الثلاثاء · ٦ رجب ١٤٤٨ (حسب تقويم أم القرى)")
 
-        val hijri = textStyle("prayer-hijri")
-        val note = textStyle("prayer-hijri-source")
-        assertTrue(
-            "خط السطر (${note.fontSize}) لازم يكون أصغر من خط الهجري (${hijri.fontSize})",
-            note.fontSize.value < hijri.fontSize.value,
-        )
+        val layout = textLayout("prayer-hijri")
+        assertEquals("سطر التاريخ ما يتكسّرش لسطرين", 1, layout.lineCount)
+        val annotated = layout.layoutInput.text
+        val note = annotated.spanStyles.single()
+        assertEquals("حجم الملاحظة", 10f, note.item.fontSize.value, 0.01f)
+        assertEquals("حجم التاريخ", 12f, layout.layoutInput.style.fontSize.value, 0.01f)
         assertEquals(
-            "السطر ده مش عنوان: وزن الخط عادي مش عريض",
-            FontWeight.Normal,
-            note.fontWeight,
+            "الملاحظة هي آخر حاجة في السطر، جوّه الأقواس",
+            "الثلاثاء · ٦ رجب ١٤٤٨ (حسب تقويم أم القرى)",
+            annotated.text,
         )
-        // والسطر مش مطبوع لما مفيش تاريخ هجري أصلًا.
-        assertEquals(12f, hijri.fontSize.value, 0.01f)
-        assertEquals(11f, note.fontSize.value, 0.01f)
     }
 
-    private fun textStyle(tag: String): androidx.compose.ui.text.TextStyle {
+    private fun textLayout(tag: String): androidx.compose.ui.text.TextLayoutResult {
         val node = rule.onNodeWithTag(tag).fetchSemanticsNode()
         val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
         node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult]
             .action!!.invoke(results)
-        return results.first().layoutInput.style
+        return results.first()
     }
 
     @Test
