@@ -5,9 +5,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -33,6 +37,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import site.nooreleman.app.data.SearchKind
 import site.nooreleman.app.data.SearchLoader
@@ -73,24 +78,38 @@ fun SearchScreen(
     var ayahTotal by remember { mutableStateOf(0) }
     var ayahLimit by remember { mutableStateOf(SearchLoader.PAGE) }
     var searching by remember { mutableStateOf(false) }
+    // فشل قراءة النتايج: من غيره الاستثناء بيضيع والـsearching بيفضل true للأبد.
+    var loadError by remember { mutableStateOf<String?>(null) }
+    // كل ضغطة على «إعادة المحاولة» بتغيّر ده، فالـLaunchedEffect بيعيد نفس الاستعلام.
+    var attempt by remember { mutableStateOf(0) }
 
-    LaunchedEffect(Unit) { statics = loadStatics() }
+    LaunchedEffect(Unit) { statics = runCatching { loadStatics() }.getOrElse { emptyList() } }
 
     // «شوف الباقي» بتزوّد الحد وتعيد نفس الاستعلام؛ وأي حرف جديد في الخانة
     // بيرجّع الحد لأول صفحة (شوف onValueChange تحت).
-    LaunchedEffect(query, ayahLimit) {
+    LaunchedEffect(query, ayahLimit, attempt) {
         val trimmed = query.trim()
         if (trimmed.length < MIN_QUERY) {
             ayahs = emptyList()
             ayahTotal = 0
             searching = false
+            loadError = null
             return@LaunchedEffect
         }
         searching = true
+        loadError = null
         delay(200)
-        val page = loadAyahs(trimmed, ayahLimit)
-        ayahs = page.results
-        ayahTotal = page.total
+        try {
+            val page = loadAyahs(trimmed, ayahLimit)
+            ayahs = page.results
+            ayahTotal = page.total
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
+            ayahs = emptyList()
+            ayahTotal = 0
+            loadError = error::class.simpleName ?: "خطأ"
+        }
         searching = false
     }
 
@@ -163,7 +182,47 @@ fun SearchScreen(
                         modifier = Modifier.testTag("search-hint"),
                     )
                 }
-            } else if (!searching && sections.isEmpty()) {
+            } else if (searching) {
+                item(key = "loading") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = NoorSpacing.md)
+                            .testTag("search-loading"),
+                        horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        Text(
+                            text = "بندوّر في المصحف…",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            } else if (loadError != null) {
+                item(key = "error") {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = NoorSpacing.md)
+                            .testTag("search-error"),
+                        verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+                    ) {
+                        Text(
+                            text = "مش قادرين نقرا نتايج البحث من الملف المحلي.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        TextButton(
+                            onClick = { attempt++ },
+                            modifier = Modifier
+                                .heightIn(min = MinTouchTarget)
+                                .testTag("search-retry"),
+                        ) { Text("إعادة المحاولة") }
+                    }
+                }
+            } else if (sections.isEmpty()) {
                 item(key = "empty") {
                     Text(
                         text = "مفيش نتايج لـ«$trimmed».",

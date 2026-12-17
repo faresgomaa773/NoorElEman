@@ -108,12 +108,21 @@ fun ReadingScreen(
     controller: RecitationController? = null,
     globalStartOverride: Int? = null,
     ayahCountOverride: Int? = null,
+    /** بدائل للاختبار بس: بتحقن قراءة فاشلة عشان نتأكد إن حالة الفشل وإعادة المحاولة شغالين. */
+    surahLoader: (suspend () -> Surah?)? = null,
+    ayahLoader: (suspend () -> List<Ayah>)? = null,
 ) {
     val context = LocalContext.current
     val preferences = remember(context) { ReadingPreferences.open(context) }
     val bookmarks = remember(context) { Bookmarks.open(context) }
-    val surah = rememberLoaded("surah-$surahNumber") { QuranData.surah(context, surahNumber) }
-    val ayahs = rememberLoaded("ayahs-$surahNumber") { QuranData.ayahs(context, surahNumber) }
+    // كل ضغطة على «إعادة المحاولة» بتغيّر المفتاح، فبتعيد القراءة من الأول.
+    var loadAttempt by remember(surahNumber) { mutableIntStateOf(0) }
+    val surah = rememberLoaded("surah-$surahNumber-$loadAttempt") {
+        surahLoader?.invoke() ?: QuranData.surah(context, surahNumber)
+    }
+    val ayahs = rememberLoaded("ayahs-$surahNumber-$loadAttempt") {
+        ayahLoader?.invoke() ?: QuranData.ayahs(context, surahNumber)
+    }
 
     // المشغّل: بنعمله مرة واحدة، وبنقفله لما الشاشة تقفل (إلا لو الاختبار مرّر بديل).
     val recitation = remember {
@@ -199,18 +208,29 @@ fun ReadingScreen(
                                 text = "بنفتح السورة…",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = NoorColors.InkMuted,
+                                modifier = Modifier.testTag("reading-loading"),
                             )
                         }
 
                         is LoadState.Failed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(
-                                text = "مش قادرين نفتح السورة دلوقتي. اقفل التطبيق وافتحه تاني.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = NoorColors.InkMuted,
-                                modifier = Modifier
-                                    .padding(NoorSpacing.screen)
-                                    .testTag("reading-failed"),
-                            )
+                            Column(
+                                modifier = Modifier.padding(NoorSpacing.screen),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+                            ) {
+                                Text(
+                                    text = "مش قادرين نفتح السورة دلوقتي. الملف اللي فيه نص القرآن مش مقروء.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = NoorColors.InkMuted,
+                                    modifier = Modifier.testTag("reading-failed"),
+                                )
+                                TextButton(
+                                    onClick = { loadAttempt++ },
+                                    modifier = Modifier
+                                        .heightIn(min = MinTouchTarget)
+                                        .testTag("reading-retry"),
+                                ) { Text("إعادة المحاولة") }
+                            }
                         }
 
                         is LoadState.Ready -> {
