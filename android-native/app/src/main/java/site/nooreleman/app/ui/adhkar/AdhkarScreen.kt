@@ -117,6 +117,17 @@ fun AdhkarScreen(
                 }
             }
 
+            if (items.isEmpty()) {
+                item(key = "adhkar-empty") {
+                    Text(
+                        text = "لا توجد أذكار متاحة",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = NoorSpacing.xl).testTag("adhkar-empty"),
+                    )
+                }
+            }
+
             items(items, key = { it.id }) { item ->
                 AdhkarCard(
                     item = item,
