@@ -1,8 +1,8 @@
 # نتيجة جوب build
 
-- الكوميت: a2b600abf2b585992762895e172f4b4fe5e6b25a
-- الفرع: ci/instrumented-emulator
-- وقت التشغيل: 2026-12-17 15:19 UTC
+- الكوميت: 8688b0f76dc42f0a2514e72492b599990ee29b8d
+- الفرع: ci/emulator-sdkmanager
+- وقت التشغيل: 2026-12-17 15:23 UTC
 
 ## أحجام الـAPK
 - android-native/app/build/outputs/apk/debug/app-debug.apk: 21528372 بايت
@@ -138,19 +138,19 @@
 > Task :app:compressReleaseJavaRes FROM-CACHE
 > Task :app:mergeReleaseJavaResource
 > Task :app:collectReleaseDependencies
+> Task :app:optimizeReleaseResources
 > Task :app:sdkReleaseDependencyData
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
-> Task :app:bundleDebugClassesToRuntimeJar
-> Task :app:optimizeReleaseResources
-> Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :app:bundleDebugClassesToCompileJar
-> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:compileDebugUnitTestKotlin FROM-CACHE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:compressDebugUnitTestJavaRes FROM-CACHE
 > Task :app:extractDebugUnitTestJavaRes
+> Task :app:packageDebugUnitTestForUnitTest
 > Task :app:mergeDebugUnitTestManifest
 > Task :app:processDebugUnitTestManifest
 > Task :app:generateDebugUnitTestConfig
@@ -158,7 +158,7 @@
 > Task :app:lintVitalAnalyzeRelease
 > Task :app:testDebugUnitTest
 
-12-17 15:17:53.808  2424  2575 I HWUI    : Using FreeType backend (prop=Auto)
+12-17 15:22:14.483  2605  2765 I HWUI    : Using FreeType backend (prop=Auto)
 
 > Task :app:lintVitalReportRelease
 > Task :app:lintVitalRelease
@@ -166,11 +166,11 @@
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1797520562918.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1797520817714.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 16s
+BUILD SUCCESSFUL in 2m 24s
 94 actionable tasks: 61 executed, 33 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
 ```
