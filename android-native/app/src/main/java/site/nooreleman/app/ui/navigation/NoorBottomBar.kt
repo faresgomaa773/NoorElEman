@@ -87,26 +87,21 @@ private fun NoorTab(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        // مؤشر واحد للنشاط: حبّة خلف الأيقونة. مفيش شرطة ذهبية فوقها كمان.
         Box(
             modifier = Modifier
-                .width(18.dp)
-                .heightIn(min = 2.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(if (selected) NoorColors.Gold500 else NoorColors.Surface),
-        )
-        Box(
-            modifier = Modifier
-                .padding(top = NoorSpacing.xs)
                 .size(36.dp)
                 .clip(RoundedCornerShape(NoorRadius.chip))
-                .background(if (selected) NoorColors.Emerald50 else NoorColors.Surface),
+                .background(if (selected) NoorColors.Emerald50 else NoorColors.Surface)
+                .then(if (selected) Modifier.testTag("nav-active-indicator") else Modifier),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = destination.icon,
                 contentDescription = destination.label,
                 tint = tint,
-                modifier = Modifier.size(18.dp),
+                // ٢٢dp جوّه حبّة ٣٦dp: أيقونة مقروءة من غير ما تزنق الحبّة.
+                modifier = Modifier.size(22.dp),
             )
         }
         Text(
