@@ -33,7 +33,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import site.nooreleman.app.data.DuasHadithData
+import androidx.compose.ui.platform.LocalContext
+import site.nooreleman.app.data.BookmarkType
+import site.nooreleman.app.data.Bookmarks
 import site.nooreleman.app.data.HadithItem
+import site.nooreleman.app.ui.favorites.FavoriteButton
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
@@ -53,6 +57,9 @@ fun HadithScreen(onBack: () -> Unit = {}) {
     val items = remember(category) {
         category?.let { DuasHadithData.hadithsIn(it) } ?: DuasHadithData.hadiths
     }
+
+    val context = LocalContext.current
+    val bookmarks = remember(context) { Bookmarks.open(context) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         LazyColumn(
@@ -113,7 +120,7 @@ fun HadithScreen(onBack: () -> Unit = {}) {
             }
 
             items(items, key = { it.id }) { hadith ->
-                HadithCard(hadith)
+                HadithCard(hadith, bookmarks)
             }
         }
     }
@@ -152,7 +159,7 @@ private fun HadithChip(
 }
 
 @Composable
-private fun HadithCard(hadith: HadithItem) {
+private fun HadithCard(hadith: HadithItem, bookmarks: Bookmarks) {
     var expanded by rememberSaveable(hadith.id) { mutableStateOf(false) }
 
     Column(
@@ -216,13 +223,25 @@ private fun HadithCard(hadith: HadithItem) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("hadith-source-${hadith.id}"),
         )
-        TextButton(
-            onClick = { expanded = !expanded },
-            modifier = Modifier
-                .heightIn(min = MinTouchTarget)
-                .testTag("hadith-explanation-toggle-${hadith.id}"),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(if (expanded) "إخفاء الشرح" else "الشرح")
+            FavoriteButton(
+                bookmarks = bookmarks,
+                type = BookmarkType.HADITH,
+                refId = hadith.id,
+                tag = "hadith-favorite-${hadith.id}",
+            )
+            TextButton(
+                onClick = { expanded = !expanded },
+                modifier = Modifier
+                    .heightIn(min = MinTouchTarget)
+                    .testTag("hadith-explanation-toggle-${hadith.id}"),
+            ) {
+                Text(if (expanded) "إخفاء الشرح" else "الشرح")
+            }
         }
         if (expanded) {
             Text(

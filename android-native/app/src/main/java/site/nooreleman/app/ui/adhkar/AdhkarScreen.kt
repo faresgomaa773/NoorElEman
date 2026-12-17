@@ -37,6 +37,10 @@ import site.nooreleman.app.data.AdhkarData
 import site.nooreleman.app.data.AdhkarItem
 import site.nooreleman.app.data.AdhkarProgress
 import site.nooreleman.app.ui.theme.MinTouchTarget
+import androidx.compose.ui.platform.LocalContext
+import site.nooreleman.app.data.BookmarkType
+import site.nooreleman.app.data.Bookmarks
+import site.nooreleman.app.ui.favorites.FavoriteButton
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 import site.nooreleman.app.ui.theme.QuranTextStyle
@@ -56,6 +60,8 @@ fun AdhkarScreen(
     onBack: () -> Unit = {},
 ) {
     val items = remember(category) { AdhkarData.forCategory(category) }
+    val context = LocalContext.current
+    val bookmarks = remember(context) { Bookmarks.open(context) }
     var completedCount by remember { mutableIntStateOf(items.count { progress.isComplete(it) }) }
     val title = when (category) {
         AdhkarCategory.Morning -> "أذكار الصباح"
@@ -115,6 +121,7 @@ fun AdhkarScreen(
                 AdhkarCard(
                     item = item,
                     progress = progress,
+                    bookmarks = bookmarks,
                     onChanged = {
                         completedCount = items.count { progress.isComplete(it) }
                     },
@@ -128,6 +135,7 @@ fun AdhkarScreen(
 private fun AdhkarCard(
     item: AdhkarItem,
     progress: AdhkarProgress,
+    bookmarks: Bookmarks,
     onChanged: () -> Unit,
 ) {
     var count by remember(item.id) { mutableIntStateOf(progress.countOf(item.id)) }
@@ -194,16 +202,27 @@ private fun AdhkarCard(
                     modifier = Modifier.testTag("adhkar-count-${item.id}"),
                 )
             }
-            TextButton(
-                onClick = {
-                    progress.reset(item.id)
-                    count = 0
-                    onChanged()
-                },
-                modifier = Modifier
-                    .heightIn(min = MinTouchTarget)
-                    .testTag("adhkar-reset-${item.id}"),
-            ) { Text("تصفير") }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FavoriteButton(
+                    bookmarks = bookmarks,
+                    type = BookmarkType.AZKAR,
+                    refId = item.id,
+                    tag = "adhkar-favorite-${item.id}",
+                )
+                TextButton(
+                    onClick = {
+                        progress.reset(item.id)
+                        count = 0
+                        onChanged()
+                    },
+                    modifier = Modifier
+                        .heightIn(min = MinTouchTarget)
+                        .testTag("adhkar-reset-${item.id}"),
+                ) { Text("تصفير") }
+            }
         }
     }
 }
