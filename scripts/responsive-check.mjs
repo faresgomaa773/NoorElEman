@@ -19,7 +19,7 @@ const BASE = process.env.BASE || "http://127.0.0.1:4173";
 const SIZES = (process.env.SIZES || "360x800,375x812,390x844,768x1024").split(",");
 const ROUTES = (
   process.env.ROUTES ||
-  "/,/quran,/morning,/duas,/hadith,/tasbih,/search,/profile,/quiz,/no-such-page"
+  "/,/quran,/morning,/duas,/hadith,/tasbih,/search,/profile,/quiz,/favorites,/no-such-page"
 ).split(",");
 const CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome";
 
