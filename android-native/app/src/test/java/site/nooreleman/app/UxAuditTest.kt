@@ -216,7 +216,12 @@ class UxAuditTest {
             val layouts = mutableListOf<TextLayoutResult>()
             config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
             val fontSp = layouts.firstOrNull()?.layoutInput?.style?.fontSize?.value
+            // المقاس الحقيقي للعقدة (node.size) مش boundsInRoot: المقاس المقصوص
+            // بيقل لما جزء من العنصر يطلع بره الشاشة، وكان بيخلي البوابة تفشل
+            // لمجرد إن المحتوى أطول من الشاشة — وده مش عيب هدف لمس.
             val bounds = node.boundsInRoot
+            val rawW = node.size.width / density
+            val rawH = node.size.height / density
             if (target || text.isNotEmpty()) {
                 val label = config.getOrNull(SemanticsProperties.TestTag)
                     ?: config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
@@ -224,8 +229,8 @@ class UxAuditTest {
                 rows.add(
                     Row(
                         label = label.ifEmpty { "(بلا وسم)" },
-                        w = bounds.width / density,
-                        h = bounds.height / density,
+                        w = rawW,
+                        h = rawH,
                         fontSizeSp = fontSp,
                         target = target,
                         text = text,
