@@ -38,6 +38,7 @@ import site.nooreleman.app.offline.DownloadUnit
 import site.nooreleman.app.offline.DownloadsRepository
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorColors
+import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 
 /** تبويب الشاشة: سور أو أجزاء. */
