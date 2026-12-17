@@ -157,61 +157,16 @@ fun QiblaScreen(
             modifier = Modifier.testTag("qibla-city"),
         )
 
-        // الدايرة بتاخد الفراغ اللي في النص: علامة الشمال ثابتة فوق، والسهم
-        // بيلف بالنسبة لها بالفرق بين اتجاه الجهاز وزاوية القبلة.
+        // البوصلة المدرّجة: الواجهة بتلف مع الجهاز وعلامة الكعبة على زاوية
+        // القبلة، فالمستخدم بيلف التليفون لحد ما العلامة تيجي فوق.
         Box(
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .aspectRatio(1f)
-                    .testTag("qibla-dial"),
-            ) {
-                val ringColor = MaterialTheme.colorScheme.outline
-                val needleColor = MaterialTheme.colorScheme.primary
-                Canvas(modifier = Modifier.fillMaxSize().testTag("qibla-arrow")) {
-                    val center = Offset(size.width / 2f, size.height / 2f)
-                    val radius = size.minDimension / 2f - 6.dp.toPx()
-                    drawCircle(
-                        color = ringColor,
-                        radius = radius,
-                        center = center,
-                        style = Stroke(width = 2.dp.toPx()),
-                    )
-                    // علامة الشمال: خط من المركز لفوق.
-                    drawLine(
-                        color = ringColor,
-                        start = center,
-                        end = Offset(center.x, center.y - radius),
-                        strokeWidth = 3.dp.toPx(),
-                    )
-                    if (state.showNeedle) {
-                        rotate(degrees = state.turnDegrees, pivot = center) {
-                            val head = Offset(center.x, center.y - radius * 0.78f)
-                            val tailLeft = Offset(center.x - radius * 0.14f, center.y + radius * 0.12f)
-                            val tailRight = Offset(center.x + radius * 0.14f, center.y + radius * 0.12f)
-                            val path = Path().apply {
-                                moveTo(head.x, head.y)
-                                lineTo(tailLeft.x, tailLeft.y)
-                                lineTo(tailRight.x, tailRight.y)
-                                close()
-                            }
-                            drawPath(path = path, color = needleColor)
-                        }
-                    }
-                }
-                Text(
-                    text = "ش",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = NoorSpacing.xs)
-                        .testTag("qibla-north"),
-                )
-            }
+            QiblaDialView(
+                state = state,
+                modifier = Modifier.fillMaxHeight().aspectRatio(1f),
+            )
         }
 
         Text(

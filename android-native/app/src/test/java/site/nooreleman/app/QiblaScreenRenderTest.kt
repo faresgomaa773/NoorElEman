@@ -45,6 +45,7 @@ class QiblaScreenRenderTest {
     private val riyadh = PrayerCities.byId("riyadh")!!
 
     private fun render(reading: CompassReading) {
+        rule.mainClock.autoAdvance = false
         val state = QiblaUi.state(riyadh, reading)
         rule.setContent {
             NoorTheme {
@@ -53,7 +54,7 @@ class QiblaScreenRenderTest {
                 }
             }
         }
-        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(600)
     }
 
     @Test
@@ -64,7 +65,6 @@ class QiblaScreenRenderTest {
         rule.onNodeWithTag("screen-qibla").assertIsDisplayed()
         rule.onNodeWithTag("qibla-city").assertTextEquals(riyadh.name)
         rule.onNodeWithTag("qibla-dial").assertIsDisplayed()
-        rule.onNodeWithTag("qibla-north").assertTextEquals("ش")
         rule.onNodeWithTag("qibla-arrow").assertIsDisplayed()
         rule.onNodeWithTag("qibla-bearing").assertTextEquals("القبلة ٢٤٣٫٨° من الشمال")
         rule.onNodeWithTag("qibla-turn").assertTextEquals("انحراف السهم: ٤٠٫٠°")
@@ -95,6 +95,15 @@ class QiblaScreenRenderTest {
             "السهم لازم يميل يمين المركز عند +٤٠°: centroid=$centroidX center=$centerX",
             centroidX > centerX + 2.0,
         )
+    }
+
+    @Test
+    fun whenFacingTheQiblaTheDialSaysSoAndPulses() {
+        val bearing = Qibla.bearing(riyadh.latitude, riyadh.longitude)
+        render(CompassReading(bearing.toFloat(), CompassState.Reliable))
+        rule.onNodeWithTag("qibla-status").assertTextEquals("أنت في اتجاه القبلة")
+        rule.onNodeWithTag("qibla-turn").assertTextEquals("انحراف السهم: ٠٫٠°")
+        capture("qibla-screen-aligned.png")
     }
 
     @Test
