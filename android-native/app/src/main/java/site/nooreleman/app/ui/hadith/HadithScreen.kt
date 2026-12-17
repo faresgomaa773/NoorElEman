@@ -68,8 +68,8 @@ fun HadithScreen(onBack: () -> Unit = {}) {
                 .testTag("screen-hadith")
                 .statusBarsPadding()
                 .padding(horizontal = NoorSpacing.screen),
-            verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
-            contentPadding = PaddingValues(top = NoorSpacing.xxl, bottom = NoorSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+            contentPadding = PaddingValues(top = NoorSpacing.lg, bottom = NoorSpacing.lg),
         ) {
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
@@ -125,7 +125,7 @@ fun HadithScreen(onBack: () -> Unit = {}) {
                         text = "لا توجد أحاديث متاحة",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = NoorSpacing.xl).testTag("hadith-empty"),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = NoorSpacing.lg).testTag("hadith-empty"),
                     )
                 }
             }
@@ -152,7 +152,7 @@ private fun HadithChip(
                 if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
             )
             .clickable { onClick() }
-            .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm)
+            .padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.sm)
             .testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
@@ -194,7 +194,7 @@ private fun HadithCard(hadith: HadithItem, bookmarks: Bookmarks) {
                 modifier = Modifier
                     .clip(RoundedCornerShape(NoorRadius.chip))
                     .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.xs)
+                    .padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.sm)
                     .testTag("hadith-number-${hadith.id}"),
             )
             Text(
