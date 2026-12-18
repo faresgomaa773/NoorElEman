@@ -35,12 +35,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      # refs/pull/<n>/merge = آخر base + الفرع. لو الـPR فيه تعارض، الـref ده
-      # مش موجود والخطوة بتفشل — وده صح: كود مش قابل للدمج مش قابل للبناء.
-      - name: Checkout the PR merge commit (latest base)
+      # بنبني كوميت الدمج اللي GitHub حسبه للـPR ده بالتحديد (merge_commit_sha)،
+      # مش ref متحرك. لو الـsha مش موجود (PR متعارض أو مقفول) بنفشل برسالة واضحة
+      # بدل ما نبني حاجة تانية وندّي نتيجة مش بتاعة الـPR.
+      - name: The PR merge commit must exist
+        if: github.event_name == 'pull_request'
+        env:
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          set -euo pipefail
+          echo "merge_commit_sha=[${MERGE_SHA:-}]"
+          case "${MERGE_SHA:-}" in
+            ""|"null")
+              echo "::error::الـPR مالوش merge_commit_sha (متعارض أو مقفول) — مفيش كوميت دمج نبنيه، والبوابة مش بتعدّي من غير بناء."
+              exit 1
+              ;;
+          esac
+
+      - name: Checkout the PR merge commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || '' }}
+          ref: ${{ github.event.pull_request.merge_commit_sha || '' }}
           fetch-depth: 0
 
       - name: Work out what changed
@@ -50,8 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "${BASE_SHA:-}" ]; then
-            # الـmerge ref عادةً جاي بتاريخ كامل، فبنحاول نلاقي الـbase محليًا
-            # الأول وبنجيبُه بس لو مش موجود.
+            # كوميت الدمج عادةً جاي بتاريخ كامل، فبنجيب الـbase بس لو مش موجود.
             git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null || git fetch --no-tags origin "$BASE_SHA"
             files=$(git diff --name-only "$BASE_SHA" HEAD)
           else
@@ -60,21 +74,44 @@ jobs:
           fi
           echo "الملفات اللي اتغيّرت:"; printf '%s\n' "$files"
 
+          # القاعدة: أي ملف مش توثيق/صورة = مدخل بناء محتمل. مفيش «تخطي»
+          # إلا لو **كل** الملفات في قايمة التوثيق والصور الصريحة تحت.
           android=false
           web=false
-          if printf '%s\n' "$files" | grep -Eq '^(android-native/|design/tokens\.json|scripts/generate-design-tokens\.mjs|scripts/build-quran-db\.mjs|scripts/build-mushaf-lines\.mjs)'; then
+          docs_only=true
+          unknown=false
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            case "$f" in
+              *.md|docs/*|LICENSE|LICENSE.*|NOTICE|.github/ISSUE_TEMPLATE/*)
+                continue ;;
+              *.png|*.jpg|*.jpeg|*.webp|*.gif)
+                continue ;;
+            esac
+            docs_only=false
+            case "$f" in
+              android-native/*|design/tokens.json|scripts/generate-design-tokens.mjs|scripts/build-quran-db.mjs|scripts/build-mushaf-lines.mjs|gradle/*|gradlew|gradlew.bat)
+                android=true ;;
+              src/*|public/*|scripts/*|package.json|package-lock.json|vite.config.*|vitest.config.*|tsconfig*.json|eslint.config.*|tailwind.config.*|postcss.config.*|vercel.json|index.html)
+                web=true ;;
+              *)
+                unknown=true ;;
+            esac
+          done <<< "$files"
+
+          # أي ملف مش معروف (إعداد بناء جديد مثلًا) بيفتح الاتنين — أحسن من
+          # إنه يعدّي من غير بناء.
+          if [ "$unknown" = true ]; then
             android=true
-          fi
-          if printf '%s\n' "$files" | grep -Eq '^(src/|public/|scripts/|package\.json|package-lock\.json|vite\.config\.ts|vitest\.config\.ts|tsconfig[^/]*\.json|eslint\.config\.|index\.html)'; then
             web=true
           fi
-          # أي تغيير في الوركفلوز أو إعدادات البناء بيفتح الاتنين.
-          if printf '%s\n' "$files" | grep -Eq '^(\.github/workflows/|gradle/|android-native/gradle)'; then
-            android=true
-            web=true
+          if [ "$docs_only" = true ]; then
+            android=false
+            web=false
           fi
           echo "android=$android" >> "$GITHUB_OUTPUT"
           echo "web=$web" >> "$GITHUB_OUTPUT"
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
 
       # قرار مقصود: PR مالوش كود يعدّي، بس بتعليق صريح إن مفيش بناء اتشغّل.
       # الغرض من البوابة منع كود مكسور، مش منع توثيق. الحالات اللي بتفشل بس:
@@ -82,11 +119,11 @@ jobs:
       - name: No buildable changes (skipped, not green-by-default)
         if: steps.changed.outputs.android != 'true' && steps.changed.outputs.web != 'true'
         run: |
-          echo "::notice::No buildable changes — compile gate skipped (no code touched in this PR)."
+          echo "::notice::No buildable changes — compile gate skipped: every changed file is documentation or an image."
           {
             echo "### No buildable changes — compile gate skipped"
             echo ""
-            echo "الـPR ده مش بيلمس كود، فمفيش بناء اتشغّل. البوابة عدّت من غير بناء بشكل صريح، مش لأن البناء نجح."
+            echo "كل الملفات اللي اتغيّرت توثيق أو صور، فمفيش بناء اتشغّل. البوابة عدّت من غير بناء بشكل صريح، مش لأن البناء نجح."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up JDK 21
