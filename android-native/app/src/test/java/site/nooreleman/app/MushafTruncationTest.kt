@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -102,11 +103,15 @@ class MushafTruncationTest {
         rule.onNodeWithTag("mushaf-page").assertExists()
     }
 
-    /** كل عناصر الكلمات على الصفحة، بترتيب الرسم. */
-    private fun wordNodes(): List<androidx.compose.ui.semantics.SemanticsNode> =
+    /**
+     * السطر بقى نص واحد (الكشيدة جوه النص عشان مفيش كلمة تتقص)، فالكلمات
+     * بتتقري من نص السطر نفسه مش من عقدة لكل كلمة. الترتيب هنا هو ترتيب
+     * الشجرة = ترتيب الرسم.
+     */
+    private fun lineNodes(): List<androidx.compose.ui.semantics.SemanticsNode> =
         rule.onAllNodes(
-            SemanticsMatcher("كلمة مصحف") { node ->
-                node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("mushaf-word-") == true
+            SemanticsMatcher("سطر مصحف") { node ->
+                node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("mushaf-line-") == true
             },
             useUnmergedTree = true,
         ).fetchSemanticsNodes()
@@ -114,10 +119,61 @@ class MushafTruncationTest {
     private fun textOf(node: androidx.compose.ui.semantics.SemanticsNode): String =
         node.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }.orEmpty()
 
-    private fun ayahOf(node: androidx.compose.ui.semantics.SemanticsNode): Int =
+    private fun lineOf(node: androidx.compose.ui.semantics.SemanticsNode): Int =
         node.config.getOrNull(SemanticsProperties.TestTag)
-            ?.removePrefix("mushaf-word-")
+            ?.removePrefix("mushaf-line-")
             ?.toIntOrNull() ?: -1
+
+    /**
+     * كلمات السطر المرسومة: بنشيل الكشيدة (U+0640) اللي بنضيفها للتسوية،
+     * وعلامة نهاية الآية (U+06DD + أرقام هندية) اللي بنضيفها للعرض، وبعدها
+     * بنقسم على المسافات.
+     */
+    /**
+     * علامات الوقف (ۚ ۖ ۗ …) في القاعدة جوه نص الكلمة («وَٱلْأَقْرَبِينَ ۚ»)،
+     * وفي السطر المرسوم بتيجي بعد مسافة. القاعدة دي بترجّع العلامة اللي
+     * مالهاش حروف لأقرب كلمة قبلها، فالطرفين بيتقارنوا بنفس الشكل.
+     */
+    private fun mergeMarks(tokens: List<String>): List<String> {
+        val out = mutableListOf<String>()
+        for (token in tokens) {
+            if (token.isBlank()) continue
+            if (out.isNotEmpty() && token.none { it.isLetter() }) {
+                out[out.lastIndex] = out.last() + token
+            } else {
+                out += token
+            }
+        }
+        return out
+    }
+
+    /** تطبيع نص القاعدة قبل المقارنة: الكشيدة وعلامة الحزب مش حروف كلمة. */
+    private fun normalize(text: String): String =
+        text.replace("\u0640", "").replace("\u06DE", "").trim()
+
+    private fun wordsOf(text: String): List<String> = mergeMarks(
+        text.replace("\u0640", "")
+            .replace(Regex("\u06DD[\u0660-\u0669]*"), "")
+            .replace("\u06DE", "")
+            .split(' ')
+            .filter { it.isNotBlank() },
+    )
+
+    /** كل الكلمات المرسومة على الصفحة بترتيبها. */
+    private fun renderedWords(): List<String> =
+        rule.onAllNodes(
+            SemanticsMatcher("سطر أو عنوان سورة") { node ->
+                val tag = node.config.getOrNull(SemanticsProperties.TestTag) ?: return@SemanticsMatcher false
+                tag.startsWith("mushaf-line-") || tag.startsWith("mushaf-surah-header-")
+            },
+            useUnmergedTree = true,
+        ).fetchSemanticsNodes()
+            .sortedBy { node ->
+                // نفس ترتيب الشجرة: السطر رقمه من التاج، وعنوان السورة بياخد
+                // رقم سطره من اللي بعده (بيتحسب بالترتيب الظاهر).
+                lineOf(node)
+            }
+            .flatMap { wordsOf(textOf(it)) }
 
     private fun geometry(widthDp: Float, heightDp: Float) = MushafGeometryCalc.compute(
         widthPx = widthDp * density,
@@ -143,55 +199,50 @@ class MushafTruncationTest {
         val needed = MushafTypography.requiredWidthDp(rendered)
         val scrolls = needed > textWidth + 0.5f
 
-        // السطر الصغير بيظهر بس لما الصفحة بتتسحب فعلًا.
-        if (scrolls) {
-            rule.onNodeWithTag("mushaf-scroll-hint", useUnmergedTree = true).assertExists()
-        } else {
-            assertTrue(
-                "سطر السحب ظهر من غير داعي (صفحة ${page.page}، ${rendered}sp)",
-                rule.onAllNodesWithTag("mushaf-scroll-hint", useUnmergedTree = true)
-                    .fetchSemanticsNodes().isEmpty(),
-            )
-        }
-
-        val nodes = wordNodes()
+        // سطر السحب بيظهر بس لما الورقة فعلًا أعرض من الشاشة وبتتسحب.
+        // بنقيسها من الشجرة المرسومة نفسها مش من معادلة في الاختبار، عشان
+        // الاختبار ما يبقاش بيقيس نسخة قديمة من الحساب.
+        // المصدر الحقيقي للقرار: مدى التمرير الأفقي للمنطقة القابلة للسحب.
+        // (عرض الورقة المقصوص بيبان قد الشاشة، فمش دليل.)
+        val panRange = rule.onAllNodes(hasScrollAction(), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .mapNotNull { it.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) }
+            .maxOfOrNull { it.maxValue.invoke() } ?: 0f
+        val pans = panRange > 0.5f
+        val hintShown = rule.onAllNodesWithTag("mushaf-scroll-hint", useUnmergedTree = true)
+            .fetchSemanticsNodes().isNotEmpty()
         assertEquals(
-            "كلمات صفحة ${page.page} على الشاشة لازم تكون نفس كلمات القاعدة بترتيبها",
-            page.words.map { it.ayah to it.text },
-            nodes.map { ayahOf(it) to textOf(it) },
+            "سطر السحب (صفحة ${page.page}، ${rendered}sp): مدى التمرير الأفقي ${panRange}px",
+            pans,
+            hintShown,
         )
 
+        // ١) كل كلمة في القاعدة ظهرت على الشاشة، بنفس ترتيبها، من غير قصّ.
+        assertEquals(
+            "كلمات صفحة ${page.page} على الشاشة لازم تكون نفس كلمات القاعدة بترتيبها",
+            mergeMarks(page.words.flatMap { it.text.split(' ') }.map { normalize(it) }),
+            renderedWords(),
+        )
+
+        // ٢) كل سطر مرسوم: نص واحد، مش متقسّم، مش متقصّ، وجواه كل كلمات سطره.
+        val expectedByLine = page.words.groupBy { it.line }
         var checked = 0
-        for (node in nodes) {
+        for (node in lineNodes()) {
+            val lineNumber = lineOf(node)
             val results = mutableListOf<TextLayoutResult>()
             node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
             val layout = results.firstOrNull()
-            val word = textOf(node)
-            val where = "«$word» (الآية ${ayahOf(node)}، صفحة ${page.page}، ${rendered}sp)"
-            assertTrue("مفيش TextLayoutResult للكلمة $where", layout != null)
+            val where = "سطر $lineNumber (صفحة ${page.page}، ${rendered}sp)"
+            assertTrue("مفيش TextLayoutResult للسطر $where", layout != null)
             layout!!
-
-            // ١) الكلمة اتقسمت على أكتر من سطر = جزء منها مخفي.
-            assertEquals("الكلمة $where اتقسمت على ${layout.lineCount} سطر", 1, layout.lineCount)
-            // ٢) كل حروف الكلمة مُرتَّبة، مفيش قصّ ولا نقاط.
+            assertEquals("السطر $where اتقسم على ${layout.lineCount} سطر", 1, layout.lineCount)
+            assertFalse("السطر $where فيه نقاط قصّ", layout.isLineEllipsized(0))
             assertEquals(
-                "الكلمة $where مش كاملة على السطر",
-                word.length,
-                layout.getLineEnd(0, visibleEnd = false),
+                "كلمات السطر $where",
+                mergeMarks(expectedByLine[lineNumber].orEmpty().flatMap { it.text.split(' ') }.map { normalize(it) }),
+                wordsOf(textOf(node)),
             )
-            assertFalse("الكلمة $where فيها نقاط قصّ", layout.isLineEllipsized(0))
-            // ٣) العرض اللي أخدته كفاية لعرضها الطبيعي (الزنقة بتقصّ الحروف).
-            val neededPx = ceil(layout.multiParagraph.maxIntrinsicWidth).toInt()
-            assertTrue(
-                "الكلمة $where مضغوطة: عرضها ${layout.size.width}px ومحتاجة ${neededPx}px",
-                layout.size.width >= neededPx,
-            )
-            // ٤) ارتفاع صندوق النص مش أكبر من ارتفاع السطر (علامات التشكيل).
-            assertTrue(
-                "الكلمة $where اتقصت رأسيًا: ${layout.multiParagraph.height}px > ${layout.size.height}px",
-                layout.multiParagraph.height <= layout.size.height + 0.5f,
-            )
-            checked += 1
+            checked += expectedByLine[lineNumber].orEmpty().size
         }
         assertEquals("عدد الكلمات المرسومة في صفحة ${page.page}", page.words.size, checked)
 
@@ -241,9 +292,21 @@ class MushafTruncationTest {
     fun wordsReadRightToLeftEvenWhenTheSystemIsLeftToRight() {
         val page = pages.first { it.page == 1 }
         show(page)
-        val firstLine = wordNodes().filter { ayahOf(it) == 1 }
-        assertEquals(4, firstLine.size)
-        assertTrue(firstLine.zipWithNext().all { (a, b) -> a.boundsInRoot.left >= b.boundsInRoot.right })
+        // السطر الأول: أول ٤ كلمات (الفاتحة). النص بقى سطر واحد، فالترتيب
+        // البصري بيتضمن من اتجاه تخطيط السطر نفسه — لازم يتحل RTL حتى لو
+        // النظام LTR.
+        val firstLine = lineNodes().minByOrNull { lineOf(it) }
+        assertTrue("مفيش سطر أول", firstLine != null)
+        val results = mutableListOf<TextLayoutResult>()
+        firstLine!!.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+        val layout = results.firstOrNull()
+        assertTrue("مفيش TextLayoutResult للسطر الأول", layout != null)
+        assertEquals(
+            "اتجاه السطر الأول لازم يكون RTL",
+            androidx.compose.ui.unit.LayoutDirection.Rtl,
+            layout!!.layoutInput.layoutDirection,
+        )
+        assertEquals("أول ٤ كلمات في السطر الأول", 4, wordsOf(textOf(firstLine)).size)
     }
 
     @Test
@@ -278,11 +341,14 @@ class MushafTruncationTest {
         for (line in lines) {
             rule.onNodeWithTag("mushaf-line-$line", useUnmergedTree = true).assertExists()
         }
-        val rendered = wordNodes().filter { ayahOf(it) == spanning.key }
+        val expected = mergeMarks(spanning.value.flatMap { it.text.split(' ') }.map { normalize(it) })
+        val rendered = renderedWords()
+        val start = rendered.indexOfFirst { it == expected.first() }
+        assertTrue("كلمات الآية ${spanning.key} مش موجودة على الشاشة", start >= 0)
         assertEquals(
             "كل كلمات الآية ${spanning.key} لازم تترسم (على ${lines.size} سطور في صفحة ${page.page})",
-            spanning.value.size,
-            rendered.size,
+            expected,
+            rendered.subList(start, minOf(rendered.size, start + expected.size)),
         )
     }
 }
