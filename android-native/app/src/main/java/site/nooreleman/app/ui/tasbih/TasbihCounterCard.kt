@@ -40,7 +40,7 @@ import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorColors
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
-import site.nooreleman.app.ui.theme.QuranTextStyle
+import site.nooreleman.app.ui.theme.QuranTextSize
 import site.nooreleman.app.ui.theme.arabicDigits
 
 /**
@@ -103,7 +103,7 @@ fun TasbihCounterCard(
         // الذكر الحالي فوق الدائرة، بخط المصحف.
         Text(
             text = selected.text,
-            style = QuranTextStyle.copy(fontSize = 16.sp, lineHeight = 30.sp),
+            style = QuranTextSize.S,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             modifier = Modifier.testTag("tasbih-dhikr"),

@@ -25,6 +25,13 @@ const hslToHex = (hsl) => {
 };
 
 const argb = (hsl) => "0xFF" + hslToHex(hsl).replace("#", "");
+// بعض الألوان (بالِت المصحف) بتتكتب hex حرفي: التحويل من hex لـHSL وback
+// بيرجع تقريب، ومش مسموح نغيّر لون بكسلات موجودة.
+const colorValue = (value) => {
+  if (typeof value === "string") return argb(value);
+  if (value && value.hex) return "0xFF" + value.hex.replace("#", "").toUpperCase();
+  return argb(value.hsl);
+};
 
 const colorLines = Object.entries(tokens.colors)
   .map(([key, value]) => {
@@ -52,6 +59,10 @@ const spacingLines = Object.entries(tokens.spacing)
 const radiusLines = Object.entries(tokens.radius)
   .map(([key, dp]) => `    val ${key} = ${dp}.dp`)
   .join("\n");
+const iconLines = Object.entries(tokens.iconSize)
+  .filter(([key]) => !key.startsWith("$"))
+  .map(([key, dp]) => `    val ${key} = ${dp}.dp`)
+  .join("\n");
 
 const dimensKt = `package site.nooreleman.app.ui.theme
 
@@ -64,6 +75,11 @@ ${spacingLines}
 
 object NoorRadius {
 ${radiusLines}
+}
+
+/** مقاسات الأيقونات المتكررة. */
+object NoorIconSize {
+${iconLines}
 }
 
 /**
@@ -93,6 +109,28 @@ val Fustat = FontFamily(
     Font(R.font.amiri_regular, FontWeight.Normal),
 )
 val Amiri = FontFamily(Font(R.font.amiri_regular, FontWeight.Normal))
+
+/**
+ * خط المصحف: KFGQPC HAFS Uthmanic Script (الإصدار 2.2) من مجمع الملك فهد
+ * لطباعة المصحف الشريف. ده الخط اللي بيستخدمه القارئ وصفحة المصحف.
+ *
+ * الرخصة (اتفاقية المجمع، مقروءة من جدول الأسماء جوه ملف الخط):
+ * الاستخدام والنسخ والتوزيع مجانًا، وممنوع بيع الخط نفسه أو تعديله أو فكّه.
+ * النص الكامل: \`assets/licenses/kfgqpc-hafs-EULA.txt\`، ومذكور في \`NOTICE\`
+ * وفي شاشة «مصادر وتراخيص». الملف مشحون زي ما هو بدون subsetting.
+ */
+val KfgqpcHafs = FontFamily(Font(R.font.kfgqpc_hafs, FontWeight.Normal))
+
+/** نسخة أميري قرآن — باقية للرجوع وللمقارنة، ومش مستخدمة في الرسم دلوقتي. */
+val AmiriQuran = FontFamily(Font(R.font.amiri_quran, FontWeight.Normal))
+
+/** نص الآيات في القارئ: خط المصحف، مش الخط العادي. */
+val MushafTextStyle = TextStyle(
+    fontFamily = KfgqpcHafs,
+    fontWeight = FontWeight.Normal,
+    fontSize = 21.sp,
+    lineHeight = 44.sp,
+)
 
 /**
  * ملف مولّد من design/tokens.json. متعدّلوش بإيد.
@@ -147,10 +185,72 @@ val QuranTextStyle = TextStyle(
 )
 `;
 
+const mushafTokens = tokens.mushafColors;
+const paletteLines = (entries, indent) =>
+  Object.entries(entries)
+    .map(([key, value]) => `${indent}${key} = Color(${colorValue(value)}),`)
+    .join("\n");
+
+const mushafKt = `package site.nooreleman.app.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+/**
+ * ملف مولّد من design/tokens.json. متعدّلوش بإيد.
+ * بالِت ورق وحبر صفحة المصحف: نفس قيم التصميم المقاسة، مكان واحد مسمّى.
+ */
+data class MushafPalette(
+    val canvas: Color,
+    val page: Color,
+    val ink: Color,
+    val inkSoft: Color,
+    val gold: Color,
+    val frame: Color,
+    val band: Color,
+    val rosetteFill: Color,
+    val highlight: Color,
+) {
+    companion object {
+        val Light = MushafPalette(
+            canvas = NoorColors.Background,
+            page = NoorColors.Surface,
+            ink = NoorColors.Ink,
+            inkSoft = NoorColors.InkSoft,
+${paletteLines(mushafTokens.light, "            ")}
+        )
+
+        /** غامق مخضر مش أسود، ونص كريمي مش أبيض، وذهب مطفي عشان ما يلمعش. */
+        val Dark = MushafPalette(
+${paletteLines(mushafTokens.dark, "            ")}
+        )
+    }
+}
+`;
+
+const quranTextSizeKt = `package site.nooreleman.app.ui.theme
+
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
+
+/**
+ * ملف مولّد من design/tokens.json. متعدّلوش بإيد.
+ * سلّم مقاسات نص القرآن في شاشات المحتوى. نفس القيم اللي كانت في كل شاشة،
+ * بس في مكان واحد بدل أرقام مكتوبة بإيد.
+ */
+object QuranTextSize {
+${Object.entries(tokens.quranTextSize)
+  .filter(([key]) => !key.startsWith("$"))
+  .map(([key, value]) => `    val ${key.toUpperCase()} = QuranTextStyle.copy(\n        fontSize = ${value.fontSizeSp}.sp,\n        lineHeight = ${value.lineHeightSp}.sp,\n    )`)
+  .join("\n")}
+}
+`;
+
 const targets = [
   [join(themeDir, "Color.kt"), colorKt],
   [join(themeDir, "Dimens.kt"), dimensKt],
   [join(themeDir, "Type.kt"), typeKt],
+  [join(themeDir, "Mushaf.kt"), mushafKt],
+  [join(themeDir, "QuranTextSize.kt"), quranTextSizeKt],
 ];
 
 const check = process.argv.includes("--check");

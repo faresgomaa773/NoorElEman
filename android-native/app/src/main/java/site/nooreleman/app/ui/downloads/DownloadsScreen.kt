@@ -40,6 +40,7 @@ import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorColors
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
+import site.nooreleman.app.ui.theme.arabicDigits
 
 /** تبويب الشاشة: سور أو أجزاء. */
 private enum class DownloadsTab(val label: String) {
@@ -241,11 +242,13 @@ private fun ActionButton(label: String, tag: String, color: androidx.compose.ui.
     }
 }
 
-private fun megabytes(bytes: Long): String = when {
-    bytes <= 0L -> "0 ميجا"
-    bytes < 1024 * 1024 -> "${bytes / 1024} كيلو"
-    else -> "${bytes / (1024 * 1024)} ميجا"
-}
+private fun megabytes(bytes: Long): String = arabicDigits(
+    when {
+        bytes <= 0L -> "0 ميجا"
+        bytes < 1024 * 1024 -> "${bytes / 1024} كيلو"
+        else -> "${bytes / (1024 * 1024)} ميجا"
+    },
+)
 
 private fun errorText(progress: DownloadProgress): String = when (val error = progress.error) {
     is site.nooreleman.app.offline.DownloadError.NoSpace ->

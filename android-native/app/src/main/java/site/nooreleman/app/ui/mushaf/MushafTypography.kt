@@ -11,9 +11,12 @@ import site.nooreleman.app.R
 /**
  * خط صفحة المصحف — نقطة تبديل واحدة.
  *
- * المستخدم دلوقتي **Amiri Quran** برخصة SIL OFL 1.1، فالشحن مسموح حتى لو
- * التطبيق فيه فلوس. خط مجمع الملك فهد (KFGQPC) أقرب للمطبوع لكن رخصته
- * بتمنع البيع وسؤال الاشتراكات لسه مفتوح، فمش بنشحنه.
+ * المستخدم **KFGQPC HAFS Uthmanic Script** (الإصدار 2.2) من مجمع الملك فهد
+ * لطباعة المصحف الشريف، بعد ما قُرئت اتفاقيته من جدول الأسماء جوه ملف الخط
+ * نفسه: الاستخدام والنسخ والتوزيع مسموح مجانًا، وممنوع بيع الخط نفسه أو تعديله
+ * أو فكّه. عشان كده الملف بيتشحن زي ما هو بدون subsetting، والاتفاقية بتتشحن
+ * معاه في `assets/licenses/kfgqpc-hafs-EULA.txt` ومذكورة في `NOTICE`
+ * وفي شاشة «مصادر وتراخيص».
  *
  * عشان تبديله بعدين يبقى تغيير واحد: غيّر [fontRes] وخلاص — مفيش أي مكان
  * تاني في الشاشة بيعرف اسم الخط.
@@ -21,7 +24,7 @@ import site.nooreleman.app.R
 object MushafTypography {
 
     /** الملف الوحيد المسؤول عن شكل الحروف. */
-    val fontRes: Int = R.font.amiri_quran
+    val fontRes: Int = R.font.kfgqpc_hafs
 
     val family: FontFamily = FontFamily(Font(fontRes, weight = FontWeight.Normal))
 
@@ -76,6 +79,32 @@ object MushafTypography {
 
     /** One 14sp baseline. Narrow displays pan the whole paper instead of shrinking its text. */
     fun pageSizeSp(userScale: Float): Float = Metrics.readableStartSp * userScale.coerceAtLeast(1f)
+
+    /**
+     * حجم خط الصفحة: أكبر حجم يخلّي **أوسع سطر في الصفحة نفسها** يدخل عرض
+     * النص، بين [Metrics.minPageSizeSp] و[Metrics.maxPageSizeSp].
+     *
+     * صفحة الفاتحة سطورها قصيرة، فبتاخد خط أكبر؛ وصفحة فيها ١٥ سطر طويل
+     * بتاخد خط أصغر. ده اللي المصحف المطبوع بيعمله: الإطار واحد والحجم
+     * بيتغيّر مع الصفحة.
+     */
+    fun pageSizeFor(widestLineEm: Float, textWidthDp: Float): Float {
+        val m = Metrics
+        if (widestLineEm <= 0f || textWidthDp <= 0f) return m.minPageSizeSp
+        val fit = (textWidthDp - m.widthRoundingReserve.value) / widestLineEm
+        return fit.coerceIn(m.minPageSizeSp, m.maxPageSizeSp)
+    }
+
+    /**
+     * ارتفاع السطر: ارتفاع النص المتاح ÷ عدد السطور، بحد أدنى [Metrics.minRowHeightEm]
+     * وبحد أقصى [Metrics.maxRowHeightEm] من حجم الخط.
+     */
+    fun rowHeightFor(textHeightDp: Float, rowCount: Int, sizeSp: Float): Float {
+        val m = Metrics
+        if (rowCount <= 0) return sizeSp * m.minRowHeightEm
+        val even = textHeightDp / rowCount
+        return even.coerceIn(m.minRowHeightEm * sizeSp, m.maxRowHeightEm * sizeSp)
+    }
 
     /** ارتفاع صندوق السطر عند مقاس معيّن — عشان علامات التشكيل ما تتقصش. */
     fun lineBoxDp(sizeSp: Float): Float = Metrics.lineBoxEm * sizeSp + Metrics.heightRoundingReserve.value
@@ -136,7 +165,7 @@ object MushafTypography {
          * بالخط الحقيقي، والاختبار بيفشل لو الرقم مابقاش مطابق للبيانات،
          * وساعتها غيّره للرقم اللي الاختبار بيطبعه.
          */
-        const val widestLineEm = 20.966667f
+        const val widestLineEm = 21.566666f
         const val widestLineWords = 12
 
         /**
@@ -144,9 +173,22 @@ object MushafTypography {
          * مقاس بنفس طريقة [widestLineEm] — الرقم ده بيحدد أقصى مقاس خط
          * مسموح قبل ما علامات التشكيل تتقص فوق أو تحت.
          */
-        const val lineBoxEm = 2.45f
+        const val lineBoxEm = 1.7583334f
 
         /** المقاس الأساسي للقراءة على كل العروض بدون تصغير. */
-        const val readableStartSp = 14f
+        const val readableStartSp = 13.5f
+
+        /**
+         * حدود مقاس الصفحة: أقل مقاس هو اللي بيدخل على ٣٦٠، وأكبر مقاس مسموح
+         * على أي شاشة. المقاس الفعلي بينهم بيتحدد من عرض وارتفاع الشاشة.
+         */
+        const val minPageSizeSp = 13.5f
+        const val maxPageSizeSp = 28f
+
+        /** أقل تباعد سطر نسبةً لحجم الخط (عشان العلامات ما تتداخلش). */
+        const val minRowHeightEm = 1.6f
+
+        /** أكبر تباعد سطر نسبةً لحجم الخط. */
+        const val maxRowHeightEm = 4.5f
     }
 }

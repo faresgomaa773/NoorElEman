@@ -20,6 +20,13 @@ object NoorRadius {
     val banner = 28.dp
 }
 
+/** مقاسات الأيقونات المتكررة. */
+object NoorIconSize {
+    val sm = 18.dp
+    val md = 20.dp
+    val lg = 22.dp
+}
+
 /**
  * أقل مساحة لمس في التطبيق. الانحراف عن الويب مقصود وموثّق:
  * الويب بيستخدم touchTargetDp = 44px (إرشاد الويب)، وأندرويد بيطلب 48dp

@@ -188,7 +188,16 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
         val ayah: Int,
         val position: Int,
         val word: String,
-    )
+        /**
+         * آخر موضع (position) للآية في المصحف كله، من `page_lines` نفسها.
+         * البسملة مخزّنة كصف واحد بموضع ٠، فعدد كلمات `ayahs.text` مش هو
+         * المرجع — المرجع آخر موضع فعلي في التخطيط.
+         */
+        val ayahLastPosition: Int = 0,
+    ) {
+        /** آخر كلمة في الآية: هنا بتتحط وردة رقم الآية. */
+        val isAyahEnd: Boolean get() = ayahLastPosition > 0 && position == ayahLastPosition
+    }
 
     /** كل كلمات صفحة، بترتيب سطرها وموضعها — نصّها جاهز للعرض. */
     fun wordsOnPage(page: Int): List<PageWordPlace> =
@@ -209,7 +218,67 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
                     )
                 }
             }
+        }.let { places ->
+            val lastPositions = ayahLastPositions(places.map { it.surah to it.ayah }.distinct())
+            places.map { it.copy(ayahLastPosition = lastPositions[it.surah to it.ayah] ?: 0) }
         }
+
+    /**
+     * آخر موضع لكل آية، من `page_lines` — مش من عدّ كلمات `ayahs.text`،
+     * لأن البسملة مخزّنة كصف واحد بموضع ٠ والعدّ بيتلخبط بسببها.
+     */
+    private fun ayahLastPositions(ayahs: List<Pair<Int, Int>>): Map<Pair<Int, Int>, Int> {
+        if (ayahs.isEmpty()) return emptyMap()
+        val filter = ayahs.joinToString(" OR ") { "(surah = ? AND ayah = ?)" }
+        val args = ayahs.flatMap { listOf(it.first.toString(), it.second.toString()) }.toTypedArray()
+        val out = HashMap<Pair<Int, Int>, Int>(ayahs.size)
+        db.rawQuery(
+            "SELECT surah, ayah, MAX(position) FROM page_lines WHERE $filter GROUP BY surah, ayah",
+            args,
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                out[cursor.getInt(0) to cursor.getInt(1)] = cursor.getInt(2)
+            }
+        }
+        return out
+    }
+
+    /**
+     * السطور اللي آخر كلمة فيها آخر آية، في المصحف كله — استعلامين بس.
+     *
+     * بيستخدمه اختبار عرض السطر مع وردة رقم الآية؛ والحساب نفسه هو نفس
+     * اللي [wordsOnPage] بيعمله لصفحة واحدة.
+     */
+    fun pageLinesEndingAyah(): Set<Pair<Int, Int>> {
+        val lastPositions = HashMap<Pair<Int, Int>, Int>()
+        db.rawQuery("SELECT surah, ayah, MAX(position) FROM page_lines GROUP BY surah, ayah", null).use { cursor ->
+            while (cursor.moveToNext()) {
+                lastPositions[cursor.getInt(0) to cursor.getInt(1)] = cursor.getInt(2)
+            }
+        }
+        val out = HashSet<Pair<Int, Int>>()
+        var pendingPage = -1
+        var pendingLine = -1
+        var pendingEnd = false
+        db.rawQuery(
+            "SELECT page, line, surah, ayah, position FROM page_lines ORDER BY page, line, ayah, position",
+            null,
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                val page = cursor.getInt(0)
+                val line = cursor.getInt(1)
+                if (page != pendingPage || line != pendingLine) {
+                    if (pendingEnd) out += pendingPage to pendingLine
+                    pendingPage = page
+                    pendingLine = line
+                }
+                val key = cursor.getInt(2) to cursor.getInt(3)
+                pendingEnd = cursor.getInt(4) == (lastPositions[key] ?: -1)
+            }
+        }
+        if (pendingEnd) out += pendingPage to pendingLine
+        return out
+    }
 
     /** كلمات سطر معيّن: (رقم السطر، رقم الآية، ترتيب الكلمة في الآية). */
     fun wordsOnLine(page: Int, line: Int): List<Triple<Int, Int, Int>> =

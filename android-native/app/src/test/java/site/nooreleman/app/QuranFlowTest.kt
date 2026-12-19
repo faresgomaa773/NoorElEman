@@ -84,7 +84,7 @@ class QuranFlowTest {
         rule.onNodeWithTag("reading-font-value").assertTextContains("١١٥٪", substring = true)
         rule.onNodeWithTag("mushaf-next").performClick()
         awaitTag("mushaf-page-number-2")
-        rule.onNodeWithTag("mushaf-page-number-2").assertTextEquals("صفحة ٢")
+        rule.onNodeWithTag("mushaf-page-number-2").assertTextEquals("٢")
         rule.onNodeWithTag("mushaf-close").performClick()
         awaitTag("ayah-1")
         rule.onNodeWithTag("reading-font-value").assertTextContains("١١٥٪", substring = true)

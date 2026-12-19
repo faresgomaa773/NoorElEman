@@ -15,6 +15,7 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
@@ -130,7 +131,9 @@ class UxAuditTest {
     }
 
     @Test
-    fun licenses() = audit("licenses") { LicensesScreen() }
+    // التراخيص ليست طويلة: من غير تمريرة تانية لآخر كارت، الروابط اللي تحت
+    // الطيّة بتتحسب «مش قابلة للوصول» وهي بس مقصوصة بالسكرول.
+    fun licenses() = audit("licenses", scrollToTag = "license-Adhan") { LicensesScreen() }
 
     @Test
     fun profile() = audit("profile") {
@@ -210,13 +213,28 @@ class UxAuditTest {
 
         // تمريرة تانية بعد التمرير لآخر المحتوى: العنصر اللي مقصوص فوق/تحت لازم
         // يبان كامل في واحدة من التمريرتين، وإلا يبقى مش قابل للوصول.
-        var endRows = topRows
+        // تمريرة لكل موضع في القايمة: عنصر في النص الطويل (زي كارت ترخيص في
+        // وسط القايمة) مش بيبان كامل في أول الشاشة ولا في آخرها، فبدل ما نعدّي
+        // عليه بنمرّ على كل العناصر ونجمع اللي بيبان في أي وضع تمرير.
+        val scrolled = mutableListOf<Row>()
         if (scrollToTag != null) {
-            rule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasTestTag(scrollToTag))
-            rule.waitForIdle()
-            endRows = collect(rule.onRoot().fetchSemanticsNode())
+            val listNode = rule.onAllNodes(hasScrollAction()).onFirst()
+            val count = listNode.fetchSemanticsNode().config
+                .getOrNull(SemanticsProperties.CollectionInfo)?.rowCount ?: 0
+            for (index in 0 until count) {
+                runCatching {
+                    listNode.performSemanticsAction(SemanticsActions.ScrollToIndex) { scrollTo -> scrollTo(index) }
+                }
+                rule.waitForIdle()
+                scrolled += collect(rule.onRoot().fetchSemanticsNode())
+            }
+            if (count == 0) {
+                listNode.performScrollToNode(hasTestTag(scrollToTag))
+                rule.waitForIdle()
+                scrolled += collect(rule.onRoot().fetchSemanticsNode())
+            }
         }
-        val rows = topRows + endRows
+        val rows = topRows + scrolled
 
         val tsv = StringBuilder("label\tkind\tw_dp\th_dp\tvisible_w\tvisible_h\tfont_sp\ttext\n")
         for (row in topRows) {
@@ -355,7 +373,9 @@ class UxAuditTest {
 
     private companion object {
         /** آخر حبّة في قائمة الاختصارات — آخر عنصر قابل للمس في الرئيسية. */
-        const val LAST_PILL = "home-pill-bookmarks-المفضلة"
+        // التصميم الجديد بيسمّي الحبّة بمسارها بس (home-pill-<route>) بدل
+        // route+label. المفضلة لسه آخر حبّة ولسه بتروح لنفس الشاشة.
+        const val LAST_PILL = "home-pill-bookmarks"
 
         val CLOCK: Instant = Instant.parse("2026-12-15T10:07:42Z")
 

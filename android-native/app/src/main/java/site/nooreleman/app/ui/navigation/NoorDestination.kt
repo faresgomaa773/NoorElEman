@@ -1,12 +1,12 @@
 package site.nooreleman.app.ui.navigation
 
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.vector.ImageVector
+import site.nooreleman.app.ui.theme.NoorIcons
 
 /**
  * وجهات الشريط السفلي. الترتيب هنا هو ترتيب الظهور، من اليمين للشمال.
@@ -16,11 +16,11 @@ enum class NoorDestination(
     val label: String,
     val icon: ImageVector,
 ) {
-    Home("home", "الرئيسية", Icons.Filled.Home),
-    Quran("quran", "القرآن", Icons.Filled.PlayArrow),
-    Adhkar("adhkar", "الأذكار", Icons.Filled.Star),
-    Prayer("prayer", "المواقيت", Icons.Filled.DateRange),
-    Profile("profile", "حسابي", Icons.Filled.Person),
+    Home("home", "الرئيسية", NoorIcons.Home),
+    Quran("quran", "القرآن", NoorIcons.Quran),
+    Adhkar("adhkar", "الأذكار", NoorIcons.Adhkar),
+    Prayer("prayer", "المواقيت", NoorIcons.Prayer),
+    Profile("profile", "حسابي", NoorIcons.Profile),
     ;
 
     companion object {

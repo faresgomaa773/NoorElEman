@@ -33,64 +33,38 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import site.nooreleman.app.ui.theme.MushafPalette
 import site.nooreleman.app.ui.theme.NoorColors
 import site.nooreleman.app.ui.theme.arabicDigits
 import site.nooreleman.app.data.QuranDatabase
 
-/** بالِت صفحة المصحف: نهار وليل. الوضع الليلي متصمّم مش معكوس. */
-data class MushafPalette(
-    val canvas: Color,
-    val page: Color,
-    val ink: Color,
-    val inkSoft: Color,
-    val gold: Color,
-    val frame: Color,
-    val band: Color,
-    val rosetteFill: Color,
-    val highlight: Color,
-) {
-    companion object {
-        val Light = MushafPalette(
-            canvas = NoorColors.Background,
-            page = NoorColors.Surface,
-            ink = NoorColors.Ink,
-            inkSoft = NoorColors.InkSoft,
-            gold = Color(0xFFB08D3F),
-            frame = Color(0xFF8C6F32),
-            band = Color(0xFFF7F1E4),
-            rosetteFill = Color(0xFFFCF8ED),
-            highlight = Color(0xFFF8F0D8),
-        )
-
-        /** غامق مخضر مش أسود، ونص كريمي مش أبيض، وذهب مطفي عشان ما يلمعش. */
-        val Dark = MushafPalette(
-            canvas = Color(0xFF0B1411),
-            page = Color(0xFF13221C),
-            ink = Color(0xFFE9E2D2),
-            inkSoft = Color(0xFFA9A292),
-            gold = Color(0xFFA98A3E),
-            frame = Color(0xFF6E5A2A),
-            band = Color(0xFF182A22),
-            rosetteFill = Color(0xFF1B2C24),
-            highlight = Color(0xFF1F3329),
-        )
-    }
-}
+/** بالِت صفحة المصحف (نهار/ليل) بقى في `ui/theme/Mushaf.kt` مولّد من design/tokens.json. */
 
 /** كلمة في الصفحة جاهزة للعرض: نصّها من قاعدتنا، ومكانها من جدول التخطيط. */
-data class PageWord(val text: String, val surah: Int, val ayah: Int, val line: Int, val position: Int) {
+data class PageWord(
+    val text: String,
+    val surah: Int,
+    val ayah: Int,
+    val line: Int,
+    val position: Int,
+    /** آخر كلمة في الآية: بعدها بتتحط وردة رقم الآية. */
+    val isAyahEnd: Boolean = false,
+) {
     val isOpeningBasmala: Boolean get() = position == 0
 }
 
 internal fun QuranDatabase.pageWords(page: Int): List<PageWord> = wordsOnPage(page).map {
-    PageWord(it.word, it.surah, it.ayah, it.line, it.position)
+    PageWord(it.word, it.surah, it.ayah, it.line, it.position, it.isAyahEnd)
 }
 
 /**
@@ -117,6 +91,11 @@ fun MushafPage(
      * التكبير بيوسّع الصفحة وتتسحب أفقيًا — ما بيقصّش كلمة.
      */
     userFontScale: Float = 1f,
+    /**
+     * اسم أي سورة برقمها — للصفحات اللي فيها أكتر من سورة (٥٤ صفحة).
+     * الافتراضي بيرجع اسم شريط الصفحة، فالسلوك القديم ما بيتغيّرش.
+     */
+    surahNameOf: (Int) -> String = { surahName },
 ) {
     BoxWithConstraints(
         modifier = modifier
@@ -128,7 +107,7 @@ fun MushafPage(
         val densityObject = LocalDensity.current
         val density = densityObject.density
         val metrics = MushafTypography.Metrics
-        val byLine = remember(words) { words.groupBy { it.line } }
+        val measurer = rememberTextMeasurer()
         val viewportWidth = maxWidth.value
         val viewportHeight = (maxHeight.value - if (playerBar != null) metrics.playerBarHeight.value else 0f)
             .coerceAtLeast(1f)
@@ -137,14 +116,51 @@ fun MushafPage(
         )
         val viewport = geometry(viewportWidth, viewportHeight)
         val textWidthDp = viewport.text.width / density
-        val lineHeightDp = viewport.lineHeight / density
-        val fontSizeSp = MushafTypography.pageSizeSp(userFontScale)
+        // صفوف الصفحة: سطور كلمات، وأشرطة سور تبدأ في وسط الصفحة. السطر الفاضي
+        // اللي هو عنوان أول سورة مش بيتحجز، لأن شريط الصفحة فوق بيقول اسمها.
+        val rows = remember(words) {
+            mushafPageRows(words, words.firstOrNull()?.surah ?: 0)
+        }
+        val rowCount = rows.size.coerceAtLeast(1)
+        val textHeightDp = viewport.text.height / density
+        // حجم الخط بيتحدد من أوسع سطر في **الصفحة دي** مش من أوسع سطر في المصحف:
+        // صفحة الفاتحة سطورها قصيرة فبتاخد خط أكبر، وصفحة ٥٠ بتاخد خط أصغر.
+        val reference = 20f
+        val referenceStyle = remember { MushafTypography.wordStyle(reference) }
+        val widestRowText = remember(rows) {
+            rows.filterIsInstance<MushafRow.Words>()
+                .maxByOrNull { row ->
+                    val plain = MushafLineText.build(row.words, IntArray(row.words.size)).text
+                    measurer.measure(plain, referenceStyle, maxLines = 1).size.width
+                }
+                ?.let { row -> MushafLineText.build(row.words, IntArray(row.words.size)).text }
+                .orEmpty()
+        }
+        val widestLineEm = remember(widestRowText) {
+            if (widestRowText.isEmpty()) {
+                0f
+            } else {
+                measurer.measure(widestRowText, referenceStyle, maxLines = 1).size.width / density / reference
+            }
+        }
+        val fittedSp = MushafTypography.pageSizeFor(widestLineEm, textWidthDp)
+        val fontSizeSp = fittedSp * userFontScale.coerceAtLeast(1f)
+        // التباعد = ارتفاع النص ÷ عدد السطور، بنسبة محصورة بين 1.6 و4.5 من حجم الخط.
+        val rowHeightDp = MushafTypography.rowHeightFor(textHeightDp, rowCount, fontSizeSp)
         val renderedSizeDp = with(densityObject) { fontSizeSp.sp.toDp().value }
-        val rowHeightDp = maxOf(lineHeightDp, MushafTypography.lineBoxDp(renderedSizeDp))
-        val paperWidth = viewportWidth + (MushafTypography.requiredWidthDp(renderedSizeDp) - textWidthDp)
-            .coerceAtLeast(0f)
-        val paperHeight = viewportHeight +
-            (rowHeightDp * MushafLineBreaker.LINES_PER_PAGE - viewport.text.height / density).coerceAtLeast(0f)
+        // عرض الورقة من أوسع سطر **في الصفحة دي**، مش من أوسع سطر في المصحف:
+        // صفحة ١ بخط ٢٨sp سطورها بتدخل، فمفيش تمرير أفقي ولا رسالة سحب.
+        val pageWidestDp = if (widestRowText.isEmpty()) {
+            0f
+        } else {
+            measurer.measure(
+                widestRowText,
+                MushafTypography.wordStyle(renderedSizeDp),
+                maxLines = 1,
+            ).size.width / density + 2f
+        }
+        val paperWidth = viewportWidth + (pageWidestDp - textWidthDp).coerceAtLeast(0f)
+        val paperHeight = viewportHeight
         val geometry = geometry(paperWidth, paperHeight)
         val scrollsHorizontally = paperWidth > viewportWidth + 0.5f
 
@@ -216,21 +232,45 @@ fun MushafPage(
                             .width((geometry.text.width / density).dp)
                             .testTag("mushaf-lines"),
                     ) {
-                        (1..MushafLineBreaker.LINES_PER_PAGE).forEach { line ->
-                            val lineWords = byLine[line].orEmpty()
-                            val basmala = lineWords.singleOrNull()?.isOpeningBasmala == true
-                            Row(
-                                modifier = Modifier.fillMaxWidth().height(rowHeightDp.dp).testTag("mushaf-line-$line"),
-                                horizontalArrangement = if (basmala) Arrangement.Center else Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                lineWords.forEach { word ->
-                                    WordBox(
-                                        word = word,
+                        rows.forEachIndexed { index, row ->
+                            when (row) {
+                                is MushafRow.SurahHeader -> Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(rowHeightDp.dp)
+                                        .testTag("mushaf-surah-header-${row.surah}"),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "سُورَةُ ${surahNameOf(row.surah)}",
+                                        style = MaterialTheme.typography.titleMedium.copy(
+                                            fontFamily = MushafTypography.family,
+                                        ),
+                                        color = palette.ink,
+                                        maxLines = 1,
+                                    )
+                                }
+
+                                is MushafRow.Words -> {
+                                    val basmala = row.words.singleOrNull()?.isOpeningBasmala == true
+                                    // آخر سطر في السورة أو في الصفحة بيتوسّط زي المطبوع.
+                                    val lastOfSurah = index < rows.lastIndex && rows[index + 1] is MushafRow.SurahHeader
+                                    val centred = basmala || lastOfSurah
+                                    val built = remember(row.line, fontSizeSp, textWidthDp, centred) {
+                                        buildJustifiedLine(row.words, fontSizeSp, textWidthDp, measurer, density, centred)
+                                    }
+                                    LineText(
+                                        built = built,
                                         palette = palette,
                                         fontSizeSp = fontSizeSp,
-                                        highlighted = !word.isOpeningBasmala && playingAyah != null && word.ayah == playingAyah,
-                                        onTap = onAyahTap?.let { callback -> { callback(word.ayah) } },
+                                        playingAyah = playingAyah,
+                                        onAyahTap = onAyahTap,
+                                        centred = centred,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(rowHeightDp.dp)
+                                            .testTag("mushaf-line-${row.line}"),
                                     )
                                 }
                             }
@@ -279,13 +319,12 @@ fun MushafPage(
                             )
                         }
                         Text(
-                            text = "صفحة ${arabicDigits(page.toString())}",
-                            style = MaterialTheme.typography.labelSmall,
+                            // رقم الصفحة لوحده في نص الفوتر، من غير كلمة «صفحة»
+                            // ومن غير كبسولة — زي المصحف المطبوع.
+                            text = arabicDigits(page.toString()),
+                            style = MaterialTheme.typography.labelMedium,
                             color = palette.inkSoft,
-                            modifier = Modifier
-                                .testTag("mushaf-page-number-$page")
-                                .border(0.5.dp, palette.gold.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
-                                .padding(horizontal = 10.dp, vertical = 2.dp),
+                            modifier = Modifier.testTag("mushaf-page-number-$page"),
                         )
                     }
 
@@ -301,26 +340,130 @@ fun MushafPage(
     }
 }
 
+/** أقصى كشيدة في الكلمة الواحدة — مد من غير ما الكلمة تبان مبالغة. */
+private const val MaxKashidaPerWord = 8
+
+/**
+ * سطر مضبوط كنص واحد: نقص عرض السطر بيتوزع كشيدة جوه الكلمات، والعلامة
+ * بتتحط بعد آخر كلمة في كل آية. القياس والرسم من نفس الستايل.
+ */
+private fun buildJustifiedLine(
+    words: List<PageWord>,
+    fontSizeSp: Float,
+    textWidthDp: Float,
+    measurer: androidx.compose.ui.text.TextMeasurer,
+    density: Float,
+    centred: Boolean,
+): MushafLineText.BuiltLine {
+    val plain = MushafLineText.build(words, IntArray(words.size))
+    if (centred || words.size < 2) return plain
+    val style = MushafTypography.wordStyle(fontSizeSp)
+    fun widthDp(text: String): Float = measurer.measure(text, style, maxLines = 1).size.width / density
+    val kashidaWidth = widthDp(MushafKashida.TATWEEL.toString())
+    if (kashidaWidth <= 0f) return plain
+    // الهدف هو عرض مساحة النص كله. عرض العلامة والكشيدة بيتقاسوا جوّه السطر
+    // نفسه في حلقة الضبط، لأن قياسهم لوحدهم مش دقيق (التشكيل بيمتص جزء من العرض).
+    val target = textWidthDp - 2f
+    val natural = widthDp(plain.text)
+    val deficit = target - natural
+    if (deficit <= 0f) return plain
+    // عرض الكشيدة جوّه الكلمة أقل بكتير من عرضها لوحدها (التشكيل بيمتص العرض)،
+    // فبنقيس الزيادة الحقيقية من لفة للفة ونستخدمها في اللفة اللي بعدها.
+    val counts = IntArray(words.size)
+    var built = plain
+    var width = natural
+    var delta = kashidaWidth
+    var guard = 0
+    while (width < target - 1f && guard < 12) {
+        val step = kotlin.math.round((target - width) / delta).toInt()
+        if (step <= 0) break
+        var left = step
+        while (left > 0) {
+            val index = counts.indices
+                .filter { counts[it] < MaxKashidaPerWord && MushafKashida.positions(words[it].text).isNotEmpty() }
+                .minByOrNull { counts[it] } ?: break
+            counts[index] += 1
+            left -= 1
+        }
+        if (left == step) break
+        val previous = width
+        built = MushafLineText.build(words, counts)
+        width = widthDp(built.text)
+        val added = step - left
+        if (added > 0 && width > previous) delta = (width - previous) / added
+        guard += 1
+    }
+    // الباقي بعد الكشيدة بيتسدّ بمسافات بحد أقصى ١٢dp (٣ مسافات تقريبًا).
+    if (width < target - 1f && words.size > 1) {
+        val spaceWidth = widthDp(" ")
+        if (spaceWidth > 0f) {
+            val gaps = words.size - 1
+            var extra = kotlin.math.round((target - width) / spaceWidth / gaps).toInt().coerceIn(0, 3)
+            // المسافات بتتزود واحدة واحدة لحد ما السطر يدخل الهدف — السطر اللي
+            // بيعدّي العرض بيتقص أول كلمة منه، وده ممنوع.
+            while (extra > 0) {
+                val candidate = MushafLineText.build(words, counts, spacesBetween = 1 + extra)
+                val candidateWidth = widthDp(candidate.text)
+                if (candidateWidth <= target) {
+                    built = candidate
+                    width = candidateWidth
+                    break
+                }
+                extra -= 1
+            }
+        }
+    }
+    return built
+}
+
+/** سطر واحد كنص واحد. النقر على أي حرف بيفتح خيارات الآية بتاعته. */
 @Composable
-private fun WordBox(
-    word: PageWord,
+private fun LineText(
+    built: MushafLineText.BuiltLine,
     palette: MushafPalette,
     fontSizeSp: Float,
-    highlighted: Boolean,
-    onTap: (() -> Unit)?,
+    playingAyah: Int?,
+    onAyahTap: ((Int) -> Unit)?,
+    centred: Boolean,
+    modifier: Modifier = Modifier,
 ) {
-    val action = if (word.isOpeningBasmala || onTap == null) Modifier
-    else Modifier.clickable(onClickLabel = "الآية ${word.ayah}", onClick = onTap)
+    val layout = remember { androidx.compose.runtime.mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+    val annotated = remember(built, playingAyah) {
+        if (playingAyah == null) {
+            androidx.compose.ui.text.AnnotatedString(built.text)
+        } else {
+            androidx.compose.ui.text.buildAnnotatedString {
+                append(built.text)
+                var index = 0
+                while (index < built.ayahOfChar.size) {
+                    if (built.ayahOfChar[index] == playingAyah) {
+                        val from = index
+                        while (index < built.ayahOfChar.size && built.ayahOfChar[index] == playingAyah) index += 1
+                        addStyle(androidx.compose.ui.text.SpanStyle(background = palette.highlight), from, index)
+                    } else {
+                        index += 1
+                    }
+                }
+            }
+        }
+    }
     Text(
-        text = word.text,
-        // نفس الدالة اللي بتقيس عرض السطر — اللي بيترسم هو اللي بيتقاس.
+        text = annotated,
         style = MushafTypography.wordStyle(fontSizeSp),
         color = palette.ink,
-        modifier = Modifier
-            .background(if (highlighted) palette.highlight else Color.Transparent, RoundedCornerShape(4.dp))
-            .then(action)
-            .padding(horizontal = MushafTypography.Metrics.wordPadding)
-            .testTag("mushaf-word-${word.ayah}"),
+        maxLines = 1,
+        softWrap = false,
+        textAlign = if (centred) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start,
+        onTextLayout = { layout.value = it },
+        modifier = modifier.pointerInput(built, onAyahTap) {
+            if (onAyahTap != null) {
+                detectTapGestures { position ->
+                    val result = layout.value ?: return@detectTapGestures
+                    val offset = result.getOffsetForPosition(position)
+                    built.ayahAt(offset)?.let(onAyahTap)
+                }
+            }
+        },
     )
 }
 
@@ -348,9 +491,9 @@ private fun MarginMedallion(number: Int, label: String, palette: MushafPalette, 
 
 /** رقم الآية في دايرة ذهبية — بيتحط بعد آخر كلمة في الآية. */
 @Composable
-fun AyahRosette(number: String, palette: MushafPalette) {
+fun AyahRosette(number: String, palette: MushafPalette, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(MushafTypography.Metrics.rosetteSize)
             .clip(CircleShape)
             .background(palette.rosetteFill)

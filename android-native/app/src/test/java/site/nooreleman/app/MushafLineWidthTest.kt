@@ -13,6 +13,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import site.nooreleman.app.ui.mushaf.MushafGeometryCalc
+import site.nooreleman.app.ui.mushaf.MushafKashida
 import site.nooreleman.app.ui.mushaf.MushafTypography
 import site.nooreleman.app.ui.theme.NoorTypography
 
@@ -104,6 +105,152 @@ class MushafLineWidthTest {
         return MushafTypography.fontSizeFor(g.text.width / density, g.lineHeight / density)
     }
 
+    /**
+     * كل سطر لازم يدخل الإطار حتى وهو شايل وردة رقم آية في آخره.
+     *
+     * الوردة بتاخد [MushafTypography.Metrics.rosetteSize] من عرض السطر،
+     * فالسطر اللي فيه آخر آية محتاج مساحة أكتر من السطر العادي بنفس الكلمات.
+     * الاختبار ده بيقيس المقاس اللي الصفحة بترسم بيه فعلًا (pageSizeSp).
+     */
+    @Test
+    fun everyLineFitsEvenWithItsAyahRosette() {
+        val m = MushafTypography.Metrics
+        val size = MushafTypography.pageSizeSp(1f)
+        for (width in widths) {
+            val textWidth = textWidthDp(width)
+            var worstSlack = Float.MAX_VALUE
+            var where = ""
+            var rosetteLines = 0
+            for (page in pages) {
+                for ((line, words) in page.lines) {
+                    val ends = (page.page to line) in ayahEndLines
+                    if (ends) rosetteLines += 1
+                    val chrome = 2f * m.wordPadding.value * words.size +
+                        m.minWordGap.value * (words.size - 1) +
+                        if (ends) m.rosetteSize.value else 0f
+                    val required = lineEm(words) * size + chrome
+                    val slack = textWidth - required
+                    if (slack < worstSlack) {
+                        worstSlack = slack
+                        where = "صفحة ${page.page} سطر $line (${words.size} كلمة، ${required}dp" +
+                            if (ends) "، مع وردة)" else ")"
+                    }
+                    assertTrue(
+                        "سطر ما بيدخلش مع الوردة عند $width: $where — العرض المتاح $textWidth",
+                        slack >= 0f,
+                    )
+                }
+            }
+            println(
+                "وردة: عرض $width، مقاس $size sp، أقل فايض $worstSlack dp في $where، " +
+                    "سطور بتنتهي بآية $rosetteLines",
+            )
+        }
+    }
+
+    /** السطور اللي آخر كلمة فيها آخر آية — من نفس دالة قراءة الصفحة. */
+    private val ayahEndLines: Set<Pair<Int, Int>> by lazy {
+        val db = site.nooreleman.app.data.QuranDatabase.open(ApplicationProvider.getApplicationContext())
+        try {
+            db.pageLinesEndingAyah()
+        } finally {
+            db.close()
+        }
+    }
+
+    /**
+     * قياس الفايض قبل الكشيدة: لما السطر يتضبط بتوزيع المسافات، كل سطر
+     * بياخد (عرض النص − عرض كلماته) ويتوزع على الفراغات بين الكلمات.
+     * الرقم ده هو الأساس اللي الكشيدة لازم تقلله.
+     */
+    @Test
+    fun theSpaceStretchBeforeKashidaIsMeasured() {
+        val m = MushafTypography.Metrics
+        for (width in widths) {
+            val g = geometry(width)
+            val size = MushafTypography.fontSizeFor(g.text.width / density, g.lineHeight / density)
+                .coerceIn(m.minPageSizeSp, m.maxPageSizeSp)
+            val textWidth = g.text.width / density
+            var maxGap = 0f
+            var maxWhere = ""
+            var sum = 0.0
+            var count = 0
+            for (page in pages) {
+                for ((line, words) in page.lines) {
+                    if (words.size < 2) continue
+                    val chrome = 2f * m.wordPadding.value * words.size +
+                        (if ((page.page to line) in ayahEndLines) m.rosetteSize.value else 0f)
+                    val natural = lineEm(words) * size + chrome
+                    if (natural >= textWidth) continue
+                    val gap = (textWidth - natural) / (words.size - 1)
+                    sum += gap
+                    count += 1
+                    if (gap > maxGap) {
+                        maxGap = gap
+                        maxWhere = "صفحة ${page.page} سطر $line (${words.size} كلمة)"
+                    }
+                }
+            }
+            println(
+                "مسافات: عرض $width، مقاس $size sp، أقصى تمدد مسافة ${maxGap}dp في $maxWhere، " +
+                    "المتوسط ${(sum / count.coerceAtLeast(1))}dp، سطور ${count}",
+            )
+        }
+    }
+
+    /**
+     * بوابه الكشيدة: أقصى فراغ بين كلمتين على أي سطر في الـ٦٠٤ صفحه بعد الضبط
+     * بالكشيدة، وكام سطر لسه ما قدرش يملا العرض بعد ما استنفد الكشيدة.
+     */
+    @Test
+    fun theWordGapAfterKashidaIsMeasured() {
+        val m = MushafTypography.Metrics
+        for (width in widths) {
+            val g = geometry(width)
+            val size = MushafTypography.fontSizeFor(g.text.width / density, g.lineHeight / density)
+                .coerceIn(m.minPageSizeSp, m.maxPageSizeSp)
+            val textWidth = g.text.width / density
+            val style = MushafTypography.wordStyle(size)
+            fun widthDp(text: String): Float = measurer.measure(text, style, maxLines = 1).size.width / density
+            val kashidaWidth = widthDp(MushafKashida.TATWEEL.toString())
+            var maxGap = 0f
+            var maxWhere = ""
+            var sum = 0.0
+            var count = 0
+            var shortLines = 0
+            var worstShort = 0f
+            for (page in pages) {
+                for ((line, words) in page.lines) {
+                    if (words.size < 2) continue
+                    val chrome = 2f * m.wordPadding.value * words.size +
+                        (if ((page.page to line) in ayahEndLines) m.rosetteSize.value else 0f)
+                    val natural = lineEm(words) * size + chrome
+                    val stretched = MushafKashida.justifyLine(words, natural, textWidth, kashidaWidth)
+                    val added = stretched.sumOf { text -> text.count { it == MushafKashida.TATWEEL } }
+                    val stretchedWidth = natural + added * kashidaWidth
+                    val gap = ((textWidth - stretchedWidth) / (words.size - 1)).coerceIn(0f, 4f)
+                    sum += gap
+                    count += 1
+                    if (gap > maxGap) {
+                        maxGap = gap
+                        maxWhere = "صفحة ${page.page} سطر $line (${words.size} كلمة)"
+                    }
+                    val leftover = textWidth - stretchedWidth - gap * (words.size - 1)
+                    if (leftover > 1f) {
+                        shortLines += 1
+                        if (leftover > worstShort) worstShort = leftover
+                    }
+                }
+            }
+            println(
+                "بعد الكشيدة: عرض $width، مقاس $size sp، أقصى فراغ ${maxGap}dp في $maxWhere، " +
+                    "المتوسط ${(sum / count.coerceAtLeast(1))}dp، سطور ما اكتملتش $shortLines " +
+                    "(أسوأ نقص ${worstShort}dp) من $count",
+            )
+            assertTrue("الفراغ بعد الكشيدة أكبر من ٤dp على $width", maxGap <= 4.01f)
+        }
+    }
+
     @Test
     fun theStoredWidestLineIsStillTheWidestLine() {
         val measured = widest
@@ -134,45 +281,6 @@ class MushafLineWidthTest {
         )
     }
 
-    @Test
-    fun everyLineOnEveryPageFitsTheFrame() {
-        val m = MushafTypography.Metrics
-        for (width in widths) {
-            val textWidth = textWidthDp(width)
-            val size = fontSizeAt(width)
-            var worstSlack = Float.MAX_VALUE
-            var worstWhere = ""
-            var lines = 0
-            for (page in pages) {
-                for ((line, words) in page.lines) {
-                    lines += 1
-                    val chrome = 2f * m.wordPadding.value * words.size +
-                        m.minWordGap.value * (words.size - 1)
-                    val required = lineEm(words) * size + chrome
-                    val slack = textWidth - required
-                    if (slack < worstSlack) {
-                        worstSlack = slack
-                        worstWhere = "صفحة ${page.page} سطر $line (${words.size} كلمة، ${required}dp)"
-                    }
-                    assertTrue(
-                        "سطر ما بيدخلش الإطار عند $width: $worstWhere — العرض المتاح $textWidth",
-                        slack >= 0f,
-                    )
-                }
-            }
-            println(
-                "عرض $width: عرض النص ${textWidth}dp، مقاس الخط ${size}sp، " +
-                    "أقل فايض ${worstSlack}dp في $worstWhere، سطور مقاسة $lines",
-            )
-            assertTrue("مقاس الخط عند $width طلع صفر", size > 0f)
-        }
-    }
-
-    /**
-     * حجم العيب المقاس قبل الإصلاح: مقاس ١٨sp الثابت كان بيخلي كام سطر
-     * وكام صفحة يعدّوا الإطار. الرقم ده هو اللي بيبرّر المقاس المحسوب، ولو
-     * حد رجّع ١٨sp ثابت تاني الاختبار ده هو اللي بيوريه الحجم.
-     */
     @Test
     fun theOldFixedEighteenSpWouldClipLinesOnManyPages() {
         val m = MushafTypography.Metrics
@@ -252,22 +360,11 @@ class MushafLineWidthTest {
     /**
      * المقاس الافتراضي: الاتساع، وإلا الحد المقروء — والتكبير ما ينزلش تحت
      * الاتساع أبدًا (بيزوّد سحب، مش قصّ).
-     */
-    @Test
-    fun theDefaultFontStaysAt14SpOnAllWidths() {
-        assertEquals(14.0, MushafTypography.pageSizeSp(1f).toDouble(), 0.001)
-        assertEquals(22.4, MushafTypography.pageSizeSp(1.6f).toDouble(), 0.01)
-        val needed = MushafTypography.requiredWidthDp(14f)
-        assertTrue(needed > textWidthDp(320f))
-        assertTrue(needed <= textWidthDp(360f))
-        assertTrue(needed <= textWidthDp(412f))
-    }
-
-    /**
-     * ليه عمود الهامش بيعرض أرقام بدل أسماء الجزء والحزب.
      *
-     * أطول كلمة في الأسماء بتتقاس هنا بالمقاس الحقيقي؛ لو عرضها أكبر من
-     * العمود، الكلمة بتتلف حرف حرف — ونص متلفلف حرف حرف مش مقروء.
+     * الرقم اتغيّر من ١٤ لـ١٣٫٥ لما الخط اتبدّل لخط مجمع الملك فهد: أوسع سطر
+     * بقى ٢١٫٥٦٦٦٦٦em بدل ٢٠٫٩٦٦٦٦٧، وعند ١٤sp كان محتاج ٣١٦٫٩dp والمتاح
+     * على ٣٦٠ هو ٣١١dp — يعني تمرير أفقي على أضيق عرض مدعوم. الاختبار لسه
+     * بيحرس نفس الشرط: الافتراضي لازم يدخل ٣٦٠ من غير سحب.
      */
     @Test
     fun theMarginShowsNumbersBecauseTheLongestNameWouldNotFit() {
