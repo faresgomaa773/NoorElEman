@@ -34,6 +34,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import site.nooreleman.app.ui.quran.QuranData
 import site.nooreleman.app.ui.quran.ReadingScreen
 import site.nooreleman.app.ui.mushaf.MushafTypography
 import site.nooreleman.app.ui.theme.MushafTextStyle
@@ -112,25 +113,31 @@ class ReaderChromeTest {
                 ReadingScreen(surahNumber = 1, onBack = {})
             }
         }
-        rule.waitForIdle()
-        rule.waitUntil(timeoutMillis = 20_000) {
-            rule.onAllNodes(hasTestTag("reading-font-up")).fetchSemanticsNodes().isNotEmpty()
+        // زرار «عرض المصحف» موجود من أول لحظة لكنه معطّل لحد ما الآيات توصل،
+        // فالضغط عليه قبل كده بيروح على زرار معطّل ومفيش حاجة بتحصل. بنستنى
+        // حالة المحتوى نفسها (قايمة الآيات) قبل الضغط.
+        awaitCondition("قايمة الآيات تتحمّل") {
+            rule.onAllNodes(hasTestTag("ayah-list")).fetchSemanticsNodes().isNotEmpty()
         }
 
-        val expected = mapOf(
-            "reading-font-up" to "تكبير الخط",
-            "reading-font-down" to "تصغير الخط",
-            "reading-line-up" to "زيادة تباعد الأسطر",
-            "reading-line-down" to "تقليل تباعد الأسطر",
+        assertToolbarIcons(
+            mapOf(
+                "reading-font-up" to "تكبير الخط",
+                "reading-font-down" to "تصغير الخط",
+                "reading-line-up" to "زيادة تباعد الأسطر",
+                "reading-line-down" to "تقليل تباعد الأسطر",
+            )
         )
-
-        assertToolbarIcons(expected)
 
         // نفس الشرط على شريط وضع صفحة المصحف — الشريطين منفصلين في الكود،
         // والبوابة القديمة كانت بتشوف الأول بس.
         rule.onNodeWithTag("reading-open-mushaf").performClick()
-        awaitTag("mushaf-page-number-1")
-        rule.waitForIdle()
+        // دخول وضع المصحف حالة مستقلة عن تحميل الصفحة: شاشة المصحف بتظهر فورًا،
+        // والشريط بيتـرسم قبل ما الصفحة توصل. الشرط هنا على الحالة دي بس —
+        // رسم الصفحة نفسها له بواباته (MushafPageRenderTest / ReaderMushafShotTest).
+        awaitCondition("وضع صفحة المصحف يفتح") {
+            rule.onAllNodes(hasTestTag("screen-mushaf-reader")).fetchSemanticsNodes().isNotEmpty()
+        }
         assertToolbarIcons(
             mapOf(
                 "reading-font-up" to "تكبير الخط",
@@ -143,20 +150,55 @@ class ReaderChromeTest {
     }
 
     /**
-     * صفحة المصحف بتتقرا من القاعدة على خيط IO حقيقي، و`waitUntil` بتاعة
-     * Compose بتلف على الساعة الافتراضية من غير ما تسيب وقت حقيقي للخيط،
-     * فبتخلص مهلتها والصفحة لسه بتتحمّل. الهيلبر ده بيسيب وقت حقيقي بين
-     * المحاولات (نفس اللي بيحصل على الجهاز) وبعدين بيأكّد إن العنصر موجود.
+     * عيب مزروع: تحميل بطيء مقصود للسورة (١.٥ ثانية). لو البوابة بتفترض إن
+     * المحتوى وصل بمجرد `waitForIdle`، الضغطة بتروح على زرار معطّل والاختبار
+     * بيفشل. البوابة بتستنى حالة المحتوى، فبتعدّي.
      */
-    private fun awaitTag(tag: String, timeoutMs: Long = 20_000) {
+    @Test
+    fun theMushafGateWaitsForTheContentInsteadOfGuessing() {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        rule.setContent {
+            NoorTheme {
+                ReadingScreen(
+                    surahNumber = 1,
+                    onBack = {},
+                    ayahLoader = {
+                        Thread.sleep(1_500)
+                        QuranData.ayahs(context, 1)
+                    },
+                )
+            }
+        }
+        awaitCondition("قايمة الآيات تتحمّل (تحميل بطيء)") {
+            rule.onAllNodes(hasTestTag("ayah-list")).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("reading-open-mushaf").performClick()
+        awaitCondition("وضع صفحة المصحف يفتح بعد تحميل بطيء") {
+            rule.onAllNodes(hasTestTag("screen-mushaf-reader")).fetchSemanticsNodes().isNotEmpty()
+        }
+        // والصفحة نفسها بتتحل من القاعدة بعد كده: عدّاد الصفحة بيتكتب لما توصل.
+        awaitCondition("رقم الصفحة يتحدد بعد تحميل بطيء") {
+            rule.onAllNodes(hasTestTag("mushaf-page-counter")).fetchSemanticsNodes().any { node ->
+                node.config.getOrNull(SemanticsProperties.Text)?.any { it.text.isNotBlank() } == true
+            }
+        }
+    }
+
+    /**
+     * انتظار على شرط حالة حقيقي. صفحة المصحف وقايمة الآيات بيتقروا من القاعدة
+     * على خيط IO حقيقي، و`waitUntil` بتاعة Compose بتلف على الساعة الافتراضية
+     * من غير ما تسيب وقت حقيقي للخيط، فبتخلص مهلتها والشغل لسه جاري. الهيلبر ده
+     * بيسيب وقت حقيقي بين المحاولات، والمهلة مجرد سقف للفشل — مش حل للمشكلة.
+     */
+    private fun awaitCondition(what: String, timeoutMs: Long = 20_000, condition: () -> Boolean) {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
             rule.waitForIdle()
-            if (rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()) return
-            Thread.sleep(100)
+            if (condition()) return
+            Thread.sleep(50)
         }
         rule.waitForIdle()
-        rule.onNodeWithTag(tag).assertExists()
+        assertTrue("مستنيين $what — الشرط ماحصلش قبل نهاية المهلة", condition())
     }
 
     /** كل زر في شريط: مفيش حروف نص مرسومة، وفيه وصف للقارئ الشاشي. */
