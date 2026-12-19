@@ -1,9 +1,9 @@
-start=2026-12-17 18:55:52 UTC
+start=2026-12-19 04:46:34 UTC
 android_home=[/usr/local/lib/android/sdk]
-crw-rw-rw- 1 root kvm 10, 232 Dec 17 18:55 /dev/kvm
+crw-rw-rw- 1 root kvm 10, 232 Dec 19 04:45 /dev/kvm
 accel=on
-emulator_pid=2765
-/home/runner/work/_temp/cab65821-889d-451b-a2f2-9d052bf38074.sh: line 14: adb: command not found
+emulator_pid=2592
+/home/runner/work/_temp/78357a8c-4ed3-4383-ab9f-f17579be736d.sh: line 14: adb: command not found
 timeout: failed to execute process: No such file or directory (os error 2)
 INFO         | Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
 INFO         | Graphics backend: gfxstream
@@ -13,5 +13,5 @@ ERROR        | Unknown AVD name [ci34], use -list-avds to see valid list.
 ERROR        | HOME is defined but there is no file ci34.ini in $HOME/.android/avd
 ERROR        | (Note: Directories are searched in the order $ANDROID_AVD_HOME, $ANDROID_SDK_HOME/avd and $HOME/.android/avd)
 boot_completed=[]
-/home/runner/work/_temp/cab65821-889d-451b-a2f2-9d052bf38074.sh: line 23: adb: command not found
-/home/runner/work/_temp/716db551-dc67-4ba2-a136-3951577c19f5.sh: line 1: adb: command not found
+/home/runner/work/_temp/78357a8c-4ed3-4383-ab9f-f17579be736d.sh: line 23: adb: command not found
+/home/runner/work/_temp/11175ee0-9551-4aa4-b728-b6fe8f96d0cb.sh: line 1: adb: command not found
