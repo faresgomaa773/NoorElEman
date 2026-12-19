@@ -129,9 +129,7 @@ class ReaderChromeTest {
         // نفس الشرط على شريط وضع صفحة المصحف — الشريطين منفصلين في الكود،
         // والبوابة القديمة كانت بتشوف الأول بس.
         rule.onNodeWithTag("reading-open-mushaf").performClick()
-        rule.waitUntil(timeoutMillis = 20_000) {
-            rule.onAllNodes(hasTestTag("mushaf-page-number-1")).fetchSemanticsNodes().isNotEmpty()
-        }
+        awaitTag("mushaf-page-number-1")
         rule.waitForIdle()
         assertToolbarIcons(
             mapOf(
@@ -142,6 +140,23 @@ class ReaderChromeTest {
                 "mushaf-next" to "الصفحة التالية",
             ),
         )
+    }
+
+    /**
+     * صفحة المصحف بتتقرا من القاعدة على خيط IO حقيقي، و`waitUntil` بتاعة
+     * Compose بتلف على الساعة الافتراضية من غير ما تسيب وقت حقيقي للخيط،
+     * فبتخلص مهلتها والصفحة لسه بتتحمّل. الهيلبر ده بيسيب وقت حقيقي بين
+     * المحاولات (نفس اللي بيحصل على الجهاز) وبعدين بيأكّد إن العنصر موجود.
+     */
+    private fun awaitTag(tag: String, timeoutMs: Long = 20_000) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            rule.waitForIdle()
+            if (rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()) return
+            Thread.sleep(100)
+        }
+        rule.waitForIdle()
+        rule.onNodeWithTag(tag).assertExists()
     }
 
     /** كل زر في شريط: مفيش حروف نص مرسومة، وفيه وصف للقارئ الشاشي. */
