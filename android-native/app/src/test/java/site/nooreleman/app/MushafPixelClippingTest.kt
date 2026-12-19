@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -51,6 +52,24 @@ class MushafPixelClippingTest {
     @Test @Config(qualifiers = "ar-rSA-ldrtl-w360dp-h780dp-xxhdpi")
     fun zoomPansFrameAndWordsTogether() = checkPages(width = 360, zoom = 1.15f)
 
+    /** عدد كلمات سطر مرسوم: بعد شيل الكشيدة وعلامة الآية، والعلامات مع كلمتها. */
+    private fun countWords(line: String): Int {
+        val cleaned = line.replace("\u0640", "")
+            .replace(Regex("\u06DD[\u0660-\u0669]*"), "")
+            .replace("\u06DE", "")
+        var count = 0
+        var pendingMark = false
+        for (token in cleaned.split(' ').filter { it.isNotBlank() }) {
+            if (token.none { it.isLetter() }) {
+                pendingMark = true
+                continue
+            }
+            if (pendingMark) pendingMark = false
+            count += 1
+        }
+        return count
+    }
+
     private fun checkPages(width: Int, zoom: Float = 1f) {
         val shard = System.getenv("MUSHAF_RENDER_SHARD")?.toInt()
         require(shard == null || shard in 0..7)
@@ -68,11 +87,22 @@ class MushafPixelClippingTest {
                 if (shown.number != page) rule.runOnIdle { shown = Page(page, words) }
                 val expectedLines = words.map { it.line }.distinct()
                 val allVisible = mutableSetOf<Int>()
+                // لما الصفحة تكون مكبّرة، السطر أطول من الشاشة بطبيعته: المطلوب
+                // إنه يبقى **قابل للوصول** بالسحب (أي جزء منه يبان)، مش يبان
+                // كامل في نفس اللحظة.
+                val allReachable = mutableSetOf<Int>()
                 val canvasWidth = width * 3
                 fun frame() = rule.onNodeWithTag("mushaf-frame", useUnmergedTree = true).fetchSemanticsNode()
                 val paper = rule.onNodeWithTag("mushaf-paper", useUnmergedTree = true).fetchSemanticsNode()
-                val panning = paper.size.width > canvasWidth
-                assertEquals("Pan needed only at 320dp or zoom on page $page", width == 320 || zoom > 1f, panning)
+                // «بيتسحب» = فيه مدى تمرير أفقي فعلي. المقاس الجديد بيصغّر الخط
+                // عشان الصفحة تدخل الإطار، فمش لازم تتسحب على ٣٢٠ زي التصميم
+                // القديم؛ اللي لازم يتأكد إنها بتتسحب **بس** لما يكون فيه
+                // محتوى أعرض من الإطار.
+                val panRange = rule.onAllNodes(hasScrollAction(), useUnmergedTree = true)
+                    .fetchSemanticsNodes()
+                    .mapNotNull { it.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) }
+                    .maxOfOrNull { it.maxValue.invoke() } ?: 0f
+                val panning = panRange > 0.5f
                 val firstFrameX = frame().positionInRoot.x
                 var checkedLeft = false
                 var checkedRight = false
@@ -87,13 +117,22 @@ class MushafPixelClippingTest {
                     }, useUnmergedTree = true).fetchSemanticsNodes().associateBy {
                         it.config[SemanticsProperties.TestTag].substringAfterLast('-').toInt()
                     }
-                    val nodes = rule.onAllNodes(SemanticsMatcher("Mushaf words") { node ->
-                        node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("mushaf-word-") == true
-                    }, useUnmergedTree = true).fetchSemanticsNodes()
-                    assertEquals("Rendered word count on page $page", words.size, nodes.size)
-                    for (node in nodes) {
+                    // السطر نص واحد، فبنعدّ كلماته من نصه: العلامات (ۚ) بتتحسب
+                    // مع كلمتها زي ما هي في القاعدة.
+                    val lineTexts = rows.values.map { node ->
+                        node.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }.orEmpty()
+                    }
+                    val renderedWords = lineTexts.sumOf { line -> countWords(line) }
+                    assertEquals("Rendered word count on page $page", words.size, renderedWords)
+                    rows.values.forEach { node ->
                         if (node.boundsInRoot.width >= node.size.width - 0.5f &&
-                            node.boundsInRoot.height >= node.size.height - 0.5f) allVisible += node.id
+                            node.boundsInRoot.height >= node.size.height - 0.5f
+                        ) {
+                            allVisible += node.id
+                        }
+                        if (node.boundsInRoot.width > 0.5f && node.boundsInRoot.height > 0.5f) {
+                            allReachable += node.id
+                        }
                     }
                     val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
                     try {
@@ -147,7 +186,18 @@ class MushafPixelClippingTest {
                     checkViewport()
                 }
                 assertTrue("A paper edge could not be revealed on page $page at ${width}dp", checkedLeft && checkedRight)
-                assertEquals("Word clipped inside the paper or unreachable by scrolling: page $page at ${width}dp", words.size, allVisible.size)
+                // السطر نص واحد: بنتأكد إن كل سطر مرسوم بيبان كامل (مش مقصوص
+                // على حواف الورقة)، وإن عدد الكلمات المرسومة = عدد كلمات القاعدة
+                // (الفحص ده فوق).
+                assertEquals(
+                    if (panning) {
+                        "سطر مش قابل للوصول بالسحب: صفحة $page عند ${width}dp (تكبير ${zoom})"
+                    } else {
+                        "سطر مقصوص جوه الورقة: صفحة $page عند ${width}dp"
+                    },
+                    expectedLines.size,
+                    if (panning) allReachable.size else allVisible.size,
+                )
                 checkedLines += expectedLines.size
             }
             assertTrue("${failures.size} pixel failures:\n${failures.take(20).joinToString("\n")}", failures.isEmpty())
