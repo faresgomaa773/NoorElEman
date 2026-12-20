@@ -23,6 +23,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   # PR جديد بيلغي التشغيل القديم لنفس الـPR، مش لنفس الـref بس.
@@ -36,26 +37,45 @@ jobs:
     timeout-minutes: 30
     steps:
       # بنبني كوميت الدمج اللي GitHub حسبه للـPR ده بالتحديد (merge_commit_sha)،
-      # مش ref متحرك. لو الـsha مش موجود (PR متعارض أو مقفول) بنفشل برسالة واضحة
-      # بدل ما نبني حاجة تانية وندّي نتيجة مش بتاعة الـPR.
-      - name: The PR merge commit must exist
+      # مش ref متحرك. بس الـsha ده بيكون null في أول ثواني بعد فتح الـPR (GitHub
+      # لسه بيحسب الدمج)، وكان ده بيخلي كل PR جديد أحمر قبل ما يبني حاجة.
+      # بنستنى لحد ٦٠ ثانية، وبعدها بنجيب نفس الكوميت من refs/pull/N/merge،
+      # وبعدها بس بنفشل.
+      - name: Resolve the PR merge commit
+        id: merge
         if: github.event_name == 'pull_request'
         env:
-          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          EVENT_SHA: ${{ github.event.pull_request.merge_commit_sha }}
         run: |
           set -euo pipefail
-          echo "merge_commit_sha=[${MERGE_SHA:-}]"
-          case "${MERGE_SHA:-}" in
-            ""|"null")
-              echo "::error::الـPR مالوش merge_commit_sha (متعارض أو مقفول) — مفيش كوميت دمج نبنيه، والبوابة مش بتعدّي من غير بناء."
-              exit 1
-              ;;
-          esac
+          sha="${EVENT_SHA:-}"
+          deadline=$((SECONDS + 60))
+          while [ -z "$sha" ] || [ "$sha" = "null" ]; do
+            if [ "$SECONDS" -ge "$deadline" ]; then break; fi
+            sleep 3
+            sha=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" \
+                    -H "Accept: application/vnd.github+json" \
+                    "https://api.github.com/repos/$REPO/pulls/$PR" \
+                  | jq -r '.merge_commit_sha // ""') || sha=""
+            echo "poll: merge_commit_sha=[${sha}]"
+          done
+          if [ -z "$sha" ] || [ "$sha" = "null" ]; then
+            sha=$(git ls-remote "https://github.com/$REPO" "refs/pull/$PR/merge" | awk '{print $1}' | head -1)
+            echo "fallback: refs/pull/$PR/merge=[${sha:-}]"
+          fi
+          if [ -z "${sha:-}" ] || [ "$sha" = "null" ]; then
+            echo "::error::مفيش merge commit للـPR بعد ٦٠ ثانية انتظار (متعارض أو مقفول) — مفيش كوميت دمج نبنيه، والبوابة مش بتعدّي من غير بناء."
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       - name: Checkout the PR merge commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha || '' }}
+          ref: ${{ steps.merge.outputs.sha || github.event.pull_request.merge_commit_sha || '' }}
           fetch-depth: 0
 
       - name: Work out what changed
