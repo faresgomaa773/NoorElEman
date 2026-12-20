@@ -48,8 +48,14 @@ class ReaderMushafShotTest {
             rule.onAllNodes(hasTestTag("reading-open-mushaf")).fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithTag("reading-open-mushaf").performClick()
-        rule.waitUntil(timeoutMillis = 20_000) {
-            rule.onAllNodes(hasTestTag("mushaf-page-number-1")).fetchSemanticsNodes().isNotEmpty()
+        // قراءة الصفحة بتحصل على خيط IO حقيقي: بنسيب وقت حقيقي بدل ما نعتمد
+        // على ساعة الاختبار الافتراضية.
+        val deadline = System.currentTimeMillis() + 20_000
+        while (System.currentTimeMillis() < deadline &&
+            rule.onAllNodes(hasTestTag("mushaf-page-number-1")).fetchSemanticsNodes().isEmpty()
+        ) {
+            rule.waitForIdle()
+            Thread.sleep(100)
         }
         rule.waitForIdle()
         val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()

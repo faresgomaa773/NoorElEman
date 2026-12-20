@@ -68,8 +68,20 @@ class FavoritesScreenTest {
         rule.waitForIdle()
     }
 
-    private fun awaitRows(expected: Int) {
-        rule.waitUntil(timeoutMillis = 10_000) { rowTags().size == expected }
+    /**
+     * الصفوف بتتحمّل من القاعدة على خيط IO حقيقي، و`waitUntil` بتاعة Compose
+     * بتلف على الساعة الافتراضية من غير ما تسيب وقت حقيقي للخيط ده — فبتخلص
+     * مهلتها والقايمة لسه بتتحمّل. الهيلبر بيسيب وقت حقيقي بين المحاولات.
+     */
+    private fun awaitRows(expected: Int, timeoutMs: Long = 20_000) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            rule.waitForIdle()
+            if (rowTags().size == expected) return
+            Thread.sleep(50)
+        }
+        rule.waitForIdle()
+        assertEquals("عدد صفوف المفضلة", expected, rowTags().size)
     }
 
     private fun rowTags(): List<String> = rule
@@ -155,7 +167,10 @@ class FavoritesScreenTest {
         rule.onNodeWithTag("favorite-row-dua:dua-3").assertIsDisplayed()
 
         rule.onNodeWithTag("favorite-remove-dua:dua-3").performClick()
-        rule.waitForIdle()
+        // الضغطة بتشيل العنصر من التخزين وبتزوّد رقم النسخة، والقايمة بتتعاد
+        // قراءتها على خيط IO حقيقي. `waitForIdle` بيرجع قبل ما الخيط ده يخلص،
+        // فالتحقق الفوري كان بيشوف الشجرة القديمة. بنستنى الحالة (صف واحد).
+        awaitRows(1)
 
         // مش بيرجع في القائمة.
         rule.onNodeWithTag("favorite-row-dua:dua-3").assertDoesNotExist()

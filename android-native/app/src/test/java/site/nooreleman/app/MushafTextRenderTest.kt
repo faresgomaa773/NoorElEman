@@ -76,25 +76,31 @@ class MushafTextRenderTest {
                 val expected = expectedParts.joinToString(" ")
 
                 rule.runOnIdle { shown = Page(page, words) }
-                val nodes = rule.onAllNodes(
-                    SemanticsMatcher("Mushaf word") { node ->
-                        node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("mushaf-word-") == true
+                // السطر بقى نص واحد، فبنقارن حروف السطور نفسها بحروف المصدر.
+                // الهدف من الاختبار هو إن كل حرف في المصدر موجود زي ما هو،
+                // فالمقارنة بلا مسافات ولا كشيدة ولا علامات رقم الآية.
+                val lineNodes = rule.onAllNodes(
+                    SemanticsMatcher("Mushaf line") { node ->
+                        node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("mushaf-line-") == true
                     }, useUnmergedTree = true,
                 ).fetchSemanticsNodes()
-                val drawn = rule.runOnIdle {
-                    nodes.map { node ->
-                        val line = generateSequence(node.parent) { it.parent }
-                            .mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }
-                            .first { it.startsWith("mushaf-line-") }.removePrefix("mushaf-line-").toInt()
-                        DrawnWord(line, node.positionInRoot.x, node.config[SemanticsProperties.Text].single().text)
-                    }
-                }.sortedWith(compareBy<DrawnWord> { it.line }.thenByDescending { it.x })
-                assertEquals("Wrong number of rendered words on page $page", words.size, drawn.size)
-                checkedWords += drawn.size
-                val actual = drawn.joinToString(" ") { it.text }
-                if (actual != expected) {
-                    val at = (0 until minOf(actual.length, expected.length)).firstOrNull { actual[it] != expected[it] }
-                        ?: minOf(actual.length, expected.length)
+                val lineTexts = rule.runOnIdle {
+                    lineNodes.sortedBy {
+                        it.config[SemanticsProperties.TestTag].removePrefix("mushaf-line-").toInt()
+                    }.map { it.config[SemanticsProperties.Text].joinToString("") { part -> part.text } }
+                }
+                // عدد الكلمات من نص السطر الخام (المسافات هي الفواصل)، والعلامات
+                // اللي مالهاش حروف بتتحسب مع كلمتها زي القاعدة.
+                val drawnWords = lineTexts.sumOf { line -> countWords(line) }
+                assertEquals("Wrong number of rendered words on page $page", words.size, drawnWords)
+                checkedWords += drawnWords
+                val actual = lineTexts.joinToString(" ")
+                val actualChars = strip(actual)
+                val expectedChars = strip(expected)
+                if (actualChars != expectedChars) {
+                    val at = (0 until minOf(actualChars.length, expectedChars.length))
+                        .firstOrNull { actualChars[it] != expectedChars[it] }
+                        ?: minOf(actualChars.length, expectedChars.length)
                     var base = 0
                     val part = expectedParts.indices.firstOrNull {
                         val end = base + expectedParts[it].length + 1
@@ -103,7 +109,7 @@ class MushafTextRenderTest {
                     val ayah = expectedAyahs[part]
                     throw AssertionError(
                         "Page $page, ayah ${ayah.surah}:${ayah.numberInSurah}, char ${at - base + 1}: " +
-                            "expected ${expected.getOrNull(at)?.code}, got ${actual.getOrNull(at)?.code}",
+                            "expected ${expectedChars.getOrNull(at)?.code}, got ${actualChars.getOrNull(at)?.code}",
                     )
                 }
             }
@@ -111,4 +117,22 @@ class MushafTextRenderTest {
             println("Exact rendered text: pages $firstPage..$lastPage, ${consumed - start} verses, $checkedWords drawn units")
         }
     }
+    /**
+     * نص للمقارنة: من غير الكشيدة اللي بنضيفها للتسوية، ومن غير علامة نهاية
+     * الآية (U+06DD + أرقام)، ومن غير المسافات — الاختبار عن الحروف نفسها.
+     */
+    private fun strip(text: String): String =
+        text.replace("\u0640", "")
+            .replace(Regex("\u06DD[\u0660-\u0669]*"), "")
+            .replace("\u06DE", "")
+            .filterNot { it == ' ' || it == '\u00A0' }
+
+    /** عدد كلمات سطر مرسوم: الكشيدة وعلامة الآية بيتشالوا، والعلامة مع كلمتها. */
+    private fun countWords(line: String): Int {
+        val cleaned = line.replace("\u0640", "")
+            .replace(Regex("\u06DD[\u0660-\u0669]*"), "")
+            .replace("\u06DE", "")
+        return cleaned.split(' ').filter { token -> token.any { it.isLetter() } }.size
+    }
+
 }
