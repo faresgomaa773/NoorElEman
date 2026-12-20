@@ -79,6 +79,7 @@ class MushafTextRenderTest {
                 // السطر بقى نص واحد، فبنقارن حروف السطور نفسها بحروف المصدر.
                 // الهدف من الاختبار هو إن كل حرف في المصدر موجود زي ما هو،
                 // فالمقارنة بلا مسافات ولا كشيدة ولا علامات رقم الآية.
+                awaitLines(page, words.map { it.line }.distinct())
                 val lineNodes = rule.onAllNodes(
                     SemanticsMatcher("Mushaf line") { node ->
                         node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("mushaf-line-") == true
@@ -92,7 +93,12 @@ class MushafTextRenderTest {
                 // عدد الكلمات من نص السطر الخام (المسافات هي الفواصل)، والعلامات
                 // اللي مالهاش حروف بتتحسب مع كلمتها زي القاعدة.
                 val drawnWords = lineTexts.sumOf { line -> countWords(line) }
-                assertEquals("Wrong number of rendered words on page $page", words.size, drawnWords)
+                // عدد الكلمات المتوقع من القاعدة نفسها: صف الكلمة في `page_lines`
+                // ساعات بيشيل أكتر من كلمة (البسملة في أول البقرة صف واحد فيه ٤
+                // كلمات)، فالمقارنة بعدد الصفوف كانت بتفشل على الصفحة ٢. القياس
+                // الصح: كلمات نص القاعدة المسطّرة مقابل كلمات النص المرسوم.
+                val expectedWords = words.sumOf { word -> countWords(word.text) }
+                assertEquals("Wrong number of rendered words on page $page", expectedWords, drawnWords)
                 checkedWords += drawnWords
                 val actual = lineTexts.joinToString(" ")
                 val actualChars = strip(actual)
@@ -128,8 +134,32 @@ class MushafTextRenderTest {
             .filterNot { it == ' ' || it == '\u00A0' }
 
     /** عدد كلمات سطر مرسوم: الكشيدة وعلامة الآية بيتشالوا، والعلامة مع كلمتها. */
-    private fun countWords(line: String): Int {
-        val cleaned = line.replace("\u0640", "")
+    /**
+     * بعد تبديل الصفحة، الشجرة ممكن تكون لسه شايلة سطور الصفحة القديمة (نفس
+     * أرقام السطور، فالتكرار بيزوّد عدد الكلمات المرسومة). بنستنى لحد ما الشجرة
+     * تبقى سطور الصفحة الجديدة بالظبط: نفس العدد ونفس الأرقام، من غير تكرار.
+     */
+    private fun awaitLines(page: Int, expected: List<Int>, timeoutMs: Long = 20_000) {
+        val want = expected.sorted()
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            rule.waitForIdle()
+            if (lineTags() == want) return
+            Thread.sleep(50)
+        }
+        rule.waitForIdle()
+        assertEquals("سطور الصفحة $page المرسومة", want, lineTags())
+    }
+
+    private fun lineTags(): List<Int> = rule.onAllNodes(
+        SemanticsMatcher("Mushaf line") { node ->
+            node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("mushaf-line-") == true
+        }, useUnmergedTree = true,
+    ).fetchSemanticsNodes()
+        .map { it.config[SemanticsProperties.TestTag].removePrefix("mushaf-line-").toInt() }
+        .sorted()
+
+    private fun countWords(line: String): Int {        val cleaned = line.replace("\u0640", "")
             .replace(Regex("\u06DD[\u0660-\u0669]*"), "")
             .replace("\u06DE", "")
         return cleaned.split(' ').filter { token -> token.any { it.isLetter() } }.size

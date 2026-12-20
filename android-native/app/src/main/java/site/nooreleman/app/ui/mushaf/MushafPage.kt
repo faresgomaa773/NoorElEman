@@ -257,7 +257,11 @@ fun MushafPage(
                                     // آخر سطر في السورة أو في الصفحة بيتوسّط زي المطبوع.
                                     val lastOfSurah = index < rows.lastIndex && rows[index + 1] is MushafRow.SurahHeader
                                     val centred = basmala || lastOfSurah
-                                    val built = remember(row.line, fontSizeSp, textWidthDp, centred) {
+                                    // `page` جوه المفتاح: من غيرها السطر رقم ١ في الصفحة
+                                    // الجديدة بيعيد استخدام السطر المحسوب للصفحة القديمة
+                                    // (نفس رقم السطر ونفس المقاس)، فالتقليب كان ممكن
+                                    // يعرض نص الصفحة اللي قبلها.
+                                    val built = remember(page, row.line, fontSizeSp, textWidthDp, centred) {
                                         buildJustifiedLine(row.words, fontSizeSp, textWidthDp, measurer, density, centred)
                                     }
                                     LineText(
