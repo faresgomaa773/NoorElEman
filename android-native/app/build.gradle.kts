@@ -33,7 +33,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: تقليل حجم الـAPK (القاعدة بتاعت المشروع قبل الـAAB).
+            // القواعد الصريحة في proguard-rules.pro، والاختبارات بتتشغّل على
+            // variant الـrelease كمان (testReleaseUnitTest).
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("integrationDebugKey")?.let { signingConfig = it }
         }
