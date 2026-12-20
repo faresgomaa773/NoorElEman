@@ -1,0 +1,181 @@
+name: Required test gate
+
+# بوابة تانية غير بوابة الكومبايل: دي بتشغّل **اختبارات التشغيل** اللي بتقيس
+# الرسم والنص (المصحف والقارئ والبوابات) على كل PR.
+#
+# السبب: PR #115 عدّى والكومبايل شغال، بس ١٣ اختبار رندر/نص كانوا واقعين
+# (عُقد الكلمات اختفت بعد ما السطر بقى نص واحد، واختبارات مستنية تحميل
+# غير متزامن بساعة الاختبار). الكومبايل مش بيمسك ده.
+#
+# اسم الـjob (required-test-gate) هو اسم الـcheck على الـPR، وهو اللي يتحدد
+# required من إعدادات الريبو. مالهاش أي علاقة بجوب الإيموليتور.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: required-test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  required-test-gate:
+    name: required-test-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      # الـmerge_commit_sha بيكون null في أول ثواني بعد فتح الـPR (GitHub لسه
+      # بيحسب الدمج)، وكان ده بيخلي كل PR جديد أحمر قبل ما اختبار واحد يشتغل.
+      # بنستنى لحد ٦٠ ثانية، وبعدها بنجيب نفس الكوميت من refs/pull/N/merge،
+      # وبعدها بس بنفشل.
+      - name: Resolve the PR merge commit
+        id: merge
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          EVENT_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          set -euo pipefail
+          sha="${EVENT_SHA:-}"
+          deadline=$((SECONDS + 60))
+          while [ -z "$sha" ] || [ "$sha" = "null" ]; do
+            if [ "$SECONDS" -ge "$deadline" ]; then break; fi
+            sleep 3
+            sha=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" \
+                    -H "Accept: application/vnd.github+json" \
+                    "https://api.github.com/repos/$REPO/pulls/$PR" \
+                  | jq -r '.merge_commit_sha // ""') || sha=""
+            echo "poll: merge_commit_sha=[${sha}]"
+          done
+          if [ -z "$sha" ] || [ "$sha" = "null" ]; then
+            sha=$(git ls-remote "https://github.com/$REPO" "refs/pull/$PR/merge" | awk '{print $1}' | head -1)
+            echo "fallback: refs/pull/$PR/merge=[${sha:-}]"
+          fi
+          if [ -z "${sha:-}" ] || [ "$sha" = "null" ]; then
+            echo "::error::مفيش merge commit للـPR بعد ٦٠ ثانية انتظار (متعارض أو مقفول) — مفيش كوميت دمج نختبره."
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout the PR merge commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.merge.outputs.sha || github.event.pull_request.merge_commit_sha || '' }}
+          fetch-depth: 0
+
+      - name: Work out what changed
+        id: changed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "${BASE_SHA:-}" ]; then
+            git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null || git fetch --no-tags origin "$BASE_SHA"
+            files=$(git diff --name-only "$BASE_SHA" HEAD)
+          else
+            files=$(git ls-files)
+          fi
+          echo "الملفات اللي اتغيّرت:"; printf '%s\n' "$files"
+
+          android=false
+          docs_only=true
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            case "$f" in
+              *.md|docs/*|LICENSE|LICENSE.*|NOTICE|.github/ISSUE_TEMPLATE/*)
+                continue ;;
+              *.png|*.jpg|*.jpeg|*.webp|*.gif)
+                continue ;;
+            esac
+            docs_only=false
+            case "$f" in
+              android-native/*|design/tokens.json|scripts/generate-design-tokens.mjs|scripts/build-quran-db.mjs|scripts/build-mushaf-lines.mjs)
+                android=true ;;
+              *)
+                # أي ملف تاني مش توثيق/صورة: بنشغّل الاختبارات احتياطًا.
+                android=true ;;
+            esac
+          done <<< "$files"
+
+          if [ "$docs_only" = true ]; then
+            android=false
+          fi
+          echo "android=$android" >> "$GITHUB_OUTPUT"
+
+      - name: No buildable changes (skipped, not green-by-default)
+        if: steps.changed.outputs.android != 'true'
+        run: |
+          echo "::notice::No buildable changes — test gate skipped: every changed file is documentation or an image."
+          {
+            echo "### No buildable changes — test gate skipped"
+            echo ""
+            echo "الـPR ده مش بيلمس كود أندرويد، فمفيش اختبارات اتشغّلت. البوابة عدّت من غير تشغيل بشكل صريح."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up JDK 21
+        if: steps.changed.outputs.android == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        if: steps.changed.outputs.android == 'true'
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Mushaf, reader and gate tests
+        if: steps.changed.outputs.android == 'true'
+        working-directory: android-native
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest --console=plain --stacktrace \
+            --tests "site.nooreleman.app.MushafPixelClippingTest" \
+            --tests "site.nooreleman.app.MushafTruncationTest" \
+            --tests "site.nooreleman.app.MushafTextRenderTest" \
+            --tests "site.nooreleman.app.MushafPageRenderTest" \
+            --tests "site.nooreleman.app.MushafPageLayoutTest" \
+            --tests "site.nooreleman.app.MushafGeometryTest" \
+            --tests "site.nooreleman.app.MushafLinesTest" \
+            --tests "site.nooreleman.app.MushafLineWidthTest" \
+            --tests "site.nooreleman.app.ReaderChromeTest" \
+            --tests "site.nooreleman.app.ReaderMushafShotTest" \
+            --tests "site.nooreleman.app.QuranFlowTest" \
+            --tests "site.nooreleman.app.ContentLoadStatesTest" \
+            --tests "site.nooreleman.app.ArabicDigitsGateTest" \
+            --tests "site.nooreleman.app.DesignTokenGateTest" \
+            --tests "site.nooreleman.app.UxAuditTest" \
+            --tests "site.nooreleman.app.UxScreensRenderTest" \
+            2>&1 | tail -120
+
+      - name: Summarise failing tests
+        if: always() && steps.changed.outputs.android == 'true'
+        run: |
+          {
+            echo "## الاختبارات"
+            echo '```'
+            total=0; failed=0
+            for f in android-native/app/build/test-results/testDebugUnitTest/TEST-*.xml; do
+              [ -e "$f" ] || continue
+              line=$(grep -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' "$f" | head -1)
+              printf '%s: %s\n' "$(basename "$f" .xml | sed 's/^TEST-//')" "$line"
+              t=$(echo "$line" | sed -n 's/.*tests="\([0-9]*\)".*/\1/p'); f2=$(echo "$line" | sed -n 's/.*failures="\([0-9]*\)".*/\1/p')
+              total=$((total + ${t:-0})); failed=$((failed + ${f2:-0}))
+            done
+            echo '```'
+            echo "الإجمالي: $total اختبار، فاشل: $failed"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the test report
+        if: always() && steps.changed.outputs.android == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: required-test-gate-report
+          path: android-native/app/build/test-results/testDebugUnitTest/*.xml
