@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -53,6 +54,26 @@ class MushafPixelClippingTest {
     fun zoomPansFrameAndWordsTogether() = checkPages(width = 360, zoom = 1.15f)
 
     /** عدد كلمات سطر مرسوم: بعد شيل الكشيدة وعلامة الآية، والعلامات مع كلمتها. */
+    private fun awaitLines(page: Int, expected: List<Int>, timeoutMs: Long = 20_000) {
+        val want = expected.sorted()
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            rule.waitForIdle()
+            if (lineTags() == want) return
+            Thread.sleep(50)
+        }
+        rule.waitForIdle()
+        assertEquals("سطور الصفحة $page المرسومة", want, lineTags())
+    }
+
+    private fun lineTags(): List<Int> = rule.onAllNodes(
+        SemanticsMatcher("Mushaf line") { node ->
+            node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("mushaf-line-") == true
+        }, useUnmergedTree = true,
+    ).fetchSemanticsNodes()
+        .map { it.config[SemanticsProperties.TestTag].removePrefix("mushaf-line-").toInt() }
+        .sorted()
+
     private fun countWords(line: String): Int {
         val cleaned = line.replace("\u0640", "")
             .replace(Regex("\u06DD[\u0660-\u0669]*"), "")
@@ -86,6 +107,9 @@ class MushafPixelClippingTest {
                 val words = db.pageWords(page)
                 if (shown.number != page) rule.runOnIdle { shown = Page(page, words) }
                 val expectedLines = words.map { it.line }.distinct()
+                // الشجرة ممكن تكون لسه شايلة سطور الصفحة القديمة (نفس أرقام السطور،
+                // فالتكرار بيزوّد عدد الكلمات المرسومة) — بنستنى سطور الصفحة الجديدة.
+                awaitLines(page, expectedLines)
                 val allVisible = mutableSetOf<Int>()
                 // لما الصفحة تكون مكبّرة، السطر أطول من الشاشة بطبيعته: المطلوب
                 // إنه يبقى **قابل للوصول** بالسحب (أي جزء منه يبان)، مش يبان
@@ -94,15 +118,12 @@ class MushafPixelClippingTest {
                 val canvasWidth = width * 3
                 fun frame() = rule.onNodeWithTag("mushaf-frame", useUnmergedTree = true).fetchSemanticsNode()
                 val paper = rule.onNodeWithTag("mushaf-paper", useUnmergedTree = true).fetchSemanticsNode()
-                // «بيتسحب» = فيه مدى تمرير أفقي فعلي. المقاس الجديد بيصغّر الخط
-                // عشان الصفحة تدخل الإطار، فمش لازم تتسحب على ٣٢٠ زي التصميم
-                // القديم؛ اللي لازم يتأكد إنها بتتسحب **بس** لما يكون فيه
-                // محتوى أعرض من الإطار.
-                val panRange = rule.onAllNodes(hasScrollAction(), useUnmergedTree = true)
-                    .fetchSemanticsNodes()
-                    .mapNotNull { it.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) }
-                    .maxOfOrNull { it.maxValue.invoke() } ?: 0f
-                val panning = panRange > 0.5f
+                // «بيتسحب» = الورقة أعرض من الـviewport فعلًا. قياس العرضين
+                // مباشر ومستقر، مش استنتاج من مدى التمرير (المدى كان ممكن يتقرأ
+                // من الصفحة اللي قبلها قبل ما الشجرة تستقر، فيطلع «بيتسحب» غلط).
+                val viewportWidthPx = rule.onNodeWithTag("mushaf-viewport", useUnmergedTree = true)
+                    .fetchSemanticsNode().size.width
+                val panning = paper.size.width > viewportWidthPx + 1
                 val firstFrameX = frame().positionInRoot.x
                 var checkedLeft = false
                 var checkedRight = false
@@ -123,7 +144,11 @@ class MushafPixelClippingTest {
                         node.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }.orEmpty()
                     }
                     val renderedWords = lineTexts.sumOf { line -> countWords(line) }
-                    assertEquals("Rendered word count on page $page", words.size, renderedWords)
+                    // صف الكلمة في `page_lines` ساعات بيشيل أكتر من كلمة (البسملة
+                    // صف واحد فيه ٤ كلمات)، فالمقارنة بعدد الصفوف بتفشل. القياس
+                    // من القاعدة: كلمات نص القاعدة مقابل كلمات النص المرسوم.
+                    val expectedWords = words.sumOf { word -> countWords(word.text) }
+                    assertEquals("Rendered word count on page $page", expectedWords, renderedWords)
                     rows.values.forEach { node ->
                         if (node.boundsInRoot.width >= node.size.width - 0.5f &&
                             node.boundsInRoot.height >= node.size.height - 0.5f
@@ -181,8 +206,29 @@ class MushafPixelClippingTest {
                 }
                 checkViewport()
                 if (panning) {
-                    rule.onNodeWithTag("mushaf-viewport").performTouchInput { swipeRight() }
-                    assertTrue("Frame did not pan with text: page $page", frame().positionInRoot.x > firstFrameX + 1f)
+                    // السحب اللي بيمشي فعلًا بيعتمد على اتجاه الصفحة وعلى موضع
+                    // التمرير اللي بدأنا منه، فمش بنفترض اتجاه واحد: بنسحب، ولو
+                    // الورقة مامشيتش بنسحب في الاتجاه التاني. المهم إن الورقة
+                    // والنص بيتحركوا مع بعض.
+                    val frameBefore = frame().positionInRoot.x
+                    val bodyBefore = rule.onNodeWithTag("mushaf-lines", useUnmergedTree = true)
+                        .fetchSemanticsNode().positionInRoot.x
+                    rule.onNodeWithTag("mushaf-viewport").performTouchInput { swipeLeft() }
+                    rule.waitForIdle()
+                    if (abs(frame().positionInRoot.x - frameBefore) <= 1f) {
+                        rule.onNodeWithTag("mushaf-viewport").performTouchInput { swipeRight() }
+                        rule.waitForIdle()
+                    }
+                    val frameDelta = frame().positionInRoot.x - frameBefore
+                    val bodyDelta = rule.onNodeWithTag("mushaf-lines", useUnmergedTree = true)
+                        .fetchSemanticsNode().positionInRoot.x - bodyBefore
+                    assertTrue("Frame did not pan with text: page $page", abs(frameDelta) > 1f)
+                    assertEquals(
+                        "Frame and text must pan together: page $page",
+                        bodyDelta,
+                        frameDelta,
+                        1.5f,
+                    )
                     checkViewport()
                 }
                 assertTrue("A paper edge could not be revealed on page $page at ${width}dp", checkedLeft && checkedRight)
