@@ -654,7 +654,7 @@ const Hadith = () => {
                         setCurrentPage(1);
                       }}
                       className={cn(
-                        "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition-smooth",
+                        "inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition-smooth",
                         activeSectionNumber === "all"
                           ? "bg-primary text-primary-foreground shadow-soft"
                           : nightMode
@@ -687,7 +687,7 @@ const Hadith = () => {
                             setCurrentPage(1);
                           }}
                           className={cn(
-                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-smooth text-right",
+                            "inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-smooth text-right",
                             isActive
                               ? "bg-primary text-primary-foreground shadow-soft"
                               : nightMode
@@ -817,7 +817,7 @@ const Hadith = () => {
                   hint={`مفيش نتائج لبحثك في ${selectedBook.title}. جرّب كلمة أقصر أو امسح البحث.`}
                 />
               ) : (
-                <div className="grid gap-4">
+                <div className="grid gap-4 min-w-0">
                   {paginatedBookHadiths.map((entry) => {
                     const favKey = `${selectedBook.edition}-${entry.hadithnumber}`;
                     const fav = isBookmarked("hadith", favKey);
@@ -827,7 +827,7 @@ const Hadith = () => {
                       <article
                         key={favKey}
                         className={cn(
-                          "rounded-2xl border p-5 sm:p-6 transition-smooth",
+                          "min-w-0 rounded-2xl border p-5 sm:p-6 transition-smooth",
                           nightMode
                             ? NIGHT_MODE_STYLES.cardStyle
                             : cn(
@@ -837,7 +837,7 @@ const Hadith = () => {
                         )}
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                          <div className="min-w-[12rem] flex-1">
+                          <div className="min-w-0 flex-1 basis-40">
                             <div className="flex flex-wrap items-center gap-2 mb-1">
                               <span
                                 className={cn(
@@ -870,7 +870,7 @@ const Hadith = () => {
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <Button
                               type="button"
                               variant="ghost"
@@ -1313,7 +1313,7 @@ const Hadith = () => {
                           )}
                         >
                           <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                            <div className="min-w-[12rem] flex-1">
+                            <div className="min-w-0 flex-1 basis-40">
                               <div className="flex items-center gap-2.5 mb-1">
                                 <span
                                   className={cn(
@@ -1347,7 +1347,7 @@ const Hadith = () => {
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-1.5 shrink-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
                               <Button
                                 type="button"
                                 variant="ghost"

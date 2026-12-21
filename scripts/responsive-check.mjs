@@ -14,12 +14,26 @@
  * (or a global `puppeteer`). Chrome path: CHROME_PATH (default /usr/bin/google-chrome).
  */
 import process from "node:process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 const BASE = process.env.BASE || "http://127.0.0.1:4173";
 const SIZES = (process.env.SIZES || "360x800,375x812,390x844,768x1024").split(",");
+// كل مسار حقيقي: من sitemap.xml اللي البناء بيكتبه، + مسارات الحساب، + 404.
+// القايمة اليدوية القديمة كانت بتسيب صفحات الكتب والسور والأبواب (اللي فيها العيب).
+function routesFromSitemap() {
+  try {
+    const xml = readFileSync(join(process.cwd(), "public", "sitemap.xml"), "utf8");
+    const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(/^https?:\/\/[^/]+/, "") || "/");
+    return [...new Set(paths)];
+  } catch {
+    return [];
+  }
+}
+
 const ROUTES = (
   process.env.ROUTES ||
-  "/,/quran,/morning,/duas,/hadith,/tasbih,/search,/profile,/quiz,/favorites,/no-such-page"
+  [...routesFromSitemap(), "/favorites", "/profile", "/admin", "/auth", "/no-such-page"].join(",")
 ).split(",");
 const CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome";
 
@@ -43,39 +57,50 @@ const browser = await puppeteer.launch({
 
 const failures = [];
 const rows = [];
+const CONCURRENCY = Number(process.env.CONCURRENCY || 4);
 
+const auditPage = async (page) => {
+  return page.evaluate(() => {
+    const vw = document.documentElement.clientWidth;
+    const docSW = document.documentElement.scrollWidth;
+    const out = [];
+    for (const el of document.querySelectorAll("body *")) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      // sr-only / visually hidden nodes are 1px by design
+      if (el.clientWidth <= 1 && el.clientHeight <= 1) continue;
+      if (r.right > vw + 0.5 || r.left < -0.5) {
+        out.push({
+          left: Math.round(r.left),
+          right: Math.round(r.right),
+          cls: (el.className || "").toString().slice(0, 70),
+          text: (el.textContent || "").trim().slice(0, 30),
+        });
+      }
+    }
+    return { vw, docSW, out: out.slice(0, 5), count: out.length };
+  });
+};
+
+// كل حجم بيشتغل على مجمّع صفحات متوازي، وإلا ١٥٣ مسار × ٤ أحجام = دقايق.
 for (const size of SIZES) {
   const [width, height] = size.split("x").map(Number);
-  const page = await browser.newPage();
-  await page.setViewport({ width, height });
-  for (const route of ROUTES) {
-    await page.goto(BASE + route, { waitUntil: "networkidle2", timeout: 45000 }).catch(() => {});
-    await new Promise((r) => setTimeout(r, 600));
-    const res = await page.evaluate(() => {
-      const vw = document.documentElement.clientWidth;
-      const docSW = document.documentElement.scrollWidth;
-      const out = [];
-      for (const el of document.querySelectorAll("body *")) {
-        const r = el.getBoundingClientRect();
-        if (!r.width || !r.height) continue;
-        // sr-only / visually hidden nodes are 1px by design
-        if (el.clientWidth <= 1 && el.clientHeight <= 1) continue;
-        if (r.right > vw + 0.5 || r.left < -0.5) {
-          out.push({
-            left: Math.round(r.left),
-            right: Math.round(r.right),
-            cls: (el.className || "").toString().slice(0, 70),
-            text: (el.textContent || "").trim().slice(0, 30),
-          });
-        }
-      }
-      return { vw, docSW, out: out.slice(0, 5), count: out.length };
-    });
-    const ok = res.docSW <= res.vw && res.count === 0;
-    rows.push(`${ok ? "PASS" : "FAIL"}  ${size.padEnd(9)} ${route.padEnd(16)} scrollWidth=${res.docSW} viewport=${res.vw} offenders=${res.count}`);
-    if (!ok) failures.push({ size, route, ...res });
-  }
-  await page.close();
+  const queue = [...ROUTES];
+  const workers = Array.from({ length: Math.min(CONCURRENCY, queue.length) }, async () => {
+    const page = await browser.newPage();
+    await page.setViewport({ width, height });
+    while (queue.length) {
+      const route = queue.shift();
+      await page.goto(BASE + route, { waitUntil: "networkidle2", timeout: 45000 }).catch(() => {});
+      await new Promise((r) => setTimeout(r, 500));
+      const res = await auditPage(page);
+      const ok = res.docSW <= res.vw && res.count === 0;
+      rows.push(`${ok ? "PASS" : "FAIL"}  ${size.padEnd(9)} ${route.padEnd(32)} scrollWidth=${res.docSW} viewport=${res.vw} offenders=${res.count}`);
+      if (!ok) failures.push({ size, route, ...res });
+    }
+    await page.close();
+  });
+  await Promise.all(workers);
 }
 
 await browser.close();

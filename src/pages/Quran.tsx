@@ -982,7 +982,7 @@ const Quran = () => {
                       type="button"
                       onClick={() => openSurah(prevSurahObj, reciter)}
                       className={cn(
-                        "inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold px-3.5 py-2 rounded-lg border transition-colors",
+                        "inline-flex min-h-11 items-center gap-1.5 text-xs sm:text-sm font-display font-semibold px-3.5 py-2 rounded-lg border transition-colors",
                         nightMode
                           ? "border-[#C8A24A]/40 bg-[#111A16] text-[#E5C158] hover:bg-[#1E2D27]"
                           : "border-[#B8892E]/45 bg-[#F6EBD0] text-[#5C3E09] hover:bg-[#EFE0BA]"
@@ -1014,7 +1014,7 @@ const Quran = () => {
                       type="button"
                       onClick={() => openSurah(nextSurahObj, reciter)}
                       className={cn(
-                        "inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold px-3.5 py-2 rounded-lg border transition-colors",
+                        "inline-flex min-h-11 items-center gap-1.5 text-xs sm:text-sm font-display font-semibold px-3.5 py-2 rounded-lg border transition-colors",
                         nightMode
                           ? "border-[#C8A24A]/40 bg-[#111A16] text-[#E5C158] hover:bg-[#1E2D27]"
                           : "border-[#B8892E]/45 bg-[#F6EBD0] text-[#5C3E09] hover:bg-[#EFE0BA]"
