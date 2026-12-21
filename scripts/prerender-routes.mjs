@@ -2,6 +2,20 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { SURAH_META } from "./surahs.mjs";
 import { loadQuranText } from "./fetch-quran-text.mjs";
+import {
+  loadSiteContent,
+  azkarContent,
+  duasContent,
+  hadithBooksContent,
+  quranIndexContent,
+  searchContent,
+  prayerTimesContent,
+  tasbihContent,
+  qiblaContent,
+  quizContent,
+  hadithCategoryContent,
+  duaCategoryContent,
+} from "./site-content.mjs";
 
 const SITE_URL = "https://nooreleman.site";
 const buildDate = new Date();
@@ -72,6 +86,17 @@ const PUBLIC_ROUTES = [
     keywords:
       "الأحاديث النبوية, أحاديث صحيحة, الأربعون النووية, أحاديث البخاري ومسلم, جوامع الكلم, حديث شريف مع الشرح, السنة النبوية, نور الإيمان",
     heading: "الأحاديث النبوية الشريفة",
+  },
+  {
+    path: "/search",
+    section: "pages",
+    changefreq: "weekly",
+    priority: "0.7",
+    title: "البحث في القرآن والأذكار والأدعية والأحاديث | نور الإيمان",
+    description:
+      "ابحث في نص القرآن الكريم بالرسم العثماني وفي الأذكار والأدعية والأحاديث النبوية في مكان واحد، مع نتائج بتتجاهل التشكيل والهمزات.",
+    keywords: "بحث القرآن, البحث في الأذكار, بحث الأحاديث, بحث الأدعية, نور الإيمان",
+    heading: "البحث",
   },
   {
     path: "/quran",
@@ -690,6 +715,13 @@ function buildRouteHtml(baseHtml, route, indexable = true) {
     );
   }
 
+  if (route.contentHtml) {
+    html = html.replace(
+      /<p id="seo-route-description">.*?<\/p>/s,
+      (match) => `${match}\n${route.contentHtml}`
+    );
+  }
+
   const headingText = route.heading ? `${route.heading} — نور الإيمان` : route.title;
   html = html
     .replace(/<h1>.*?<\/h1>/, `<h1>${headingText}</h1>`)
@@ -716,6 +748,33 @@ if (existsSync(BASE_HTML_PATH)) {
     }
   }
 
+  // المحتوى الحقيقي للصفحات: من نفس مصادر البيانات اللي الصفحات بتقرا منها.
+  await loadSiteContent();
+  const CONTENT_BY_PATH = {
+    "/": prayerTimesContent(),
+    "/morning": azkarContent("morning", "أذكار الصباح"),
+    "/evening": azkarContent("evening", "أذكار المساء"),
+    "/duas": duasContent(),
+    "/hadith": hadithBooksContent(),
+    "/quran": quranIndexContent(),
+    "/search": searchContent(),
+    "/tasbih": tasbihContent(),
+    "/qibla": qiblaContent(),
+    "/quiz": quizContent(),
+  };
+  for (const route of PUBLIC_ROUTES) {
+    const content = CONTENT_BY_PATH[route.path];
+    if (content) route.contentHtml = content;
+  }
+  for (const route of HADITH_DEEP_ROUTES) {
+    const content = hadithCategoryContent(route.path.split("/")[2]);
+    if (content) route.contentHtml = content;
+  }
+  for (const route of DUA_DEEP_ROUTES) {
+    const content = duaCategoryContent(route.path.split("/")[2]);
+    if (content) route.contentHtml = content;
+  }
+
   const baseHtml = readFileSync(BASE_HTML_PATH, "utf8");
   const allIndexableSubroutes = [
     ...PUBLIC_ROUTES,
@@ -728,6 +787,16 @@ if (existsSync(BASE_HTML_PATH)) {
     const outPath = join(DIST_DIR, route.path.slice(1), "index.html");
     mkdirSync(dirname(outPath), { recursive: true });
     writeFileSync(outPath, buildRouteHtml(baseHtml, route, true), "utf8");
+  }
+
+  // الرئيسية مش بتعدّي على buildRouteHtml (هي نفسها الأساس)، فبنحقن محتواها هنا.
+  {
+    const homeHtml = readFileSync(BASE_HTML_PATH, "utf8");
+    const withContent = homeHtml.replace(
+      /<p id="seo-route-description">.*?<\/p>/s,
+      (match) => `${match}\n${prayerTimesContent()}`
+    );
+    writeFileSync(BASE_HTML_PATH, withContent, "utf8");
   }
 
   for (const route of NOINDEX_ROUTES) {
