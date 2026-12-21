@@ -19,9 +19,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -126,12 +132,23 @@ private fun QuranVerseCard(verse: HomeVerse?, loading: Boolean) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
         ) {
-            Text(
-                "آية من القرآن",
-                style = MaterialTheme.typography.labelLarge,
-                color = NoorColors.Emerald700,
-                fontWeight = FontWeight.Bold,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+            ) {
+                Icon(
+                    Icons.Filled.MenuBook,
+                    contentDescription = null,
+                    tint = NoorColors.Gold700,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    "آية من القرآن",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = NoorColors.Emerald700,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
             when {
                 loading -> CircularProgressIndicator(
                     modifier = Modifier.size(MinTouchTarget),
@@ -338,14 +355,15 @@ private fun TodayTimesCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
 
 @Composable
 private fun QuickPills(onNavigate: (String) -> Unit) {
+    // كل قسم بأيقونته المعبّرة بدل أيقونة عامة مكرّرة
     val actions = listOf(
-        QuickAction("أذكار الصباح", "adhkar/morning", Icons.Filled.DateRange),
-        QuickAction("أذكار المساء", "adhkar/evening", Icons.Filled.Star),
-        QuickAction("القرآن الكريم", "quran", Icons.Filled.PlayArrow),
-        QuickAction("السبحة", "tasbih", Icons.Filled.Star),
-        QuickAction("البحث", "search", Icons.Filled.DateRange),
-        QuickAction("الأدعية والأحاديث", "duas", Icons.Filled.Star),
-        QuickAction("المفضلة", "bookmarks", Icons.Filled.Star),
+        QuickAction("أذكار الصباح", "adhkar/morning", Icons.Filled.WbSunny),
+        QuickAction("أذكار المساء", "adhkar/evening", Icons.Filled.NightsStay),
+        QuickAction("القرآن الكريم", "quran", Icons.Filled.MenuBook),
+        QuickAction("السبحة", "tasbih", Icons.Filled.Fingerprint),
+        QuickAction("البحث", "search", Icons.Filled.Search),
+        QuickAction("الأدعية والأحاديث", "duas", Icons.Filled.AutoStories),
+        QuickAction("المفضلة", "bookmarks", Icons.Filled.Favorite),
     )
     Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.lg)) {
         Text("الأقسام", style = MaterialTheme.typography.titleMedium, color = NoorColors.Ink)

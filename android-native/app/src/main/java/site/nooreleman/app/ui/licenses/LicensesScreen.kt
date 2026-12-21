@@ -93,6 +93,14 @@ val appLicenses: List<LicenseEntry> = listOf(
         credits = "Mohamed Gaber, Laura Garcia Mut, Khaled Hosny",
     ),
     LicenseEntry(
+        name = "AndroidX Material Icons",
+        licenseId = "Apache-2.0",
+        licenseName = "The Apache Software License, Version 2.0",
+        usage = "أيقونات الواجهة (\u2066material-icons-extended\u2069) في الرئيسية والأقسام.",
+        url = "https://developer.android.com/jetpack/androidx",
+        copyright = "Copyright (C) 2019 The Android Open Source Project.",
+    ),
+    LicenseEntry(
         name = "Compose UI",
         licenseId = "Apache-2.0",
         licenseName = "The Apache Software License, Version 2.0",
