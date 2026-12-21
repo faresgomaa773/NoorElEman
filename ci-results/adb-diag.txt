@@ -1,4 +1,4 @@
-start=2026-12-21 19:14:50 UTC
+start=2026-12-21 19:27:03 UTC
 pwd=/home/runner/work/NoorElEman/NoorElEman/android-native
 List of devices attached
 emulator-5554	device
@@ -14,8 +14,8 @@ package:site.nooreleman.app
 package:site.nooreleman.app.test
 --- app files ---
 total 8
--rw------- 1 u0_a192 u0_a192 24 2026-12-21 19:17 profileInstalled
+-rw------- 1 u0_a192 u0_a192 24 2026-12-21 19:30 profileInstalled
 --- shoot prayer-screen (makkah) ---
--rw-r--r-- 1 runner runner 161356 Dec 21 19:18 ../ci-results/prayer-screen.png
+-rw-r--r-- 1 runner runner 159702 Dec 21 19:31 ../ci-results/prayer-screen.png
 --- shoot prayer-screen-city (cairo) ---
--rw-r--r-- 1 runner runner 161404 Dec 21 19:19 ../ci-results/prayer-screen-city.png
+-rw-r--r-- 1 runner runner 161282 Dec 21 19:32 ../ci-results/prayer-screen-city.png
