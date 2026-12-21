@@ -10,7 +10,7 @@ const Evening = () => (
       title="أذكار المساء"
       subtitle="اختم يومك بذكر الله من العصر إلى المغرب"
       Icon={Moon}
-      gradient="from-indigo-800 via-purple-800 to-violet-900"
+      gradient="from-[#0f2a22] via-[#16382c] to-[#1f4a39]"
     />
   </>
 );

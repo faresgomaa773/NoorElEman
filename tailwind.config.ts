@@ -76,6 +76,12 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        control: "hsl(var(--control-border))",
+        panel: {
+          DEFAULT: "hsl(var(--panel))",
+          raised: "hsl(var(--panel-raised))",
+        },
+        "panel-foreground": "hsl(var(--panel-foreground))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",

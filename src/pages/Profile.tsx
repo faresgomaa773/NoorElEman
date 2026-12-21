@@ -136,7 +136,7 @@ const Profile = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="bg-gradient-emerald rounded-3xl p-8 md:p-10 text-primary-foreground shadow-glow mb-8 relative overflow-hidden"
+          className="bg-gradient-emerald rounded-3xl p-8 md:p-10 text-panel-foreground shadow-glow mb-8 relative overflow-hidden"
         >
           <div className="absolute inset-0 pattern-arabesque opacity-20" />
           <div className="relative flex flex-col md:flex-row items-center gap-6">

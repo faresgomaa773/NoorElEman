@@ -181,7 +181,7 @@ const Index = () => {
       <div className="container space-y-5 pb-4 pt-3 md:space-y-6 md:pt-6">
         {/* البانر: التاريخ، الاسم، سطر شرح، فعلين، والآية في لوحة على الجناب */}
         <section>
-          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald text-primary-foreground shadow-emerald">
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald text-panel-foreground shadow-emerald">
             <div className="absolute inset-0 pattern-arabesque opacity-[0.07]" aria-hidden="true" />
             <div
               className="pointer-events-none absolute -top-28 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-gold-500/10 blur-3xl"
@@ -197,13 +197,13 @@ const Index = () => {
                   <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{hijriToday}</span>
                 </span>
-                <h1 className="mb-0 mt-3 font-display text-[2rem] font-bold leading-[1.18] text-primary-foreground lg:text-[2.6rem]">
+                <h1 className="mb-0 mt-3 font-display text-[2rem] font-bold leading-[1.18] text-panel-foreground lg:text-[2.6rem]">
                   نور الإيمان
                 </h1>
                 <p className="sr-only">
                   نور الإيمان (نور الايمان) — موقع الأذكار والأدعية والأحاديث النبوية والقرآن الكريم
                 </p>
-                <p className="mb-0 mt-2 max-w-md text-[0.95rem] leading-relaxed text-primary-foreground/80 md:text-base">
+                <p className="mb-0 mt-2 max-w-md text-[0.95rem] leading-relaxed text-panel-foreground/80 md:text-base">
                   أذكار الصباح والمساء، الأدعية المأثورة، والقرآن الكريم، في مكان واحد منظّم.
                 </p>
                 <div className="mt-4 flex flex-col items-stretch gap-1 sm:flex-row sm:items-center sm:gap-x-4 md:mt-5">
@@ -361,7 +361,7 @@ const Index = () => {
 
         {/* آية اليوم */}
         <section>
-          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald px-6 py-8 text-center text-primary-foreground shadow-emerald md:px-12 md:py-12">
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald px-6 py-8 text-center text-panel-foreground shadow-emerald md:px-12 md:py-12">
             <div className="absolute inset-0 pattern-arabesque opacity-[0.08]" aria-hidden="true" />
             <div
               className="pointer-events-none absolute inset-1.5 rounded-[1.45rem] border border-gold-500/20"

@@ -10,7 +10,7 @@ const Morning = () => (
       title="أذكار الصباح"
       subtitle="احفظ يومك بذكر الله من الفجر إلى طلوع الشمس"
       Icon={Sun}
-      gradient="from-amber-700 via-orange-700 to-rose-700"
+      gradient="from-[#113125] via-[#1d4a37] to-[#2d6a4f]"
     />
   </>
 );

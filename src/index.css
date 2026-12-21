@@ -1,3 +1,5 @@
+@import './styles/dark-tokens.css';
+
 /* Fonts are preloaded in index.html for faster first paint (no @import here) */
 
 /* Size-adjusted system-font fallback to minimize FOUT layout shift while Cairo loads */
@@ -54,6 +56,14 @@
     --primary: 154 41% 30%;
     --primary-foreground: 38 56% 97%;
     --primary-glow: 153 34% 42%;
+    /* أسطح الهيرو والبطاقات الغامقة: نفس القيمة في الوضعين — عمدًا مش بتتقلب */
+    --panel: 158 47% 11%;
+    --panel-raised: 157 47% 20%;
+    --panel-foreground: 44 48% 94%;
+    --hero-chip-bg: 40 50% 99%;
+    --hero-chip-fg: 158 45% 18%;
+    /* حافة الحقول والأزرار: ≥3:1 على الخلفيات الكريمي والغامق */
+    --control-border: 38 12% 45%;
 
     /* لون ثانوي - أخضر فاتح يكمّل الأساسي */
     --secondary: 150 26% 93%;
@@ -389,15 +399,16 @@
 
   /* فعل ثانوي جوه بانر ملوّن: سكاف غامق شفاف بدل أبيض شفاف، لأن الأبيض
      على 15% أبيض فوق برتقالي فاتح كان تباينه 1.6:1 */
+  /* قرص فوق الهيرو: ألوان ثابتة في الوضعين — الخلفية غامقة دايمًا فالنص غامق دايمًا */
   .hero-ghost {
-    background-color: hsl(0 0% 100% / 0.94);
-    border: 1px solid hsl(0 0% 100% / 0.55);
-    color: hsl(var(--ink));
+    background-color: hsl(var(--hero-chip-bg) / 0.94);
+    border: 1px solid hsl(var(--hero-chip-bg) / 0.55);
+    color: hsl(var(--hero-chip-fg));
   }
 
   .hero-ghost:hover {
-    background-color: hsl(0 0% 100%);
-    border-color: hsl(0 0% 100%);
+    background-color: hsl(var(--hero-chip-bg));
+    border-color: hsl(var(--hero-chip-bg));
   }
 
   /* هيكل تحميل بنفس شكل المحتوى، بدل سبينر في نص الشاشة */

@@ -140,7 +140,7 @@ const Tasbih = () => {
                 transition={{ type: "spring", damping: 20, stiffness: 120 }}
               />
             </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-primary-foreground">
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-panel-foreground">
               <motion.span
                 key={state.count}
                 initial={{ scale: 0.7, opacity: 0 }}

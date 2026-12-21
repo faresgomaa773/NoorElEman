@@ -203,7 +203,7 @@ const Admin = () => {
         description="إدارة المحتوى والمستخدمين والأسئلة في منصة نور الإيمان."
         noindex
       />
-      <section className="bg-gradient-emerald text-primary-foreground py-10">
+      <section className="bg-gradient-emerald text-panel-foreground py-10">
         <div className="container">
           <div className="flex items-center gap-3 mb-2">
             <Shield className="h-7 w-7 text-accent" />

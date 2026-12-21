@@ -432,7 +432,7 @@ const Favorites = () => {
                                 "relative h-12 w-12 sm:h-14 sm:w-14 rounded-2xl font-display font-extrabold text-lg sm:text-xl transition-spring shadow-soft tabular-nums",
                                 done
                                   ? "bg-success text-success-foreground"
-                                  : "bg-gradient-emerald text-primary-foreground hover:scale-105 active:scale-95"
+                                  : "bg-gradient-emerald text-panel-foreground hover:scale-105 active:scale-95"
                               )}
                             >
                               {done ? <Check className="h-5 w-5 mx-auto" /> : remaining}

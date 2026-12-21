@@ -13,7 +13,7 @@ const publicLinks = [
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-gold-500/25 bg-gradient-emerald text-primary-foreground">
+    <footer className="mt-16 border-t border-gold-500/25 bg-gradient-emerald text-panel-foreground">
       <div className="container py-10 md:py-12">
         <div className="grid gap-8 text-center md:grid-cols-3 md:gap-10 md:text-right">
           <div>
