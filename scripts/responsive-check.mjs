@@ -92,8 +92,16 @@ for (const size of SIZES) {
     while (queue.length) {
       const route = queue.shift();
       await page.goto(BASE + route, { waitUntil: "networkidle2", timeout: 45000 }).catch(() => {});
-      await new Promise((r) => setTimeout(r, 500));
-      const res = await auditPage(page);
+      await new Promise((r) => setTimeout(r, 600));
+      let res = await auditPage(page);
+      // إعادة قياس واحدة بعد استقرار التخطيط: عنصر لسه بيتحمّل مش عيب،
+      // والتجاوز الحقيقي بيفضل موجود بعد الانتظار.
+      if (!(res.docSW <= res.vw && res.count === 0)) {
+        await new Promise((r) => setTimeout(r, 1200));
+        const again = await auditPage(page);
+        if (again.docSW <= again.vw && again.count === 0) res = again;
+        else res = { ...again, retried: true };
+      }
       const ok = res.docSW <= res.vw && res.count === 0;
       rows.push(`${ok ? "PASS" : "FAIL"}  ${size.padEnd(9)} ${route.padEnd(32)} scrollWidth=${res.docSW} viewport=${res.vw} offenders=${res.count}`);
       if (!ok) failures.push({ size, route, ...res });

@@ -73,7 +73,7 @@ jobs:
 
       - name: بوابة التجاوز الأفقي (360/375/390/768 — كل مسار من sitemap)
         env:
-          CONCURRENCY: "6"
+          CONCURRENCY: "4"
         run: |
           npx vite preview --port 4173 --strictPort --host 127.0.0.1 > /tmp/preview.log 2>&1 &
           for i in $(seq 1 40); do
