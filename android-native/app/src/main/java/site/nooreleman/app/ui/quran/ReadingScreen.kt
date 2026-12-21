@@ -163,7 +163,11 @@ fun ReadingScreen(
         ((startAyah ?: preferences.lastAyah(surahNumber)) - 1).coerceAtLeast(0)
     }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = startIndex)
-    var mushafStartAyah by rememberSaveable(surahNumber) { mutableIntStateOf(0) }
+    // لو جاي من فهرس الصفحات بصفحة محددة، بنفتح وضع المصحف على طول —
+    // المستخدم طلب صفحة، مش نص السورة.
+    var mushafStartAyah by rememberSaveable(surahNumber) {
+        mutableIntStateOf(if (startPage != null) 1 else 0)
+    }
     val showingMushaf = mushafStartAyah > 0
     val closeMushaf: () -> Unit = { mushafStartAyah = 0 }
     BackHandler(enabled = showingMushaf, onBack = closeMushaf)

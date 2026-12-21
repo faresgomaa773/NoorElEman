@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -51,6 +52,21 @@ class NoorAppNavigationTest {
         rule.onNodeWithTag("home-pill-quran").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("screen-quran").assertIsDisplayed()
+    }
+
+    /** فهرس المصحف: صفحة ٢ لازم تفتح المصحف على صفحة ٢ فعلًا. */
+    @Test
+    fun mushafIndexOpensTheRealPage() {
+        startApp()
+        rule.onNodeWithTag("tab-quran").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("quran-open-mushaf-index").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("screen-mushaf-index").assertIsDisplayed()
+        rule.onNodeWithTag("mushaf-index-page-input").performTextInput("٢")
+        rule.onNodeWithTag("mushaf-index-open").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("screen-mushaf-reader").assertIsDisplayed()
     }
 
     @Test
