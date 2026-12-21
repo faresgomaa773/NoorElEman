@@ -1,0 +1,8 @@
+
+site.nooreleman.app.PrayerScreenshotHoldTest:.
+
+Time: 48.943
+
+OK (1 test)
+
+
