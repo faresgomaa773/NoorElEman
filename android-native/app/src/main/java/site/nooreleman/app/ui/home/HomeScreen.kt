@@ -162,15 +162,22 @@ private fun QuranVerseCard(verse: HomeVerse?, loading: Boolean) {
     }
 }
 
+/**
+ * الهيدر: سطر الهوية لوحده، وسطر التاريخ لوحده.
+ *
+ * قبل كده كانوا في Row واحد بـSpaceBetween، وعرض الشريحة كان بيدخل في منافسة
+ * مع العنوان فالنص بيتقص عند ٣٦٠dp (كانت «هـ» بتتقص). دلوقتي الشريحة بتاخد
+ * عرضها الكامل تحت العنوان، فالنص بيتعرض كامل على أضيق شاشة.
+ */
 @Composable
-private fun HomeHeader(today: LocalDate) {
+internal fun HomeHeader(today: LocalDate) {
     val hijri = remember(today) { hijriLine(today) }
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = MinTouchTarget),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag("home-header"),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
     ) {
         Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = MinTouchTarget),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
         ) {
@@ -192,16 +199,22 @@ private fun HomeHeader(today: LocalDate) {
         }
         if (hijri.isNotEmpty()) {
             Row(
-                modifier = Modifier.clip(RoundedCornerShape(NoorRadius.chip))
+                modifier = Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(NoorRadius.chip))
                     .background(NoorColors.Surface)
                     .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.chip))
-                    .padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.sm)
+                    .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm)
                     .testTag("home-hijri"),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
             ) {
                 Icon(Icons.Filled.DateRange, contentDescription = null, tint = NoorColors.Gold700, modifier = Modifier.size(16.dp))
-                Text(hijri, style = MaterialTheme.typography.labelSmall, color = NoorColors.InkSoft)
+                Text(
+                    hijri,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = NoorColors.InkSoft,
+                    modifier = Modifier.weight(1f).testTag("home-hijri-text"),
+                )
             }
         }
     }
