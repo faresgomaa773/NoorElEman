@@ -61,6 +61,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -460,69 +461,78 @@ private fun ReadingHeader(
     onWiderLines: () -> Unit,
     onTighterLines: () -> Unit,
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.md),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
     ) {
-        RoundButton(tag = "reading-back", label = "رجوع", onClick = onBack) {
-            Icon(
-                imageVector = Icons.Filled.ArrowBack,
-                contentDescription = "رجوع",
-                tint = NoorColors.InkSoft,
-                modifier = Modifier.size(NoorIconSize.sm),
-            )
+        // سطر العنوان لوحده: زرار الرجوع + اسم السورة + المقاس. الأزرار الأربعة
+        // في سطر تحته، لأن ٥ أزرار في نفس السطر بيسيبوا ~١٠٠dp للاسم فيتكسر.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+        ) {
+            RoundButton(tag = "reading-back", label = "رجوع", onClick = onBack) {
+                Icon(
+                    imageVector = Icons.Filled.ArrowBack,
+                    contentDescription = "رجوع",
+                    tint = NoorColors.InkSoft,
+                    modifier = Modifier.size(NoorIconSize.sm),
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (surah != null) "سورة ${surah.name}" else "سورة",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = NoorColors.Ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    softWrap = false,
+                    modifier = Modifier.testTag("reading-surah-title"),
+                )
+                Text(
+                    text = arabicDigits("$fontLabel · $lineLabel"),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = NoorColors.InkMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    softWrap = false,
+                    modifier = Modifier.testTag("reading-font-value"),
+                )
+            }
         }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = if (surah != null) "سورة ${surah.name}" else "سورة",
-                style = MaterialTheme.typography.headlineSmall,
-                color = NoorColors.Ink,
-            )
-            Text(
-                text = arabicDigits("$fontLabel · $lineLabel"),
-                style = MaterialTheme.typography.labelSmall,
-                color = NoorColors.InkMuted,
-                modifier = Modifier.testTag("reading-font-value"),
-            )
-        }
-        RoundButton(tag = "reading-line-down", label = "تقليل تباعد الأسطر", onClick = onTighterLines) {
-            Icon(
-                imageVector = NoorIcons.LineTighter,
-                contentDescription = "تقليل تباعد الأسطر",
-                tint = NoorColors.InkSoft,
-                modifier = Modifier.size(NoorIconSize.md),
-            )
-        }
-        RoundButton(tag = "reading-line-up", label = "زيادة تباعد الأسطر", onClick = onWiderLines) {
-            Icon(
-                imageVector = NoorIcons.LineWider,
-                contentDescription = "زيادة تباعد الأسطر",
-                tint = NoorColors.InkSoft,
-                modifier = Modifier.size(NoorIconSize.md),
-            )
-        }
-        RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) {
-            Icon(
-                imageVector = NoorIcons.TextSmaller,
-                contentDescription = "تصغير الخط",
-                tint = NoorColors.InkSoft,
-                modifier = Modifier.size(NoorIconSize.md),
-            )
-        }
-        RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = onLargerFont) {
-            Icon(
-                imageVector = NoorIcons.TextLarger,
-                contentDescription = "تكبير الخط",
-                tint = NoorColors.InkSoft,
-                modifier = Modifier.size(NoorIconSize.md),
-            )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RoundButton(tag = "reading-line-down", label = "تقليل تباعد الأسطر", onClick = onTighterLines) {
+                Icon(
+                    imageVector = NoorIcons.LineTighter,
+                    contentDescription = "تقليل تباعد الأسطر",
+                    tint = NoorColors.InkSoft,
+                    modifier = Modifier.size(NoorIconSize.md),
+                )
+            }
+            RoundButton(tag = "reading-line-up", label = "زيادة تباعد الأسطر", onClick = onWiderLines) {
+                Icon(
+                    imageVector = NoorIcons.LineWider,
+                    contentDescription = "زيادة تباعد الأسطر",
+                    tint = NoorColors.InkSoft,
+                    modifier = Modifier.size(NoorIconSize.md),
+                )
+            }
+            RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) {
+                Icon(NoorIcons.TextSmaller, contentDescription = "تصغير الخط", tint = NoorColors.InkSoft, modifier = Modifier.size(NoorIconSize.sm))
+            }
+            RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = onLargerFont) {
+                Icon(NoorIcons.TextLarger, contentDescription = "تكبير الخط", tint = NoorColors.InkSoft, modifier = Modifier.size(NoorIconSize.sm))
+            }
         }
     }
 }
-
 @Composable
 private fun RoundButton(
     tag: String,
