@@ -10,7 +10,7 @@ export const SITE_ALTERNATE_NAMES = [
   "nooreleman.site",
 ];
 
-export const PUBLIC_PATHS = ["/", "/morning", "/evening", "/duas", "/hadith", "/quran", "/tasbih", "/quiz"];
+export const PUBLIC_PATHS = ["/", "/search", "/morning", "/evening", "/duas", "/hadith", "/quran", "/tasbih", "/quiz"];
 
 /**
  * Descriptive URL aliases that map human-readable SEO slugs to canonical public routes.
@@ -346,6 +346,15 @@ export const ROUTE_SEO_META: Record<string, RouteSeoMeta> = {
     ctaLabel: "الصفحة الرئيسية لنور الإيمان",
     faqs: HOME_FAQS,
   },
+  "/search": {
+    path: "/search",
+    title: "البحث في القرآن والأذكار والأدعية والأحاديث | نور الإيمان",
+    description:
+      "ابحث في نص القرآن الكريم بالرسم العثماني وفي الأذكار والأدعية والأحاديث النبوية في مكان واحد، مع نتائج بتتجاهل التشكيل والهمزات.",
+    keywords: "بحث القرآن, البحث في الأذكار, بحث الأحاديث, بحث الأدعية, نور الإيمان",
+    heading: "البحث",
+    ctaLabel: "ابحث في نور الإيمان",
+  },
   "/morning": {
     path: "/morning",
     descriptiveSlug: "/azkar-al-sabah",
@@ -518,8 +527,9 @@ export const SITEMAP_FILES = [
 ] as const;
 
 export const SITEMAP_ENTRIES: SitemapEntry[] = [
-  // 1. Main Public Pages (9 routes)
+  // 1. Main Public Pages (10 routes)
   { path: "/", section: "pages", changefreq: "daily", priority: "1.0" },
+  { path: "/search", section: "pages", changefreq: "weekly", priority: "0.7" },
   { path: "/morning", section: "pages", changefreq: "daily", priority: "0.9" },
   { path: "/evening", section: "pages", changefreq: "daily", priority: "0.9" },
   { path: "/duas", section: "pages", changefreq: "weekly", priority: "0.9" },

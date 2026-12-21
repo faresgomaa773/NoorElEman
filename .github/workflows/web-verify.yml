@@ -8,6 +8,8 @@ on:
   pull_request:
     paths:
       - "src/**"
+      - "scripts/**"
+      - "public/robots.txt"
       - "package.json"
       - "package-lock.json"
       - "vite.config.ts"
@@ -51,6 +53,12 @@ jobs:
       # من غيرها الشريط اللي كان بيطلع بره الشاشة على الموبايل بيمرّ أخضر.
       - name: Build (لبوابة التجاوز الأفقي)
         run: npm run build
+
+      # بوابة الفهرسة: بتتأكد إن كل مسار في الـsitemap عنده HTML مسبق البناء
+      # بعنوانه وcanonical بتاعه وh1 ومحتوى حقيقي (مش shell فاضي)،
+      # وإن مسارات الحساب والدخول عليها noindex.
+      - name: بوابة الفهرسة (عنوان + canonical + محتوى لكل مسار)
+        run: npm run check:indexing
 
       - name: بوابة التجاوز الأفقي (360/375/390/768)
         run: |
