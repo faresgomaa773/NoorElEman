@@ -83,10 +83,29 @@ for (const theme of THEMES) {
         range.selectNodeContents(node);
         const rect = range.getBoundingClientRect();
         if (rect.width < 4 || rect.height < 4) continue;
+        // عنصر مخفي (زي روابط الديسكتوب على الموبايل) صندوقه صفر — مش مرئي أصلًا
+        const box = el.getBoundingClientRect();
+        if (box.width < 4 || box.height < 4) continue;
         if (rect.bottom < 0 || rect.top > window.innerHeight) continue;
+        // خلفية صلبة (alpha ≥0.9) من الـDOM: أدق للشارات الصغيرة اللي نقطة
+        // القياس حوالينها بتقع على العنصر اللي تحتها. المتدرجات شفافة فبترجع للبكسل.
+        let ownBg = null;
+        let anc = el;
+        for (let i = 0; i < 4 && anc; i++) {
+          const ancStyle = getComputedStyle(anc);
+          if (ancStyle.backgroundImage && ancStyle.backgroundImage !== "none") { ownBg = null; break; }
+          const b = ancStyle.backgroundColor;
+          const m = b && b.match(/rgba?\(([^)]+)\)/);
+          if (m) {
+            const parts = m[1].split(",").map(Number);
+            if ((parts[3] ?? 1) >= 0.9) { ownBg = [parts[0], parts[1], parts[2]]; break; }
+          }
+          anc = anc.parentElement;
+        }
         out.push({
           text: text.slice(0, 32),
           color: cs.color,
+          ownBg,
           fontSize: parseFloat(cs.fontSize),
           weight: Number(cs.fontWeight),
           rect: { x: rect.left, y: rect.top, w: rect.width, h: rect.height },
@@ -97,18 +116,44 @@ for (const theme of THEMES) {
 
     const shot = await page.screenshot({ encoding: "base64", fullPage: false });
 
-    // بناخد نقطة خلفية على يمين/شمال النص بره الحروف
-    const points = texts.map((t) => {
-      const right = t.rect.x + t.rect.w + 3;
-      const left = t.rect.x - 3;
-      const x = right < WIDTH ? right : left;
-      return { x, y: t.rect.y + t.rect.h / 2 };
-    });
+    // ٥ نقاط حوالين النص، وبناخد اللون الأكثر تكرارًا — نقطة واحدة ممكن تقع
+    // على عنصر مجاور (زرار أو حدود) فتعطي قراءة غلط.
+    const points = [];
+    for (const t of texts) {
+      const cy = t.rect.y + t.rect.h / 2;
+      const right = t.rect.x + t.rect.w + 6;
+      const left = t.rect.x - 6;
+      const x = right + 6 < WIDTH ? right : left;
+      // فوق وتحت سطر النص (٦px) — جوه الصندوق ممكن تقع على حرف فتعطي لون النص نفسه
+      points.push(
+        { x: t.rect.x + 2, y: t.rect.y - 6 },
+        { x: t.rect.x + t.rect.w - 2, y: t.rect.y - 6 },
+        { x: t.rect.x + 2, y: t.rect.y + t.rect.h + 6 },
+        { x: t.rect.x + t.rect.w - 2, y: t.rect.y + t.rect.h + 6 },
+        { x, y: cy },
+      );
+    }
 
     const sampled = await sample(shot, points);
     texts.forEach((t, i) => {
-      const bg = sampled.out[i];
-      if (!bg) return;
+      if (t.ownBg) {
+        const fg0 = parseColor(t.color);
+        if (!fg0 || fg0[3] < 0.5) return;
+        const r0 = ratio([fg0[0], fg0[1], fg0[2]], t.ownBg);
+        const large0 = t.fontSize >= 24 || (t.fontSize >= 18.66 && t.weight >= 700);
+        const min0 = large0 ? 3 : 4.5;
+        if (r0 < min0) failures.push({ theme, route, ratio: Math.round(r0 * 100) / 100, min: min0, text: t.text, fg: t.color, bg: `rgb(${t.ownBg.join(",")})` });
+        return;
+      }
+      const candidates = sampled.out.slice(i * 5, i * 5 + 5).filter(Boolean);
+      if (!candidates.length) return;
+      const counts = new Map();
+      for (const c of candidates) {
+        const key = `${c[0]},${c[1]},${c[2]}`;
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+      const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0].split(",").map(Number);
+      const bg = [best[0], best[1], best[2], 255];
       const fg = parseColor(t.color);
       if (!fg || fg[3] < 0.5) return;
       const r = ratio([fg[0], fg[1], fg[2]], [bg[0], bg[1], bg[2]]);

@@ -160,7 +160,7 @@ const Duas = () => {
             : [{ name: "الأدعية المأثورة", path: "/duas" }]
         }
       />
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 py-10 text-primary-foreground sm:py-14">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#113125] via-[#1d4a37] to-[#2d6a4f] py-10 text-panel-foreground sm:py-14">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb
@@ -250,7 +250,7 @@ const Duas = () => {
                 className={cn(
                   "rounded-full px-1.5 py-0.5 text-caption font-bold tabular-nums",
                   filter === "all"
-                    ? "bg-white/20 text-primary-foreground"
+                    ? "bg-panel text-panel-foreground"
                     : "bg-background/80 text-muted-foreground"
                 )}
               >
@@ -277,7 +277,7 @@ const Duas = () => {
                   className={cn(
                     "rounded-full px-1.5 py-0.5 text-caption font-bold tabular-nums",
                     filter === cat
-                      ? "bg-white/20 text-primary-foreground"
+                      ? "bg-panel text-panel-foreground"
                       : "bg-background/80 text-muted-foreground"
                   )}
                 >

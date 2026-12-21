@@ -550,7 +550,7 @@ const Quran = () => {
             : [{ name: "القرآن الكريم", path: "/quran" }]
         }
       />
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 text-white py-9 md:py-12 border-b border-[#C8A24A]/30">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#0f2a22] via-[#12352a] to-[#1b4636] text-white py-9 md:py-12 border-b border-[#C8A24A]/30">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb

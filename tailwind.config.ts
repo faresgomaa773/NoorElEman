@@ -82,6 +82,7 @@ export default {
           raised: "hsl(var(--panel-raised))",
         },
         "panel-foreground": "hsl(var(--panel-foreground))",
+        "on-gold": "hsl(var(--on-gold))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
