@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,6 +42,15 @@ class NoorAppNavigationTest {
         NoorDestination.entries.forEach { destination ->
             rule.onNodeWithTag("tab-${destination.route}").assertIsDisplayed()
         }
+    }
+
+    /** أزرار الأقسام في الرئيسية كانت ميتة: HomeScreen كانت بتترسم من غير onNavigate. */
+    @Test
+    fun homeSectionTileNavigates() {
+        startApp()
+        rule.onNodeWithTag("home-pill-quran").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("screen-quran").assertIsDisplayed()
     }
 
     @Test

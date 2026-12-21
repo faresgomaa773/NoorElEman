@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.WbSunny
@@ -112,6 +113,7 @@ fun HomeScreen(
             PrayerHeroCard(state = prayerState, city = city)
             TodayTimesCard(state = prayerState, city = city)
             QuickPills(onNavigate)
+            HomeClosingLine()
             Spacer(Modifier.height(NoorSpacing.lg))
         }
     }
@@ -353,6 +355,18 @@ private fun TodayTimesCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
     }
 }
 
+/** سطر ختامي: الشاشة بتقفل بحاجة، مش بفراغ. */
+@Composable
+private fun HomeClosingLine() {
+    Text(
+        "صُنع لخدمة الإسلام والمسلمين",
+        style = MaterialTheme.typography.labelMedium,
+        color = NoorColors.InkMuted,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().testTag("home-closing"),
+    )
+}
+
 @Composable
 private fun QuickPills(onNavigate: (String) -> Unit) {
     // كل قسم بأيقونته المعبّرة بدل أيقونة عامة مكرّرة
@@ -364,6 +378,7 @@ private fun QuickPills(onNavigate: (String) -> Unit) {
         QuickAction("البحث", "search", Icons.Filled.Search),
         QuickAction("الأدعية والأحاديث", "duas", Icons.Filled.AutoStories),
         QuickAction("المفضلة", "bookmarks", Icons.Filled.Favorite),
+        QuickAction("مواقيت الصلاة", "prayer", Icons.Filled.Schedule),
     )
     Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.lg)) {
         Text("الأقسام", style = MaterialTheme.typography.titleMedium, color = NoorColors.Ink)

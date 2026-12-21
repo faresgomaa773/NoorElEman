@@ -72,7 +72,13 @@ fun NoorApp(modifier: Modifier = Modifier) {
             startDestination = NoorDestination.START.route,
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable(NoorDestination.Home.route) { HomeScreen() }
+            composable(NoorDestination.Home.route) {
+                HomeScreen(
+                    onNavigate = { route ->
+                        navController.navigate(route) { launchSingleTop = true }
+                    },
+                )
+            }
             composable("downloads") {
                 DownloadsScreen(onBack = { navController.popBackStack() })
             }
