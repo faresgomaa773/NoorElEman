@@ -22,6 +22,7 @@ const Profile = lazy(() => import("./pages/Profile.tsx"));
 const Auth = lazy(() => import("./pages/Auth.tsx"));
 const Admin = lazy(() => import("./pages/Admin.tsx"));
 const Search = lazy(() => import("./pages/Search.tsx"));
+const Privacy = lazy(() => import("./pages/Privacy.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 
 const queryClient = new QueryClient();
@@ -116,6 +117,9 @@ const App = () => {
                 {/* Quiz & descriptive aliases */}
                 <Route path="/quiz" element={<Quiz />} />
                 <Route path="/islamic-quiz" element={<Quiz />} />
+
+                {/* سياسة الخصوصية: صفحة ثابتة مطلوبة للـPlay Store */}
+                <Route path="/privacy" element={<Privacy />} />
 
                 {/* User & Admin routes */}
                 <Route path="/profile" element={<Profile />} />
