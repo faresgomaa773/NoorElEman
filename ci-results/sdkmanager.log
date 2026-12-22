@@ -937,7 +937,8 @@ avdmanager_exit=0
 Available Android Virtual Devices:
     Name: ci34
   Device: pixel_6 (Google)
-    Path: /home/runner/.config/.android/avd/ci34.avd
+    Path: /home/runner/.android/avd/ci34.avd
   Target: Google APIs (Google Inc.)
           Based on: Android 14.0 ("UpsideDownCake") Tag/ABI: google_apis/x86_64
   Sdcard: 512 MB
+avd_ini=/home/runner/.android/avd/ci34.ini موجود
