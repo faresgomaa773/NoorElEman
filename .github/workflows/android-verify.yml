@@ -384,8 +384,39 @@ jobs:
             exit "$INSTALL_EXIT"
           fi
 
+      # adb و emulator مش على الـPATH على الـrunner: خطوة الإقلاع نادت
+      # "adb: command not found" فالإقلاع مااتقاسش خالص. والـAVD اتعمل في مكان
+      # غير اللي الإيموليتور بيدوّر فيه (ERROR | Unknown AVD name [ci34] /
+      # there is no file ci34.ini in $HOME/.android/avd).
+      # هنا بنثبّت الـPATH والـANDROID_AVD_HOME لكل الخطوات اللي بعدها،
+      # وبنفشل بصوت عالي لو adb مش موجود أصلًا بدل ما نكمل ونسجّل فشل غامض.
+      - name: adb و emulator على الـPATH + مكان الـAVD ثابت
+        run: |
+          mkdir -p ci-results
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          {
+            echo "== adb =="
+            ls -l "$ADB" 2>&1 || echo "adb مش موجود في $ANDROID_HOME/platform-tools"
+            echo "== emulator =="
+            ls -l "$ANDROID_HOME/emulator/emulator" 2>&1 || true
+            echo "== ANDROID_AVD_HOME=$HOME/.android/avd =="
+            ls -l "$HOME/.android/avd" 2>&1 || true
+          } | tee ci-results/path.txt
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          mkdir -p "$HOME/.android/avd"
+          if [ ! -x "$ADB" ]; then
+            echo "::error::adb مش موجود في $ANDROID_HOME/platform-tools — الإيموليتور مش هيتقاس"
+            exit 1
+          fi
+          "$ADB" version | tee -a ci-results/path.txt
+
       - name: Create the AVD
         run: |
+          # مكان الـAVD ثابت ومعلن، مش متروك لاجتهاد avdmanager.
+          export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
+          mkdir -p "$ANDROID_AVD_HOME"
           AVDMANAGER=$(command -v avdmanager || true)
           if [ -z "$AVDMANAGER" ]; then
             AVDMANAGER=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/avdmanager 2>/dev/null | head -1)
@@ -408,6 +439,22 @@ jobs:
             tail -40 ci-results/sdkmanager.log
             exit "$CREATE_EXIT"
           fi
+          # التحقق اللي كان ناقص: avdmanager ممكن يقول success والملف يطلع في
+          # مكان تاني، والإيموليتور بعد كده يقول Unknown AVD name. بنتحقق من
+          # ci34.ini في المكان اللي الإيموليتور بيدوّر فيه بالظبط.
+          if [ ! -f "$ANDROID_AVD_HOME/ci34.ini" ]; then
+            {
+              echo "::error::الـAVD مش في $ANDROID_AVD_HOME — الإيموليتور مش هيلاقيه"
+              echo "== $ANDROID_AVD_HOME =="
+              ls -l "$ANDROID_AVD_HOME" 2>&1 || true
+              echo "== $HOME/.android =="
+              ls -lR "$HOME/.android" 2>&1 | head -40 || true
+              echo "== أي ci34.ini على الجهاز =="
+              find "$HOME" "$ANDROID_HOME" -name 'ci34.ini' 2>/dev/null | head -5 || true
+            } | tee -a ci-results/sdkmanager.log
+            exit 1
+          fi
+          echo "avd_ini=$ANDROID_AVD_HOME/ci34.ini موجود" | tee -a ci-results/sdkmanager.log
 
       # الإيموليتور بيتشغّل هنا بنفسنا مش جوه action: الـaction بيكتب خروجه
       # في لوج الخطوة اللي مش مقروء من غير صلاحيات أدمن، فلما الإقلاع يفشل
@@ -416,9 +463,17 @@ jobs:
       - name: Boot the emulator (logged, and loud on failure)
         run: |
           mkdir -p ci-results
+          export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
+          if ! command -v adb >/dev/null 2>&1; then
+            echo "::error::adb مش في الـPATH — خطوة الـPATH اللي قبل الإنشاء ماشتغلتش"
+            exit 1
+          fi
           {
             echo "start=$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
             echo "android_home=[$ANDROID_HOME]"
+            echo "android_avd_home=[$ANDROID_AVD_HOME]"
+            echo "adb=$(command -v adb)"
+            ls -l "$ANDROID_AVD_HOME/ci34.ini" 2>&1 || true
             ls -l /dev/kvm 2>&1 || true
             if [ -w /dev/kvm ]; then echo "accel=on"; else echo "accel=off"; fi
           } >> ci-results/emulator.log 2>&1
