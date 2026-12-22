@@ -1,3 +1,2 @@
 screen	targets	below48	unreachable	min_target_dp	min_font_sp	below12sp
-home	14	0	1	48.0	12.0	0
-UNREACHABLE	home-pill-bookmarks-المفضلة	379.0x34.7dp
+home	14	0	0	64.0	11.0	3
