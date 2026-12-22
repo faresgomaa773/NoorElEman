@@ -5,8 +5,13 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.hasTestTag
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -61,5 +66,31 @@ class LicensesScreenTest {
         rule.onNodeWithTag("license-Amiri").assertIsDisplayed()
         list.performScrollToNode(hasTestTag("license-Fustat"))
         rule.onNodeWithTag("license-Fustat").assertIsDisplayed()
+    }
+
+    /**
+     * Play Store بيطلب إن سياسة الخصوصية تكون متاحة من جوه التطبيق. السطر
+     * بيفتح اللينك المنشور في المتصفح (مفيش WebView)، والبورتال بيتأكد إن
+     * اللي بيتفتح هو نفس عنوان السياسة بالحرف.
+     */
+    @Test
+    fun thePrivacyLinkOpensThePublishedPolicyInTheBrowser() {
+        val opened = mutableListOf<String>()
+        val recorder = object : UriHandler {
+            override fun openUri(uri: String) {
+                opened += uri
+            }
+        }
+        rule.setContent {
+            NoorTheme {
+                CompositionLocalProvider(LocalUriHandler provides recorder) {
+                    LicensesScreen()
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithTag("link-privacy").assertIsDisplayed()
+        rule.onNodeWithTag("link-privacy").performClick()
+        assertEquals(listOf("https://nooreleman.site/privacy"), opened)
     }
 }

@@ -37,6 +37,13 @@ import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 
 /**
+ * لينك سياسة الخصوصية المنشورة. Play Store بيطلب إن السياسة تكون متاحة من
+ * جوه التطبيق نفسه، مش لينك في صفحة المتجر بس. مفيش WebView: اللينك بيتفتح
+ * في المتصفح.
+ */
+const val PRIVACY_POLICY_URL = "https://nooreleman.site/privacy"
+
+/**
  * سجل واحد لكل مكوّن خارجي دخل التطبيق.
  * كل اسم وترخيص وسطر copyright مكتوب حرفيًا زي ما هو في المصدر (pom أو صفحة
  * الترخيص)، ومتعزول اتجاهيًا عند العرض عشان ما يتعكسش ولا يتكسر في واجهة RTL.
@@ -203,6 +210,32 @@ fun LicensesScreen(modifier: Modifier = Modifier) {
                     )
                     Text(
                         text = "كل مكوّن خارجي في التطبيق، بترخيصه ومصدره. اضغط على السطر لتفتح المصدر الأصلي.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            item(key = "privacy") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(NoorRadius.card))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(NoorRadius.card))
+                        .clickable { opener.openUri(PRIVACY_POLICY_URL) }
+                        .heightIn(min = MinTouchTarget)
+                        .padding(NoorSpacing.lg)
+                        .testTag("link-privacy"),
+                    verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+                ) {
+                    Text(
+                        text = "سياسة الخصوصية",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "إيه اللي بيتخزن على جهازك، وإيه اللي بيتبعت للسيرفر، وإزاي تمسح بياناتك. بتفتح في المتصفح.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
