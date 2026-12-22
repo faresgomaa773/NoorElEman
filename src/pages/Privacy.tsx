@@ -2,6 +2,7 @@ import { ShieldCheck, Smartphone, Server, Trash2, Globe, Ban } from "lucide-reac
 import { Layout } from "@/components/Layout";
 import { SEO } from "@/components/SEO";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
+import { HOST_KIND_LABELS, PRIVACY_HOSTS, type PrivacyHostKind } from "@/lib/privacy-hosts";
 
 /**
  * سياسة الخصوصية: صفحة ثابتة مطلوبة لـPlay Store وللمستخدم.
@@ -26,6 +27,14 @@ const SERVER_ITEMS = [
   "نتايج الاختبارات والنقاط — وده بيحصل بس لو سجلت دخول بحساب وشاركت في الاختبار",
   "بريدك الإلكتروني اللي بتسجل بيه، عشان تقدر تدخل تاني",
 ];
+
+const HOST_KIND_ORDER: PrivacyHostKind[] = ["quran", "hadith", "audio", "backend", "link"];
+
+const HOSTS_BY_KIND = HOST_KIND_ORDER.map((kind) => ({
+  kind,
+  label: HOST_KIND_LABELS[kind],
+  hosts: PRIVACY_HOSTS.filter((item) => item.kind === kind),
+})).filter((group) => group.hosts.length > 0);
 
 const Section = ({
   icon: Icon,
@@ -110,21 +119,27 @@ const Privacy = () => (
       </Section>
 
       <Section icon={Globe} title="طلبات الشبكة اللي بتحصل فعلًا">
-        <p>الموقع والتطبيق بيتواصلوا مع المواقع دي بس، ولغرض واحد كل واحد:</p>
-        <ul className="list-inside list-disc space-y-1.5 pr-1">
-          <li>
-            <span className="font-semibold text-foreground">api.alquran.cloud</span> — لجلب نص القرآن والبحث فيه.
-          </li>
-          <li>
-            <span className="font-semibold text-foreground">cdn.islamic.network</span> — لملفات تلاوة القرآن (الصوت).
-          </li>
-          <li>
-            <span className="font-semibold text-foreground">Supabase</span> — لحسابك ونتايج الاختبارات، وده بس لو
-            سجلت دخول.
-          </li>
-        </ul>
         <p>
-          سيرفرات الصوت بتشوف طلب الملف زي أي طلب ويب عادي (زي أي موقع بتفتحه)، ومش بنبعت لها أي بيانات عنك.
+          دي كل المضيفين الخارجيين اللي الكود بيتواصل معاهم، وكل واحد بندرج تحته بيتبعت له إيه. القائمة دي بتتطابق مع
+          الكود باختبار بيفشل لو ظهر مضيف جديد مش مذكور.
+        </p>
+        {HOSTS_BY_KIND.map((group) => (
+          <div key={group.kind} className="space-y-1.5">
+            <h3 className="text-sm font-semibold text-foreground">{group.label}</h3>
+            <ul className="list-inside list-disc space-y-1.5 pr-1">
+              {group.hosts.map((item) => (
+                <li key={item.host}>
+                  <span className="font-semibold text-foreground" dir="ltr">
+                    {item.display ?? item.host}
+                  </span>{" "}
+                  — {item.purpose}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <p>
+          سيرفرات الصوت والحديث بتشوف طلب الملف زي أي طلب ويب عادي (زي أي موقع بتفتحه)، ومش بنبعت لها أي بيانات عنك.
         </p>
       </Section>
 
