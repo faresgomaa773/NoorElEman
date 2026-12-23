@@ -59,6 +59,7 @@ import site.nooreleman.app.data.QuranDatabase
 import site.nooreleman.app.prayer.HijriDates
 import site.nooreleman.app.prayer.PrayerCities
 import site.nooreleman.app.prayer.PrayerLocation
+import site.nooreleman.app.ui.mushaf.MushafTypography
 import site.nooreleman.app.ui.prayer.PrayerFormat
 import site.nooreleman.app.ui.prayer.PrayerUi
 import site.nooreleman.app.ui.theme.MinTouchTarget
@@ -166,7 +167,16 @@ private fun QuranVerseCard(verse: HomeVerse?, loading: Boolean) {
                 else -> {
                     Text(
                         text = verse.ayah.text,
-                        style = QuranTextStyle.copy(fontSize = 20.sp, lineHeight = 36.sp),
+                        // خط المصحف نفسه، مش خط الواجهة: النص العثماني فيه «ٱ»
+                        // والمدّة (ٰ) والتشكيل، وخط الواجهة بيرصّ العلامات دي
+                        // غلط فتطلع طايرة عن حروفها (شوف لقطة store-home).
+                        // نفس الخط اللي صفحة المصحف بتستخدمه، فالكارت والمصحف
+                        // بقوا بشكل واحد. المسافة بين السطور أوسع عشان العلامات.
+                        style = QuranTextStyle.copy(
+                            fontFamily = MushafTypography.family,
+                            fontSize = 20.sp,
+                            lineHeight = 44.sp,
+                        ),
                         color = NoorColors.Ink,
                         textAlign = TextAlign.Center,
                     )
