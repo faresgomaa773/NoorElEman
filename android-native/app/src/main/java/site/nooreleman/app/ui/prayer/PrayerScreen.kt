@@ -417,12 +417,12 @@ private fun PrayerRow(prayer: Prayer, clock: String, active: Boolean) {
     val nameColor = if (isPrayer) {
         MaterialTheme.colorScheme.onSurface
     } else {
-        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+        MaterialTheme.colorScheme.onSurfaceVariant
     }
     val clockColor = when {
         active -> MaterialTheme.colorScheme.onPrimaryContainer
         isPrayer -> MaterialTheme.colorScheme.onSurfaceVariant
-        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Row(
         modifier = Modifier
