@@ -591,6 +591,17 @@ jobs:
           shoot_store mushaf-index store-mushaf-index
           shoot_store prayer store-prayer
           shoot_store adhkar store-adhkar
+          # نفس الستة في الوضع الداكن: بنقلب وضع النظام، والتطبيق بيتبع
+          # النظام (isSystemInDarkTheme) فمفيش أي مفتاح جوه التطبيق.
+          adb shell cmd uimode night yes >> ../ci-results/adb-diag.txt 2>&1 || true
+          sleep 3
+          shoot_store home store-home-dark
+          shoot_store quran store-quran-dark
+          shoot_store mushaf store-mushaf-dark
+          shoot_store mushaf-index store-mushaf-index-dark
+          shoot_store prayer store-prayer-dark
+          shoot_store adhkar store-adhkar-dark
+          adb shell cmd uimode night no >> ../ci-results/adb-diag.txt 2>&1 || true
           adb shell wm size reset >> ../ci-results/adb-diag.txt 2>&1 || true
           adb shell wm density reset >> ../ci-results/adb-diag.txt 2>&1 || true
           cat ../ci-results/adb-diag.txt
@@ -602,7 +613,8 @@ jobs:
           test -s ../ci-results/prayer-screen-city.png
           # صفر صورة مش نجاح: لازم الستة موجودين ومش فاضيين، وبنكتب مقاس كل واحد
           : > ../ci-results/store/sizes.txt
-          for store_shot in store-home store-quran store-mushaf store-mushaf-index store-prayer store-adhkar; do
+          for store_shot in store-home store-quran store-mushaf store-mushaf-index store-prayer store-adhkar \
+            store-home-dark store-quran-dark store-mushaf-dark store-mushaf-index-dark store-prayer-dark store-adhkar-dark; do
             if [ ! -s "../ci-results/store/$store_shot.png" ]; then
               echo "::error::لقطة المتجر $store_shot.png مفقودة أو فاضية"
               exit 1
