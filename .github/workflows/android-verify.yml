@@ -571,6 +571,26 @@ jobs:
           adb shell wm density 480 >> ../ci-results/adb-diag.txt 2>&1 || true
           adb shell settings put system font_scale 1.0 >> ../ci-results/adb-diag.txt 2>&1 || true
           sleep 2
+          # فحص المقدمة: أي screencap لازم يكون والتطبيق في المقدمة. من غيره
+          # الجوب ممكن يصور شاشة الأندرويد الرئيسية ويقول «نجح» (حصل فعلًا
+          # لما البناء وقع: الـinstrument فشل والـscreencap خد الـlauncher).
+          check_foreground() {
+            focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus || true)
+            echo "focus[$1]=$focus" >> ../ci-results/adb-diag.txt
+            case "$focus" in
+              *site.nooreleman.app/*) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+          # إثبات إن الفحص بيفشل فعلًا: بنروح للشاشة الرئيسية ونتأكد إنه
+          # بيرفضها. لو عدّاها يبقى الفحص مش شغّال والجوب يفشل.
+          adb shell input keyevent KEYCODE_HOME >> ../ci-results/adb-diag.txt 2>&1 || true
+          sleep 2
+          if check_foreground "self-test-launcher"; then
+            echo "::error::فحص المقدمة ما رفضش شاشة الأندرويد الرئيسية — الفحص مش شغّال"
+            exit 1
+          fi
+
           shoot_store() {
             store_screen="$1"
             store_name="$2"
@@ -581,6 +601,10 @@ jobs:
               > "../ci-results/store/instrument-$store_name.txt" 2>&1 &
             instrument_pid=$!
             sleep 25
+            if ! check_foreground "$store_name"; then
+              echo "::error::التطبيق مش في المقدمة قبل لقطة $store_name — اللقطة هتطلع لشاشة تانية"
+              exit 1
+            fi
             adb exec-out screencap -p > "../ci-results/store/$store_name.png" 2>> ../ci-results/adb-diag.txt
             wait "$instrument_pid" || true
             ls -l "../ci-results/store/$store_name.png" >> ../ci-results/adb-diag.txt 2>&1
