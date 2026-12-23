@@ -420,7 +420,7 @@ private fun PrayerRow(prayer: Prayer, clock: String, active: Boolean) {
         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
     }
     val clockColor = when {
-        active -> NoorTheme.palette.OnPanelContainer
+        active -> MaterialTheme.colorScheme.onPrimaryContainer
         isPrayer -> MaterialTheme.colorScheme.onSurfaceVariant
         else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
     }
