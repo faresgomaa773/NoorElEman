@@ -9,8 +9,8 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:compileDebugKotlin FROM-CACHE
 > Task :app:javaPreCompileDebug FROM-CACHE
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
-> Task :app:mapDebugSourceSetPaths
 > Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
 > Task :app:compileDebugNavigationResources FROM-CACHE
 > Task :app:mergeDebugResources FROM-CACHE
 > Task :app:createDebugCompatibleScreenManifests
@@ -52,12 +52,12 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeDebugAndroidTestAssets
 > Task :app:compressDebugAndroidTestAssets
 > Task :app:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
-> Task :app:checkDebugAndroidTestDuplicateClasses
 > Task :app:desugarDebugAndroidTestFileDependencies FROM-CACHE
-> Task :app:mergeLibDexDebugAndroidTest FROM-CACHE
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:checkDebugAndroidTestAarMetadata
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
-> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:mergeLibDexDebugAndroidTest FROM-CACHE
 > Task :app:mapDebugAndroidTestSourceSetPaths
 > Task :app:compileDebugAndroidTestNavigationResources FROM-CACHE
 
@@ -66,21 +66,22 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/android
 w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/HomeScreenInstrumentedTest.kt:38:16 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
 w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/PrayerScreenInstrumentedTest.kt:37:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
 w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/PrayerScreenshotHoldTest.kt:29:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:28:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:39:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:87:24 'fun setDecorFitsSystemWindows(p0: Boolean): Unit' is deprecated. Deprecated in Java.
 
+> Task :app:mergeDebugAndroidTestResources
+> Task :app:mergeExtDexDebugAndroidTest
 > Task :app:mergeDebugAndroidTestManifest
 > Task :app:processDebugAndroidTestManifest
 > Task :app:mergeDebugAndroidTestJniLibFolders
-> Task :app:mergeExtDexDebugAndroidTest
 > Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
 > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebugAndroidTest
 > Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :app:processDebugAndroidTestResources
 > Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
-> Task :app:mergeDebugAndroidTestResources
 > Task :app:compressDebugAndroidTestJavaRes
 > Task :app:mergeDebugAndroidTestJavaResource
-> Task :app:processDebugAndroidTestResources
 > Task :app:dexBuilderDebugAndroidTest
 > Task :app:mergeProjectDexDebugAndroidTest
 > Task :app:packageDebugAndroidTest
@@ -88,10 +89,10 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/android
 
 > Task :app:connectedDebugAndroidTest
 Running tests on devices: ci34(AVD) - 14
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1798024182704.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1798031030654.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 1m 48s
+BUILD SUCCESSFUL in 1m 16s
 68 actionable tasks: 41 executed, 27 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html

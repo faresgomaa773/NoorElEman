@@ -2,5 +2,3 @@
 ../ci-results/store/store-quran.png: PNG image data, 1080 x 1920, 8-bit/color RGBA, non-interlaced
 ../ci-results/store/store-mushaf.png: PNG image data, 1080 x 1920, 8-bit/color RGBA, non-interlaced
 ../ci-results/store/store-mushaf-index.png: PNG image data, 1080 x 1920, 8-bit/color RGBA, non-interlaced
-../ci-results/store/store-prayer.png: PNG image data, 1080 x 1920, 8-bit/color RGBA, non-interlaced
-../ci-results/store/store-adhkar.png: PNG image data, 1080 x 1920, 8-bit/color RGBA, non-interlaced

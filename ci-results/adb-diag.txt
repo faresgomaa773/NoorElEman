@@ -1,4 +1,4 @@
-start=2026-12-23 11:09:35 UTC
+start=2026-12-23 13:03:44 UTC
 pwd=/home/runner/work/NoorElEman/NoorElEman/android-native
 List of devices attached
 emulator-5554	device
@@ -14,10 +14,20 @@ package:site.nooreleman.app
 package:site.nooreleman.app.test
 --- app files ---
 total 8
--rw------- 1 u0_a192 u0_a192 24 2026-12-23 11:10 profileInstalled
+-rw------- 1 u0_a192 u0_a192 24 2026-12-23 13:04 profileInstalled
 --- shoot prayer-screen (makkah) ---
--rw-r--r-- 1 runner runner 157696 Dec 23 11:11 ../ci-results/prayer-screen.png
+-rw-r--r-- 1 runner runner 160718 Dec 23 13:05 ../ci-results/prayer-screen.png
 --- shoot prayer-screen-city (cairo) ---
--rw-r--r-- 1 runner runner 157269 Dec 23 11:12 ../ci-results/prayer-screen-city.png
+-rw-r--r-- 1 runner runner 157836 Dec 23 13:06 ../ci-results/prayer-screen-city.png
 --- store store-home (home) ---
--rw-r--r-- 1 runner runner 390092 Dec 23 11:13 ../ci-results/store/store-home.png
+-rw-r--r-- 1 runner runner 248702 Dec 23 13:07 ../ci-results/store/store-home.png
+--- store store-quran (quran) ---
+-rw-r--r-- 1 runner runner 125506 Dec 23 13:07 ../ci-results/store/store-quran.png
+--- store store-mushaf (mushaf) ---
+-rw-r--r-- 1 runner runner 168504 Dec 23 13:08 ../ci-results/store/store-mushaf.png
+--- store store-mushaf-index (mushaf-index) ---
+-rw-r--r-- 1 runner runner 1233058 Dec 23 13:09 ../ci-results/store/store-mushaf-index.png
+--- store store-prayer (prayer) ---
+-rw-r--r-- 1 runner runner 100875 Dec 23 13:09 ../ci-results/store/store-prayer.png
+--- store store-adhkar (adhkar) ---
+-rw-r--r-- 1 runner runner 185552 Dec 23 13:10 ../ci-results/store/store-adhkar.png
