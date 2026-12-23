@@ -1,4 +1,4 @@
-start=2026-12-23 13:03:44 UTC
+start=2026-12-23 13:20:11 UTC
 pwd=/home/runner/work/NoorElEman/NoorElEman/android-native
 List of devices attached
 emulator-5554	device
@@ -14,20 +14,20 @@ package:site.nooreleman.app
 package:site.nooreleman.app.test
 --- app files ---
 total 8
--rw------- 1 u0_a192 u0_a192 24 2026-12-23 13:04 profileInstalled
+-rw------- 1 u0_a192 u0_a192 24 2026-12-23 13:21 profileInstalled
 --- shoot prayer-screen (makkah) ---
--rw-r--r-- 1 runner runner 160718 Dec 23 13:05 ../ci-results/prayer-screen.png
+-rw-r--r-- 1 runner runner 158835 Dec 23 13:21 ../ci-results/prayer-screen.png
 --- shoot prayer-screen-city (cairo) ---
--rw-r--r-- 1 runner runner 157836 Dec 23 13:06 ../ci-results/prayer-screen-city.png
+-rw-r--r-- 1 runner runner 157245 Dec 23 13:22 ../ci-results/prayer-screen-city.png
 --- store store-home (home) ---
--rw-r--r-- 1 runner runner 248702 Dec 23 13:07 ../ci-results/store/store-home.png
+-rw-r--r-- 1 runner runner 403355 Dec 23 13:23 ../ci-results/store/store-home.png
 --- store store-quran (quran) ---
--rw-r--r-- 1 runner runner 125506 Dec 23 13:07 ../ci-results/store/store-quran.png
+-rw-r--r-- 1 runner runner 145568 Dec 23 13:24 ../ci-results/store/store-quran.png
 --- store store-mushaf (mushaf) ---
--rw-r--r-- 1 runner runner 168504 Dec 23 13:08 ../ci-results/store/store-mushaf.png
+-rw-r--r-- 1 runner runner 257523 Dec 23 13:25 ../ci-results/store/store-mushaf.png
 --- store store-mushaf-index (mushaf-index) ---
--rw-r--r-- 1 runner runner 1233058 Dec 23 13:09 ../ci-results/store/store-mushaf-index.png
+-rw-r--r-- 1 runner runner 172104 Dec 23 13:25 ../ci-results/store/store-mushaf-index.png
 --- store store-prayer (prayer) ---
--rw-r--r-- 1 runner runner 100875 Dec 23 13:09 ../ci-results/store/store-prayer.png
+-rw-r--r-- 1 runner runner 130764 Dec 23 13:26 ../ci-results/store/store-prayer.png
 --- store store-adhkar (adhkar) ---
--rw-r--r-- 1 runner runner 185552 Dec 23 13:10 ../ci-results/store/store-adhkar.png
+-rw-r--r-- 1 runner runner 286870 Dec 23 13:27 ../ci-results/store/store-adhkar.png
