@@ -547,8 +547,9 @@ jobs:
           shoot makkah prayer-screen
           shoot cairo prayer-screen-city
 
-          # لقطات صفحة المتجر: جهاز حقيقي بخطوط حقيقية، ومقاس 1080x1920 (16:9)
-          # اللي Google Play بيقبله (بيقبل لحد نسبة 2:1).
+          # لقطات صفحة المتجر: جهاز حقيقي بخطوط حقيقية، ومقاس 1080x2160 (نسبة 2:1،
+          # أقصى حاجة Google Play بيقبلها). أطول من 16:9 عشان القطع عند حد
+          # الشاشة يقع في فراغ بين كروت بدل نص مقطوع، وأقرب لشكل موبايل حديث.
           mkdir -p ../ci-results/store
           # شريط الحالة مش جزء من التطبيق: صور المتجر بتطلع من غير ساعة
           # ولا واي فاي ولا بطارية.
@@ -558,12 +559,12 @@ jobs:
           # شاشة الصلاة بترسم كارتها تحت شريط الحالة فيتقطع منها جزء.
           # فالإخفاء بقى من جوه StoreScreenshotHoldTest نفسه، والاختبار
           # بيفشل لو الشريط فضل ظاهر. مفيش أي قص للصورة هنا.
-          STORE_SHOT_SIZE="1080x1920"
+          STORE_SHOT_SIZE="1080x2160"
           # أول مرة أشرطة النظام بتختفي، أندرويد بيطلّع كارت تعليمي
           # «Viewing full screen — To exit, swipe down from the top» فوق
           # الشاشة، وبيتبعت في اللقطة. السطر ده بيمنع الكارت من الأصل.
           adb shell settings put secure immersive_mode_confirmations confirmed >> ../ci-results/adb-diag.txt 2>&1 || true
-          adb shell wm size 1080x1920 >> ../ci-results/adb-diag.txt 2>&1 || true
+          adb shell wm size 1080x2160 >> ../ci-results/adb-diag.txt 2>&1 || true
           adb shell wm density 480 >> ../ci-results/adb-diag.txt 2>&1 || true
           adb shell settings put system font_scale 1.0 >> ../ci-results/adb-diag.txt 2>&1 || true
           sleep 2
