@@ -1,10 +1,10 @@
 == adb ==
--rwxrwxrwx 1 root root 11114880 Dec 14 21:35 /usr/local/lib/android/sdk/platform-tools/adb
+-rwxrwxrwx 1 root root 11114880 Dec 14 21:39 /usr/local/lib/android/sdk/platform-tools/adb
 == emulator ==
--rwxr-xr-x 1 runner runner 10144992 Dec 23 13:18 /usr/local/lib/android/sdk/emulator/emulator
+-rwxr-xr-x 1 runner runner 10144992 Dec 23 13:39 /usr/local/lib/android/sdk/emulator/emulator
 == ANDROID_AVD_HOME=/home/runner/.android/avd ==
 ls: cannot access '/home/runner/.android/avd': No such file or directory
 Android Debug Bridge version 1.0.41
 Version 37.0.3-16887417
 Installed as /usr/local/lib/android/sdk/platform-tools/adb
-Running on Linux 7.0.0-1021-aws (x86_64)
+Running on Linux 7.0.0-1024-azure (x86_64)
