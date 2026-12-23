@@ -10,7 +10,7 @@ export const SITE_ALTERNATE_NAMES = [
   "nooreleman.site",
 ];
 
-export const PUBLIC_PATHS = ["/", "/search", "/morning", "/evening", "/duas", "/hadith", "/quran", "/tasbih", "/quiz"];
+export const PUBLIC_PATHS = ["/", "/search", "/morning", "/evening", "/duas", "/hadith", "/quran", "/tasbih", "/quiz", "/privacy"];
 
 /**
  * Descriptive URL aliases that map human-readable SEO slugs to canonical public routes.
@@ -470,6 +470,15 @@ export const ROUTE_SEO_META: Record<string, RouteSeoMeta> = {
       },
     ],
   },
+  "/privacy": {
+    path: "/privacy",
+    title: "سياسة الخصوصية | نور الإيمان",
+    description:
+      "سياسة خصوصية نور الإيمان: مفيش حساب مطلوب، إيه اللي بيتخزن على جهازك وإيه اللي بيتبعت للسيرفر، مفيش إعلانات ومفيش تتبع، وإزاي تمسح بياناتك.",
+    keywords: "سياسة الخصوصية, خصوصية التطبيق, بيانات المستخدم, نور الإيمان",
+    heading: "سياسة الخصوصية",
+    ctaLabel: "اقرأ سياسة الخصوصية",
+  },
   "/tasbih": {
     path: "/tasbih",
     descriptiveSlug: "/electronic-tasbih",
@@ -538,6 +547,7 @@ export const SITEMAP_ENTRIES: SitemapEntry[] = [
   { path: "/tasbih", section: "pages", changefreq: "monthly", priority: "0.8" },
   { path: "/quiz", section: "pages", changefreq: "monthly", priority: "0.8" },
   { path: "/qibla", section: "pages", changefreq: "monthly", priority: "0.8" },
+  { path: "/privacy", section: "pages", changefreq: "yearly", priority: "0.3" },
 
   // 2. Complete Hadith Books & Thematic Collections (15 routes)
   ...Object.values(HADITH_CATEGORY_SLUGS).map(

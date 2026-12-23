@@ -12,6 +12,7 @@ import {
   prayerTimesContent,
   tasbihContent,
   qiblaContent,
+  privacyContent,
   quizContent,
   hadithCategoryContent,
   duaCategoryContent,
@@ -144,6 +145,17 @@ const PUBLIC_ROUTES = [
       "حدّد اتجاه القبلة من موقعك الحالي ببوصلة تفاعلية دقيقة، مع حساب المسافة إلى الكعبة المشرفة.",
     keywords: "اتجاه القبلة, بوصلة القبلة, الكعبة, مكة, نور الإيمان",
     heading: "اتجاه القبلة",
+  },
+  {
+    path: "/privacy",
+    section: "pages",
+    changefreq: "yearly",
+    priority: "0.3",
+    title: "سياسة الخصوصية | نور الإيمان",
+    description:
+      "سياسة خصوصية نور الإيمان: مفيش حساب مطلوب، إيه اللي بيتخزن على جهازك، إيه اللي بيتبعت للسيرفر، مفيش إعلانات ومفيش تتبع، وإزاي تمسح بياناتك.",
+    keywords: "سياسة الخصوصية, خصوصية تطبيق نور الإيمان, بيانات المستخدم, نور الإيمان",
+    heading: "سياسة الخصوصية",
   },
 ];
 
@@ -760,6 +772,7 @@ if (existsSync(BASE_HTML_PATH)) {
     "/search": searchContent(),
     "/tasbih": tasbihContent(),
     "/qibla": qiblaContent(),
+    "/privacy": privacyContent(),
     "/quiz": quizContent(),
   };
   for (const route of PUBLIC_ROUTES) {
