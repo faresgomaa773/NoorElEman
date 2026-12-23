@@ -170,25 +170,46 @@ jobs:
       - name: تحقّق من التوقيع + الحجم + الـsha256
         id: verify
         run: |
-          set -euo pipefail
+          set -uo pipefail
           APK=android-native/app/build/outputs/apk/release/app-release.apk
-          [ -s "$APK" ] || { echo "مفيش APK: $APK"; exit 1; }
-          BT=$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)
-          APKSIGNER="$ANDROID_HOME/build-tools/$BT/apksigner"
-          "$APKSIGNER" verify --print-certs "$APK" | tee /tmp/certs.txt
-          # لازم يكون موقّع فعلاً: apksigner بيرجع 0 على ملف غير موقّع أحيانًا
-          # فبنشترط سطر الشهادة نفسه.
-          grep -q 'Signer #1 certificate SHA-256 digest:' /tmp/certs.txt \
-            || { echo "الـAPK مش موقّع"; exit 1; }
+          if [ ! -s "$APK" ]; then echo "::error::مفيش APK في $APK"; exit 1; fi
+          # مكان الـSDK مش مضمون: بندوّر على apksigner بدل ما نفترض مسار.
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER=$(find "$SDK" /usr/local/lib/android -maxdepth 3 -type f -name apksigner 2>/dev/null | sort -V | tail -1)
+          echo "SDK=$SDK"
+          echo "apksigner=$APKSIGNER"
+          if [ -z "$APKSIGNER" ]; then
+            echo "اللي في build-tools:"
+            ls -1 "$SDK/build-tools" 2>&1 | head -20
+            echo "::error::مفيش apksigner في الـSDK"
+            exit 1
+          fi
+          "$APKSIGNER" verify --print-certs "$APK" 2>&1 | tee /tmp/certs.txt
+          echo "محتوى META-INF في الـAPK:"
+          unzip -l "$APK" | grep -E 'META-INF/.*\.(RSA|SF|MF)' || echo "مفيش META-INF (طبيعي لو التوقيع v2/v3 بس)"
+          CERT=$(grep -o 'certificate SHA-256 digest: [0-9a-f]*' /tmp/certs.txt | head -1 | cut -d' ' -f4)
+          if [ -z "$CERT" ]; then
+            { echo "## الـAPK مش موقّع أو الشهادة مش مقروءة"; echo '```'; cat /tmp/certs.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::الـAPK مش موقّع أو الشهادة مش مقروءة"
+            exit 1
+          fi
           SIZE=$(stat -c%s "$APK")
           SHA256=$(sha256sum "$APK" | cut -d' ' -f1)
-          CERT=$(grep -o 'certificate SHA-256 digest: [0-9a-f]*' /tmp/certs.txt | head -1 | cut -d' ' -f4)
           echo "size=$SIZE" >> "$GITHUB_OUTPUT"
           echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
           echo "cert=$CERT" >> "$GITHUB_OUTPUT"
           echo "الحجم: $SIZE بايت"
           echo "sha256: $SHA256"
           echo "شهادة التوقيع sha256: $CERT"
+          {
+            echo "## APK موقّع"
+            echo '```'
+            echo "commit: $GITHUB_SHA"
+            echo "size_bytes: $SIZE"
+            echo "sha256: $SHA256"
+            echo "cert_sha256: $CERT"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the signed release APK
         uses: actions/upload-artifact@v4
