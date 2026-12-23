@@ -113,11 +113,17 @@ jobs:
           gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/pass.md
 
 
-      # المفتاح اللي بيوقّع الـAPK: مفتاح debug زي اللي أندرويد ستوديو بيعمله
-      # (storepass/keypass = android، alias = androiddebugkey). مش مفتاح نشر.
-      # بيتحفظ على ci-artifacts مش على main، عشان كل run يستخدم نفس الهوية:
-      # لو المفتاح اتغيّر بين نسختين، التثبيت فوق القديم بيفشل
-      # (INSTALL_FAILED_UPDATE_INCOMPATIBLE) ولازم يتشال الأول.
+      # ⚠️ ده مفتاح **debug للنسخ التجريبية بس** — مش مفتاح النشر، ومش بديل عنه.
+      # مفتاح Google Play (upload key) بيتولّد عند فارس ويتحفظ بره الريبو،
+      # ومحدش يخلط بينهم. الـAPK اللي بيطلع من هنا للتركيب المباشر على
+      # التليفون بس، ومينفعش يترفع على Play.
+      #
+      # المفتاح اللي على ci-artifacts/keystore/debug.keystore هو نفسه اللي
+      # وقّع النسخ اللي اتثبتت قبل كده (شهادة 05a4553f76d1cc99…)، عشان
+      # التحديث يتثبت فوق القديم من غير ما حد يشيل التطبيق ويمسح مفضلته.
+      # لو المفتاح اتغيّر بين نسختين، التثبيت بيفشل بـ
+      # INSTALL_FAILED_UPDATE_INCOMPATIBLE — فمتغيّروش.
+      # (لو الملف مش موجود بيتولّد واحد جديد بـkeytool كـfallback.)
       - name: مفتاح التوقيع (نفس المفتاح كل run)
         id: keystore
         run: |
