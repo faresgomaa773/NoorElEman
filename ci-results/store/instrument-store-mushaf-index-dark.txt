@@ -1,7 +1,7 @@
 
 site.nooreleman.app.StoreScreenshotHoldTest:.
 
-Time: 44.115
+Time: 44.065
 
 OK (1 test)
 
