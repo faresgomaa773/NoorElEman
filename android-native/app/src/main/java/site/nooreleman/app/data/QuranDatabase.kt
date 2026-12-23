@@ -332,6 +332,59 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
             arrayOf(surah.toString(), ayah.toString()),
         ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
 
+    /**
+     * أول صفحة لكل سورة، من `page_lines` نفسها — مش من عمود `ayahs.page`
+     * ولا من حساب بره القاعدة. سور القرآن ١١٤، والمفتاح رقم السورة.
+     */
+    fun firstPageOfSurah(): Map<Int, Int> =
+        db.rawQuery("SELECT surah, MIN(page) FROM page_lines GROUP BY surah ORDER BY surah", null).use { cursor ->
+            buildMap { while (cursor.moveToNext()) put(cursor.getInt(0), cursor.getInt(1)) }
+        }
+
+    /**
+     * أول صفحة لكل جزء، من `page_lines` مربوطًا بـ`ayahs.juz` — نفس مصدر
+     * التخطيط اللي بيترسم منه المصحف.
+     */
+    fun firstPageOfJuz(): Map<Int, Int> =
+        db.rawQuery(
+            """
+            SELECT a.juz, MIN(p.page)
+            FROM page_lines p
+            JOIN ayahs a ON a.surah = p.surah AND a.number_in_surah = p.ayah
+            GROUP BY a.juz
+            ORDER BY a.juz
+            """.trimIndent(),
+            null,
+        ).use { cursor -> buildMap { while (cursor.moveToNext()) put(cursor.getInt(0), cursor.getInt(1)) } }
+
+    /**
+     * أول صفحة لكل سورة من عمود `ayahs.page` — مصدر تاني مستقل عن `page_lines`،
+     * بيستخدمه الاختبار لمقارنة المصدرين.
+     */
+    fun firstPageOfSurahFromAyahs(): Map<Int, Int> =
+        db.rawQuery("SELECT surah, MIN(page) FROM ayahs GROUP BY surah ORDER BY surah", null).use { cursor ->
+            buildMap { while (cursor.moveToNext()) put(cursor.getInt(0), cursor.getInt(1)) }
+        }
+
+    /** أول صفحة لكل جزء من عمود `ayahs.page` مباشرة. */
+    fun firstPageOfJuzFromAyahs(): Map<Int, Int> =
+        db.rawQuery("SELECT juz, MIN(page) FROM ayahs GROUP BY juz ORDER BY juz", null).use { cursor ->
+            buildMap { while (cursor.moveToNext()) put(cursor.getInt(0), cursor.getInt(1)) }
+        }
+
+    /** هل الصفحة دي فيها سطور للسورة دي؟ */
+    fun pageHasSurah(page: Int, surah: Int): Boolean =
+        db.rawQuery(
+            "SELECT 1 FROM page_lines WHERE page = ? AND surah = ? LIMIT 1",
+            arrayOf(page.toString(), surah.toString()),
+        ).use { cursor -> cursor.moveToFirst() }
+
+    /** كل الصفحات اللي ليها سطور، مرتّبة. */
+    fun pageNumbers(): List<Int> =
+        db.rawQuery("SELECT DISTINCT page FROM page_lines ORDER BY page", null).use { cursor ->
+            buildList { while (cursor.moveToNext()) add(cursor.getInt(0)) }
+        }
+
     fun firstPage(): Int =
         db.rawQuery("SELECT MIN(page) FROM page_lines", null).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
 

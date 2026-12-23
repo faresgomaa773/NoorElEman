@@ -29,6 +29,7 @@ import androidx.navigation.navArgument
 import site.nooreleman.app.ui.licenses.LicensesScreen
 import site.nooreleman.app.ui.placeholder.PlaceholderScreen
 import site.nooreleman.app.ui.notifications.NotificationSettingsRoute
+import site.nooreleman.app.ui.mushaf.MushafIndexScreen
 import site.nooreleman.app.ui.prayer.PrayerRoute
 import site.nooreleman.app.ui.search.SearchScreen
 import site.nooreleman.app.ui.qibla.QiblaRoute
@@ -85,6 +86,7 @@ fun NoorApp(modifier: Modifier = Modifier) {
             composable(NoorDestination.Quran.route) {
                 SurahIndexScreen(
                     onOpenDownloads = { navController.navigate("downloads") },
+                    onOpenMushafIndex = { navController.navigate("mushaf-index") },
                     onOpenSurah = { surah -> navController.navigate("quran/$surah") },
                     onOpenAyah = { surah, ayah -> navController.navigate("quran/$surah?ayah=$ayah") },
                 )
@@ -104,6 +106,22 @@ fun NoorApp(modifier: Modifier = Modifier) {
                     surahNumber = entry.arguments?.getInt("surah") ?: 1,
                     onBack = { navController.popBackStack() },
                     startAyah = ayah.takeIf { it > 0 },
+                )
+            }
+            composable("mushaf-index") {
+                MushafIndexScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenPage = { page -> navController.navigate("mushaf/$page") },
+                )
+            }
+            composable(
+                route = "mushaf/{page}",
+                arguments = listOf(navArgument("page") { type = NavType.IntType }),
+            ) { entry ->
+                ReadingScreen(
+                    surahNumber = 1,
+                    onBack = { navController.popBackStack() },
+                    startPage = entry.arguments?.getInt("page") ?: 1,
                 )
             }
             composable("adhkar/{period}") { entry ->

@@ -63,6 +63,7 @@ fun SurahIndexScreen(
     onOpenSurah: (Int) -> Unit,
     onOpenAyah: (Int, Int) -> Unit = { surah, _ -> onOpenSurah(surah) },
     onOpenDownloads: (() -> Unit)? = null,
+    onOpenMushafIndex: (() -> Unit)? = null,
     initialTab: IndexTab = IndexTab.Surahs,
 ) {
     val context = LocalContext.current
@@ -106,6 +107,18 @@ fun SurahIndexScreen(
                         color = NoorColors.Ink,
                         modifier = Modifier.weight(1f),
                     )
+                    if (onOpenMushafIndex != null) {
+                        Text(
+                            text = "فهرس الصفحات",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = NoorColors.Emerald500,
+                            modifier = Modifier
+                                .heightIn(min = MinTouchTarget)
+                                .clickable(onClick = onOpenMushafIndex)
+                                .padding(horizontal = NoorSpacing.sm)
+                                .testTag("quran-open-mushaf-index"),
+                        )
+                    }
                     if (onOpenDownloads != null) {
                         Text(
                             text = "التحميلات",

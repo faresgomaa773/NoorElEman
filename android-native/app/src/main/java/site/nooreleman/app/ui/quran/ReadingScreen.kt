@@ -107,6 +107,8 @@ fun ReadingScreen(
     surahNumber: Int,
     onBack: () -> Unit,
     startAyah: Int? = null,
+    /** يفتح المصحف على صفحة محددة (١–٦٠٤) بدل صفحة السورة/الآية. */
+    startPage: Int? = null,
     controller: RecitationController? = null,
     globalStartOverride: Int? = null,
     ayahCountOverride: Int? = null,
@@ -161,7 +163,11 @@ fun ReadingScreen(
         ((startAyah ?: preferences.lastAyah(surahNumber)) - 1).coerceAtLeast(0)
     }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = startIndex)
-    var mushafStartAyah by rememberSaveable(surahNumber) { mutableIntStateOf(0) }
+    // لو جاي من فهرس الصفحات بصفحة محددة، بنفتح وضع المصحف على طول —
+    // المستخدم طلب صفحة، مش نص السورة.
+    var mushafStartAyah by rememberSaveable(surahNumber) {
+        mutableIntStateOf(if (startPage != null) 1 else 0)
+    }
     val showingMushaf = mushafStartAyah > 0
     val closeMushaf: () -> Unit = { mushafStartAyah = 0 }
     BackHandler(enabled = showingMushaf, onBack = closeMushaf)
@@ -182,6 +188,7 @@ fun ReadingScreen(
                     ReaderMushaf(
                         surahNumber = surahNumber,
                         ayah = mushafStartAyah,
+                        startPage = startPage,
                         fontScale = ReadingPreferences.FONT_STEPS[fontStep],
                         onClose = closeMushaf,
                         onLargerFont = { fontStep = preferences.largerFont() },
@@ -288,6 +295,7 @@ fun ReadingScreen(
 private fun ReaderMushaf(
     surahNumber: Int,
     ayah: Int,
+    startPage: Int?,
     fontScale: Float,
     onClose: () -> Unit,
     onLargerFont: () -> Unit,
@@ -295,7 +303,9 @@ private fun ReaderMushaf(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var selectedPage by rememberSaveable(surahNumber, ayah) { mutableIntStateOf(0) }
+    var selectedPage by rememberSaveable(surahNumber, ayah, startPage) {
+        mutableIntStateOf(startPage?.takeIf { it in 1..MUSHAF_PAGE_COUNT } ?: 0)
+    }
     // A request for page zero resolves the reading position once. Do not write
     // the resulting page back into the request, which would load it again and
     // detach the page layout just as the first result becomes visible.
