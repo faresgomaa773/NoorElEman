@@ -47,7 +47,15 @@ class StoreScreenshotHoldTest {
         Thread.sleep(SETTLE_MILLIS)
         when (screen) {
             "home" -> rule.onNodeWithTag("screen-home")
-            "quran" -> rule.onNodeWithTag("tab-quran").performClick()
+            "quran" -> {
+                rule.onNodeWithTag("tab-quran").performClick()
+                rule.waitForIdle()
+                // القايمة عندها سكرول لوحدها (الهيدر ثابت)، فبنزوّحها لحد ما
+                // آخر صف باين يبقى صف كامل: عند المقاس ده «سورة الأنفال» كان
+                // بيتقطع نصّه عند حد الشاشة.
+                rule.onNodeWithTag("surah-list")
+                    .performScrollToNode(hasTestTag("surah-8"))
+            }
             "adhkar" -> rule.onNodeWithTag("tab-adhkar").performClick()
             "prayer" -> {
                 rule.onNodeWithTag("tab-prayer").performClick()
