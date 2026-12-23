@@ -559,6 +559,10 @@ jobs:
           # فالإخفاء بقى من جوه StoreScreenshotHoldTest نفسه، والاختبار
           # بيفشل لو الشريط فضل ظاهر. مفيش أي قص للصورة هنا.
           STORE_SHOT_SIZE="1080x1920"
+          # أول مرة أشرطة النظام بتختفي، أندرويد بيطلّع كارت تعليمي
+          # «Viewing full screen — To exit, swipe down from the top» فوق
+          # الشاشة، وبيتبعت في اللقطة. السطر ده بيمنع الكارت من الأصل.
+          adb shell settings put secure immersive_mode_confirmations confirmed >> ../ci-results/adb-diag.txt 2>&1 || true
           adb shell wm size 1080x1920 >> ../ci-results/adb-diag.txt 2>&1 || true
           adb shell wm density 480 >> ../ci-results/adb-diag.txt 2>&1 || true
           adb shell settings put system font_scale 1.0 >> ../ci-results/adb-diag.txt 2>&1 || true

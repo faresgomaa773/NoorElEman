@@ -43,6 +43,8 @@ class StoreScreenshotHoldTest {
         val screen = InstrumentationRegistry.getArguments().getString("screen") ?: "home"
         hideSystemBars()
         rule.waitForIdle()
+        // إخفاء الأشرطة بيعيد تخطيط الشاشة؛ بنستنى التخطيط يستقر قبل أي تنقّل.
+        Thread.sleep(SETTLE_MILLIS)
         when (screen) {
             "home" -> rule.onNodeWithTag("screen-home")
             "quran" -> rule.onNodeWithTag("tab-quran").performClick()
@@ -81,7 +83,9 @@ class StoreScreenshotHoldTest {
 
     /** إخفاء أشرطة النظام من غير ما نلمس كود التطبيق نفسه. */
     private fun hideSystemBars() {
-        rule.activity.runOnUiThread {
+        // runOnIdle مش runOnUiThread: تغيير إعدادات النافذة في نص دورة
+        // القياس بيرمي «performMeasureAndLayout called during measure layout».
+        rule.runOnIdle {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val window = rule.activity.window
                 window.setDecorFitsSystemWindows(false)
@@ -119,5 +123,8 @@ class StoreScreenshotHoldTest {
     private companion object {
         /** مدة الإمساك: الـCI بياخد اللقطة بعد ٢٥ ثانية من بدء التشغيل. */
         const val HOLD_MILLIS = 40_000L
+
+        /** استراحة بعد إخفاء الأشرطة وقبل التنقّل. */
+        const val SETTLE_MILLIS = 800L
     }
 }
