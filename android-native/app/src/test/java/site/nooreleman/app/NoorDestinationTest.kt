@@ -32,6 +32,16 @@ class NoorDestinationTest {
     }
 
     @Test
+    fun mushafRoutesKeepTheQuranTabSelected() {
+        // الشاشات دي بتتفتح من تاب القرآن، وكان الشريط بيعلم «الرئيسية» وهو واقف فيها.
+        assertEquals(NoorDestination.Quran, NoorDestination.fromRoute("mushaf-index"))
+        assertEquals(NoorDestination.Quran, NoorDestination.fromRoute("mushaf/604"))
+        assertEquals(NoorDestination.Quran, NoorDestination.fromRoute("mushaf/1"))
+        assertEquals(NoorDestination.Quran, NoorDestination.fromRoute("downloads"))
+        assertEquals(NoorDestination.Adhkar, NoorDestination.fromRoute("adhkar/evening"))
+    }
+
+    @Test
     fun everyRouteMapsBackToItsDestination() {
         NoorDestination.entries.forEach { destination ->
             assertEquals(destination, NoorDestination.fromRoute(destination.route))

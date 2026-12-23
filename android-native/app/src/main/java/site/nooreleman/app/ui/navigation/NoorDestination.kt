@@ -27,9 +27,22 @@ enum class NoorDestination(
         /** المسار الافتراضي لما يبقى المسار غير معروف أو فاضي. */
         val START = Home
 
+        /**
+         * المسارات اللي مالهاش تاب من الخمسة، بس هي جزء من شاشة تاب معروف.
+         * من غيرها الشريط بيعلم «الرئيسية» وإنت واقف في المصحف.
+         */
+        private val routeToTab: List<Pair<String, NoorDestination>> = listOf(
+            "mushaf-index" to NoorDestination.Quran,
+            "mushaf/" to NoorDestination.Quran,
+            "quran/" to NoorDestination.Quran,
+            "downloads" to NoorDestination.Quran,
+            "adhkar/" to NoorDestination.Adhkar,
+        )
+
         fun fromRoute(route: String?): NoorDestination =
             entries.firstOrNull { it.route == route }
                 ?: entries.firstOrNull { !route.isNullOrBlank() && route.startsWith(it.route + "/") }
+                ?: routeToTab.firstOrNull { !route.isNullOrBlank() && route.startsWith(it.first) }?.second
                 ?: START
     }
 }
