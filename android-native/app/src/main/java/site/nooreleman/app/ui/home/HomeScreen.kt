@@ -63,6 +63,7 @@ import site.nooreleman.app.ui.mushaf.MushafTypography
 import site.nooreleman.app.ui.prayer.PrayerFormat
 import site.nooreleman.app.ui.prayer.PrayerUi
 import site.nooreleman.app.ui.theme.MinTouchTarget
+import site.nooreleman.app.ui.theme.NoorCard
 import site.nooreleman.app.ui.theme.NoorTheme
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
@@ -124,12 +125,7 @@ private data class HomeVerse(val surahName: String, val ayah: Ayah)
 
 @Composable
 private fun QuranVerseCard(verse: HomeVerse?, loading: Boolean) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().testTag("home-verse"),
-        color = NoorTheme.palette.Surface,
-        shape = RoundedCornerShape(NoorRadius.card),
-        border = androidx.compose.foundation.BorderStroke(1.dp, NoorTheme.palette.Border),
-    ) {
+    NoorCard(modifier = Modifier.fillMaxWidth().testTag("home-verse")) {
         Column(
             modifier = Modifier.padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
