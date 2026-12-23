@@ -88,6 +88,9 @@ const elevationLines = shadowMap
 // كل اسم هنا له مقابل في ملف التوكنز؛ اللي مالوش مقابل ما بيتولّدش،
 // واستخدامه في الشاشات لازم يتحوّل لدور Material بدل لون مكتوب.
 const darkMap = [
+  // أسماء الوضع الفاتح زي ما هي، والقيمة من أقرب توكن في darkMode.colors
+  // بنفس الدور (مش لون مخترع): الخلفية/السطح/النص/الحد بنفس الاسم،
+  // ودرجات الأخضر والذهبي بتروح لأدوارها الداكنة.
   ["Background", "background"],
   ["Surface", "surface"],
   ["SurfaceMuted", "surface-muted"],
@@ -96,11 +99,24 @@ const darkMap = [
   ["Ink", "ink"],
   ["InkSoft", "ink-soft"],
   ["InkMuted", "muted-foreground"],
+  ["Emerald50", "muted"],
+  ["Emerald100", "surface-sunken"],
+  ["Emerald300", "border-strong"],
+  ["Emerald400", "primary-glow"],
   ["Emerald500", "primary"],
-  ["PrimaryForeground", "primary-foreground"],
+  ["Emerald600", "primary"],
+  ["Emerald700", "ink"],
+  ["Emerald800", "background"],
+  ["Gold50", "muted"],
+  ["Gold100", "muted"],
+  ["Gold200", "accent-soft"],
+  ["Gold300", "accent-soft"],
+  ["Gold400", "accent"],
   ["Gold500", "accent"],
+  ["Gold700", "accent-ink"],
   ["AccentOnEmerald", "accent-on-emerald"],
   ["AccentInk", "accent-ink"],
+  ["PrimaryForeground", "primary-foreground"],
   ["Error", "destructive"],
 ];
 const darkColors = tokens.darkMode?.colors ?? {};
