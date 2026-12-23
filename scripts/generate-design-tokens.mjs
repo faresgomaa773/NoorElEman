@@ -36,7 +36,7 @@ const colorValue = (value) => {
 const colorLines = Object.entries(tokens.colors)
   .map(([key, value]) => {
     const note = value.role ? ` // ${value.role}` : "";
-    return `    val ${pascal(key)} = Color(${argb(value.hsl)})${note}`;
+    return `    override val ${pascal(key)} = Color(${argb(value.hsl)})${note}`;
   })
   .join("\n");
 
@@ -126,7 +126,7 @@ if (missingDark.length > 0) {
   process.exit(1);
 }
 const darkColorLines = darkMap
-  .map(([name, token]) => `    val ${name} = Color(${argb(darkColors[token].hsl)}) // ${token}`)
+  .map(([name, token]) => `    override val ${name} = Color(${argb(darkColors[token].hsl)}) // ${token}`)
   .join("\n");
 
 const darkColorKt = `package site.nooreleman.app.ui.theme
@@ -140,7 +140,7 @@ import androidx.compose.ui.graphics.Color
  * ألوان الوضع الداكن: نفس أسماء الوضع الفاتح، والقيم من قسم
  * \`darkMode.colors\` اللي الموقع بيستخدمه في \`:root.dark\`.
  */
-object NoorDarkColors {
+object NoorDarkColors : NoorPalette {
 ${darkColorLines}
 }
 `;
@@ -183,6 +183,12 @@ ${elevationLines}
 }
 `;
 
+// واجهة مشتركة: نفس الأسماء في الوضعين، فالواجهة تكتب الاسم مرة واحدة.
+const paletteInterface = Object.keys(tokens.colors)
+  .filter((key) => !key.startsWith("$"))
+  .map((key) => `    val ${pascal(key)}: Color`)
+  .join("\n");
+
 const colorKt = `package site.nooreleman.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
@@ -191,7 +197,11 @@ import androidx.compose.ui.graphics.Color
  * ملف مولّد من design/tokens.json. متعدّلوش بإيد.
  * أعِد التوليد بـ: node scripts/generate-design-tokens.mjs
  */
-object NoorColors {
+interface NoorPalette {
+${paletteInterface}
+}
+
+object NoorColors : NoorPalette {
 ${colorLines}
 }
 `;

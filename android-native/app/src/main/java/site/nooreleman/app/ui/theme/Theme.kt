@@ -8,6 +8,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -65,6 +67,12 @@ private val NoorDarkColorScheme = darkColorScheme(
     onError = NoorDarkColors.PrimaryForeground,
 )
 
+/**
+ * اللوحة الحالية (فاتح/داكن). الشاشات بتقرا منها بالاسم نفسه في الوضعين،
+ * فمفيش لون مكتوب بإيد ولا شرط `if (dark)` جوه أي شاشة.
+ */
+private val LocalNoorPalette = staticCompositionLocalOf<NoorPalette> { NoorColors }
+
 private val NoorShapes = Shapes(
     extraSmall = RoundedCornerShape(NoorRadius.chip),
     small = RoundedCornerShape(NoorRadius.button),
@@ -72,6 +80,12 @@ private val NoorShapes = Shapes(
     large = RoundedCornerShape(NoorRadius.card),
     extraLarge = RoundedCornerShape(NoorRadius.banner),
 )
+
+/** الوصول للوحة الألوان الحالية من أي @Composable: `NoorTheme.palette.Ink`. */
+object NoorTheme {
+    val palette: NoorPalette
+        @Composable @ReadOnlyComposable get() = LocalNoorPalette.current
+}
 
 /**
  * ثيم التطبيق: نفس هوية الويب، والاتجاه RTL على مستوى الشجرة كلها
@@ -87,7 +101,10 @@ fun NoorTheme(
         typography = NoorTypography,
         shapes = NoorShapes,
     ) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        CompositionLocalProvider(
+            LocalLayoutDirection provides LayoutDirection.Rtl,
+            LocalNoorPalette provides if (darkTheme) NoorDarkColors else NoorColors,
+        ) {
             content()
         }
     }

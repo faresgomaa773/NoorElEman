@@ -46,7 +46,7 @@ import kotlinx.coroutines.withContext
 import site.nooreleman.app.data.MushafIndex
 import site.nooreleman.app.data.QuranDatabase
 import site.nooreleman.app.ui.theme.MinTouchTarget
-import site.nooreleman.app.ui.theme.NoorColors
+import site.nooreleman.app.ui.theme.NoorTheme
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 import site.nooreleman.app.ui.theme.arabicDigits
@@ -95,19 +95,19 @@ fun MushafIndexScreen(
         surahAyahs = loaded.counts.second
     }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = NoorColors.Background) {
+    Surface(modifier = Modifier.fillMaxSize(), color = NoorTheme.palette.Background) {
         Column(modifier = Modifier.fillMaxSize().statusBarsPadding().testTag("screen-mushaf-index")) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onBack, modifier = Modifier.testTag("mushaf-index-back")) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع", tint = NoorColors.Ink)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع", tint = NoorTheme.palette.Ink)
                 }
                 Text(
                     "فهرس المصحف",
                     style = MaterialTheme.typography.titleLarge,
-                    color = NoorColors.Ink,
+                    color = NoorTheme.palette.Ink,
                     modifier = Modifier.padding(start = NoorSpacing.xs),
                 )
             }
@@ -187,7 +187,7 @@ private fun PageJumpCard(
         Text(
             "افتح صفحة برقمها (${arabicDigits("1")}–${arabicDigits("604")})",
             style = MaterialTheme.typography.labelLarge,
-            color = NoorColors.InkSoft,
+            color = NoorTheme.palette.InkSoft,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -235,7 +235,7 @@ private fun TabRow(tab: MushafIndexTab, onSelect: (MushafIndexTab) -> Unit) {
                     .weight(1f)
                     .heightIn(min = MinTouchTarget)
                     .clip(RoundedCornerShape(NoorRadius.chip))
-                    .background(if (selected) NoorColors.Emerald700 else NoorColors.SurfaceMuted)
+                    .background(if (selected) NoorTheme.palette.Emerald700 else NoorTheme.palette.SurfaceMuted)
                     .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(entry) })
                     .testTag("mushaf-index-tab-${entry.name.lowercase()}"),
                 horizontalArrangement = Arrangement.Center,
@@ -244,7 +244,7 @@ private fun TabRow(tab: MushafIndexTab, onSelect: (MushafIndexTab) -> Unit) {
                 Text(
                     entry.label,
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (selected) NoorColors.PrimaryForeground else NoorColors.InkSoft,
+                    color = if (selected) NoorTheme.palette.PrimaryForeground else NoorTheme.palette.InkSoft,
                 )
             }
         }
@@ -265,8 +265,8 @@ private fun IndexRow(
             .fillMaxWidth()
             .heightIn(min = MinTouchTarget)
             .clip(RoundedCornerShape(NoorRadius.button))
-            .background(NoorColors.Surface)
-            .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.button))
+            .background(NoorTheme.palette.Surface)
+            .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.button))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.sm)
             .testTag(tag),
@@ -276,15 +276,15 @@ private fun IndexRow(
         Text(
             title,
             style = MaterialTheme.typography.bodyLarge,
-            color = NoorColors.Ink,
+            color = NoorTheme.palette.Ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
             if (trailing != null) {
-                Text(trailing, style = MaterialTheme.typography.labelSmall, color = NoorColors.InkMuted)
+                Text(trailing, style = MaterialTheme.typography.labelSmall, color = NoorTheme.palette.InkMuted)
             }
-            Text(subtitle, style = MaterialTheme.typography.labelLarge, color = NoorColors.Emerald700)
+            Text(subtitle, style = MaterialTheme.typography.labelLarge, color = NoorTheme.palette.Emerald700)
         }
     }
 }
