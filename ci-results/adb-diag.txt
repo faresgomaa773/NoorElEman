@@ -1,45 +1,47 @@
-start=2026-12-23 19:42:43 UTC
+start=2026-12-23 19:57:55 UTC
 pwd=/home/runner/work/NoorElEman/NoorElEman/android-native
 List of devices attached
 emulator-5554	device
 
 1
-gradle_exit=1
+gradle_exit=0
 --- devices ---
 List of devices attached
 emulator-5554	device
 
 --- packages ---
-التطبيق مش مسطّب
+package:site.nooreleman.app
+package:site.nooreleman.app.test
 --- app files ---
-run-as: unknown package: site.nooreleman.app
+total 8
+-rw------- 1 u0_a192 u0_a192 24 2026-12-23 19:59 profileInstalled
 --- shoot prayer-screen (makkah) ---
--rw-r--r-- 1 runner runner 1369264 Dec 23 19:44 ../ci-results/prayer-screen.png
+-rw-r--r-- 1 runner runner 413801 Dec 23 19:59 ../ci-results/prayer-screen.png
 --- shoot prayer-screen-city (cairo) ---
--rw-r--r-- 1 runner runner 1373582 Dec 23 19:44 ../ci-results/prayer-screen-city.png
+-rw-r--r-- 1 runner runner 412765 Dec 23 20:00 ../ci-results/prayer-screen-city.png
 --- store store-home (home) ---
--rw-r--r-- 1 runner runner 1298001 Dec 23 19:45 ../ci-results/store/store-home.png
+-rw-r--r-- 1 runner runner 420542 Dec 23 20:01 ../ci-results/store/store-home.png
 --- store store-quran (quran) ---
--rw-r--r-- 1 runner runner 1298458 Dec 23 19:45 ../ci-results/store/store-quran.png
+-rw-r--r-- 1 runner runner 167059 Dec 23 20:02 ../ci-results/store/store-quran.png
 --- store store-mushaf (mushaf) ---
--rw-r--r-- 1 runner runner 1298545 Dec 23 19:45 ../ci-results/store/store-mushaf.png
+-rw-r--r-- 1 runner runner 258113 Dec 23 20:03 ../ci-results/store/store-mushaf.png
 --- store store-mushaf-index (mushaf-index) ---
--rw-r--r-- 1 runner runner 1298529 Dec 23 19:46 ../ci-results/store/store-mushaf-index.png
+-rw-r--r-- 1 runner runner 190118 Dec 23 20:03 ../ci-results/store/store-mushaf-index.png
 --- store store-prayer (prayer) ---
--rw-r--r-- 1 runner runner 1298529 Dec 23 19:46 ../ci-results/store/store-prayer.png
+-rw-r--r-- 1 runner runner 415832 Dec 23 20:04 ../ci-results/store/store-prayer.png
 --- store store-adhkar (adhkar) ---
--rw-r--r-- 1 runner runner 1297984 Dec 23 19:47 ../ci-results/store/store-adhkar.png
+-rw-r--r-- 1 runner runner 325647 Dec 23 20:05 ../ci-results/store/store-adhkar.png
 Night mode: yes
 --- store store-home-dark (home) ---
--rw-r--r-- 1 runner runner 1296115 Dec 23 19:47 ../ci-results/store/store-home-dark.png
+-rw-r--r-- 1 runner runner 329814 Dec 23 20:06 ../ci-results/store/store-home-dark.png
 --- store store-quran-dark (quran) ---
--rw-r--r-- 1 runner runner 1296920 Dec 23 19:48 ../ci-results/store/store-quran-dark.png
+-rw-r--r-- 1 runner runner 165653 Dec 23 20:06 ../ci-results/store/store-quran-dark.png
 --- store store-mushaf-dark (mushaf) ---
--rw-r--r-- 1 runner runner 1296782 Dec 23 19:48 ../ci-results/store/store-mushaf-dark.png
+-rw-r--r-- 1 runner runner 262464 Dec 23 20:07 ../ci-results/store/store-mushaf-dark.png
 --- store store-mushaf-index-dark (mushaf-index) ---
--rw-r--r-- 1 runner runner 1296782 Dec 23 19:48 ../ci-results/store/store-mushaf-index-dark.png
+-rw-r--r-- 1 runner runner 188388 Dec 23 20:08 ../ci-results/store/store-mushaf-index-dark.png
 --- store store-prayer-dark (prayer) ---
--rw-r--r-- 1 runner runner 1296609 Dec 23 19:49 ../ci-results/store/store-prayer-dark.png
+-rw-r--r-- 1 runner runner 329974 Dec 23 20:09 ../ci-results/store/store-prayer-dark.png
 --- store store-adhkar-dark (adhkar) ---
--rw-r--r-- 1 runner runner 1296609 Dec 23 19:49 ../ci-results/store/store-adhkar-dark.png
+-rw-r--r-- 1 runner runner 321858 Dec 23 20:09 ../ci-results/store/store-adhkar-dark.png
 Night mode: no
