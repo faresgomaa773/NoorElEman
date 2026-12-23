@@ -59,8 +59,36 @@ const failures = [];
 const rows = [];
 const CONCURRENCY = Number(process.env.CONCURRENCY || 4);
 
+/**
+ * استنى لحد ما الليّاوت يستقر: بنقيس scrollWidth كل ٣٠٠ms لحد ما تتساوى
+ * قيمتين ورا بعض (بحد أقصى ~٣.٦ ثانية). ده انتظار صح، مش إعادة محاولة:
+ * بعد ما يستقر بنقيس مرة واحدة وبنفشل لو فيه تجاوز.
+ */
+const waitForLayoutToSettle = async (page) => {
+  let previous = -1;
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (width === previous) return width;
+    previous = width;
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  return previous;
+};
+
 const auditPage = async (page) => {
   return page.evaluate(() => {
+    const describe = (el) => {
+      const classes = (el.className || "").toString().trim().split(/\s+/).filter(Boolean).slice(0, 4).join(".");
+      const self = el.tagName.toLowerCase() + (el.id ? `#${el.id}` : "") + (classes ? `.${classes}` : "");
+      const chain = [];
+      let node = el.parentElement;
+      for (let i = 0; i < 3 && node && node !== document.body; i += 1) {
+        const parentClasses = (node.className || "").toString().trim().split(/\s+/).filter(Boolean).slice(0, 2).join(".");
+        chain.unshift(node.tagName.toLowerCase() + (parentClasses ? `.${parentClasses}` : ""));
+        node = node.parentElement;
+      }
+      return [...chain, self].join(" > ");
+    };
     const vw = document.documentElement.clientWidth;
     const docSW = document.documentElement.scrollWidth;
     const out = [];
@@ -73,8 +101,9 @@ const auditPage = async (page) => {
         out.push({
           left: Math.round(r.left),
           right: Math.round(r.right),
-          cls: (el.className || "").toString().slice(0, 70),
-          text: (el.textContent || "").trim().slice(0, 30),
+          width: Math.round(r.width),
+          selector: describe(el),
+          text: (el.textContent || "").trim().slice(0, 40),
         });
       }
     }
@@ -91,8 +120,18 @@ for (const size of SIZES) {
     await page.setViewport({ width, height });
     while (queue.length) {
       const route = queue.shift();
-      await page.goto(BASE + route, { waitUntil: "networkidle2", timeout: 45000 }).catch(() => {});
-      await new Promise((r) => setTimeout(r, 500));
+      const response = await page
+        .goto(BASE + route, { waitUntil: "networkidle2", timeout: 45000 })
+        .catch(() => null);
+      const status = response ? response.status() : 0;
+      // مسار بيرجع 404 معناه بنقيس صفحة تانية (SPA fallback) — ده فشل، مش PASS
+      if (status >= 400 || status === 0) {
+        rows.push(`FAIL  ${size.padEnd(9)} ${route.padEnd(32)} HTTP ${status || "no-response"}`);
+        failures.push({ size, route, docSW: 0, vw: 0, out: [], count: 0, httpStatus: status });
+        continue;
+      }
+      await waitForLayoutToSettle(page);
+      // قياس واحد بعد الاستقرار، ومفيش محاولة تانية: تجاوز حقيقي = فشل.
       const res = await auditPage(page);
       const ok = res.docSW <= res.vw && res.count === 0;
       rows.push(`${ok ? "PASS" : "FAIL"}  ${size.padEnd(9)} ${route.padEnd(32)} scrollWidth=${res.docSW} viewport=${res.vw} offenders=${res.count}`);
@@ -108,8 +147,15 @@ console.log(rows.join("\n"));
 if (failures.length) {
   console.error(`\n${failures.length} responsive failure(s):`);
   for (const f of failures) {
-    console.error(`  ${f.route} @ ${f.size}  scrollWidth=${f.docSW} viewport=${f.vw}`);
-    for (const o of f.out) console.error(`    left=${o.left} right=${o.right} <${o.cls}> "${o.text}"`);
+    if (f.httpStatus !== undefined) {
+      console.error(`  ${f.route} @ ${f.size}  HTTP ${f.httpStatus || "no-response"} — المسار مش بيرجّع صفحة`);
+      continue;
+    }
+    console.error(`  ${f.route} @ ${f.size}  scrollWidth=${f.docSW} clientWidth=${f.vw}  (${f.count} عنصر خارج الشاشة)`);
+    for (const o of f.out) {
+      console.error(`    ${o.selector}`);
+      console.error(`      left=${o.left} right=${o.right} width=${o.width}  «${o.text}»`);
+    }
   }
   process.exit(1);
 }

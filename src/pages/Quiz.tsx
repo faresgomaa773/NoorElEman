@@ -228,13 +228,13 @@ const Quiz = () => {
   return (
     <Layout>
       <SEO />
-      <section className="relative overflow-hidden bg-gradient-to-br from-amber-700 via-orange-700 to-rose-800 py-10 text-primary-foreground sm:py-14">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#113125] via-[#1d4a37] to-[#2d6a4f] py-10 text-panel-foreground sm:py-14">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
-          <PageBreadcrumb items={[{ label: "الاختبار الديني" }]} className="mb-5 text-primary-foreground/80" />
+          <PageBreadcrumb items={[{ label: "الاختبار الديني" }]} className="mb-5 text-panel-foreground/80" />
           <Trophy className="h-12 w-12 mx-auto mb-4 text-accent" />
           <h1 className="mb-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">الاختبار الديني</h1>
-          <p className="text-primary-foreground/85">اختبر معلوماتك واجمع النقاط لتتصدر القائمة</p>
+          <p className="text-panel-foreground/85">اختبر معلوماتك واجمع النقاط لتتصدر القائمة</p>
         </div>
       </section>
 
@@ -312,7 +312,7 @@ const Quiz = () => {
             <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
               <div className="flex items-center gap-2">
                 <Badge variant="secondary">{current.category}</Badge>
-                <Badge variant="outline" className="gap-1">
+                <Badge variant="outline" className="gap-1 text-accent-ink">
                   <Award className="h-3 w-3" /> {current.points} نقطة
                 </Badge>
               </div>

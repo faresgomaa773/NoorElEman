@@ -128,13 +128,13 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
 
   return (
     <Layout>
-      <section className={`relative overflow-hidden bg-gradient-to-br ${gradient} text-primary-foreground py-10 sm:py-14`}>
+      <section className={`relative overflow-hidden bg-gradient-to-br ${gradient} text-panel-foreground py-10 sm:py-14`}>
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb items={[{ label: title }]} className="mb-5" />
           <Icon className="mx-auto mb-3 h-10 w-10 text-accent-on-emerald" />
           <h1 className="mb-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">{title}</h1>
-          <p className="mx-auto mb-5 max-w-xl text-[0.95rem] leading-relaxed text-white/90 sm:text-base">{subtitle}</p>
+          <p className="mx-auto mb-5 max-w-xl text-[0.95rem] leading-relaxed text-panel-foreground/90 sm:text-base">{subtitle}</p>
           <div className="flex flex-wrap items-center justify-center gap-2 text-label">
             {category === "morning" ? (
               <SmartLink
@@ -364,7 +364,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                             "relative h-12 w-12 sm:h-14 sm:w-14 md:h-16 md:w-16 rounded-2xl font-display font-extrabold text-lg sm:text-xl md:text-2xl transition-spring shadow-soft tabular-nums",
                             done
                               ? "bg-success text-success-foreground"
-                              : "bg-gradient-emerald text-primary-foreground hover:scale-105 hover:shadow-glow active:scale-95"
+                              : "bg-gradient-emerald text-panel-foreground hover:scale-105 hover:shadow-glow active:scale-95"
                           )}
                         >
                           {done ? <Check className="h-5 w-5 sm:h-6 sm:w-6 mx-auto" /> : remaining}

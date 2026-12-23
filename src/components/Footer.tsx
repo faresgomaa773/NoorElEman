@@ -13,20 +13,20 @@ const publicLinks = [
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-gold-500/25 bg-gradient-emerald text-primary-foreground">
+    <footer className="mt-16 border-t border-gold-500/25 bg-gradient-emerald text-panel-foreground">
       <div className="container py-10 md:py-12">
         <div className="grid gap-8 text-center md:grid-cols-3 md:gap-10 md:text-right">
           <div>
             <Link
               to="/"
-              className="mb-3 inline-flex min-h-[44px] items-center justify-center gap-2 font-display text-lg font-bold text-primary-foreground transition-fast hover:opacity-90 md:justify-start"
+              className="mb-3 inline-flex min-h-[44px] items-center justify-center gap-2 font-display text-lg font-bold text-panel-foreground transition-fast hover:opacity-90 md:justify-start"
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-inset ring-gold-500/30">
                 <Sparkles className="h-4 w-4 text-accent-on-emerald" aria-hidden="true" />
               </span>
               نور الإيمان
             </Link>
-            <p className="text-[13px] leading-relaxed text-primary-foreground">
+            <p className="text-[13px] leading-relaxed text-panel-foreground">
               منصة شاملة للأذكار والأدعية والقرآن الكريم، نسأل الله أن يجعلها في موازين حسناتنا.
             </p>
           </div>
@@ -39,7 +39,7 @@ export function Footer() {
                   <Link
                     to={item.to}
                     title={item.title}
-                    className="inline-flex min-h-[44px] items-center py-1 text-primary-foreground underline-offset-4 transition-fast hover:text-accent-on-emerald hover:underline"
+                    className="inline-flex min-h-[44px] items-center py-1 text-panel-foreground underline-offset-4 transition-fast hover:text-accent-on-emerald hover:underline"
                   >
                     {item.label}
                   </Link>
@@ -56,7 +56,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center gap-2 border-t border-white/10 pt-5 text-caption text-primary-foreground/85">
+        <div className="mt-8 flex flex-col items-center gap-2 border-t border-white/10 pt-5 text-caption text-panel-foreground/85">
           <div className="flex items-center justify-center gap-1.5">
             صُنع بـ <Heart className="h-3 w-3 fill-gold-400 text-gold-400" aria-hidden="true" /> لخدمة الإسلام والمسلمين
           </div>

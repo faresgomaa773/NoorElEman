@@ -19,9 +19,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -106,6 +113,7 @@ fun HomeScreen(
             PrayerHeroCard(state = prayerState, city = city)
             TodayTimesCard(state = prayerState, city = city)
             QuickPills(onNavigate)
+            HomeClosingLine()
             Spacer(Modifier.height(NoorSpacing.lg))
         }
     }
@@ -126,12 +134,23 @@ private fun QuranVerseCard(verse: HomeVerse?, loading: Boolean) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
         ) {
-            Text(
-                "آية من القرآن",
-                style = MaterialTheme.typography.labelLarge,
-                color = NoorColors.Emerald700,
-                fontWeight = FontWeight.Bold,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+            ) {
+                Icon(
+                    Icons.Filled.MenuBook,
+                    contentDescription = null,
+                    tint = NoorColors.Gold700,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    "آية من القرآن",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = NoorColors.Emerald700,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
             when {
                 loading -> CircularProgressIndicator(
                     modifier = Modifier.size(MinTouchTarget),
@@ -162,15 +181,22 @@ private fun QuranVerseCard(verse: HomeVerse?, loading: Boolean) {
     }
 }
 
+/**
+ * الهيدر: سطر الهوية لوحده، وسطر التاريخ لوحده.
+ *
+ * قبل كده كانوا في Row واحد بـSpaceBetween، وعرض الشريحة كان بيدخل في منافسة
+ * مع العنوان فالنص بيتقص عند ٣٦٠dp (كانت «هـ» بتتقص). دلوقتي الشريحة بتاخد
+ * عرضها الكامل تحت العنوان، فالنص بيتعرض كامل على أضيق شاشة.
+ */
 @Composable
-private fun HomeHeader(today: LocalDate) {
+internal fun HomeHeader(today: LocalDate) {
     val hijri = remember(today) { hijriLine(today) }
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = MinTouchTarget),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag("home-header"),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
     ) {
         Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = MinTouchTarget),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
         ) {
@@ -192,16 +218,22 @@ private fun HomeHeader(today: LocalDate) {
         }
         if (hijri.isNotEmpty()) {
             Row(
-                modifier = Modifier.clip(RoundedCornerShape(NoorRadius.chip))
+                modifier = Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(NoorRadius.chip))
                     .background(NoorColors.Surface)
                     .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.chip))
-                    .padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.sm)
+                    .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm)
                     .testTag("home-hijri"),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
             ) {
                 Icon(Icons.Filled.DateRange, contentDescription = null, tint = NoorColors.Gold700, modifier = Modifier.size(16.dp))
-                Text(hijri, style = MaterialTheme.typography.labelSmall, color = NoorColors.InkSoft)
+                Text(
+                    hijri,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = NoorColors.InkSoft,
+                    modifier = Modifier.weight(1f).testTag("home-hijri-text"),
+                )
             }
         }
     }
@@ -323,16 +355,30 @@ private fun TodayTimesCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
     }
 }
 
+/** سطر ختامي: الشاشة بتقفل بحاجة، مش بفراغ. */
+@Composable
+private fun HomeClosingLine() {
+    Text(
+        "صُنع لخدمة الإسلام والمسلمين",
+        style = MaterialTheme.typography.labelMedium,
+        color = NoorColors.InkMuted,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().testTag("home-closing"),
+    )
+}
+
 @Composable
 private fun QuickPills(onNavigate: (String) -> Unit) {
+    // كل قسم بأيقونته المعبّرة بدل أيقونة عامة مكرّرة
     val actions = listOf(
-        QuickAction("أذكار الصباح", "adhkar/morning", Icons.Filled.DateRange),
-        QuickAction("أذكار المساء", "adhkar/evening", Icons.Filled.Star),
-        QuickAction("القرآن الكريم", "quran", Icons.Filled.PlayArrow),
-        QuickAction("السبحة", "tasbih", Icons.Filled.Star),
-        QuickAction("البحث", "search", Icons.Filled.DateRange),
-        QuickAction("الأدعية والأحاديث", "duas", Icons.Filled.Star),
-        QuickAction("المفضلة", "bookmarks", Icons.Filled.Star),
+        QuickAction("أذكار الصباح", "adhkar/morning", Icons.Filled.WbSunny),
+        QuickAction("أذكار المساء", "adhkar/evening", Icons.Filled.NightsStay),
+        QuickAction("القرآن الكريم", "quran", Icons.Filled.MenuBook),
+        QuickAction("السبحة", "tasbih", Icons.Filled.Fingerprint),
+        QuickAction("البحث", "search", Icons.Filled.Search),
+        QuickAction("الأدعية والأحاديث", "duas", Icons.Filled.AutoStories),
+        QuickAction("المفضلة", "bookmarks", Icons.Filled.Favorite),
+        QuickAction("مواقيت الصلاة", "prayer", Icons.Filled.Schedule),
     )
     Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.lg)) {
         Text("الأقسام", style = MaterialTheme.typography.titleMedium, color = NoorColors.Ink)

@@ -60,16 +60,37 @@ jobs:
       - name: بوابة الفهرسة (عنوان + canonical + محتوى لكل مسار)
         run: npm run check:indexing
 
+      # بوابة التباين: بتحسب نسبة WCAG بين لون النص ولون الخلفية المقروء من
+      # البكسل (مش computed style، اللي بيغلط على المتدرجات) في الوضعين.
+      - name: بوابة التباين (نهاري + ليلي)
+        run: |
+          npx vite preview --port 4174 --strictPort --host 127.0.0.1 > /tmp/preview-contrast.log 2>&1 &
+          for i in $(seq 1 40); do
+            curl -sf http://127.0.0.1:4174/ > /dev/null && break
+            sleep 1
+          done
+          BASE=http://127.0.0.1:4174 npm run check:contrast
+
       - name: بوابة التجاوز الأفقي (360/375/390/768 — كل مسار من sitemap)
         env:
-          CONCURRENCY: "6"
+          CONCURRENCY: "4"
         run: |
           npx vite preview --port 4173 --strictPort --host 127.0.0.1 > /tmp/preview.log 2>&1 &
           for i in $(seq 1 40); do
             curl -sf http://127.0.0.1:4173/ > /dev/null && break
             sleep 1
           done
-          npm run check:responsive
+          npm run check:responsive 2>&1 | tee /tmp/responsive-gate.log
+          test ${PIPESTATUS[0]} -eq 0
+
+      - name: ارفع نتيجة بوابة التجاوز (لو فشلت)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-responsive-gate
+          path: /tmp/responsive-gate.log
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: ارفع لوج البوابة (لو فشلت)
         if: failure()
