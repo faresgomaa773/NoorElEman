@@ -167,6 +167,40 @@ jobs:
         working-directory: android-native
         run: ./gradlew :app:assembleRelease --stacktrace
 
+      # الـAAB هو اللي Google Play بيقبله. الـAPK فوق للتركيب المباشر،
+      # والـAAB للرفع على المتجر — الاتنين من نفس الكود ونفس المفتاح.
+      - name: Build the release bundle (AAB)
+        working-directory: android-native
+        run: ./gradlew :app:bundleRelease --stacktrace
+
+      - name: الحجم والـsha256 للـAAB
+        id: bundle
+        run: |
+          set -uo pipefail
+          AAB=android-native/app/build/outputs/bundle/release/app-release.aab
+          if [ ! -s "$AAB" ]; then echo "::error::مفيش AAB في $AAB"; exit 1; fi
+          SIZE=$(stat -c%s "$AAB")
+          SHA256=$(sha256sum "$AAB" | cut -d' ' -f1)
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "AAB: $SIZE بايت، sha256 $SHA256"
+          {
+            echo "## AAB"
+            echo '```'
+            echo "commit: $GITHUB_SHA"
+            echo "size_bytes: $SIZE"
+            echo "sha256: $SHA256"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: nooreleman-release-aab
+          path: android-native/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 30
+
       - name: تحقّق من التوقيع + الحجم + الـsha256
         id: verify
         run: |
@@ -238,6 +272,8 @@ jobs:
           OUT=/tmp/apk-out
           rm -rf "$OUT"; mkdir -p "$OUT"
           cp "$APK" "$OUT/$NAME.apk"
+          AAB=android-native/app/build/outputs/bundle/release/app-release.aab
+          cp "$AAB" "$OUT/$NAME.aab"
           {
             echo "الملف: apk/$NAME.apk"
             echo "الكوميت: $GITHUB_SHA"
@@ -247,25 +283,37 @@ jobs:
             echo "النسخة: $(grep -o 'versionName = "[^"]*"' android-native/app/build.gradle.kts | head -1 | cut -d'"' -f2) (versionCode $(grep -o 'versionCode = [0-9]*' android-native/app/build.gradle.kts | head -1 | cut -d' ' -f3))"
             echo "الـworkflow: $RUN_URL"
           } > "$OUT/$NAME.txt"
+          {
+            echo "الملف: aab/$NAME.aab"
+            echo "الكوميت: $GITHUB_SHA"
+            echo "الحجم: $(stat -c%s "$OUT/$NAME.aab") بايت"
+            echo "sha256: $(sha256sum "$OUT/$NAME.aab" | cut -d' ' -f1)"
+            echo "الـworkflow: $RUN_URL"
+          } > "$OUT/$NAME-aab.txt"
           git config user.name "noor-ci"
           git config user.email "ci@nooreleman.site"
           # بنبني الكوميت فوق آخر حالة على ci-artifacts، زي جوبات android-verify
           git fetch origin ci-artifacts
           git checkout -f -B ci-apk-push origin/ci-artifacts
-          mkdir -p apk keystore
+          mkdir -p apk aab keystore
           cp "$OUT/$NAME.apk" "$OUT/$NAME.txt" apk/
+          cp "$OUT/$NAME.aab" "$OUT/$NAME-aab.txt" aab/
           if [ "$KEY_NEW" = "1" ] && [ -s /tmp/debug.keystore.new ]; then
             cp /tmp/debug.keystore.new keystore/debug.keystore
           fi
           # *.apk مش متجاهَل، بس -f عشان أي قاعدة تجاهل جديدة متخفّيش الملف
-          git add -f apk
+          git add -f apk aab
           [ -f keystore/debug.keystore ] && git add -f keystore/debug.keystore
           # نقصر الفرع على آخر ٣ نسخ عشان الريبو ميكبرش ٦ ميجا كل push
           ls -1t apk/nooreleman-main-*.apk 2>/dev/null | tail -n +4 | while read -r old; do
             git rm -q --cached "$old" 2>/dev/null || true
             rm -f "$old" "${old%.apk}.txt"
           done
-          git add -A apk
+          ls -1t aab/nooreleman-main-*.aab 2>/dev/null | tail -n +4 | while read -r old; do
+            git rm -q --cached "$old" 2>/dev/null || true
+            rm -f "$old" "${old%.aab}-aab.txt"
+          done
+          git add -A apk aab
           git commit -m "ci: APK لـmain@$SHORT [skip ci]" || echo "لا تغيير في الـAPK"
           git push origin "HEAD:refs/heads/ci-artifacts"
 
