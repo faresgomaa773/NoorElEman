@@ -552,16 +552,13 @@ jobs:
           mkdir -p ../ci-results/store
           # شريط الحالة مش جزء من التطبيق: صور المتجر بتطلع من غير ساعة
           # ولا واي فاي ولا بطارية.
-          # policy_control immersive.full ما بيخفيش الشريط على API 34 (اتأكدنا
-          # من اللقطة: الساعة لسه ظاهرة)، فبنقصّ شريط الحالة من فوق.
-          # ومن تحت بنقصّ شريط الإيماء بتاع أندرويد كمان: علامة الإيماء
-          # (pill) قاسناها في اللقطات الستة من y=1878 لـ1889 بلون مختلف،
-          # وفيه 30 صف سادة تحتها. فبنقصّ لحد 1872 (6 صفوف فاضي فوق
-          # العلامة) عشان ما يبانش، والنتيجة 1080x1800.
-          # 1800 = 1920 - 72 (شريط الحالة) - 48 (شريط الإيماء والفراغ تحته).
-          STORE_CROP_TOP=72
-          STORE_CROP_BOTTOM=48
-          STORE_SHOT_SIZE="1080x$((1920 - STORE_CROP_TOP - STORE_CROP_BOTTOM))"
+          # شريط الحالة وشريط الإيماء مش جزء من التطبيق، ولازم ما يظهروش في
+          # صور المتجر. policy_control immersive.full ما بيخفيهمش على API 34
+          # (اتأكدنا من اللقطة: الساعة لسه ظاهرة)، والقص مبيشتغلش كمان لأن
+          # شاشة الصلاة بترسم كارتها تحت شريط الحالة فيتقطع منها جزء.
+          # فالإخفاء بقى من جوه StoreScreenshotHoldTest نفسه، والاختبار
+          # بيفشل لو الشريط فضل ظاهر. مفيش أي قص للصورة هنا.
+          STORE_SHOT_SIZE="1080x1920"
           adb shell wm size 1080x1920 >> ../ci-results/adb-diag.txt 2>&1 || true
           adb shell wm density 480 >> ../ci-results/adb-diag.txt 2>&1 || true
           adb shell settings put system font_scale 1.0 >> ../ci-results/adb-diag.txt 2>&1 || true
@@ -579,53 +576,6 @@ jobs:
             adb exec-out screencap -p > "../ci-results/store/$store_name.png" 2>> ../ci-results/adb-diag.txt
             wait "$instrument_pid" || true
             ls -l "../ci-results/store/$store_name.png" >> ../ci-results/adb-diag.txt 2>&1
-            # القص: نشيل شريط الحالة من فوق وشريط الإيماء من تحت.
-            # تلات جيتات، وكلها لازم تفشل لو الحدود غلط (مش بس تعدّي):
-            #  1) الصف عند حد القص من فوق سادة (مفيش محتوى التطبيق اتقطع).
-            #  2) آخر 12 صف في الصورة الناتجة سادة (يعني علامة الإيماء خرجت).
-            #  3) المقاس بالظبط 1080x1800.
-            if command -v magick > /dev/null 2>&1; then IM=magick; else IM=convert; fi
-            if ! command -v "$IM" > /dev/null 2>&1; then
-              echo "::error::مفيش ImageMagick على الـrunner، فمش هنقص شريط الحالة"
-              exit 1
-            fi
-            raw_size=$("$IM" identify -format "%wx%h" "../ci-results/store/$store_name.png")
-            echo "raw[$store_name]=$raw_size" >> ../ci-results/adb-diag.txt
-            if [ "$raw_size" != "1080x1920" ]; then
-              echo "::error::اللقطة الخام $store_name.png مقاسها $raw_size مش 1080x1920 (wm size ما اشتغلش؟) — القص هيطلع من مكان غلط"
-              exit 1
-            fi
-            edge_stddev=$("$IM" "../ci-results/store/$store_name.png" -crop "1080x1+0+$STORE_CROP_TOP" +repage -colorspace Gray -format "%[fx:standard_deviation]" info:)
-            echo "edge_stddev[$store_name]=$edge_stddev" >> ../ci-results/adb-diag.txt
-            if ! awk -v v="$edge_stddev" 'BEGIN { exit !(v < 0.02) }'; then
-              echo "::error::الصف عند y=$STORE_CROP_TOP في $store_name.png فيه محتوى (stddev=$edge_stddev) — حد القص غلط"
-              exit 1
-            fi
-            # الشريط اللي بنشيله من تحت لازم يكون فيه علامة الإيماء فعلًا
-            # (لونها أغمق بكتير من الخلفية: قسناها 101 من 255 مقابل 253
-            # للخلفية في الستة كلهم). لو الشريط سادي يبقى القص مش بيشيل
-            # حاجة والحدود غلط.
-            removed_min=$("$IM" "../ci-results/store/$store_name.png" -crop "1080x$STORE_CROP_BOTTOM+0+$((1920 - STORE_CROP_BOTTOM))" +repage -colorspace Gray -format "%[fx:minima*255]" info:)
-            echo "removed_min[$store_name]=$removed_min" >> ../ci-results/adb-diag.txt
-            if ! awk -v v="$removed_min" 'BEGIN { exit !(v < 150) }'; then
-              echo "::error::الشريط اللي بنشيله من تحت في $store_name.png سادي (minima=$removed_min) — علامة الإيماء مش جواه، يعني حد القص غلط"
-              exit 1
-            fi
-            "$IM" "../ci-results/store/$store_name.png" -crop "$STORE_SHOT_SIZE+0+$STORE_CROP_TOP" +repage \
-              "../ci-results/store/$store_name.png.cropped.png" 2>> ../ci-results/adb-diag.txt
-            mv "../ci-results/store/$store_name.png.cropped.png" "../ci-results/store/$store_name.png"
-            cropped_size=$("$IM" identify -format "%wx%h" "../ci-results/store/$store_name.png")
-            echo "cropped[$store_name]=$cropped_size" >> ../ci-results/adb-diag.txt
-            if [ "$cropped_size" != "$STORE_SHOT_SIZE" ]; then
-              echo "::error::مقاس $store_name.png بعد القص $cropped_size مش $STORE_SHOT_SIZE"
-              exit 1
-            fi
-            bottom_stddev=$("$IM" "../ci-results/store/$store_name.png" -gravity South -crop "1080x12+0+0" +repage -colorspace Gray -format "%[fx:standard_deviation]" info:)
-            echo "bottom_stddev[$store_name]=$bottom_stddev" >> ../ci-results/adb-diag.txt
-            if ! awk -v v="$bottom_stddev" 'BEGIN { exit !(v < 0.02) }'; then
-              echo "::error::آخر 12 صف في $store_name.png فيهم محتوى (stddev=$bottom_stddev) — شريط الإيماء لسه باين"
-              exit 1
-            fi
           }
           shoot_store home store-home
           shoot_store quran store-quran
@@ -650,6 +600,19 @@ jobs:
               exit 1
             fi
             file "../ci-results/store/$store_shot.png" >> ../ci-results/store/sizes.txt
+            shot_size=$(file -b "../ci-results/store/$store_shot.png" | sed -n 's/.*PNG image data, \([0-9]* x [0-9]*\).*/\1/p')
+            if [ "$shot_size" != "$(echo "$STORE_SHOT_SIZE" | sed 's/x/ x /')" ]; then
+              echo "::error::مقاس $store_shot.png هو [$shot_size] مش [$STORE_SHOT_SIZE]"
+              exit 1
+            fi
+            # الاختبار نفسه بيفشل لو أشرطة النظام فضلت ظاهرة، و`am instrument`
+            # بيكتب "OK (1 test)" لما ينجح. من غير الفحص ده، صورة بشريط حالة
+            # بتعدّي وهي ساكتة.
+            if ! grep -q "OK (1 test)" "../ci-results/store/instrument-$store_shot.txt"; then
+              echo "::error::اختبار لقطة $store_shot ما نجحش — التفاصيل تحت"
+              tail -30 "../ci-results/store/instrument-$store_shot.txt"
+              exit 1
+            fi
           done
 
       # صفر اختبار مش نجاح: بنعدّ اللي اشتغل فعلًا من تقارير الجهاز،
