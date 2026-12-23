@@ -34,6 +34,13 @@ interface NoorPalette {
     val AccentInk: Color
     val PrimaryForeground: Color
     val Error: Color
+    /** لوحة الهيرو (كارت الصلاة القادمة): سطح أخضر غامق في الوضعين. */
+    val Panel: Color
+    val PanelRaised: Color
+    val HeroStart: Color
+    val HeroEnd: Color
+    /** لون النص فوق لوحة الهيرو. */
+    val OnPanel: Color
 }
 
 object NoorColors : NoorPalette {
@@ -64,4 +71,10 @@ object NoorColors : NoorPalette {
     override val AccentInk = Color(0xFF755F15)
     override val PrimaryForeground = Color(0xFFFCF8F3)
     override val Error = Color(0xFFCE2C31)
+    // لوحة الهيرو في الوضع الفاتح: نفس درجات الأخضر الغامق المستخدمة في التصميم.
+    override val Panel = Emerald800
+    override val PanelRaised = Emerald700
+    override val HeroStart = Emerald800
+    override val HeroEnd = Emerald500
+    override val OnPanel = PrimaryForeground
 }

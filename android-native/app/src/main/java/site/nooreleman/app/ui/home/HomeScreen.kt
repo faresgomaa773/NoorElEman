@@ -213,7 +213,7 @@ internal fun HomeHeader(today: LocalDate) {
             Box(
                 modifier = Modifier.size(MinTouchTarget)
                     .clip(RoundedCornerShape(NoorRadius.button))
-                    .background(Brush.linearGradient(listOf(NoorTheme.palette.Emerald800, NoorTheme.palette.Emerald500))),
+                    .background(Brush.linearGradient(listOf(NoorTheme.palette.HeroStart, NoorTheme.palette.HeroEnd))),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Filled.Star, contentDescription = null, tint = NoorTheme.palette.AccentOnEmerald, modifier = Modifier.size(24.dp))
@@ -254,7 +254,7 @@ private fun PrayerHeroCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
     Box(
         modifier = Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(NoorRadius.banner))
-            .background(Brush.linearGradient(listOf(NoorTheme.palette.Emerald800, NoorTheme.palette.Emerald600, NoorTheme.palette.Emerald500)))
+            .background(Brush.linearGradient(listOf(NoorTheme.palette.HeroStart, NoorTheme.palette.HeroEnd)))
             .testTag("home-prayer-card"),
     ) {
         Column(
@@ -268,7 +268,7 @@ private fun PrayerHeroCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
                     Icon(Icons.Filled.DateRange, contentDescription = null, tint = NoorTheme.palette.AccentOnEmerald, modifier = Modifier.size(20.dp))
-                    Text(city.name, style = MaterialTheme.typography.labelMedium, color = NoorTheme.palette.PrimaryForeground, modifier = Modifier.testTag("home-city"))
+                    Text(city.name, style = MaterialTheme.typography.labelMedium, color = NoorTheme.palette.OnPanel, modifier = Modifier.testTag("home-city"))
                 }
                 Text("الصلاة القادمة", style = MaterialTheme.typography.labelMedium, color = NoorTheme.palette.AccentOnEmerald)
             }
@@ -276,7 +276,7 @@ private fun PrayerHeroCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
                 Text(
                     "المواقيت غير متاحة حاليًا",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = NoorTheme.palette.PrimaryForeground,
+                    color = NoorTheme.palette.OnPanel,
                     modifier = Modifier.testTag("home-no-times"),
                 )
                 return@Column
@@ -288,7 +288,7 @@ private fun PrayerHeroCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
                 verticalAlignment = Alignment.Bottom,
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
-                    Text(PrayerFormat.name(next.prayer), style = MaterialTheme.typography.displayLarge, color = NoorTheme.palette.PrimaryForeground, modifier = Modifier.testTag("home-next-name"))
+                    Text(PrayerFormat.name(next.prayer), style = MaterialTheme.typography.displayLarge, color = NoorTheme.palette.OnPanel, modifier = Modifier.testTag("home-next-name"))
                     Text("الوقت المتبقي", style = MaterialTheme.typography.labelMedium, color = NoorTheme.palette.Emerald100)
                 }
                 Text(

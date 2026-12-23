@@ -25,7 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import site.nooreleman.app.ui.theme.MinTouchTarget
-import site.nooreleman.app.ui.theme.NoorColors
+import site.nooreleman.app.ui.theme.NoorTheme
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorIconSize
 import site.nooreleman.app.ui.theme.NoorSpacing
@@ -43,13 +43,13 @@ fun NoorBottomBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(NoorColors.Surface),
+            .background(NoorTheme.palette.Surface),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 1.dp)
-                .background(NoorColors.Border),
+                .background(NoorTheme.palette.Border),
         )
         Row(
             modifier = Modifier
@@ -77,7 +77,7 @@ private fun NoorTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val tint = if (selected) NoorColors.Emerald500 else NoorColors.InkMuted
+    val tint = if (selected) NoorTheme.palette.Emerald500 else NoorTheme.palette.InkMuted
 
     Column(
         modifier = modifier
@@ -93,7 +93,7 @@ private fun NoorTab(
             modifier = Modifier
                 .size(36.dp)
                 .clip(RoundedCornerShape(NoorRadius.chip))
-                .background(if (selected) NoorColors.Emerald50 else NoorColors.Surface)
+                .background(if (selected) NoorTheme.palette.Emerald50 else NoorTheme.palette.Surface)
                 .then(if (selected) Modifier.testTag("nav-active-indicator") else Modifier),
             contentAlignment = Alignment.Center,
         ) {

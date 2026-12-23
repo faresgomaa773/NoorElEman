@@ -37,4 +37,11 @@ object NoorDarkColors : NoorPalette {
     override val AccentInk = Color(0xFFBFA569) // accent-ink
     override val PrimaryForeground = Color(0xFF0E1B16) // primary-foreground
     override val Error = Color(0xFFE06052) // destructive
+    // لوحة الهيرو في الوضع الداكن: توكنز panel/panel-raised من نفس الملف،
+    // عشان الكارت ما يبقاش أخضر ساطع في وسط واجهة غامقة.
+    override val Panel = Color(0xFF091511) // panel
+    override val PanelRaised = Color(0xFF143329) // panel-raised
+    override val HeroStart = PanelRaised
+    override val HeroEnd = Panel
+    override val OnPanel = Ink
 }

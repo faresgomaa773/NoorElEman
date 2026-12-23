@@ -142,6 +142,13 @@ import androidx.compose.ui.graphics.Color
  */
 object NoorDarkColors : NoorPalette {
 ${darkColorLines}
+    // لوحة الهيرو في الوضع الداكن: توكنز panel/panel-raised من نفس الملف،
+    // عشان الكارت ما يبقاش أخضر ساطع في وسط واجهة غامقة.
+    override val Panel = Color(${argb(darkColors["panel"] ? darkColors["panel"].hsl : "")}) // panel
+    override val PanelRaised = Color(${argb(darkColors["panel-raised"] ? darkColors["panel-raised"].hsl : "")}) // panel-raised
+    override val HeroStart = PanelRaised
+    override val HeroEnd = Panel
+    override val OnPanel = Ink
 }
 `;
 
@@ -187,6 +194,15 @@ ${elevationLines}
 const paletteInterface = Object.keys(tokens.colors)
   .filter((key) => !key.startsWith("$"))
   .map((key) => `    val ${pascal(key)}: Color`)
+  .concat([
+    "    /** لوحة الهيرو (كارت الصلاة القادمة): سطح أخضر غامق في الوضعين. */",
+    "    val Panel: Color",
+    "    val PanelRaised: Color",
+    "    val HeroStart: Color",
+    "    val HeroEnd: Color",
+    "    /** لون النص فوق لوحة الهيرو. */",
+    "    val OnPanel: Color",
+  ])
   .join("\n");
 
 const colorKt = `package site.nooreleman.app.ui.theme
@@ -203,6 +219,12 @@ ${paletteInterface}
 
 object NoorColors : NoorPalette {
 ${colorLines}
+    // لوحة الهيرو في الوضع الفاتح: نفس درجات الأخضر الغامق المستخدمة في التصميم.
+    override val Panel = Emerald800
+    override val PanelRaised = Emerald700
+    override val HeroStart = Emerald800
+    override val HeroEnd = Emerald500
+    override val OnPanel = PrimaryForeground
 }
 `;
 
