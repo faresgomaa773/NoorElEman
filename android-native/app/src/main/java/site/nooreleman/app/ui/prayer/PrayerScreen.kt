@@ -62,6 +62,7 @@ import site.nooreleman.app.prayer.PrayerSchedule
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
+import site.nooreleman.app.ui.theme.NoorTheme
 import site.nooreleman.app.ui.theme.arabicDigits
 import java.time.Instant
 import java.time.ZoneId
@@ -286,7 +287,11 @@ private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) 
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(NoorRadius.card))
-            .background(MaterialTheme.colorScheme.primary)
+            .background(
+                androidx.compose.ui.graphics.Brush.linearGradient(
+                    listOf(NoorTheme.palette.HeroStart, NoorTheme.palette.HeroEnd),
+                ),
+            )
             .padding(NoorSpacing.lg),
     ) {
         Row(
@@ -299,7 +304,7 @@ private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) 
                     text = "مواقيت الصلاة",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = NoorTheme.palette.OnPanel,
                 )
                 Spacer(Modifier.height(NoorSpacing.xs))
                 // التاريخ الهجري تقويم منشور (أم القرى) مش رؤية، والملاحظة دي
@@ -308,13 +313,13 @@ private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) 
                 Text(
                     text = hijriLine(state),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f),
+                    color = NoorTheme.palette.OnPanel.copy(alpha = 0.75f),
                     modifier = Modifier.testTag("prayer-hijri"),
                 )
                 Text(
                     text = state.gregorian,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f),
+                    color = NoorTheme.palette.OnPanel.copy(alpha = 0.6f),
                     modifier = Modifier.testTag("prayer-gregorian"),
                 )
             }
@@ -331,13 +336,13 @@ private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) 
                 Text(
                     text = "الصلاة القادمة",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f),
+                    color = NoorTheme.palette.OnPanel.copy(alpha = 0.75f),
                 )
                 Text(
                     text = PrayerFormat.name(next.prayer),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = NoorTheme.palette.OnPanel,
                     modifier = Modifier.testTag("prayer-next-name"),
                 )
                 Text(
@@ -346,14 +351,14 @@ private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) 
                     ),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = NoorTheme.palette.OnPanel,
                     modifier = Modifier.testTag("prayer-next-time"),
                 )
                 Spacer(Modifier.height(NoorSpacing.md))
                 Text(
                     text = PrayerFormat.countdown(next.remaining),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = NoorTheme.palette.OnPanel,
                     modifier = Modifier.testTag("prayer-countdown"),
                 )
                 Spacer(Modifier.height(NoorSpacing.md))
@@ -371,7 +376,7 @@ private fun ProgressBar(progress: Float) {
             .fillMaxWidth()
             .height(4.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f))
+            .background(NoorTheme.palette.OnPanel.copy(alpha = 0.2f))
             .testTag("prayer-progress"),
     ) {
         Box(
@@ -415,7 +420,7 @@ private fun PrayerRow(prayer: Prayer, clock: String, active: Boolean) {
         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
     }
     val clockColor = when {
-        active -> MaterialTheme.colorScheme.onPrimaryContainer
+        active -> NoorTheme.palette.OnPanelContainer
         isPrayer -> MaterialTheme.colorScheme.onSurfaceVariant
         else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
     }
@@ -566,11 +571,11 @@ private fun CityPicker(selected: PrayerLocation, onSelectCity: (PrayerLocation) 
             text = selected.name,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onPrimary,
+            color = NoorTheme.palette.OnPanel,
             modifier = Modifier
                 .heightIn(min = MinTouchTarget)
                 .clip(RoundedCornerShape(NoorRadius.chip))
-                .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.12f))
+                .background(NoorTheme.palette.OnPanel.copy(alpha = 0.12f))
                 .clickable { expanded = true }
                 .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm)
                 .testTag("prayer-city"),
