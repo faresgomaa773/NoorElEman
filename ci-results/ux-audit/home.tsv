@@ -1,6 +1,6 @@
 label	kind	w_dp	h_dp	visible_w	visible_h	font_sp	text
 home-title	text	85.3	30.0	85.3	30.0	22.0	نور الإيمان
-الثلاثاء، ٦ رجب ١٤٤٨ هـ	text	90.7	15.7	90.7	15.7	11.0	الثلاثاء، ٦ رجب ١٤٤٨ هـ
+home-hijri-text	text	331.0	16.3	331.0	16.3	12.0	الثلاثاء، ٦ رجب ١٤٤٨ هـ
 آية من القرآن	text	69.0	20.0	69.0	20.0	14.0	آية من القرآن
 home-city	text	52.7	16.3	52.7	16.3	12.0	مكة المكرمة
 الصلاة القادمة	text	60.7	16.3	60.7	16.3	12.0	الصلاة القادمة
@@ -30,3 +30,5 @@ home-pill-tasbih	offscreen	185.7	64.0	0.0	0.0	12.0	السبحة
 home-pill-search	offscreen	185.3	64.0	0.0	0.0	12.0	البحث
 home-pill-duas	offscreen	185.7	64.0	0.0	0.0	12.0	الأدعية والأحاديث
 home-pill-bookmarks	offscreen	185.3	64.0	0.0	0.0	12.0	المفضلة
+home-pill-prayer	offscreen	185.7	64.0	0.0	0.0	12.0	مواقيت الصلاة
+home-closing	offscreen	379.0	16.3	0.0	0.0	12.0	صُنع لخدمة الإسلام والمسلمين

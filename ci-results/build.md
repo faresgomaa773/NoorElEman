@@ -1,12 +1,12 @@
 # نتيجة جوب build
 
-- الكوميت: e239e0cfdb975b49444db4071123faf270727b99
-- الفرع: ci/android-verify-fixes
-- وقت التشغيل: 2026-12-22 19:44 UTC
+- الكوميت: 3088449848898a3c8c61472772f6f7db2faf4c9b
+- الفرع: feat/mushaf-page-index
+- وقت التشغيل: 2026-12-23 06:33 UTC
 
 ## أحجام الـAPK
-- android-native/app/build/outputs/apk/debug/app-debug.apk: 21726076 بايت
-- android-native/app/build/outputs/apk/release/app-release-unsigned.apk: 6390274 بايت
+- android-native/app/build/outputs/apk/debug/app-debug.apk: 28558479 بايت
+- android-native/app/build/outputs/apk/release/app-release-unsigned.apk: 6423258 بايت
 
 ## اختبارات الوحدة
 - site.nooreleman.app.AdhkarProgressTest: tests="4" skipped="0" failures="0" errors="0"
@@ -35,10 +35,14 @@
 - site.nooreleman.app.HijriDatesTest: tests="5" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.HijriRangeTest: tests="7" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.HijriReferenceTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.HomeHeaderGateTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.HomeQuickActionsTest: tests="2" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.LicensesScreenRenderTest: tests="1" skipped="0" failures="0" errors="0"
-- site.nooreleman.app.LicensesScreenTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.LicensesScreenTest: tests="5" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.LoadStateTest: tests="3" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafGeometryTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafIndexGateTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafIndexScreenTest: tests="3" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafKashidaTest: tests="6" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafLineTextTest: tests="4" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafLineWidthTest: tests="8" skipped="0" failures="0" errors="0"
@@ -51,7 +55,7 @@
 - site.nooreleman.app.MushafTashkeelGateTest: tests="2" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafTextRenderTest: tests="1" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafTruncationTest: tests="6" skipped="0" failures="0" errors="0"
-- site.nooreleman.app.NoorAppNavigationTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.NoorAppNavigationTest: tests="6" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.NoorBottomBarTest: tests="4" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.NoorDestinationTest: tests="5" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.NotificationSettingsRenderTest: tests="3" skipped="0" failures="0" errors="0"
@@ -149,44 +153,44 @@
 
 ## آخر 40 سطر من اللوج
 ```
-> Task :app:mergeDebugUnitTestManifest
-> Task :app:processDebugUnitTestManifest
-> Task :app:generateDebugUnitTestConfig
-> Task :app:processReleaseResources
-> Task :app:compileReleaseKotlin
-> Task :app:testDebugUnitTest
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxAuditTest.kt:225:17 Unused return value of 'runCatching'.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxAuditTest.kt:226:99 Unused return value of 'invoke'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxAuditTest.kt:315:77 Unused return value of 'invoke'.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxScreensRenderTest.kt:34:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxShots390Test.kt:47:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
 
-> Task :app:compileReleaseKotlin
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/notifications/NotificationSettingsScreen.kt:187:9 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/quran/ReadingScreen.kt:346:39 'val Icons.Filled.KeyboardArrowRight: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.KeyboardArrowRight.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/quran/ReadingScreen.kt:353:39 'val Icons.Filled.KeyboardArrowLeft: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.KeyboardArrowLeft.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/quran/ReadingScreen.kt:479:48 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
-12-22 19:40:09.151  2678  2916 I HWUI    : Using FreeType backend (prop=Auto)
-
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:compressDebugUnitTestJavaRes
 > Task :app:compileReleaseJavaWithJavac NO-SOURCE
 > Task :app:mergeReleaseGeneratedProguardFiles
 > Task :app:compressReleaseJavaRes FROM-CACHE
 > Task :app:mergeReleaseJavaResource
 > Task :app:expandReleaseArtProfileWildcards
-> Task :app:generateReleaseLintVitalReportModel
 > Task :app:produceReleaseComposeMapping
+> Task :app:generateReleaseLintVitalReportModel
 > Task :app:reportReleaseComposeMappingErrors
+> Task :app:extractDebugUnitTestJavaRes
+> Task :app:generateDebugUnitTestConfig
 > Task :app:minifyReleaseWithR8
 > Task :app:lintVitalAnalyzeRelease
-> Task :app:lintVitalReportRelease
-> Task :app:lintVitalRelease
+> Task :app:testDebugUnitTest
+
+12-23 06:31:51.104  2474  2658 I HWUI    : Using FreeType backend (prop=Auto)
+
 > Task :app:mergeReleaseComposeMapping
+> Task :app:lintVitalReportRelease
 > Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:lintVitalRelease
 > Task :app:optimizeReleaseResources
 > Task :app:compileReleaseArtProfile
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1797968324961.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798007295229.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 4m 45s
-96 actionable tasks: 63 executed, 33 from cache
+BUILD SUCCESSFUL in 4m 23s
+96 actionable tasks: 87 executed, 9 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
 ```
