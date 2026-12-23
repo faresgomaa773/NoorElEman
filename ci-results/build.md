@@ -1,7 +1,7 @@
 # نتيجة جوب build
 
-- الكوميت: 3dd7efba30659445fd1d3eccba01ecb01d17399f
-- الفرع: ci/store-shots-system-bars
+- الكوميت: 68b12f8fb2a819a0641b213e3e8decedf9862a4a
+- الفرع: fix/bottom-bar-selected-tab
 - وقت التشغيل: 2026-12-23 13:45 UTC
 
 ## أحجام الـAPK
@@ -57,7 +57,7 @@
 - site.nooreleman.app.MushafTruncationTest: tests="6" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.NoorAppNavigationTest: tests="6" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.NoorBottomBarTest: tests="4" skipped="0" failures="0" errors="0"
-- site.nooreleman.app.NoorDestinationTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.NoorDestinationTest: tests="6" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.NotificationSettingsRenderTest: tests="3" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.PlaybackQueueTest: tests="7" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.PlaybackSessionTest: tests="10" skipped="0" failures="0" errors="0"
@@ -116,9 +116,9 @@
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/PrefsSchema.kt:48: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/TasbihCounter.kt:41: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/TasbihCounter.kt:46: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:49: Warning: The result of onNodeWithTag is not used [CheckResult]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:65: Warning: The result of onNodeWithTag is not used [CheckResult]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:75: Warning: The result of onNodeWithTag is not used [CheckResult]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:35: Warning: The result of onNodeWithTag is not used [CheckResult]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:44: Warning: The result of onNodeWithTag is not used [CheckResult]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:54: Warning: The result of onNodeWithTag is not used [CheckResult]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/notifications/NotificationSettingsScreen.kt:154: Warning: Field requires API level 31 (current min is 26): android.provider.Settings#ACTION_REQUEST_SCHEDULE_EXACT_ALARM [InlinedApi]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/AndroidManifest.xml:39: Warning: Redundant label can be removed [RedundantLabel]
 /home/runner/work/NoorElEman/NoorElEman/android-native/gradle/libs.versions.toml:2: Warning: A newer version of androidx.media3:media3-exoplayer than 1.11.1 is available: 1.11.2 [GradleDependency]
@@ -153,44 +153,44 @@
 
 ## آخر 40 سطر من اللوج
 ```
-> Task :app:expandReleaseArtProfileWildcards FROM-CACHE
-> Task :app:mergeReleaseGeneratedProguardFiles
-> Task :app:produceReleaseComposeMapping FROM-CACHE
-> Task :app:reportReleaseComposeMappingErrors
-> Task :app:lintVitalAnalyzeRelease FROM-CACHE
-> Task :app:collectReleaseDependencies
-> Task :app:sdkReleaseDependencyData
-> Task :app:writeReleaseAppMetadata
-> Task :app:writeReleaseSigningConfigVersions
-> Task :app:bundleDebugClassesToCompileJar
-> Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:bundleDebugClassesToRuntimeJar
-> Task :app:compileDebugUnitTestKotlin FROM-CACHE
-> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/QiblaRouteTest.kt:32:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/QiblaScreenRenderTest.kt:43:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/ReaderChromeTest.kt:61:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/ReaderMushafShotTest.kt:35:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/ReaderShotTest.kt:29:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/ReadingHeaderGateTest.kt:31:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/ReadingLifecycleTest.kt:36:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/SearchScreenRenderTest.kt:55:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/TasbihCounterTest.kt:27:16 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxAuditTest.kt:78:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxAuditTest.kt:225:17 Unused return value of 'runCatching'.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxAuditTest.kt:226:99 Unused return value of 'invoke'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxAuditTest.kt:315:77 Unused return value of 'invoke'.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxScreensRenderTest.kt:34:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxShots390Test.kt:47:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:compressDebugUnitTestJavaRes FROM-CACHE
 > Task :app:extractDebugUnitTestJavaRes
-> Task :app:packageDebugUnitTestForUnitTest
-> Task :app:mergeDebugUnitTestManifest
-> Task :app:processDebugUnitTestManifest
 > Task :app:generateDebugUnitTestConfig
-> Task :app:lintVitalReportRelease
-> Task :app:minifyReleaseWithR8
 > Task :app:testDebugUnitTest
 
-12-23 13:42:59.160  2375  2561 I HWUI    : Using FreeType backend (prop=Auto)
+12-23 13:42:54.675  2779  2983 I HWUI    : Using FreeType backend (prop=Auto)
 
-> Task :app:mergeReleaseComposeMapping FROM-CACHE
-> Task :app:compileReleaseArtProfile FROM-CACHE
-> Task :app:lintVitalRelease
+> Task :app:mergeReleaseComposeMapping
+> Task :app:lintVitalReportRelease
 > Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:lintVitalRelease
 > Task :app:optimizeReleaseResources
+> Task :app:compileReleaseArtProfile
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798033253818.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798033135639.json
 
-BUILD SUCCESSFUL in 3m 14s
-96 actionable tasks: 51 executed, 45 from cache
+[Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 5m 14s
+96 actionable tasks: 61 executed, 35 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
 ```
