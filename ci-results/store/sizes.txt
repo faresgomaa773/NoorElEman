@@ -4,3 +4,9 @@
 ../ci-results/store/store-mushaf-index.png: PNG image data, 1080 x 2160, 8-bit/color RGBA, non-interlaced
 ../ci-results/store/store-prayer.png: PNG image data, 1080 x 2160, 8-bit/color RGBA, non-interlaced
 ../ci-results/store/store-adhkar.png: PNG image data, 1080 x 2160, 8-bit/color RGBA, non-interlaced
+../ci-results/store/store-home-dark.png: PNG image data, 1080 x 2160, 8-bit/color RGBA, non-interlaced
+../ci-results/store/store-quran-dark.png: PNG image data, 1080 x 2160, 8-bit/color RGBA, non-interlaced
+../ci-results/store/store-mushaf-dark.png: PNG image data, 1080 x 2160, 8-bit/color RGBA, non-interlaced
+../ci-results/store/store-mushaf-index-dark.png: PNG image data, 1080 x 2160, 8-bit/color RGBA, non-interlaced
+../ci-results/store/store-prayer-dark.png: PNG image data, 1080 x 2160, 8-bit/color RGBA, non-interlaced
+../ci-results/store/store-adhkar-dark.png: PNG image data, 1080 x 2160, 8-bit/color RGBA, non-interlaced
