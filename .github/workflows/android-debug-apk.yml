@@ -2,6 +2,8 @@ name: Android debug APK
 
 # يبني APK ديبَج من غير أندرويد ستوديو، ويشغّل اختبارات الوحدة،
 # ويرفع الـAPK كـartifact عشان يتثبت على التليفون على طول.
+# وكمان بيبني نسخة release موقّعة بمفتاح debug (أصغر، وبليها shrinkResources)،
+# وبيحطها على فرع ci-artifacts في apk/ عشان الملف يوصل من غير صفحة Actions.
 
 on:
   workflow_dispatch:
@@ -15,7 +17,8 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  # write: الجوب بيكوميت الـAPK على فرع ci-artifacts (مش على main)
+  contents: write
   pull-requests: write
 
 concurrency:
@@ -109,6 +112,43 @@ jobs:
           } > /tmp/pass.md
           gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/pass.md
 
+
+      # ⚠️ ده مفتاح **debug للنسخ التجريبية بس** — مش مفتاح النشر، ومش بديل عنه.
+      # مفتاح Google Play (upload key) بيتولّد عند فارس ويتحفظ بره الريبو،
+      # ومحدش يخلط بينهم. الـAPK اللي بيطلع من هنا للتركيب المباشر على
+      # التليفون بس، ومينفعش يترفع على Play.
+      #
+      # المفتاح اللي على ci-artifacts/keystore/debug.keystore هو نفسه اللي
+      # وقّع النسخ اللي اتثبتت قبل كده (شهادة 05a4553f76d1cc99…)، عشان
+      # التحديث يتثبت فوق القديم من غير ما حد يشيل التطبيق ويمسح مفضلته.
+      # لو المفتاح اتغيّر بين نسختين، التثبيت بيفشل بـ
+      # INSTALL_FAILED_UPDATE_INCOMPATIBLE — فمتغيّروش.
+      # (لو الملف مش موجود بيتولّد واحد جديد بـkeytool كـfallback.)
+      - name: مفتاح التوقيع (نفس المفتاح كل run)
+        id: keystore
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android"
+          if git fetch --depth=1 origin ci-artifacts 2>/dev/null \
+             && git show FETCH_HEAD:keystore/debug.keystore > /tmp/debug.keystore 2>/dev/null \
+             && [ -s /tmp/debug.keystore ]; then
+            cp /tmp/debug.keystore "$HOME/.android/debug.keystore"
+            echo "new=0" >> "$GITHUB_OUTPUT"
+            echo "المفتاح اتقرا من ci-artifacts:keystore/debug.keystore"
+          else
+            rm -f "$HOME/.android/debug.keystore"
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            cp "$HOME/.android/debug.keystore" /tmp/debug.keystore.new
+            echo "new=1" >> "$GITHUB_OUTPUT"
+            echo "مفتاح جديد اتولّد (أول run)"
+          fi
+          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android \
+            -alias androiddebugkey | grep -E 'SHA256:|Owner:' || true
+
       - name: Build the debug APK
         working-directory: android-native
         run: ./gradlew assembleDebug --stacktrace
@@ -120,6 +160,114 @@ jobs:
           path: android-native/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      # الـrelease variant موقّع بمفتاح الـdebug: نفس اللي بيتبعت لفارس،
+      # أصغر من الـdebug (R8 + shrinkResources) وبيدخل على التليفون.
+      - name: Build the signed release APK
+        working-directory: android-native
+        run: ./gradlew :app:assembleRelease --stacktrace
+
+      - name: تحقّق من التوقيع + الحجم + الـsha256
+        id: verify
+        run: |
+          set -uo pipefail
+          APK=android-native/app/build/outputs/apk/release/app-release.apk
+          if [ ! -s "$APK" ]; then echo "::error::مفيش APK في $APK"; exit 1; fi
+          # مكان الـSDK مش مضمون: بندوّر على apksigner بدل ما نفترض مسار.
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER=$(find "$SDK" /usr/local/lib/android -maxdepth 3 -type f -name apksigner 2>/dev/null | sort -V | tail -1)
+          echo "SDK=$SDK"
+          echo "apksigner=$APKSIGNER"
+          if [ -z "$APKSIGNER" ]; then
+            echo "اللي في build-tools:"
+            ls -1 "$SDK/build-tools" 2>&1 | head -20
+            echo "::error::مفيش apksigner في الـSDK"
+            exit 1
+          fi
+          "$APKSIGNER" verify --print-certs "$APK" 2>&1 | tee /tmp/certs.txt
+          echo "محتوى META-INF في الـAPK:"
+          unzip -l "$APK" | grep -E 'META-INF/.*\.(RSA|SF|MF)' || echo "مفيش META-INF (طبيعي لو التوقيع v2/v3 بس)"
+          CERT=$(grep -o 'certificate SHA-256 digest: [0-9a-f]*' /tmp/certs.txt | head -1 | cut -d' ' -f4)
+          if [ -z "$CERT" ]; then
+            { echo "## الـAPK مش موقّع أو الشهادة مش مقروءة"; echo '```'; cat /tmp/certs.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::الـAPK مش موقّع أو الشهادة مش مقروءة"
+            exit 1
+          fi
+          SIZE=$(stat -c%s "$APK")
+          SHA256=$(sha256sum "$APK" | cut -d' ' -f1)
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "cert=$CERT" >> "$GITHUB_OUTPUT"
+          echo "الحجم: $SIZE بايت"
+          echo "sha256: $SHA256"
+          echo "شهادة التوقيع sha256: $CERT"
+          {
+            echo "## APK موقّع"
+            echo '```'
+            echo "commit: $GITHUB_SHA"
+            echo "size_bytes: $SIZE"
+            echo "sha256: $SHA256"
+            echo "cert_sha256: $CERT"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the signed release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nooreleman-release-apk
+          path: android-native/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      # الملف بيوصل من غير ما حد يفتح صفحة Actions: على فرع ci-artifacts
+      # في apk/nooreleman-main-<shortsha>.apk جنب ملف صغير بالحجم والـsha256.
+      # على push لـmain بس (الـPR مش بيدفع)، وبنقصر الفرع على آخر ٣ نسخ.
+      - name: انشر الـAPK على ci-artifacts
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SIZE: ${{ steps.verify.outputs.size }}
+          SHA256: ${{ steps.verify.outputs.sha256 }}
+          CERT: ${{ steps.verify.outputs.cert }}
+          KEY_NEW: ${{ steps.keystore.outputs.new }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          SHORT=$(echo "$GITHUB_SHA" | cut -c1-7)
+          NAME="nooreleman-main-$SHORT"
+          APK=android-native/app/build/outputs/apk/release/app-release.apk
+          OUT=/tmp/apk-out
+          rm -rf "$OUT"; mkdir -p "$OUT"
+          cp "$APK" "$OUT/$NAME.apk"
+          {
+            echo "الملف: apk/$NAME.apk"
+            echo "الكوميت: $GITHUB_SHA"
+            echo "الحجم: $SIZE بايت"
+            echo "sha256: $SHA256"
+            echo "شهادة التوقيع sha256: $CERT"
+            echo "النسخة: $(grep -o 'versionName = "[^"]*"' android-native/app/build.gradle.kts | head -1 | cut -d'"' -f2) (versionCode $(grep -o 'versionCode = [0-9]*' android-native/app/build.gradle.kts | head -1 | cut -d' ' -f3))"
+            echo "الـworkflow: $RUN_URL"
+          } > "$OUT/$NAME.txt"
+          git config user.name "noor-ci"
+          git config user.email "ci@nooreleman.site"
+          # بنبني الكوميت فوق آخر حالة على ci-artifacts، زي جوبات android-verify
+          git fetch origin ci-artifacts
+          git checkout -f -B ci-apk-push origin/ci-artifacts
+          mkdir -p apk keystore
+          cp "$OUT/$NAME.apk" "$OUT/$NAME.txt" apk/
+          if [ "$KEY_NEW" = "1" ] && [ -s /tmp/debug.keystore.new ]; then
+            cp /tmp/debug.keystore.new keystore/debug.keystore
+          fi
+          # *.apk مش متجاهَل، بس -f عشان أي قاعدة تجاهل جديدة متخفّيش الملف
+          git add -f apk
+          [ -f keystore/debug.keystore ] && git add -f keystore/debug.keystore
+          # نقصر الفرع على آخر ٣ نسخ عشان الريبو ميكبرش ٦ ميجا كل push
+          ls -1t apk/nooreleman-main-*.apk 2>/dev/null | tail -n +4 | while read -r old; do
+            git rm -q --cached "$old" 2>/dev/null || true
+            rm -f "$old" "${old%.apk}.txt"
+          done
+          git add -A apk
+          git commit -m "ci: APK لـmain@$SHORT [skip ci]" || echo "لا تغيير في الـAPK"
+          git push origin "HEAD:refs/heads/ci-artifacts"
 
       - name: Upload the unit test report
         if: always()
