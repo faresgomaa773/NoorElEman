@@ -294,6 +294,21 @@ const Hadith = () => {
     );
   }, [activeBookContent, chapterSearchQuery]);
 
+  // A2: تطبيع نص الكتاب مرة واحدة لما الكتاب يتغيّر، مش مع كل حرف في البحث.
+  // قبل كده كل ضغطة مفتاح كانت بتطبّع نص كل حديث + عنوان قسمه (~٧٠٠٠ عنصر
+  // في الكتاب الكبير)، وده ~٦٧ مللي في Node يعني ٢٠٠-٣٥٠ مللي على تليفون.
+  const normalizedBookText = useMemo(() => {
+    if (!activeBookContent) return new Map<string, { text: string; sectionTitle: string }>();
+    const map = new Map<string, { text: string; sectionTitle: string }>();
+    for (const hadith of activeBookContent.hadiths) {
+      map.set(hadith.id, {
+        text: normalizeQuestionText(hadith.text),
+        sectionTitle: normalizeQuestionText(hadith.sectionTitle),
+      });
+    }
+    return map;
+  }, [activeBookContent]);
+
   const filteredBookHadiths = useMemo(() => {
     if (!activeBookContent) return [];
     const bySection =
@@ -304,13 +319,13 @@ const Hadith = () => {
     const q = normalizeQuestionText(bookSearchQuery);
     if (!q) return bySection;
 
-    return bySection.filter(
-      (h) =>
-        String(h.hadithnumber) === q.trim() ||
-        normalizeQuestionText(h.text).includes(q) ||
-        normalizeQuestionText(h.sectionTitle).includes(q)
-    );
-  }, [activeBookContent, activeSectionNumber, bookSearchQuery]);
+    return bySection.filter((h) => {
+      if (String(h.hadithnumber) === q.trim()) return true;
+      const normalized = normalizedBookText.get(h.id);
+      if (!normalized) return false;
+      return normalized.text.includes(q) || normalized.sectionTitle.includes(q);
+    });
+  }, [activeBookContent, activeSectionNumber, bookSearchQuery, normalizedBookText]);
 
   const totalBookPages = Math.max(1, Math.ceil(filteredBookHadiths.length / HADITHS_PER_PAGE));
 
