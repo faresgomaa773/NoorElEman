@@ -57,6 +57,9 @@ jobs:
       # بوابة الفهرسة: بتتأكد إن كل مسار في الـsitemap عنده HTML مسبق البناء
       # بعنوانه وcanonical بتاعه وh1 ومحتوى حقيقي (مش shell فاضي)،
       # وإن مسارات الحساب والدخول عليها noindex.
+      - name: بوابة السكربت المضمّن (CSP من غير 'unsafe-inline')
+        run: node scripts/check-inline-scripts.mjs
+
       - name: بوابة الفهرسة (عنوان + canonical + محتوى لكل مسار)
         run: npm run check:indexing
 

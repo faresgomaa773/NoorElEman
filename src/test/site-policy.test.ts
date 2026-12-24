@@ -439,7 +439,12 @@ describe("Content Security Policy", () => {
     const global = vercelJson.headers.find((block) => block.source === "/(.*)");
     const csp = global?.headers.find((header) => header.key === "Content-Security-Policy")?.value ?? "";
 
-    expect(csp).toContain("script-src 'self' 'unsafe-inline'");
+    // S2: السكربت المضمّن ممنوع — كل <script> في المخرجات إما external أو
+    // بلوك بيانات (ld+json)، وبوابة scripts/check-inline-scripts.mjs بتمنع رجوعه.
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).not.toContain("script-src 'self' 'unsafe-inline'");
+    // الستايلات المضمّنة لسه مسموحة: Vite وReact بيحقنوا <style> في وقت التشغيل.
+    expect(csp).toContain("style-src 'self' 'unsafe-inline'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'self'");
