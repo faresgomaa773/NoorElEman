@@ -127,6 +127,37 @@ function parseCompleteBookResponse(
     }
   }
 
+  // A1: قبل اللوب مرة واحدة، مش لكل حديث.
+  // قبل كده كل حديث كان بيعمل find على الأقسام، وفي حالة الفشل كان بيعمل
+  // [...parsedSections].reverse().find — نسخة كاملة من المصفوفة + عكس لكل حديث.
+  // دلوقتي: الأقسام اللي عندها مدى أرقام مرتبة مرة واحدة، والبحث فيها ثنائي.
+  const rangedSections = parsedSections
+    .filter((section) => section.hadithFirst > 0)
+    .sort((a, b) => a.hadithFirst - b.hadithFirst);
+  const fallbackTitleByNumber = new Map(book.fallbackSections.map((section) => [section.number, section.title]));
+
+  const sectionFor = (hadithNumber: number): { exact: number | null; preceding: number | null } => {
+    let low = 0;
+    let high = rangedSections.length - 1;
+    let precedingIndex = -1;
+    while (low <= high) {
+      const mid = (low + high) >> 1;
+      if (rangedSections[mid].hadithFirst <= hadithNumber) {
+        precedingIndex = mid;
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+    if (precedingIndex < 0) return { exact: null, preceding: null };
+    const candidate = rangedSections[precedingIndex];
+    const withinRange = hadithNumber <= candidate.hadithLast;
+    return {
+      exact: withinRange ? candidate.number : null,
+      preceding: candidate.number,
+    };
+  };
+
   const parsedHadiths: HadithBookEntry[] = [];
   for (const item of raw.hadiths) {
     const cleanText = item.text?.trim();
@@ -134,25 +165,13 @@ function parseCompleteBookResponse(
 
     let secNum = item.reference?.book ?? 0;
     if (!secNum || !sectionTitleMap.has(secNum)) {
-      const exactMatch = parsedSections.find(
-        (s) =>
-          s.hadithFirst > 0 &&
-          item.hadithnumber >= s.hadithFirst &&
-          item.hadithnumber <= s.hadithLast
-      );
-      if (exactMatch) {
-        secNum = exactMatch.number;
-      } else {
-        const preceding = [...parsedSections]
-          .reverse()
-          .find((s) => s.hadithFirst > 0 && item.hadithnumber >= s.hadithFirst);
-        secNum = preceding?.number ?? parsedSections[0]?.number ?? 1;
-      }
+      const { exact, preceding } = sectionFor(item.hadithnumber);
+      secNum = exact ?? preceding ?? parsedSections[0]?.number ?? 1;
     }
 
     const secTitle =
       sectionTitleMap.get(secNum) ??
-      book.fallbackSections.find((s) => s.number === secNum)?.title ??
+      fallbackTitleByNumber.get(secNum) ??
       book.title;
 
     const rawGrade = item.grades?.[0]?.grade;
