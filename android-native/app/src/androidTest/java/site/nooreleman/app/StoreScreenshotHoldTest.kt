@@ -191,9 +191,13 @@ class StoreScreenshotHoldTest {
                 }
             }
         }
+        val footnote = rule.onNodeWithTag("prayer-footnote").getUnclippedBoundsInRoot()
+        val end = rule.onNodeWithTag("prayer-end").getUnclippedBoundsInRoot()
         println(
             "bar-gate: navTop=$navTop band=$bandTop..${navTop - 1} " +
-                "colour=#${Integer.toHexString(bandColour)} different=$different",
+                "colour=#${Integer.toHexString(bandColour)} different=$different " +
+                "footnoteBottom=${(footnote.bottom.value * density).roundToInt()} " +
+                "endBottom=${(end.bottom.value * density).roundToInt()}",
         )
         check(different == 0) {
             "آخر $PLAIN_BAND_PX بكسل فوق شريط التنقّل مش سادة: $different بكسل بلون تاني " +

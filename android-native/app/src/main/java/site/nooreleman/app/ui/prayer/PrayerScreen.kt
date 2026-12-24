@@ -629,17 +629,16 @@ private fun PrayerSettingsCard(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                // الـtag قبل الحشو: عشان حد العنصر اللي بيتزوّح ليه يشمل الحشو،
-                // والتزوّح يطلّع السطر لفوق ويسب ٥٠ بكسل سادة فوق شريط التنقّل.
-                .testTag("prayer-footnote")
-                .padding(bottom = NoorSpacing.lg + NoorSpacing.xs),
+                .testTag("prayer-footnote"),
         )
-        // علامة آخر القايمة: التزوّح لآخر عنصر بيثبت عند آخر مدى السكرول،
-        // فالفراغ اللي تحت السطر بيدخل الشاشة كله.
-        Spacer(
+        // فراغ آخر القايمة. التزوّح للعنصر الأخير بيوقف عند حد الشاشة السفلي،
+        // فالحشو اللي جوه السطر نفسه مش مضمون يبان. الصندوق ده هو آخر عنصر
+        // وليه علامة، والاختبار بيتزوّح ليه: آخر السطر بيبقى فوق شريط التنقّل
+        // بـ٨٤ بكسل (٢٨dp)، فالـ٥٠ بكسل اللي فوق الشريط بتبقى سادة.
+        Box(
             Modifier
                 .fillMaxWidth()
-                .height(NoorSpacing.xs)
+                .height(NoorSpacing.lg + NoorSpacing.md)
                 .testTag("prayer-end"),
         )
     }
