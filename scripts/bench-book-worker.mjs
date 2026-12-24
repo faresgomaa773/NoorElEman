@@ -36,6 +36,19 @@ await page.evaluateOnNewDocument(() => {
   window.__mark = (name) => window.__marks.push({ name, t: performance.now() });
 });
 
+const network = [];
+page.on("response", async (res) => {
+  const url = res.url();
+  if (!/jsdelivr|hadith-api/.test(url)) return;
+  let bytes = null;
+  try {
+    bytes = (await res.buffer()).length;
+  } catch {
+    bytes = null;
+  }
+  network.push({ url: url.split("/").pop(), status: res.status(), bytes });
+});
+
 const mark = (name) => page.evaluate((n) => window.__mark?.(n), name);
 const readLongTasks = () => page.evaluate(() => window.__longTasks.slice());
 const readMarks = () => page.evaluate(() => window.__marks.slice());
@@ -67,13 +80,15 @@ result.phases.open = {
 };
 
 // ── المرحلة ٢: البحث داخل الكتاب ────────────────────────────────────────
-const searchSelector = '[data-testid="hadith-book-reader"] input[aria-label*="ابحث"]';
+// ملاحظة: فيه خانتين بحث في القارئ (الأبواب + الأحاديث) — دي خانة الأحاديث
+const searchSelector = '[data-testid="hadith-book-reader"] input[placeholder*="بالمتن"]';
 const input = await page.$(searchSelector);
 if (input) {
   await page.evaluate(() => (window.__longTasks = []));
   await mark("search-start");
   const s0 = Date.now();
-  await input.type(SEARCH, { delay: 60 });
+  await input.click();
+  await page.keyboard.type(SEARCH, { delay: 80 });
   await new Promise((r) => setTimeout(r, 2500));
   const searchTasks = await readLongTasks();
   result.phases.search = {
@@ -82,6 +97,21 @@ if (input) {
     longestMs: round(maxOf(searchTasks)),
     totalMs: round(sumOf(searchTasks)),
   };
+  result.searchNumbers = await page.evaluate(() => {
+    const reader = document.querySelector('[data-testid="hadith-book-reader"]');
+    const text = reader ? reader.textContent || "" : "";
+    return (text.match(/حديث رقم [٠-٩\d]+/g) || []).slice(0, 40);
+  });
+  result.searchValue = await page.$eval(searchSelector, (el) => el.value);
+  result.searchApplied = await page.evaluate(
+    () => !!document.querySelector('[aria-label="مسح البحث في الكتاب"]')
+  );
+  result.searchTotalText = await page.evaluate(() => {
+    const el = Array.from(
+      document.querySelectorAll('[data-testid="hadith-book-reader"] span')
+    ).find((n) => (n.textContent || "").includes("عدد الأحاديث المعروضة"));
+    return el ? el.parentElement.textContent.trim() : null;
+  });
 } else {
   result.phases.search = { error: "مش لاقي خانة البحث" };
 }
@@ -109,6 +139,13 @@ if (clickedNext) {
   };
 }
 
+result.network = network;
+result.totalText = await page.evaluate(() => {
+  const el = Array.from(
+    document.querySelectorAll('[data-testid="hadith-book-reader"] span')
+  ).find((n) => (n.textContent || "").includes("عدد الأحاديث المعروضة"));
+  return el ? el.parentElement.textContent.trim() : null;
+});
 result.marks = await readMarks();
 result.hadithsRendered = await page.evaluate(
   () => document.querySelectorAll('[data-testid="hadith-book-reader"] [aria-label="نسخ الحديث"]').length

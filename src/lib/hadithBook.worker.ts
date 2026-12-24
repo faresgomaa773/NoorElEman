@@ -23,15 +23,30 @@ interface LoadedBook {
 }
 
 const books = new Map<string, LoadedBook>();
+// طلبين في نفس اللحظة (StrictMode/دبل كليك) لازم ينزّلوا الكتاب مرة واحدة:
+// بنحتفظ بالوعد نفسه مش بالنتيجة بس.
+const loading = new Map<string, Promise<LoadedBook>>();
 
 async function loadBook(book: HadithBookCollection): Promise<LoadedBook> {
   const existing = books.get(book.edition);
   if (existing) return existing;
-  const raw = (await readDownloadedBook(book.edition)) ?? (await downloadBook(book.edition));
-  const content = parseCompleteBookResponse(book, raw);
-  const loaded: LoadedBook = { content, index: buildBookIndex(book.edition, content) };
-  books.set(book.edition, loaded);
-  return loaded;
+  const inFlight = loading.get(book.edition);
+  if (inFlight) return inFlight;
+
+  const promise = (async () => {
+    const raw = (await readDownloadedBook(book.edition)) ?? (await downloadBook(book.edition));
+    const content = parseCompleteBookResponse(book, raw);
+    const loaded: LoadedBook = { content, index: buildBookIndex(book.edition, content) };
+    books.set(book.edition, loaded);
+    return loaded;
+  })();
+
+  loading.set(book.edition, promise);
+  try {
+    return await promise;
+  } finally {
+    loading.delete(book.edition);
+  }
 }
 
 worker.onmessage = async (event: MessageEvent<BookWorkerRequest>) => {

@@ -88,6 +88,9 @@ const Hadith = () => {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [bookSearchQuery, setBookSearchQuery] = useState("");
+  // البحث الفعلي بيتأخر ١٢٠ مللي بعد آخر حرف: الكتاب ٧٥٨٠ حديث، وطلب لكل
+  // ضغطة مفتاح عبر العامل أغلى من الفايدة. النتيجة النهائية هي هي بالحرف.
+  const [debouncedBookSearchQuery, setDebouncedBookSearchQuery] = useState("");
   const [chapterSearchQuery, setChapterSearchQuery] = useState("");
   const [activeSectionNumber, setActiveSectionNumber] = useState<number | "all">("all");
   const [currentPage, setCurrentPage] = useState(1);
@@ -206,6 +209,11 @@ const Hadith = () => {
         : { sections: [], hadiths: [] },
     [selectedBook]
   );
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedBookSearchQuery(bookSearchQuery), 120);
+    return () => clearTimeout(timer);
+  }, [bookSearchQuery]);
+
   const bookSections = bookLoaded?.sections ?? fallbackBookContent.sections;
   const totalHadithsInBook =
     bookLoaded?.totalHadiths ?? fallbackBookContent.hadiths.length;
@@ -217,14 +225,14 @@ const Hadith = () => {
       "hadith-page",
       selectedBook?.edition,
       activeSectionNumber,
-      bookSearchQuery,
+      debouncedBookSearchQuery,
       currentPage,
     ],
     enabled: Boolean(selectedBook),
     queryFn: () =>
       queryBookPage(selectedBook as HadithBookCollection, {
         section: activeSectionNumber,
-        query: bookSearchQuery,
+        query: debouncedBookSearchQuery,
         page: currentPage,
         perPage: HADITHS_PER_PAGE,
       }),
