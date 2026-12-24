@@ -19,12 +19,6 @@ import {
 } from "./site-content.mjs";
 
 const SITE_URL = "https://nooreleman.site";
-const buildDate = new Date();
-const LASTMOD = [
-  buildDate.getFullYear(),
-  String(buildDate.getMonth() + 1).padStart(2, "0"),
-  String(buildDate.getDate()).padStart(2, "0"),
-].join("-");
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
 const SITE_ALTERNATE_NAMES = [
   "نور الإيمان",
@@ -473,7 +467,6 @@ function buildUrlsetXml(entries) {
       return [
         "  <url>",
         `    <loc>${fullUrl}</loc>`,
-        `    <lastmod>${LASTMOD}</lastmod>`,
         "  </url>",
       ].join("\n");
     })
@@ -501,7 +494,6 @@ function buildSitemapIndexXml() {
       [
         "  <sitemap>",
         `    <loc>${loc}</loc>`,
-        `    <lastmod>${LASTMOD}</lastmod>`,
         "  </sitemap>",
       ].join("\n")
     )
