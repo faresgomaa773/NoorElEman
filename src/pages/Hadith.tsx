@@ -127,6 +127,37 @@ function parseCompleteBookResponse(
     }
   }
 
+  // A1: قبل اللوب مرة واحدة، مش لكل حديث.
+  // قبل كده كل حديث كان بيعمل find على الأقسام، وفي حالة الفشل كان بيعمل
+  // [...parsedSections].reverse().find — نسخة كاملة من المصفوفة + عكس لكل حديث.
+  // دلوقتي: الأقسام اللي عندها مدى أرقام مرتبة مرة واحدة، والبحث فيها ثنائي.
+  const rangedSections = parsedSections
+    .filter((section) => section.hadithFirst > 0)
+    .sort((a, b) => a.hadithFirst - b.hadithFirst);
+  const fallbackTitleByNumber = new Map(book.fallbackSections.map((section) => [section.number, section.title]));
+
+  const sectionFor = (hadithNumber: number): { exact: number | null; preceding: number | null } => {
+    let low = 0;
+    let high = rangedSections.length - 1;
+    let precedingIndex = -1;
+    while (low <= high) {
+      const mid = (low + high) >> 1;
+      if (rangedSections[mid].hadithFirst <= hadithNumber) {
+        precedingIndex = mid;
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+    if (precedingIndex < 0) return { exact: null, preceding: null };
+    const candidate = rangedSections[precedingIndex];
+    const withinRange = hadithNumber <= candidate.hadithLast;
+    return {
+      exact: withinRange ? candidate.number : null,
+      preceding: candidate.number,
+    };
+  };
+
   const parsedHadiths: HadithBookEntry[] = [];
   for (const item of raw.hadiths) {
     const cleanText = item.text?.trim();
@@ -134,25 +165,13 @@ function parseCompleteBookResponse(
 
     let secNum = item.reference?.book ?? 0;
     if (!secNum || !sectionTitleMap.has(secNum)) {
-      const exactMatch = parsedSections.find(
-        (s) =>
-          s.hadithFirst > 0 &&
-          item.hadithnumber >= s.hadithFirst &&
-          item.hadithnumber <= s.hadithLast
-      );
-      if (exactMatch) {
-        secNum = exactMatch.number;
-      } else {
-        const preceding = [...parsedSections]
-          .reverse()
-          .find((s) => s.hadithFirst > 0 && item.hadithnumber >= s.hadithFirst);
-        secNum = preceding?.number ?? parsedSections[0]?.number ?? 1;
-      }
+      const { exact, preceding } = sectionFor(item.hadithnumber);
+      secNum = exact ?? preceding ?? parsedSections[0]?.number ?? 1;
     }
 
     const secTitle =
       sectionTitleMap.get(secNum) ??
-      book.fallbackSections.find((s) => s.number === secNum)?.title ??
+      fallbackTitleByNumber.get(secNum) ??
       book.title;
 
     const rawGrade = item.grades?.[0]?.grade;
@@ -275,6 +294,21 @@ const Hadith = () => {
     );
   }, [activeBookContent, chapterSearchQuery]);
 
+  // A2: تطبيع نص الكتاب مرة واحدة لما الكتاب يتغيّر، مش مع كل حرف في البحث.
+  // قبل كده كل ضغطة مفتاح كانت بتطبّع نص كل حديث + عنوان قسمه (~٧٠٠٠ عنصر
+  // في الكتاب الكبير)، وده ~٦٧ مللي في Node يعني ٢٠٠-٣٥٠ مللي على تليفون.
+  const normalizedBookText = useMemo(() => {
+    if (!activeBookContent) return new Map<string, { text: string; sectionTitle: string }>();
+    const map = new Map<string, { text: string; sectionTitle: string }>();
+    for (const hadith of activeBookContent.hadiths) {
+      map.set(hadith.id, {
+        text: normalizeQuestionText(hadith.text),
+        sectionTitle: normalizeQuestionText(hadith.sectionTitle),
+      });
+    }
+    return map;
+  }, [activeBookContent]);
+
   const filteredBookHadiths = useMemo(() => {
     if (!activeBookContent) return [];
     const bySection =
@@ -285,13 +319,13 @@ const Hadith = () => {
     const q = normalizeQuestionText(bookSearchQuery);
     if (!q) return bySection;
 
-    return bySection.filter(
-      (h) =>
-        String(h.hadithnumber) === q.trim() ||
-        normalizeQuestionText(h.text).includes(q) ||
-        normalizeQuestionText(h.sectionTitle).includes(q)
-    );
-  }, [activeBookContent, activeSectionNumber, bookSearchQuery]);
+    return bySection.filter((h) => {
+      if (String(h.hadithnumber) === q.trim()) return true;
+      const normalized = normalizedBookText.get(h.id);
+      if (!normalized) return false;
+      return normalized.text.includes(q) || normalized.sectionTitle.includes(q);
+    });
+  }, [activeBookContent, activeSectionNumber, bookSearchQuery, normalizedBookText]);
 
   const totalBookPages = Math.max(1, Math.ceil(filteredBookHadiths.length / HADITHS_PER_PAGE));
 
