@@ -37,7 +37,11 @@ const Admin = () => {
       supabase.from("azkar").select("*").order("display_order"),
       supabase.from("duas").select("*").order("display_order"),
       supabase.rpc("admin_get_questions"),
-      supabase.from("profiles").select("*").order("total_points", { ascending: false }),
+      // D1: البروفايلات بتتقري من الدالة الإدارية، مش من الجدول مباشرة.
+      // سياسة RLS على profiles بتسمح للمستخدم إنه يقرا بروفايله بس، فالسطر
+      // القديم كان بيرجّع صف واحد أو صفر للأدمن — يعني اللوحة كانت بتعرض
+      // إحصائيات غلط من غير ما ترمي خطأ.
+      supabase.rpc("admin_get_profiles"),
     ]);
     if (a.data) setAzkar(a.data);
     if (d.data) setDuas(d.data);
