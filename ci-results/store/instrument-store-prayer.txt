@@ -4,15 +4,15 @@ s_glBindAttribLocation: bind attrib 1 name color
 s_glBindAttribLocation: bind attrib 2 name localCoord
 
 Error in holdTheScreenOpen(site.nooreleman.app.StoreScreenshotHoldTest):
-java.lang.IllegalStateException: آخر 50 بكسل فوق شريط التنقّل مش سادة: 16950 بكسل بلون تاني (أول واحد x=33 y=1904، لون الشريط #fff6f1ea)
+java.lang.IllegalStateException: آخر 50 بكسل فوق شريط التنقّل مش سادة: 16900 بكسل بلون تاني (أول واحد x=33 y=1904، لون الشريط #fff6f1ea)
 	at site.nooreleman.app.StoreScreenshotHoldTest.assertPrayerShotPassesTheBarGates(StoreScreenshotHoldTest.kt:195)
 	at site.nooreleman.app.StoreScreenshotHoldTest.holdTheScreenOpen(StoreScreenshotHoldTest.kt:93)
 
 
-Time: 4.846
+Time: 5.451
 There was 1 failure:
 1) holdTheScreenOpen(site.nooreleman.app.StoreScreenshotHoldTest)
-java.lang.IllegalStateException: آخر 50 بكسل فوق شريط التنقّل مش سادة: 16950 بكسل بلون تاني (أول واحد x=33 y=1904، لون الشريط #fff6f1ea)
+java.lang.IllegalStateException: آخر 50 بكسل فوق شريط التنقّل مش سادة: 16900 بكسل بلون تاني (أول واحد x=33 y=1904، لون الشريط #fff6f1ea)
 	at site.nooreleman.app.StoreScreenshotHoldTest.assertPrayerShotPassesTheBarGates(StoreScreenshotHoldTest.kt:195)
 	at site.nooreleman.app.StoreScreenshotHoldTest.holdTheScreenOpen(StoreScreenshotHoldTest.kt:93)
 
