@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Copy, Share2, Sparkles, Check } from "lucide-react";
-import { toast } from "sonner";
+import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 const dailyItems = [
@@ -44,6 +44,7 @@ const getTodayItem = () => {
 };
 
 export function DailyDhikrCard() {
+  const { toast } = useToast();
   const item = useMemo(() => getTodayItem(), []);
   const [copied, setCopied] = useState(false);
 
@@ -51,10 +52,10 @@ export function DailyDhikrCard() {
     try {
       await navigator.clipboard.writeText(item.text);
       setCopied(true);
-      toast.success("تم نسخ النص بنجاح");
+      toast({ title: "تم نسخ النص بنجاح" });
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("تعذر النسخ");
+      toast({ title: "تعذر النسخ", variant: "destructive" });
     }
   };
 
@@ -69,7 +70,7 @@ export function DailyDhikrCard() {
         await navigator.share(shareData);
       } else {
         await navigator.clipboard.writeText(`${item.text}\n\n— نور الإيمان`);
-        toast.success("تم نسخ النص للمشاركة");
+        toast({ title: "تم نسخ النص للمشاركة" });
       }
     } catch {
       // user cancelled or error
