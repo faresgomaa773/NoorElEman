@@ -22,8 +22,15 @@ vi.mock("idb-keyval", () => ({
   },
 }));
 
-const { bookCacheKey, bookUrl, deleteDownloadedBook, downloadBook, formatBytes, readDownloadedBook } =
-  await import("@/lib/hadithDownload");
+const {
+  bookCacheKey,
+  bookUrl,
+  deleteDownloadedBook,
+  downloadBook,
+  formatBytes,
+  loadBookForReading,
+  readDownloadedBook,
+} = await import("@/lib/hadithDownload");
 
 const PAYLOAD = {
   metadata: { name: "Sahih al-Bukhari", sections: { "1": "Revelation" } },
@@ -132,5 +139,51 @@ describe("تنزيل كتاب الحديث", () => {
     expect(formatBytes(900)).toBe("900 بايت");
     expect(formatBytes(2048)).toBe("2 كيلو");
     expect(formatBytes(3 * 1024 * 1024)).toBe("3.0 ميجا");
+  });
+});
+
+describe("loadBookForReading — القراءة مش تنزيل", () => {
+  beforeEach(() => {
+    store.clear();
+    failWrites = false;
+    failDeletes = false;
+    vi.restoreAllMocks();
+  });
+
+  it("بينزّل ويحفظ في كاش القراءة التلقائي، ومبيسجّلش تنزيل", async () => {
+    const fetchMock = vi.fn(async () => jsonStreamResponse(PAYLOAD));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const data = await loadBookForReading("ara-bukhari");
+    expect(data.hadiths?.length).toBe(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    // اتكتب في الكاش التلقائي (الكتابة مش مستنية، فبنسيبها تكمل)
+    await vi.waitFor(() =>
+      expect(Array.from(store.keys()).some((k) => String(k).includes("hadith:ara-bukhari"))).toBe(true)
+    );
+    // ومفيش سجل تنزيل متعمّد
+    expect(await readDownloadedBook("ara-bukhari")).toBeNull();
+  });
+
+  it("لو فيه كاش قراءة مش بينزل تاني", async () => {
+    const fetchMock = vi.fn(async () => jsonStreamResponse(PAYLOAD));
+    vi.stubGlobal("fetch", fetchMock);
+    await loadBookForReading("ara-bukhari");
+    await loadBookForReading("ara-bukhari");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("لو المستخدم نزّل الكتاب بنفسه بيقراه من النسخة المنزّلة من غير شبكة", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => jsonStreamResponse(PAYLOAD)));
+    await downloadBook("ara-bukhari");
+    const fetchMock = vi.fn(async () => {
+      throw new Error("الشبكة مقفولة");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const data = await loadBookForReading("ara-bukhari");
+    expect(data.hadiths?.length).toBe(1);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

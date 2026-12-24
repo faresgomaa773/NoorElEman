@@ -58,6 +58,7 @@ import {
 } from "@/lib/quranAndQuizUtils";
 import { cn } from "@/lib/utils";
 import { ShareCardButton } from "@/components/ShareCardButton";
+import { loadBook, queryBookPage } from "@/lib/hadithBookClient";
 import {
   HADITHS_PER_PAGE,
   parseCompleteBookResponse,
@@ -87,6 +88,9 @@ const Hadith = () => {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [bookSearchQuery, setBookSearchQuery] = useState("");
+  // البحث الفعلي بيتأخر ١٢٠ مللي بعد آخر حرف: الكتاب ٧٥٨٠ حديث، وطلب لكل
+  // ضغطة مفتاح عبر العامل أغلى من الفايدة. النتيجة النهائية هي هي بالحرف.
+  const [debouncedBookSearchQuery, setDebouncedBookSearchQuery] = useState("");
   const [chapterSearchQuery, setChapterSearchQuery] = useState("");
   const [activeSectionNumber, setActiveSectionNumber] = useState<number | "all">("all");
   const [currentPage, setCurrentPage] = useState(1);
@@ -121,34 +125,17 @@ const Hadith = () => {
     }
   }, [categorySlug, matchedSlugMeta, selectedBook]);
 
-  // Fetch complete book JSON from CDN when a book is selected
-  const { data: completeBookData, isFetching: isFetchingBook } = useQuery({
-    queryKey: ["hadith-complete-book", selectedBook?.edition],
+  // الكتاب بيتحمّل ويتحوّل مرة واحدة جوه Web Worker (lib/hadithBookClient)،
+  // والعامل بيحتفظ بيه ويرجّع صفحة واحدة بس لكل طلب. لو العامل مش متاح أو
+  // وقع، نفس الدوال بتشتغل على الـmain thread تلقائيًا.
+  const { data: bookLoaded, isFetching: isFetchingBook } = useQuery({
+    queryKey: ["hadith-book", selectedBook?.edition],
     enabled: Boolean(selectedBook),
     staleTime: 1000 * 60 * 60 * 24,
     gcTime: 1000 * 60 * 60 * 24,
     retry: 1,
-    queryFn: async () => {
-      if (!selectedBook) return null;
-      const cacheKey = `hadith:${selectedBook.edition}`;
-      const cached = await readCachedContent<RawEditionApiResponse>(cacheKey);
-      if (cached) return cached;
-      const res = await fetch(
-        `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${selectedBook.edition}.min.json`
-      );
-      if (!res.ok) {
-        throw new Error(`Failed to fetch ${selectedBook.edition}`);
-      }
-      const data = (await res.json()) as RawEditionApiResponse;
-      void writeCachedContent(cacheKey, data);
-      return data;
-    },
+    queryFn: () => loadBook(selectedBook as HadithBookCollection),
   });
-
-  const activeBookContent = useMemo(() => {
-    if (!selectedBook) return null;
-    return parseCompleteBookResponse(selectedBook, completeBookData);
-  }, [selectedBook, completeBookData]);
 
   // تنزيل الكتاب للقراءة أوفلاين: الحالة هنا عشان الزرار يقول الحقيقة
   // (مش محمّل / بينزل بكذا / محفوظ)، والتحويل والكتابة في IndexedDB في
@@ -186,7 +173,7 @@ const Hadith = () => {
         description: `${selectedBook.title} محفوظ على جهازك ويشتغل بدون نت.`,
       });
       await queryClient.invalidateQueries({
-        queryKey: ["hadith-complete-book", selectedBook.edition],
+        queryKey: ["hadith-book", selectedBook.edition],
       });
     } catch (error) {
       setBookDownload({ status: "idle", received: 0, total: null });
@@ -213,58 +200,58 @@ const Hadith = () => {
     }
   };
 
+  // الأبواب بتظهر فورًا من بيانات الكتاب الثابتة، والكتاب نفسه بيوصل من
+  // العامل بعدين. يعني الشاشة مش بتستنى الـ8 ميجا عشان ترسم الهيكل.
+  const fallbackBookContent = useMemo(
+    () =>
+      selectedBook
+        ? parseCompleteBookResponse(selectedBook, null)
+        : { sections: [], hadiths: [] },
+    [selectedBook]
+  );
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedBookSearchQuery(bookSearchQuery), 120);
+    return () => clearTimeout(timer);
+  }, [bookSearchQuery]);
+
+  const bookSections = bookLoaded?.sections ?? fallbackBookContent.sections;
+  const totalHadithsInBook =
+    bookLoaded?.totalHadiths ?? fallbackBookContent.hadiths.length;
+
+  // الصفحة بتطلب من العامل «الباب + البحث + رقم الصفحة»، ويرجّع ٣٠ حديث بس.
+  // الترقيم والبحث في `lib/hadithBookQuery.ts` — نفس المنطق اللي كان هنا.
+  const { data: bookPage } = useQuery({
+    queryKey: [
+      "hadith-page",
+      selectedBook?.edition,
+      activeSectionNumber,
+      debouncedBookSearchQuery,
+      currentPage,
+    ],
+    enabled: Boolean(selectedBook),
+    queryFn: () =>
+      queryBookPage(selectedBook as HadithBookCollection, {
+        section: activeSectionNumber,
+        query: debouncedBookSearchQuery,
+        page: currentPage,
+        perPage: HADITHS_PER_PAGE,
+      }),
+  });
+
   const filteredBookSections = useMemo(() => {
-    if (!activeBookContent) return [];
     const q = normalizeQuestionText(chapterSearchQuery);
-    if (!q) return activeBookContent.sections;
-    return activeBookContent.sections.filter(
+    if (!q) return bookSections;
+    return bookSections.filter(
       (sec) =>
         normalizeQuestionText(sec.title).includes(q) ||
         String(sec.number).includes(q) ||
         (sec.englishTitle && sec.englishTitle.toLowerCase().includes(q.toLowerCase()))
     );
-  }, [activeBookContent, chapterSearchQuery]);
+  }, [bookSections, chapterSearchQuery]);
 
-  // A2: تطبيع نص الكتاب مرة واحدة لما الكتاب يتغيّر، مش مع كل حرف في البحث.
-  // قبل كده كل ضغطة مفتاح كانت بتطبّع نص كل حديث + عنوان قسمه (~٧٠٠٠ عنصر
-  // في الكتاب الكبير)، وده ~٦٧ مللي في Node يعني ٢٠٠-٣٥٠ مللي على تليفون.
-  const normalizedBookText = useMemo(() => {
-    if (!activeBookContent) return new Map<string, { text: string; sectionTitle: string }>();
-    const map = new Map<string, { text: string; sectionTitle: string }>();
-    for (const hadith of activeBookContent.hadiths) {
-      map.set(`${selectedBook?.edition ?? ""}-${hadith.hadithnumber}`, {
-        text: normalizeQuestionText(hadith.text),
-        sectionTitle: normalizeQuestionText(hadith.sectionTitle),
-      });
-    }
-    return map;
-  }, [activeBookContent, selectedBook?.edition]);
-
-  const filteredBookHadiths = useMemo(() => {
-    if (!activeBookContent) return [];
-    const bySection =
-      activeSectionNumber === "all"
-        ? activeBookContent.hadiths
-        : activeBookContent.hadiths.filter((h) => h.sectionNumber === activeSectionNumber);
-
-    const q = normalizeQuestionText(bookSearchQuery);
-    if (!q) return bySection;
-
-    return bySection.filter((h) => {
-      if (String(h.hadithnumber) === q.trim()) return true;
-      const normalized = normalizedBookText.get(`${selectedBook?.edition ?? ""}-${h.hadithnumber}`);
-      if (!normalized) return false;
-      return normalized.text.includes(q) || normalized.sectionTitle.includes(q);
-    });
-  }, [activeBookContent, activeSectionNumber, bookSearchQuery, normalizedBookText, selectedBook?.edition]);
-
-  const totalBookPages = Math.max(1, Math.ceil(filteredBookHadiths.length / HADITHS_PER_PAGE));
-
-  const paginatedBookHadiths = useMemo(() => {
-    const safePage = Math.min(currentPage, totalBookPages);
-    const start = (safePage - 1) * HADITHS_PER_PAGE;
-    return filteredBookHadiths.slice(start, start + HADITHS_PER_PAGE);
-  }, [filteredBookHadiths, currentPage, totalBookPages]);
+  const filteredBookHadithsCount = bookPage?.total ?? 0;
+  const totalBookPages = Math.max(1, Math.ceil(filteredBookHadithsCount / HADITHS_PER_PAGE));
+  const paginatedBookHadiths = bookPage?.hadiths ?? [];
 
   const handleSelectBook = (book: HadithBookCollection) => {
     navigate(`/hadith/${book.slug}`);
@@ -460,7 +447,7 @@ const Hadith = () => {
           {/* ===================================================================== */}
           {/* VIEW 1: COMPLETE BOOK READER WHEN A BOOK IS SELECTED                   */}
           {/* ===================================================================== */}
-          {selectedBook && activeBookContent ? (
+          {selectedBook ? (
             <div data-testid="hadith-book-reader" className="space-y-6">
               {/* Top Navigation & Book Switcher */}
               <div
@@ -491,7 +478,7 @@ const Hadith = () => {
                       إجمالي الأبواب:{" "}
                       <strong className="text-foreground">
                         {toArabicNumerals(
-                          Math.max(selectedBook.totalSections, activeBookContent.sections.length)
+                          Math.max(selectedBook.totalSections, bookSections.length)
                         )}
                       </strong>
                     </span>
@@ -500,7 +487,7 @@ const Hadith = () => {
                       إجمالي أحاديث الكتاب:{" "}
                       <strong className="text-foreground">
                         {toArabicNumerals(
-                          Math.max(selectedBook.totalHadiths, activeBookContent.hadiths.length)
+                          Math.max(selectedBook.totalHadiths, totalHadithsInBook)
                         )}
                       </strong>
                     </span>
@@ -569,7 +556,7 @@ const Hadith = () => {
                       <span
                         className={cn(
                           "inline-flex items-center gap-1.5 text-xs font-medium",
-                          nightMode ? "text-emerald-400" : "text-emerald-700"
+                          nightMode ? "text-emerald-400" : "text-emerald-700 dark:text-emerald-300"
                         )}
                       >
                         <Check className="h-3.5 w-3.5" />
@@ -616,12 +603,12 @@ const Hadith = () => {
               </div>
 
               {/* Book Chapters / Sections Index (فهرس الكتب والأبواب) */}
-              {activeBookContent.sections.length > 1 && (
+              {bookSections.length > 1 && (
                 <BookSectionsIndex
                   bookTitle={selectedBook.title}
                   nightMode={nightMode}
-                  sectionsCount={activeBookContent.sections.length}
-                  hadithsCount={activeBookContent.hadiths.length}
+                  sectionsCount={bookSections.length}
+                  hadithsCount={totalHadithsInBook}
                   displayedSections={displayedSections}
                   filteredSectionsCount={filteredBookSections.length}
                   chapterSearchQuery={chapterSearchQuery}
@@ -678,7 +665,7 @@ const Hadith = () => {
                       الباب المختار:{" "}
                       <strong className="text-foreground">
                         {
-                          activeBookContent.sections.find((s) => s.number === activeSectionNumber)
+                          bookSections.find((s) => s.number === activeSectionNumber)
                             ?.title
                         }
                       </strong>
@@ -688,7 +675,7 @@ const Hadith = () => {
                   <span>
                     عدد الأحاديث المعروضة:{" "}
                     <strong className="text-foreground">
-                      {toArabicNumerals(filteredBookHadiths.length)}
+                      {toArabicNumerals(filteredBookHadithsCount)}
                     </strong>
                   </span>
                 </div>
