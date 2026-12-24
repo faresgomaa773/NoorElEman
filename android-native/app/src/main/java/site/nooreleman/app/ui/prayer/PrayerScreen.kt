@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
@@ -60,6 +61,7 @@ import site.nooreleman.app.prayer.PrayerLocation
 import site.nooreleman.app.prayer.PrayerParams
 import site.nooreleman.app.prayer.PrayerSchedule
 import site.nooreleman.app.ui.theme.MinTouchTarget
+import site.nooreleman.app.ui.theme.NoorElevation
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 import site.nooreleman.app.ui.theme.NoorTheme
@@ -395,6 +397,8 @@ private fun PrayerRowsCard(state: PrayerUiState) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            // نفس ظل بطاقات الموقع (NoorElevation.soft = --shadow-1).
+            .shadow(NoorElevation.soft, RoundedCornerShape(NoorRadius.card))
             .clip(RoundedCornerShape(NoorRadius.card))
             .background(MaterialTheme.colorScheme.surface)
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(NoorRadius.card))
@@ -478,6 +482,8 @@ private fun PrayerSettingsCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            // نفس ظل بطاقات الموقع (NoorElevation.soft = --shadow-1).
+            .shadow(NoorElevation.soft, RoundedCornerShape(NoorRadius.card))
             .clip(RoundedCornerShape(NoorRadius.card))
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.sm),
@@ -600,6 +606,8 @@ private fun UnavailableCard(selected: PrayerLocation) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            // نفس ظل بطاقات الموقع (NoorElevation.soft = --shadow-1).
+            .shadow(NoorElevation.soft, RoundedCornerShape(NoorRadius.card))
             .clip(RoundedCornerShape(NoorRadius.card))
             .background(MaterialTheme.colorScheme.surface)
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(NoorRadius.card))
