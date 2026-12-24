@@ -1,0 +1,7 @@
+الملف: apk/nooreleman-main-aff2290.apk
+الكوميت: aff229059141c3670d27e6170710f2287c2356a9
+الحجم: 6431450 بايت
+sha256: 4a2712bc9a5092f80b72c8e533980a6526ec61c5bfdc64e719c306e50363395a
+شهادة التوقيع sha256: 05a4553f76d1cc990bf1f8c19ed6598394d82a38b081f0753289b3718279592b
+النسخة: 0.1.0 (versionCode 1)
+الـworkflow: https://github.com/faresgomaa773/NoorElEman/actions/runs/51624131994
