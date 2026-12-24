@@ -243,14 +243,19 @@ fun PrayerScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.md)
+            .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.sm)
             .testTag("screen-prayer"),
         verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
     ) {
         if (state == null) {
             UnavailableCard(selected)
         } else {
-            NextPrayerCard(state = state, onSelectCity = onSelectCity)
+            NextPrayerCard(
+                state = state,
+                onSelectCity = onSelectCity,
+                onOpenQibla = onOpenQibla,
+                onOpenNotifications = onOpenNotifications,
+            )
             PrayerRowsCard(state)
             PrayerSettingsCard(
                 method = method,
@@ -258,33 +263,17 @@ fun PrayerScreen(
                 offsetMinutes = offsetMinutes,
                 onOffsetChange = onOffsetChange,
             )
-
-            // القبلة والإشعارات بيتظبطوا على نفس المدينة والطريقة اللي فوق.
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
-            ) {
-                TextButton(
-                    onClick = onOpenQibla,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = MinTouchTarget)
-                        .testTag("open-qibla"),
-                ) { Text("اتجاه القبلة") }
-                TextButton(
-                    onClick = onOpenNotifications,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = MinTouchTarget)
-                        .testTag("open-notifications"),
-                ) { Text("إشعارات الصلاة") }
-            }
         }
     }
 }
 
 @Composable
-private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) -> Unit) {
+private fun NextPrayerCard(
+    state: PrayerUiState,
+    onSelectCity: (PrayerLocation) -> Unit,
+    onOpenQibla: () -> Unit,
+    onOpenNotifications: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -390,9 +379,56 @@ private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) 
                     )
                 }
             }
-            Spacer(Modifier.height(NoorSpacing.md))
+            Spacer(Modifier.height(NoorSpacing.sm))
             ProgressBar(progress = next.progress)
+            Spacer(Modifier.height(NoorSpacing.sm))
+            // القبلة والإشعارات جوه الهيرو: كانوا تحت آخر الشاشة، يعني مش ظاهرين
+            // غير بعد سكرول، وكانوا هما اللي بيطلّعوا الشاشة عن قدّها.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+            ) {
+                HeroAction(
+                    label = "اتجاه القبلة",
+                    onClick = onOpenQibla,
+                    tag = "open-qibla",
+                    modifier = Modifier.weight(1f),
+                )
+                HeroAction(
+                    label = "إشعارات الصلاة",
+                    onClick = onOpenNotifications,
+                    tag = "open-notifications",
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
+    }
+}
+
+/** شريحة صغيرة جوه هيرو المواقيت: نفس لون المدينة الشفاف فوق الأخضر. */
+@Composable
+private fun HeroAction(
+    label: String,
+    onClick: () -> Unit,
+    tag: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .heightIn(min = MinTouchTarget)
+            .clip(RoundedCornerShape(NoorRadius.chip))
+            .background(NoorTheme.palette.PrimaryForeground.copy(alpha = 0.14f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = NoorSpacing.md)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = NoorTheme.palette.OnPanel,
+        )
     }
 }
 
