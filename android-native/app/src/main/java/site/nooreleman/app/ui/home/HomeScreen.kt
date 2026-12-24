@@ -294,22 +294,31 @@ private fun PrayerHeroCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom,
             ) {
+                // كل ملصق جنب قيمته: اسم الصلاة وفوقه/جنبه موعد الأذان،
+                // والعدّاد تحته ملصق «الوقت المتبقي». مفيش ملصق بعيد عن قيمته.
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs)) {
                     Text(PrayerFormat.name(next.prayer), style = MaterialTheme.typography.displayLarge, color = NoorTheme.palette.OnPanel, modifier = Modifier.testTag("home-next-name"))
-                    Text("الوقت المتبقي", style = MaterialTheme.typography.labelSmall, color = NoorTheme.palette.Emerald100)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+                    ) {
+                        Text("الأذان", style = MaterialTheme.typography.labelMedium, color = NoorTheme.palette.Emerald100)
+                        Text(
+                            PrayerFormat.clock(next.at.atZone(city.zone).toLocalTime()),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = NoorTheme.palette.AccentOnEmerald,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.testTag("home-next-time"),
+                        )
+                    }
                 }
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs)) {
-                    Text(
-                        PrayerFormat.clock(next.at.atZone(city.zone).toLocalTime()),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = NoorTheme.palette.AccentOnEmerald,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.testTag("home-next-time"),
-                    )
+                    Text("الوقت المتبقي", style = MaterialTheme.typography.labelMedium, color = NoorTheme.palette.Emerald100)
                     Text(
                         PrayerFormat.countdown(next.remaining),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = NoorTheme.palette.Emerald100,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = NoorTheme.palette.OnPanel,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.testTag("home-countdown"),
                     )
                 }
