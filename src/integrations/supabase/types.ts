@@ -222,6 +222,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_get_profiles: {
+        Args: never
+        Returns: {
+          created_at: string
+          display_name: string
+          id: string
+          total_points: number
+          updated_at: string
+        }[]
+      }
       admin_get_questions: {
         Args: never
         Returns: {

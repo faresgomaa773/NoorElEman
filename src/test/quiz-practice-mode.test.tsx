@@ -18,7 +18,7 @@ function renderQuiz() {
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
         <QuranAudioProvider>
-          <MemoryRouter initialEntries={["/quiz"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <MemoryRouter initialEntries={["/quiz"]}>
             <Quiz />
           </MemoryRouter>
         </QuranAudioProvider>

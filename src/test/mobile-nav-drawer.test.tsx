@@ -5,7 +5,7 @@ import { Navbar } from "@/components/Navbar";
 
 const renderNavbar = () =>
   render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <Navbar />
     </MemoryRouter>
   );
