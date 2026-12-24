@@ -29,8 +29,14 @@ import kotlin.math.abs
  *
  * الطريقة: بنرسم كلمة مرجعية بنفس ستايل المحتوى اللي في التطبيق، بناخد
  * الـbitmap، بنفصل الحبر لمكوّنات (connected components)، وبنصنّف المكوّن
- * إنه «حركة» لو مساحته صغيرة وطوله قصير. بعد كده كل حركة لازم يكون تحتها
- * حرف (مكوّن كبير) في نفس العمود تقريبًا.
+ * إنه «حركة» لو مساحته صغيرة وطوله قصير. بعد كده كل حركة لازم يكون **حبر
+ * حرف** على مسافة قريبة منها، فوقها أو تحتها.
+ *
+ * ليه المسافة مش «مكوّن كبير تحتها»: العربي بيتوصل، فالكلمة بتبقى مكوّن واحد
+ * فيه حروف قصيرة وحروف طويلة. لو الحركة فوق حرف قصير جوه كلمة فيها لام،
+ * المكوّن بيبدأ من فوق اللام، فالشرط القديم كان بيرفض الحركة وهي مظبوطة:
+ * قاس النص السليم ٠٫٤٤ والنص المكسور ٠٫٦٣ — أي إنه كان بيكافئ العيب. المسافة
+ * لأقرب حبر حرف بتفرّق فعلًا: السليم ١٫٠٠، المكسور ٠٫٧٥–٠٫٨١.
  *
  * الاختبار بيطبع الأرقام المقاسة عشان لو الحد اتغيّر يبان ليه.
  */
@@ -54,7 +60,7 @@ class MarksAttachmentTest {
     fun oldStyleIsRejected() {
         val measured = measure(QuranTextSize.M)
         println("marks[old] $measured")
-        check(measured.ratioValue < ATTACHMENT_MIN || measured.marksBelowBaseline > 0) {
+        check(measured.ratioValue < ATTACHMENT_MIN) {
             "البوّابة مش بتميّز: الرسم القديم عدّى ($measured)"
         }
     }
@@ -65,9 +71,6 @@ class MarksAttachmentTest {
         check(measured.marks > 0) { "مفيش حركات اتلقطت في الرسم ($measured)" }
         check(measured.ratioValue >= ATTACHMENT_MIN) {
             "الحركات مش على حروفها: النسبة ${measured.attachmentRatio} أقل من $ATTACHMENT_MIN ($measured)"
-        }
-        check(measured.marksBelowBaseline == 0) {
-            "فيه ${measured.marksBelowBaseline} حركة مرسومة تحت السطر ($measured)"
         }
     }
 
@@ -135,21 +138,51 @@ class MarksAttachmentTest {
         val inkHeight = (inkBottom - inkTop + 1).coerceAtLeast(1)
         // الحركة: مكوّن صغير وطويل بالعرض شوية، وفوق نص ارتفاع الحبر.
         val marks = blobs.filter { it.area * 40 < totalInk && it.height < inkHeight / 3 }
-        val bases = blobs.filterNot { it in marks }
-        val baseline = bases.maxOfOrNull { it.maxY } ?: inkBottom
+        val letters = blobs.filterNot { it in marks }
+
+        // بكسلات الحروف بس: الحركة بتتقاس بالنسبة لأقرب حبر حرف، فوقها أو تحتها.
+        // النقطة اللي تحت حرف بتتحسب «على حرفها» لأن حبرها فوقها فعلًا، والحركة
+        // الطايرة بعيد عن أي حبر بتتحسب «مش على حرفها».
+        val letterInk = Array(h) { BooleanArray(w) }
+        for (b in letters) {
+            for (y in b.minY..b.maxY) {
+                for (x in b.minX..b.maxX) {
+                    if (ink[y][x]) letterInk[y][x] = true
+                }
+            }
+        }
+
+        val sideWindow = (inkHeight * SIDE_WINDOW_FRAC).toInt().coerceAtLeast(1)
+        val reach = (inkHeight * REACH_FRAC).toInt().coerceAtLeast(1)
+        val gapLimit = (inkHeight * ATTACH_FRAC).toInt().coerceAtLeast(1)
 
         var attached = 0
-        var below = 0
+        var worstGap = 0
+        var noLetter = 0
         for (m in marks) {
-            val cx = (m.minX + m.maxX) / 2
-            val under = bases.any { b ->
-                cx >= b.minX - TOLERANCE_PX && cx <= b.maxX + TOLERANCE_PX && b.minY >= m.maxY - 2
+            var gap = -1
+            search@ for (d in 1..reach) {
+                for (y in intArrayOf(m.maxY + d, m.minY - d)) {
+                    if (y < 0 || y >= h) continue
+                    val from = (m.minX - sideWindow).coerceAtLeast(0)
+                    val to = (m.maxX + sideWindow).coerceAtMost(w - 1)
+                    for (x in from..to) {
+                        if (letterInk[y][x]) {
+                            gap = d
+                            break@search
+                        }
+                    }
+                }
             }
-            if (under) attached++
-            if (m.minY > baseline) below++
+            if (gap < 0) {
+                noLetter++
+                continue
+            }
+            if (gap > worstGap) worstGap = gap
+            if (gap <= gapLimit) attached++
         }
         val ratio = if (marks.isEmpty()) 0.0 else attached.toDouble() / marks.size
-        return Marks(marks.size, bases.size, "%.3f".format(ratio), below, inkHeight)
+        return Marks(marks.size, letters.size, "%.3f".format(ratio), worstGap, gapLimit, noLetter, inkHeight)
     }
 
     private data class Blob(val area: Int, val minX: Int, val maxX: Int, val minY: Int, val maxY: Int) {
@@ -160,12 +193,15 @@ class MarksAttachmentTest {
         val marks: Int,
         val letters: Int,
         val attachmentRatio: String,
-        val marksBelowBaseline: Int,
+        val worstGap: Int,
+        val gapLimit: Int,
+        val noLetterUnder: Int,
         val inkHeight: Int,
     ) {
         val ratioValue get() = attachmentRatio.toDouble()
         override fun toString() =
-            "marks=$marks letters=$letters attached=$attachmentRatio belowBaseline=$marksBelowBaseline inkHeight=$inkHeight"
+            "marks=$marks letters=$letters attached=$attachmentRatio " +
+                "worstGap=$worstGap limit=$gapLimit noLetter=$noLetterUnder inkHeight=$inkHeight"
     }
 
     private companion object {
@@ -173,10 +209,19 @@ class MarksAttachmentTest {
         const val REFERENCE = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"
         const val TAG = "marks-ref"
 
-        /** ٨dp عند كثافة ٣ = ٢٤px؛ حركة أبعد من كده عن أي حرف مش على حرفها. */
-        const val TOLERANCE_PX = 24
+        /**
+         * أقصى مسافة مقبولة بين الحركة وأقرب حبر حرف، كنسبة من ارتفاع الحبر كله.
+         * ٠٫٢٨ ≈ ٠٫٣em: الحركة السليمة بتقعد على ٠٫١–٠٫٢٣، والطايرة بتوصل ٠٫٣٥.
+         */
+        const val ATTACH_FRAC = 0.28f
 
-        /** ٩٠٪ من الحركات لازم تكون فوق حرف. */
+        /** عرض الشريحة اللي بندوّر فيها أفقيًا حوالي الحركة، نسبةً لارتفاع الحبر. */
+        const val SIDE_WINDOW_FRAC = 0.15f
+
+        /** أقصى مدى بندوّر فيه فوق/تحت الحركة، نسبةً لارتفاع الحبر. */
+        const val REACH_FRAC = 0.6f
+
+        /** ٩٠٪ من الحركات لازم تكون على مسافة مقبولة من حرف. */
         const val ATTACHMENT_MIN = 0.9
     }
 }
