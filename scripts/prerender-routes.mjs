@@ -455,6 +455,21 @@ const NOINDEX_ROUTES = [
   },
 ];
 
+/**
+ * عنوان الصفحة لحد ٦٠ حرف: العلامة «| نور الإيمان» بتتشال لما العنوان يطول.
+ * القياس على الموقع (٢٤ ديسمبر): ١٢١ من ١٤٨ عنوان كانوا فوق ٦٠ حرف، وكلهم
+ * كانوا بيعدّوا الحد بسبب العلامة بس — أطول عنوان من غير العلامة ٥٣ حرف.
+ */
+const TITLE_MAX = 60;
+const BRAND = "نور الإيمان";
+function fitTitle(title) {
+  if (title.length <= TITLE_MAX) return title;
+  const parts = title.split("|").map((part) => part.trim());
+  if (parts.length > 1 && parts[parts.length - 1] === BRAND) parts.pop();
+  const withoutBrand = parts.join(" | ");
+  return withoutBrand.length < title.length ? withoutBrand : title;
+}
+
 const escapeHtml = (value) =>
   String(value)
     .replace(/^\uFEFF/, "")
@@ -644,7 +659,7 @@ function buildRouteHtml(baseHtml, route, indexable = true) {
   };
 
   let html = baseHtml
-    .replace(/<title>.*?<\/title>/s, `<title>${route.title}</title>`)
+    .replace(/<title>.*?<\/title>/s, `<title>${fitTitle(route.title)}</title>`)
     .replace(
       /<meta data-rh="true" name="description" content=".*?" \/>/,
       `<meta data-rh="true" name="description" content="${route.description}" />`
@@ -663,7 +678,7 @@ function buildRouteHtml(baseHtml, route, indexable = true) {
     )
     .replace(
       /<meta data-rh="true" property="og:title" content=".*?" \/>/,
-      `<meta data-rh="true" property="og:title" content="${route.title}" />`
+      `<meta data-rh="true" property="og:title" content="${fitTitle(route.title)}" />`
     )
     .replace(
       /<meta data-rh="true" property="og:description" content=".*?" \/>/,
@@ -671,7 +686,7 @@ function buildRouteHtml(baseHtml, route, indexable = true) {
     )
     .replace(
       /<meta data-rh="true" name="twitter:title" content=".*?" \/>/,
-      `<meta data-rh="true" name="twitter:title" content="${route.title}" />`
+      `<meta data-rh="true" name="twitter:title" content="${fitTitle(route.title)}" />`
     )
     .replace(
       /<meta data-rh="true" name="twitter:description" content=".*?" \/>/,
