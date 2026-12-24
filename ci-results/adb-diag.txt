@@ -1,4 +1,4 @@
-start=2026-12-24 10:22:59 UTC
+start=2026-12-24 10:51:20 UTC
 pwd=/home/runner/work/NoorElEman/NoorElEman/android-native
 List of devices attached
 emulator-5554	device
@@ -14,33 +14,33 @@ package:site.nooreleman.app
 package:site.nooreleman.app.test
 --- app files ---
 total 8
--rw------- 1 u0_a192 u0_a192 24 2026-12-24 10:24 profileInstalled
+-rw------- 1 u0_a192 u0_a192 24 2026-12-24 10:52 profileInstalled
 --- shoot prayer-screen (makkah) ---
--rw-r--r-- 1 runner runner 443873 Dec 24 10:25 ../ci-results/prayer-screen.png
+-rw-r--r-- 1 runner runner 442919 Dec 24 10:53 ../ci-results/prayer-screen.png
 --- shoot prayer-screen-city (cairo) ---
--rw-r--r-- 1 runner runner 444048 Dec 24 10:26 ../ci-results/prayer-screen-city.png
-focus[self-test-launcher]=  mCurrentFocus=Window{c02a87e u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+-rw-r--r-- 1 runner runner 443861 Dec 24 10:54 ../ci-results/prayer-screen-city.png
+focus[self-test-launcher]=  mCurrentFocus=Window{cea1423 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
 --- store store-home (home) ---
-focus[store-home]=  mCurrentFocus=Window{be68bda u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
--rw-r--r-- 1 runner runner 404578 Dec 24 10:27 ../ci-results/store/store-home.png
+focus[store-home]=  mCurrentFocus=Window{7751bd6 u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 404041 Dec 24 10:55 ../ci-results/store/store-home.png
 --- store store-quran (quran) ---
-focus[store-quran]=  mCurrentFocus=Window{abdaeb6 u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
--rw-r--r-- 1 runner runner 178111 Dec 24 10:28 ../ci-results/store/store-quran.png
+focus[store-quran]=  mCurrentFocus=Window{3a0cc7e u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 178111 Dec 24 10:56 ../ci-results/store/store-quran.png
 --- store store-mushaf (mushaf) ---
-focus[store-mushaf]=  mCurrentFocus=Window{aa062a4 u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
--rw-r--r-- 1 runner runner 258113 Dec 24 10:29 ../ci-results/store/store-mushaf.png
+focus[store-mushaf]=  mCurrentFocus=Window{347c9 u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 258113 Dec 24 10:56 ../ci-results/store/store-mushaf.png
 --- store store-mushaf-index (mushaf-index) ---
-focus[store-mushaf-index]=  mCurrentFocus=Window{df33f83 u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
--rw-r--r-- 1 runner runner 190118 Dec 24 10:30 ../ci-results/store/store-mushaf-index.png
+focus[store-mushaf-index]=  mCurrentFocus=Window{71c128d u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 190118 Dec 24 10:57 ../ci-results/store/store-mushaf-index.png
 --- store store-prayer (prayer) ---
-focus[store-prayer]=  mCurrentFocus=Window{45a364b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
-focus[store-prayer]=  mCurrentFocus=Window{45a364b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
-focus[store-prayer]=  mCurrentFocus=Window{45a364b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
-focus[store-prayer]=  mCurrentFocus=Window{45a364b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
-focus[store-prayer]=  mCurrentFocus=Window{45a364b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
-focus[store-prayer]=  mCurrentFocus=Window{45a364b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
-focus[store-prayer]=  mCurrentFocus=Window{45a364b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
-focus[store-prayer]=  mCurrentFocus=Window{45a364b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
-focus[store-prayer]=  mCurrentFocus=Window{45a364b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
-focus[store-prayer]=  mCurrentFocus=Window{45a364b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
-focus[store-prayer]=  mCurrentFocus=Window{45a364b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus[store-prayer]=  mCurrentFocus=Window{cea1423 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus[store-prayer]=  mCurrentFocus=Window{cea1423 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus[store-prayer]=  mCurrentFocus=Window{cea1423 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus[store-prayer]=  mCurrentFocus=Window{cea1423 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus[store-prayer]=  mCurrentFocus=Window{cea1423 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus[store-prayer]=  mCurrentFocus=Window{cea1423 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus[store-prayer]=  mCurrentFocus=Window{cea1423 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus[store-prayer]=  mCurrentFocus=Window{cea1423 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus[store-prayer]=  mCurrentFocus=Window{cea1423 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus[store-prayer]=  mCurrentFocus=Window{cea1423 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus[store-prayer]=  mCurrentFocus=Window{cea1423 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
