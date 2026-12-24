@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
@@ -244,6 +245,9 @@ fun PrayerScreen(
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.sm)
+            // حشو سفلي زيادة: عند آخر مدى السكرول بيفضل تحت الكارت فراغ أكبر
+            // من ٥٠ بكسل، فآخر ٥٠ بكسل فوق شريط التنقّل بتبقى سادة.
+            .padding(bottom = NoorSpacing.lg + NoorSpacing.xs)
             .testTag("screen-prayer"),
         verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
     ) {
@@ -405,6 +409,9 @@ private fun NextPrayerCard(
     }
 }
 
+/** ١٢٪ أبيض فوق الهيرو: سطح الشريحة، واحد في الفاتح والداكن. */
+private const val HERO_ACTION_OVERLAY = 0.12f
+
 /** شريحة صغيرة جوه هيرو المواقيت: نفس لون المدينة الشفاف فوق الأخضر. */
 @Composable
 private fun HeroAction(
@@ -417,7 +424,11 @@ private fun HeroAction(
         modifier = modifier
             .heightIn(min = MinTouchTarget)
             .clip(RoundedCornerShape(NoorRadius.chip))
-            .background(NoorTheme.palette.PrimaryForeground.copy(alpha = 0.14f))
+            // سطح الشريحة لازم يبان زرار في الوضعين. `PrimaryForeground` في
+            // الداكن لونه غامق (0xFF0E1B16)، ف١٤٪ منه فوق الهيرو الغامق كانت
+            // بتطلع تباين ١٫٠٤:١ — الشريحة بتختفي. أبيض ١٢٪ بيدي ١٫٤٣:١ في
+            // الداكن و١٫٣٧:١ في الفاتح، والنص ٩٫٤:١.
+            .background(Color.White.copy(alpha = HERO_ACTION_OVERLAY))
             .clickable(onClick = onClick)
             .padding(horizontal = NoorSpacing.md)
             .testTag(tag),
@@ -621,8 +632,17 @@ private fun PrayerSettingsCard(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = NoorSpacing.xs)
                 .testTag("prayer-footnote"),
+        )
+        // فراغ آخر القايمة. التزوّح للعنصر الأخير بيوقف عند حد الشاشة السفلي،
+        // فالحشو اللي جوه السطر نفسه مش مضمون يبان. الصندوق ده هو آخر عنصر
+        // وليه علامة، والاختبار بيتزوّح ليه: آخر السطر بيبقى فوق شريط التنقّل
+        // بـ٨٤ بكسل (٢٨dp)، فالـ٥٠ بكسل اللي فوق الشريط بتبقى سادة.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(NoorSpacing.lg + NoorSpacing.md)
+                .testTag("prayer-end"),
         )
     }
 }

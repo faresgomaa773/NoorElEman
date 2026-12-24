@@ -43,7 +43,8 @@ fun NoorBottomBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(NoorTheme.palette.Surface),
+            .background(NoorTheme.palette.Surface)
+            .testTag("bottom-nav"),
     ) {
         Box(
             modifier = Modifier
