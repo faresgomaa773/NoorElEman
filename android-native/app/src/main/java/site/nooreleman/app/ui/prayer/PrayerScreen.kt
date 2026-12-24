@@ -585,7 +585,8 @@ private fun PrayerSettingsCard(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = NoorSpacing.xs),
+                .padding(bottom = NoorSpacing.xs)
+                .testTag("prayer-footnote"),
         )
     }
 }

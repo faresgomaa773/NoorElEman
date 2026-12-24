@@ -83,8 +83,10 @@ class StoreScreenshotHoldTest {
                 rule.waitForIdle()
                 // آخر صف (العشاء) لازم يبان كامل: بنزوّح القايمة لحد ما توقف
                 // عند حد صف، عشان ما يطلعش نص مقطوع عند شريط التنقّل.
+                // آخر سطر في الشاشة (ملاحظة طريقة الحساب) لازم يبان كامل:
+                // من غير التزويح ده كان بيتقطع أفقيًا عند حد الشاشة.
                 rule.onNodeWithTag("screen-prayer")
-                    .performScrollToNode(hasTestTag("prayer-row-isha"))
+                    .performScrollToNode(hasTestTag("prayer-footnote"))
             }
             "mushaf-index" -> {
                 rule.onNodeWithTag("tab-quran").performClick()
