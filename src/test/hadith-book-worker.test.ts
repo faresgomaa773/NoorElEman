@@ -48,12 +48,10 @@ const BOOK: HadithBookCollection = {
   fallbackHadiths: [],
 } as unknown as HadithBookCollection;
 
-const downloadMock = vi.fn(async () => PAYLOAD);
-const readMock = vi.fn(async () => null as RawEditionApiResponse | null);
+const loadMock = vi.fn(async () => PAYLOAD);
 
 vi.mock("@/lib/hadithDownload", () => ({
-  downloadBook: () => downloadMock(),
-  readDownloadedBook: () => readMock(),
+  loadBookForReading: () => loadMock(),
 }));
 
 type Client = typeof import("@/lib/hadithBookClient");
@@ -64,8 +62,7 @@ async function freshClient(): Promise<Client> {
 }
 
 beforeEach(() => {
-  downloadMock.mockClear();
-  readMock.mockClear();
+  loadMock.mockClear();
   delete (globalThis as { Worker?: unknown }).Worker;
 });
 
@@ -80,7 +77,7 @@ describe("hadithBookClient — مسار العامل والمسار المتزا
     const loaded = await client.loadBook(BOOK);
     expect(loaded.totalHadiths).toBe(120);
     expect(loaded.sections.map((s) => s.number)).toEqual([1, 2]);
-    expect(downloadMock).toHaveBeenCalledTimes(1);
+    expect(loadMock).toHaveBeenCalledTimes(1);
   });
 
   it("من غير Worker: الصفحة والبحث بيرجّعوا نفس النتيجة المتوقعة", async () => {
@@ -121,15 +118,13 @@ describe("hadithBookClient — مسار العامل والمسار المتزا
     await client.loadBook(BOOK);
     await client.queryBookPage(BOOK, { section: "all", query: "", page: 1, perPage: 30 });
     await client.queryBookPage(BOOK, { section: "all", query: "", page: 2, perPage: 30 });
-    expect(downloadMock).toHaveBeenCalledTimes(1);
+    expect(loadMock).toHaveBeenCalledTimes(1);
   });
 
-  it("لو فيه نسخة منزّلة بيقراها من غير شبكة", async () => {
-    readMock.mockResolvedValueOnce(PAYLOAD);
+  it("قراءة الكتاب مش بتنزيل: العميل بيستخدم loadBookForReading", async () => {
     const client = await freshClient();
-    const loaded = await client.loadBook(BOOK);
-    expect(loaded.totalHadiths).toBe(120);
-    expect(downloadMock).not.toHaveBeenCalled();
+    await client.loadBook(BOOK);
+    expect(loadMock).toHaveBeenCalledTimes(1);
   });
 
   it("لو إنشاء الـWorker رمى، الشاشة بتكمل على المسار المتزامن", async () => {

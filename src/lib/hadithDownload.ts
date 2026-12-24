@@ -1,4 +1,9 @@
-import { deleteCachedContentStrict, readCachedContent, writeCachedContentStrict } from "@/lib/content-cache";
+import {
+  deleteCachedContentStrict,
+  readCachedContent,
+  writeCachedContent,
+  writeCachedContentStrict,
+} from "@/lib/content-cache";
 import type { RawEditionApiResponse } from "@/lib/hadithBook";
 
 /**
@@ -40,6 +45,28 @@ export interface DownloadOptions {
 /** نسخة منزّلة من غير شبكة، أو null لو مفيش. من غير صلاحية انتهاء. */
 export function readDownloadedBook(edition: string): Promise<RawEditionApiResponse | null> {
   return readCachedContent<RawEditionApiResponse>(bookCacheKey(edition), { maxAgeMs: null });
+}
+
+/**
+ * تحميل الكتاب **للقراءة**: مش تنزيل.
+ *
+ * الفرق مهم: لو فتحت الكتاب أونلاين ده مش معناه إن المستخدم نزّله. فالمسار ده
+ * بيقرا كاش القراءة التلقائي (`hadith:<edition>`) أو النسخة اللي المستخدم
+ * نزّلها بنفسه، ولو مفيش بينزّل ويكتب في الكاش التلقائي **بس** — عشان شارة
+ * «محفوظ على جهازك» تفضل معناها إن المستخدم طلبه.
+ */
+export async function loadBookForReading(edition: string): Promise<RawEditionApiResponse> {
+  const cached = await readCachedContent<RawEditionApiResponse>(`hadith:${edition}`);
+  if (cached) return cached;
+
+  const downloaded = await readDownloadedBook(edition);
+  if (downloaded) return downloaded;
+
+  const res = await fetch(bookUrl(edition));
+  if (!res.ok) throw new Error(`تعذّر تنزيل الكتاب (${edition})`);
+  const data = (await res.json()) as RawEditionApiResponse;
+  void writeCachedContent(`hadith:${edition}`, data);
+  return data;
 }
 
 /**

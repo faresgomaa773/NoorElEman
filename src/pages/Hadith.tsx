@@ -556,7 +556,7 @@ const Hadith = () => {
                       <span
                         className={cn(
                           "inline-flex items-center gap-1.5 text-xs font-medium",
-                          nightMode ? "text-emerald-400" : "text-emerald-700"
+                          nightMode ? "text-emerald-400" : "text-emerald-700 dark:text-emerald-300"
                         )}
                       >
                         <Check className="h-3.5 w-3.5" />

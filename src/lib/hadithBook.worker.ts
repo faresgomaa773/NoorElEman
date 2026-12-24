@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import { parseCompleteBookResponse } from "@/lib/hadithBook";
 import type { HadithBookCollection } from "@/data/hadithData";
-import { downloadBook, readDownloadedBook } from "@/lib/hadithDownload";
+import { loadBookForReading } from "@/lib/hadithDownload";
 import { buildBookIndex, queryBook, type BookContent, type BookIndex } from "@/lib/hadithBookQuery";
 import type { BookWorkerRequest, BookWorkerResponse } from "@/lib/hadithBookClient";
 
@@ -34,7 +34,7 @@ async function loadBook(book: HadithBookCollection): Promise<LoadedBook> {
   if (inFlight) return inFlight;
 
   const promise = (async () => {
-    const raw = (await readDownloadedBook(book.edition)) ?? (await downloadBook(book.edition));
+    const raw = await loadBookForReading(book.edition);
     const content = parseCompleteBookResponse(book, raw);
     const loaded: LoadedBook = { content, index: buildBookIndex(book.edition, content) };
     books.set(book.edition, loaded);

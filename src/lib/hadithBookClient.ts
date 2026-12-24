@@ -1,6 +1,6 @@
 import { parseCompleteBookResponse } from "@/lib/hadithBook";
 import type { HadithBookCollection, HadithBookSection } from "@/data/hadithData";
-import { downloadBook, readDownloadedBook } from "@/lib/hadithDownload";
+import { loadBookForReading } from "@/lib/hadithDownload";
 import {
   buildBookIndex,
   queryBook,
@@ -79,7 +79,7 @@ const local = new Map<string, { content: BookContent; index: BookIndex }>();
 async function localBook(book: HadithBookCollection) {
   const existing = local.get(book.edition);
   if (existing) return existing;
-  const raw = (await readDownloadedBook(book.edition)) ?? (await downloadBook(book.edition));
+  const raw = await loadBookForReading(book.edition);
   const content = parseCompleteBookResponse(book, raw);
   const loaded = { content, index: buildBookIndex(book.edition, content) };
   local.set(book.edition, loaded);
