@@ -9,6 +9,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
@@ -46,7 +48,12 @@ class StoreScreenshotHoldTest {
         // إخفاء الأشرطة بيعيد تخطيط الشاشة؛ بنستنى التخطيط يستقر قبل أي تنقّل.
         Thread.sleep(SETTLE_MILLIS)
         when (screen) {
-            "home" -> rule.onNodeWithTag("screen-home")
+            "home" -> {
+                // الرئيسية أطول من الشاشة: بنزوّحها لحد آخر صف باين في كارت
+                // المواقيت، فالحد يقع عند فاصل الصفوف مش في نص سطر.
+                rule.onNodeWithTag("screen-home")
+                    .performScrollToNode(hasTestTag("home-times-dhuhr"))
+            }
             "quran" -> {
                 rule.onNodeWithTag("tab-quran").performClick()
                 rule.waitForIdle()
@@ -54,9 +61,23 @@ class StoreScreenshotHoldTest {
                 // آخر صف باين يبقى صف كامل: عند المقاس ده «سورة الأنفال» كان
                 // بيتقطع نصّه عند حد الشاشة.
                 rule.onNodeWithTag("surah-list")
-                    .performScrollToNode(hasTestTag("surah-8"))
+                    .performScrollToNode(hasTestTag("surah-6"))
             }
-            "adhkar" -> rule.onNodeWithTag("tab-adhkar").performClick()
+            "adhkar" -> {
+                rule.onNodeWithTag("tab-adhkar").performClick()
+                rule.waitForIdle()
+                // القايمة كلها بتسكرول (العنوان جزء منها). بننزّل لآخرها: بعد آخر
+                // كارت في حشو سفلي (16dp)، فآخر حاجة قبل شريط التنقّل فراغ مش
+                // حرف مقطوع. آخر القايمة حد ثابت (مفيش سكرول بعده)، فالمقاس
+                // مش بيعتمد على طول أي كارت.
+                rule.onNodeWithTag("screen-adhkar")
+                    .performScrollToNode(hasTestTag("adhkar-card-azkar-m-22"))
+                rule.waitForIdle()
+                repeat(2) {
+                    rule.onNodeWithTag("screen-adhkar").performTouchInput { swipeUp() }
+                    rule.waitForIdle()
+                }
+            }
             "prayer" -> {
                 rule.onNodeWithTag("tab-prayer").performClick()
                 rule.waitForIdle()

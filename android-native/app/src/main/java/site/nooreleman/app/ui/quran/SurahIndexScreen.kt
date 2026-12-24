@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,7 +44,7 @@ import site.nooreleman.app.data.SavedAyah
 import site.nooreleman.app.data.Surah
 import site.nooreleman.app.ui.theme.QuranTextStyle
 import site.nooreleman.app.ui.theme.MinTouchTarget
-import site.nooreleman.app.ui.theme.NoorColors
+import site.nooreleman.app.ui.theme.NoorTheme
 import site.nooreleman.app.ui.theme.arabicDigits
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
@@ -104,14 +105,14 @@ fun SurahIndexScreen(
                     Text(
                         text = "القرآن الكريم",
                         style = MaterialTheme.typography.displayLarge,
-                        color = NoorColors.Ink,
+                        color = NoorTheme.palette.Ink,
                         modifier = Modifier.weight(1f),
                     )
                     if (onOpenMushafIndex != null) {
                         Text(
                             text = "فهرس الصفحات",
                             style = MaterialTheme.typography.labelMedium,
-                            color = NoorColors.Emerald500,
+                            color = NoorTheme.palette.Emerald500,
                             modifier = Modifier
                                 .heightIn(min = MinTouchTarget)
                                 .clickable(onClick = onOpenMushafIndex)
@@ -123,7 +124,7 @@ fun SurahIndexScreen(
                         Text(
                             text = "التحميلات",
                             style = MaterialTheme.typography.labelMedium,
-                            color = NoorColors.Emerald500,
+                            color = NoorTheme.palette.Emerald500,
                             modifier = Modifier
                                 .heightIn(min = MinTouchTarget)
                                 .clickable(onClick = onOpenDownloads)
@@ -181,7 +182,7 @@ private fun IndexTabs(selected: IndexTab, onSelect: (IndexTab) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(NoorRadius.button))
-            .background(NoorColors.SurfaceMuted)
+            .background(NoorTheme.palette.SurfaceMuted)
             .padding(4.dp)
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -193,7 +194,7 @@ private fun IndexTabs(selected: IndexTab, onSelect: (IndexTab) -> Unit) {
                     .weight(1f)
                     .heightIn(min = MinTouchTarget)
                     .clip(RoundedCornerShape(NoorRadius.chip))
-                    .background(if (active) NoorColors.Surface else NoorColors.SurfaceMuted)
+                    .background(if (active) NoorTheme.palette.Surface else NoorTheme.palette.SurfaceMuted)
                     .testTag("tab-${entry.name.lowercase()}")
                     .selectable(selected = active, onClick = { onSelect(entry) }, role = Role.Tab),
                 contentAlignment = Alignment.Center,
@@ -201,7 +202,7 @@ private fun IndexTabs(selected: IndexTab, onSelect: (IndexTab) -> Unit) {
                 Text(
                     text = entry.label,
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (active) NoorColors.Emerald500 else NoorColors.InkMuted,
+                    color = if (active) NoorTheme.palette.Emerald500 else NoorTheme.palette.InkMuted,
                 )
             }
         }
@@ -210,42 +211,54 @@ private fun IndexTabs(selected: IndexTab, onSelect: (IndexTab) -> Unit) {
 
 @Composable
 private fun SurahList(surahs: List<Surah>, onOpenSurah: (Int) -> Unit) {
-    LazyColumn(modifier = Modifier.fillMaxSize().testTag("surah-list")) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().testTag("surah-list"),
+        contentPadding = PaddingValues(
+            start = NoorSpacing.screen,
+            end = NoorSpacing.screen,
+            top = NoorSpacing.xs,
+            bottom = NoorSpacing.lg,
+        ),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+    ) {
         items(surahs, key = { it.number }) { surah ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 60.dp)
-                    .testTag("surah-${surah.number}")
+                    .clip(RoundedCornerShape(NoorRadius.card))
+                    .background(NoorTheme.palette.Surface)
+                    .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.card))
                     .clickable { onOpenSurah(surah.number) }
-                    .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.sm),
+                    .heightIn(min = 64.dp)
+                    .testTag("surah-${surah.number}")
+                    .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(36.dp)
                         .clip(RoundedCornerShape(NoorRadius.chip))
-                        .background(NoorColors.Emerald50)
-                        .border(1.dp, NoorColors.Emerald500.copy(alpha = 0.12f), RoundedCornerShape(NoorRadius.chip)),
+                        .background(NoorTheme.palette.Emerald50)
+                        .border(1.dp, NoorTheme.palette.Emerald500.copy(alpha = 0.12f), RoundedCornerShape(NoorRadius.chip)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = arabicDigits(surah.number.toString()),
                         style = MaterialTheme.typography.labelSmall,
-                        color = NoorColors.Emerald500,
+                        color = NoorTheme.palette.Emerald500,
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "سورة ${surah.name}",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = NoorColors.Ink,
+                        color = NoorTheme.palette.Ink,
                     )
                     Text(
                         text = "${arabicDigits(surah.ayahCount.toString())} آية · ${if (surah.revelationType == "Meccan") "مكية" else "مدنية"}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = NoorColors.InkMuted,
+                        color = NoorTheme.palette.InkMuted,
                     )
                 }
             }
@@ -255,42 +268,54 @@ private fun SurahList(surahs: List<Surah>, onOpenSurah: (Int) -> Unit) {
 
 @Composable
 private fun JuzList(juz: List<Juz>, onOpenSurah: (Int) -> Unit) {
-    LazyColumn(modifier = Modifier.fillMaxSize().testTag("juz-list")) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().testTag("juz-list"),
+        contentPadding = PaddingValues(
+            start = NoorSpacing.screen,
+            end = NoorSpacing.screen,
+            top = NoorSpacing.xs,
+            bottom = NoorSpacing.lg,
+        ),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+    ) {
         items(juz, key = { it.number }) { item ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 60.dp)
-                    .testTag("juz-${item.number}")
+                    .clip(RoundedCornerShape(NoorRadius.card))
+                    .background(NoorTheme.palette.Surface)
+                    .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.card))
                     .clickable { onOpenSurah(item.startSurah) }
-                    .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.sm),
+                    .heightIn(min = 64.dp)
+                    .testTag("juz-${item.number}")
+                    .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(36.dp)
                         .clip(RoundedCornerShape(NoorRadius.chip))
-                        .background(NoorColors.Gold50)
-                        .border(1.dp, NoorColors.Gold500.copy(alpha = 0.2f), RoundedCornerShape(NoorRadius.chip)),
+                        .background(NoorTheme.palette.Gold50)
+                        .border(1.dp, NoorTheme.palette.Gold500.copy(alpha = 0.2f), RoundedCornerShape(NoorRadius.chip)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = arabicDigits(item.number.toString()),
                         style = MaterialTheme.typography.labelSmall,
-                        color = NoorColors.Gold700,
+                        color = NoorTheme.palette.Gold700,
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "الجزء ${item.number}",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = NoorColors.Ink,
+                        color = NoorTheme.palette.Ink,
                     )
                     Text(
                         text = "يبدأ من سورة ${arabicDigits(item.startSurah.toString())} · آية ${arabicDigits(item.startAyah.toString())}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = NoorColors.InkMuted,
+                        color = NoorTheme.palette.InkMuted,
                     )
                 }
             }
@@ -304,7 +329,7 @@ private fun LoadingRow() {
         Text(
             text = "بنجهّز الفهرس…",
             style = MaterialTheme.typography.bodyMedium,
-            color = NoorColors.InkMuted,
+            color = NoorTheme.palette.InkMuted,
         )
     }
 }
@@ -325,7 +350,7 @@ private fun SearchResults(state: LoadState<List<SearchHit>>, onOpenAyah: (Int, I
                 Text(
                     text = "مفيش آية فيها الكلمة دي.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = NoorColors.InkMuted,
+                    color = NoorTheme.palette.InkMuted,
                 )
             }
         } else {
@@ -351,12 +376,12 @@ private fun SearchResults(state: LoadState<List<SearchHit>>, onOpenAyah: (Int, I
                         Text(
                             text = hit.text,
                             style = QuranTextStyle,
-                            color = NoorColors.Ink,
+                            color = NoorTheme.palette.Ink,
                         )
                         Text(
                             text = "${hit.surahName} · آية ${arabicDigits(hit.numberInSurah.toString())}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = NoorColors.InkMuted,
+                            color = NoorTheme.palette.InkMuted,
                         )
                     }
                 }
@@ -378,7 +403,7 @@ private fun BookmarkList(saved: List<SavedAyah>, onOpenAyah: (Int, Int) -> Unit)
             Text(
                 text = "لسه مفيش آيات محفوظة. اضغط النجمة جنب أي آية.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = NoorColors.InkMuted,
+                color = NoorTheme.palette.InkMuted,
             )
         }
         return
@@ -405,12 +430,12 @@ private fun BookmarkList(saved: List<SavedAyah>, onOpenAyah: (Int, Int) -> Unit)
                 Text(
                     text = ayah.text,
                     style = QuranTextStyle,
-                    color = NoorColors.Ink,
+                    color = NoorTheme.palette.Ink,
                 )
                 Text(
                     text = "${ayah.surahName} · آية ${arabicDigits(ayah.numberInSurah.toString())}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = NoorColors.InkMuted,
+                    color = NoorTheme.palette.InkMuted,
                 )
             }
         }
@@ -429,7 +454,7 @@ private fun FailedRow() {
         Text(
             text = "مش قادرين نفتح الفهرس دلوقتي. اقفل التطبيق وافتحه تاني.",
             style = MaterialTheme.typography.bodyMedium,
-            color = NoorColors.InkMuted,
+            color = NoorTheme.palette.InkMuted,
         )
     }
 }

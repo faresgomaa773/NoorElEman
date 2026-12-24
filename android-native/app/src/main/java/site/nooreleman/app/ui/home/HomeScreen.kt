@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.Schedule
@@ -45,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -63,7 +65,8 @@ import site.nooreleman.app.ui.mushaf.MushafTypography
 import site.nooreleman.app.ui.prayer.PrayerFormat
 import site.nooreleman.app.ui.prayer.PrayerUi
 import site.nooreleman.app.ui.theme.MinTouchTarget
-import site.nooreleman.app.ui.theme.NoorColors
+import site.nooreleman.app.ui.theme.NoorCard
+import site.nooreleman.app.ui.theme.NoorTheme
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 import site.nooreleman.app.ui.theme.QuranTextStyle
@@ -99,7 +102,7 @@ fun HomeScreen(
     }
 
     val prayerState = remember(city, now) { PrayerUi.state(city, now) }
-    Surface(modifier = Modifier.fillMaxSize(), color = NoorColors.Background) {
+    Surface(modifier = Modifier.fillMaxSize(), color = NoorTheme.palette.Background) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -124,12 +127,7 @@ private data class HomeVerse(val surahName: String, val ayah: Ayah)
 
 @Composable
 private fun QuranVerseCard(verse: HomeVerse?, loading: Boolean) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().testTag("home-verse"),
-        color = NoorColors.Surface,
-        shape = RoundedCornerShape(NoorRadius.card),
-        border = androidx.compose.foundation.BorderStroke(1.dp, NoorColors.Border),
-    ) {
+    NoorCard(modifier = Modifier.fillMaxWidth().testTag("home-verse")) {
         Column(
             modifier = Modifier.padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -142,26 +140,26 @@ private fun QuranVerseCard(verse: HomeVerse?, loading: Boolean) {
                 Icon(
                     Icons.Filled.MenuBook,
                     contentDescription = null,
-                    tint = NoorColors.Gold700,
+                    tint = NoorTheme.palette.Gold700,
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
                     "آية من القرآن",
                     style = MaterialTheme.typography.labelLarge,
-                    color = NoorColors.Emerald700,
+                    color = NoorTheme.palette.Emerald700,
                     fontWeight = FontWeight.Bold,
                 )
             }
             when {
                 loading -> CircularProgressIndicator(
                     modifier = Modifier.size(MinTouchTarget),
-                    color = NoorColors.Emerald500,
+                    color = NoorTheme.palette.Emerald500,
                     strokeWidth = 2.dp,
                 )
                 verse == null -> Text(
                     "لا توجد بيانات متاحة",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = NoorColors.InkMuted,
+                    color = NoorTheme.palette.InkMuted,
                     modifier = Modifier.testTag("home-verse-empty"),
                 )
                 else -> {
@@ -177,13 +175,13 @@ private fun QuranVerseCard(verse: HomeVerse?, loading: Boolean) {
                             fontSize = 20.sp,
                             lineHeight = 44.sp,
                         ),
-                        color = NoorColors.Ink,
+                        color = NoorTheme.palette.Ink,
                         textAlign = TextAlign.Center,
                     )
                     Text(
                         text = "${verse.surahName} • الآية ${arabicDigits(verse.ayah.numberInSurah.toString())}",
                         style = MaterialTheme.typography.labelMedium,
-                        color = NoorColors.InkMuted,
+                        color = NoorTheme.palette.InkMuted,
                     )
                 }
             }
@@ -213,15 +211,15 @@ internal fun HomeHeader(today: LocalDate) {
             Box(
                 modifier = Modifier.size(MinTouchTarget)
                     .clip(RoundedCornerShape(NoorRadius.button))
-                    .background(Brush.linearGradient(listOf(NoorColors.Emerald800, NoorColors.Emerald500))),
+                    .background(Brush.linearGradient(listOf(NoorTheme.palette.HeroStart, NoorTheme.palette.HeroEnd))),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.Star, contentDescription = null, tint = NoorColors.AccentOnEmerald, modifier = Modifier.size(24.dp))
+                Icon(Icons.Filled.Star, contentDescription = null, tint = NoorTheme.palette.AccentOnEmerald, modifier = Modifier.size(24.dp))
             }
             Text(
                 "نور الإيمان",
                 style = MaterialTheme.typography.titleLarge,
-                color = NoorColors.Ink,
+                color = NoorTheme.palette.Ink,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.testTag("home-title"),
             )
@@ -230,18 +228,18 @@ internal fun HomeHeader(today: LocalDate) {
             Row(
                 modifier = Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(NoorRadius.chip))
-                    .background(NoorColors.Surface)
-                    .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.chip))
+                    .background(NoorTheme.palette.Surface)
+                    .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.chip))
                     .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm)
                     .testTag("home-hijri"),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
             ) {
-                Icon(Icons.Filled.DateRange, contentDescription = null, tint = NoorColors.Gold700, modifier = Modifier.size(16.dp))
+                Icon(Icons.Filled.DateRange, contentDescription = null, tint = NoorTheme.palette.Gold700, modifier = Modifier.size(16.dp))
                 Text(
                     hijri,
                     style = MaterialTheme.typography.labelMedium,
-                    color = NoorColors.InkSoft,
+                    color = NoorTheme.palette.InkSoft,
                     modifier = Modifier.weight(1f).testTag("home-hijri-text"),
                 )
             }
@@ -254,64 +252,100 @@ private fun PrayerHeroCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
     Box(
         modifier = Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(NoorRadius.banner))
-            .background(Brush.linearGradient(listOf(NoorColors.Emerald800, NoorColors.Emerald600, NoorColors.Emerald500)))
+            .background(Brush.linearGradient(listOf(NoorTheme.palette.HeroStart, NoorTheme.palette.HeroEnd)))
             .testTag("home-prayer-card"),
     ) {
         Column(
             modifier = Modifier.padding(NoorSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.lg),
         ) {
+            // سطر علوي: المدينة على اليمين، ووسم «الصلاة القادمة» على الشمال.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
-                    Icon(Icons.Filled.DateRange, contentDescription = null, tint = NoorColors.AccentOnEmerald, modifier = Modifier.size(20.dp))
-                    Text(city.name, style = MaterialTheme.typography.labelMedium, color = NoorColors.PrimaryForeground, modifier = Modifier.testTag("home-city"))
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(NoorRadius.chip))
+                        .background(NoorTheme.palette.PrimaryForeground.copy(alpha = 0.14f))
+                        .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+                ) {
+                    Icon(Icons.Filled.LocationOn, contentDescription = null, tint = NoorTheme.palette.OnPanel, modifier = Modifier.size(16.dp))
+                    Text(city.name, style = MaterialTheme.typography.labelMedium, color = NoorTheme.palette.OnPanel, modifier = Modifier.testTag("home-city"))
                 }
-                Text("الصلاة القادمة", style = MaterialTheme.typography.labelMedium, color = NoorColors.AccentOnEmerald)
+                Text("الصلاة القادمة", style = MaterialTheme.typography.labelMedium, color = NoorTheme.palette.AccentOnEmerald)
             }
             if (state?.next == null) {
                 Text(
                     "المواقيت غير متاحة حاليًا",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = NoorColors.PrimaryForeground,
+                    color = NoorTheme.palette.OnPanel,
                     modifier = Modifier.testTag("home-no-times"),
                 )
                 return@Column
             }
             val next = state.next
+            // الصلاة القادمة هي نقطة التركيز: اسمها كبير، ووقتها والعدّاد في عمود واحد.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom,
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
-                    Text(PrayerFormat.name(next.prayer), style = MaterialTheme.typography.displayLarge, color = NoorColors.PrimaryForeground, modifier = Modifier.testTag("home-next-name"))
-                    Text("الوقت المتبقي", style = MaterialTheme.typography.labelMedium, color = NoorColors.Emerald100)
+                // كل ملصق جنب قيمته: اسم الصلاة وفوقه/جنبه موعد الأذان،
+                // والعدّاد تحته ملصق «الوقت المتبقي». مفيش ملصق بعيد عن قيمته.
+                Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs)) {
+                    Text(PrayerFormat.name(next.prayer), style = MaterialTheme.typography.displayLarge, color = NoorTheme.palette.OnPanel, modifier = Modifier.testTag("home-next-name"))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
+                    ) {
+                        Text("الأذان", style = MaterialTheme.typography.labelMedium, color = NoorTheme.palette.Emerald100)
+                        Text(
+                            PrayerFormat.clock(next.at.atZone(city.zone).toLocalTime()),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = NoorTheme.palette.AccentOnEmerald,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.testTag("home-next-time"),
+                        )
+                    }
                 }
-                Text(
-                    PrayerFormat.clock(next.at.atZone(city.zone).toLocalTime()),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = NoorColors.AccentOnEmerald,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.testTag("home-next-time"),
-                )
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs)) {
+                    Text("الوقت المتبقي", style = MaterialTheme.typography.labelMedium, color = NoorTheme.palette.Emerald100)
+                    Text(
+                        PrayerFormat.countdown(next.remaining),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = NoorTheme.palette.OnPanel,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.testTag("home-countdown"),
+                    )
+                }
             }
-            Text(
-                PrayerFormat.countdown(next.remaining),
-                style = MaterialTheme.typography.headlineMedium,
-                color = NoorColors.AccentOnEmerald,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.testTag("home-countdown"),
-            )
-            LinearProgressIndicator(
-                progress = { next.progress },
-                modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(NoorRadius.chip)),
-                color = NoorColors.Gold300,
-                trackColor = NoorColors.PrimaryForeground.copy(alpha = 0.2f),
-            )
+            // شريط التقدّم بقى ليه معنى: من الصلاة اللي فاتت لحد الجاية.
+            Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs)) {
+                LinearProgressIndicator(
+                    progress = { next.progress },
+                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(NoorRadius.chip)),
+                    color = NoorTheme.palette.Gold300,
+                    trackColor = NoorTheme.palette.PrimaryForeground.copy(alpha = 0.2f),
+                )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    val previousName = next.previousPrayer?.let { PrayerFormat.name(it) }
+                    val previousTime = next.previousAt?.let { PrayerFormat.clock(it.atZone(city.zone).toLocalTime()) }
+                    Text(
+                        if (previousName != null && previousTime != null) "$previousName $previousTime" else "",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = NoorTheme.palette.Emerald100,
+                    )
+                    Text(
+                        "${PrayerFormat.name(next.prayer)} ${PrayerFormat.clock(next.at.atZone(city.zone).toLocalTime())}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = NoorTheme.palette.Emerald100,
+                    )
+                }
+            }
         }
     }
 }
@@ -322,42 +356,63 @@ private fun TodayTimesCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
     Column(
         modifier = Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(NoorRadius.card))
-            .background(NoorColors.Surface)
-            .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.card))
+            .background(NoorTheme.palette.Surface)
+            .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.card))
             .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.lg)
             .testTag("home-times"),
-        verticalArrangement = Arrangement.spacedBy(NoorSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text("مواقيت الصلاة", style = MaterialTheme.typography.titleMedium, color = NoorColors.Ink)
-            Text(city.name, style = MaterialTheme.typography.labelSmall, color = NoorColors.InkMuted)
+            Text("مواقيت الصلاة", style = MaterialTheme.typography.titleMedium, color = NoorTheme.palette.Ink)
+            Text(city.name, style = MaterialTheme.typography.labelSmall, color = NoorTheme.palette.InkMuted)
         }
-        site.nooreleman.app.prayer.Prayer.entries.forEach { prayer ->
+        // صفوف مفصولة بخط شعرة، والصف الجاي بس هو اللي ليه خلفية ونقطة ذهبية.
+        // قبل كده كان كل صف «حقل» رمادي، فالصف الجاي ما كانش باين غير بشويّة لون.
+        site.nooreleman.app.prayer.Prayer.entries.forEachIndexed { index, prayer ->
             val active = state.next?.prayer == prayer
+            if (index > 0) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(1.dp).background(NoorTheme.palette.Border),
+                )
+            }
             Row(
                 modifier = Modifier.fillMaxWidth()
                     .heightIn(min = MinTouchTarget)
                     .clip(RoundedCornerShape(NoorRadius.button))
-                    .background(if (active) NoorColors.Emerald100 else NoorColors.SurfaceMuted)
-                    .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.sm)
+                    .background(if (active) NoorTheme.palette.Emerald100 else Color.Transparent)
+                    .padding(
+                        start = if (active) NoorSpacing.md else NoorSpacing.xs,
+                        end = if (active) NoorSpacing.md else NoorSpacing.xs,
+                        top = NoorSpacing.xs,
+                        bottom = NoorSpacing.xs,
+                    )
                     .testTag("home-times-${prayer.name.lowercase()}"),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    PrayerFormat.name(prayer),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (active) NoorColors.Emerald700 else NoorColors.InkSoft,
-                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
+                    if (active) {
+                        Box(
+                            modifier = Modifier.size(8.dp)
+                                .clip(RoundedCornerShape(NoorRadius.chip))
+                                .background(NoorTheme.palette.Gold500),
+                        )
+                    }
+                    Text(
+                        PrayerFormat.name(prayer),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (active) NoorTheme.palette.Emerald700 else NoorTheme.palette.InkSoft,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                    )
+                }
                 Text(
                     PrayerFormat.clock(state.day.localTime(prayer, city.zone)),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (active) NoorColors.Emerald700 else NoorColors.Ink,
+                    color = if (active) NoorTheme.palette.Emerald700 else NoorTheme.palette.Ink,
                     fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                 )
             }
@@ -371,7 +426,7 @@ private fun HomeClosingLine() {
     Text(
         "صُنع لخدمة الإسلام والمسلمين",
         style = MaterialTheme.typography.labelMedium,
-        color = NoorColors.InkMuted,
+        color = NoorTheme.palette.InkMuted,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().testTag("home-closing"),
     )
@@ -391,7 +446,7 @@ private fun QuickPills(onNavigate: (String) -> Unit) {
         QuickAction("مواقيت الصلاة", "prayer", Icons.Filled.Schedule),
     )
     Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.lg)) {
-        Text("الأقسام", style = MaterialTheme.typography.titleMedium, color = NoorColors.Ink)
+        Text("الأقسام", style = MaterialTheme.typography.titleMedium, color = NoorTheme.palette.Ink)
         actions.chunked(2).forEach { row ->
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
                 row.forEach { action ->
@@ -414,8 +469,8 @@ private fun QuickActionTile(action: QuickAction, onClick: () -> Unit, modifier: 
     Row(
         modifier = modifier.heightIn(min = MinTouchTarget)
             .clip(RoundedCornerShape(NoorRadius.button))
-            .background(NoorColors.Surface)
-            .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.button))
+            .background(NoorTheme.palette.Surface)
+            .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.button))
             .clickable(onClick = onClick)
             .padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.sm)
             .testTag("home-pill-${action.route}"),
@@ -425,15 +480,15 @@ private fun QuickActionTile(action: QuickAction, onClick: () -> Unit, modifier: 
         Box(
             modifier = Modifier.size(MinTouchTarget)
                 .clip(RoundedCornerShape(NoorRadius.chip))
-                .background(NoorColors.Emerald100),
+                .background(NoorTheme.palette.Emerald100),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(action.icon, contentDescription = null, tint = NoorColors.Emerald700, modifier = Modifier.size(24.dp))
+            Icon(action.icon, contentDescription = null, tint = NoorTheme.palette.Emerald700, modifier = Modifier.size(24.dp))
         }
         Text(
             action.label,
             style = MaterialTheme.typography.labelMedium,
-            color = NoorColors.Ink,
+            color = NoorTheme.palette.Ink,
             fontWeight = FontWeight.SemiBold,
         )
     }

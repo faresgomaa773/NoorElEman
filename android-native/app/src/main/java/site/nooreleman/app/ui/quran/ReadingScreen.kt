@@ -85,7 +85,7 @@ import site.nooreleman.app.ui.theme.MushafPalette
 import site.nooreleman.app.ui.mushaf.PageWord
 import site.nooreleman.app.ui.mushaf.pageWords
 import site.nooreleman.app.ui.theme.MinTouchTarget
-import site.nooreleman.app.ui.theme.NoorColors
+import site.nooreleman.app.ui.theme.NoorTheme
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorIconSize
 import site.nooreleman.app.ui.theme.NoorSpacing
@@ -216,7 +216,7 @@ fun ReadingScreen(
                             Text(
                                 text = "بنفتح السورة…",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = NoorColors.InkMuted,
+                                color = NoorTheme.palette.InkMuted,
                                 modifier = Modifier.testTag("reading-loading"),
                             )
                         }
@@ -230,7 +230,7 @@ fun ReadingScreen(
                                 Text(
                                     text = "مش قادرين نفتح السورة دلوقتي. الملف اللي فيه نص القرآن مش مقروء.",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = NoorColors.InkMuted,
+                                    color = NoorTheme.palette.InkMuted,
                                     modifier = Modifier.testTag("reading-failed"),
                                 )
                                 TextButton(
@@ -488,7 +488,7 @@ private fun ReadingHeader(
                 Icon(
                     imageVector = Icons.Filled.ArrowBack,
                     contentDescription = "رجوع",
-                    tint = NoorColors.InkSoft,
+                    tint = NoorTheme.palette.InkSoft,
                     modifier = Modifier.size(NoorIconSize.sm),
                 )
             }
@@ -496,7 +496,7 @@ private fun ReadingHeader(
                 Text(
                     text = if (surah != null) "سورة ${surah.name}" else "سورة",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = NoorColors.Ink,
+                    color = NoorTheme.palette.Ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     softWrap = false,
@@ -505,7 +505,7 @@ private fun ReadingHeader(
                 Text(
                     text = arabicDigits("$fontLabel · $lineLabel"),
                     style = MaterialTheme.typography.labelSmall,
-                    color = NoorColors.InkMuted,
+                    color = NoorTheme.palette.InkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     softWrap = false,
@@ -522,7 +522,7 @@ private fun ReadingHeader(
                 Icon(
                     imageVector = NoorIcons.LineTighter,
                     contentDescription = "تقليل تباعد الأسطر",
-                    tint = NoorColors.InkSoft,
+                    tint = NoorTheme.palette.InkSoft,
                     modifier = Modifier.size(NoorIconSize.md),
                 )
             }
@@ -530,15 +530,15 @@ private fun ReadingHeader(
                 Icon(
                     imageVector = NoorIcons.LineWider,
                     contentDescription = "زيادة تباعد الأسطر",
-                    tint = NoorColors.InkSoft,
+                    tint = NoorTheme.palette.InkSoft,
                     modifier = Modifier.size(NoorIconSize.md),
                 )
             }
             RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) {
-                Icon(NoorIcons.TextSmaller, contentDescription = "تصغير الخط", tint = NoorColors.InkSoft, modifier = Modifier.size(NoorIconSize.sm))
+                Icon(NoorIcons.TextSmaller, contentDescription = "تصغير الخط", tint = NoorTheme.palette.InkSoft, modifier = Modifier.size(NoorIconSize.sm))
             }
             RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = onLargerFont) {
-                Icon(NoorIcons.TextLarger, contentDescription = "تكبير الخط", tint = NoorColors.InkSoft, modifier = Modifier.size(NoorIconSize.sm))
+                Icon(NoorIcons.TextLarger, contentDescription = "تكبير الخط", tint = NoorTheme.palette.InkSoft, modifier = Modifier.size(NoorIconSize.sm))
             }
         }
     }
@@ -555,8 +555,8 @@ private fun RoundButton(
         modifier = Modifier
             .size(MinTouchTarget)
             .clip(RoundedCornerShape(NoorRadius.button))
-            .background(NoorColors.Surface)
-            .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.button))
+            .background(NoorTheme.palette.Surface)
+            .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.button))
             .testTag(tag)
             .clickable(enabled = enabled, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -600,7 +600,7 @@ private fun AyahList(
                     .padding(vertical = NoorSpacing.md)
                     .background(
                         if (playerState.surah == ayah.surah && playerState.ayah == ayah.numberInSurah) {
-                            NoorColors.Gold50
+                            NoorTheme.palette.Gold50
                         } else {
                             Color.Transparent
                         },
@@ -611,7 +611,7 @@ private fun AyahList(
                 Text(
                     text = ayah.text,
                     style = ayahStyle,
-                    color = NoorColors.Ink,
+                    color = NoorTheme.palette.Ink,
                 )
                 Row(
                     modifier = Modifier.heightIn(min = MinTouchTarget),
@@ -622,20 +622,20 @@ private fun AyahList(
                         modifier = Modifier
                             .size(28.dp)
                             .clip(RoundedCornerShape(NoorRadius.chip))
-                            .background(NoorColors.Emerald50)
-                            .border(1.dp, NoorColors.Emerald500.copy(alpha = 0.15f), RoundedCornerShape(NoorRadius.chip)),
+                            .background(NoorTheme.palette.Emerald50)
+                            .border(1.dp, NoorTheme.palette.Emerald500.copy(alpha = 0.15f), RoundedCornerShape(NoorRadius.chip)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             text = arabicDigits(ayah.numberInSurah.toString()),
                             style = MaterialTheme.typography.labelSmall,
-                            color = NoorColors.Emerald500,
+                            color = NoorTheme.palette.Emerald500,
                         )
                     }
                     Text(
                         text = arabicDigits("الجزء ${ayah.juz} · صفحة ${ayah.page}"),
                         style = MaterialTheme.typography.labelSmall,
-                        color = NoorColors.InkMuted,
+                        color = NoorTheme.palette.InkMuted,
                     )
                     Box(modifier = Modifier.weight(1f))
                     PlayButton(
@@ -650,7 +650,7 @@ private fun AyahList(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 1.dp)
-                        .background(NoorColors.Border.copy(alpha = 0.6f)),
+                        .background(NoorTheme.palette.Border.copy(alpha = 0.6f)),
                 )
             }
         }
@@ -676,12 +676,12 @@ private fun PlayButton(ayah: Ayah, enabled: Boolean, isPlaying: Boolean, onPlay:
         contentAlignment = Alignment.Center,
     ) {
         if (isPlaying) {
-            PauseGlyph(color = NoorColors.Emerald500, description = "إيقاف")
+            PauseGlyph(color = NoorTheme.palette.Emerald500, description = "إيقاف")
         } else {
             Icon(
                 imageVector = Icons.Filled.PlayArrow,
                 contentDescription = "تشغيل",
-                tint = if (enabled) NoorColors.InkMuted else NoorColors.InkMuted.copy(alpha = 0.5f),
+                tint = if (enabled) NoorTheme.palette.InkMuted else NoorTheme.palette.InkMuted.copy(alpha = 0.5f),
                 modifier = Modifier.size(NoorIconSize.md),
             )
         }
@@ -707,7 +707,7 @@ private fun BookmarkButton(ayah: Ayah, bookmarks: Bookmarks) {
         Icon(
             imageVector = Icons.Filled.Star,
             contentDescription = if (saved) "محفوظة" else "مش محفوظة",
-            tint = if (saved) NoorColors.Gold500 else NoorColors.InkMuted.copy(alpha = 0.35f),
+            tint = if (saved) NoorTheme.palette.Gold500 else NoorTheme.palette.InkMuted.copy(alpha = 0.35f),
             modifier = Modifier.size(NoorIconSize.md),
         )
     }
@@ -726,7 +726,7 @@ private fun PlayerBar(
             .fillMaxWidth()
             .height(PlayerBarHeight)
             .testTag("player-bar"),
-        color = NoorColors.SurfaceMuted,
+        color = NoorTheme.palette.SurfaceMuted,
     ) {
         Row(
             modifier = Modifier
@@ -742,7 +742,7 @@ private fun PlayerBar(
                     if (state.hasError) append(" · تعذّر التشغيل") else if (state.isLoading) append(" · بيحمّل…")
                 },
                 style = MaterialTheme.typography.labelSmall,
-                color = NoorColors.Ink,
+                color = NoorTheme.palette.Ink,
                 modifier = Modifier
                     .weight(1f)
                     .testTag("player-status"),
@@ -755,22 +755,22 @@ private fun PlayerBar(
                         RepeatMode.Surah -> "سورة"
                     },
                     style = MaterialTheme.typography.labelSmall,
-                    color = NoorColors.InkSoft,
+                    color = NoorTheme.palette.InkSoft,
                 )
             }
             PlayerButton(tag = "player-speed", label = "غيّر السرعة", onClick = { controller.cycleSpeed() }) {
                 Text(
                     text = arabicDigits("${state.options.speed}×"),
                     style = MaterialTheme.typography.labelSmall,
-                    color = NoorColors.InkSoft,
+                    color = NoorTheme.palette.InkSoft,
                 )
             }
             PlayerButton(tag = "player-next", label = "الآية اللي بعدها", onClick = { controller.next() }) {
-                Text(text = "›", style = MaterialTheme.typography.titleMedium, color = NoorColors.InkSoft)
+                Text(text = "›", style = MaterialTheme.typography.titleMedium, color = NoorTheme.palette.InkSoft)
             }
             if (state.hasError) {
                 PlayerButton(tag = "player-retry", label = "حاول تاني", onClick = { controller.retry() }) {
-                    Text(text = "↻", style = MaterialTheme.typography.titleMedium, color = NoorColors.Emerald500)
+                    Text(text = "↻", style = MaterialTheme.typography.titleMedium, color = NoorTheme.palette.Emerald500)
                 }
             }
             PlayerButton(
@@ -779,12 +779,12 @@ private fun PlayerBar(
                 onClick = { controller.toggle() },
             ) {
                 if (state.isPlaying) {
-                    PauseGlyph(color = NoorColors.Emerald500, description = "إيقاف مؤقت")
+                    PauseGlyph(color = NoorTheme.palette.Emerald500, description = "إيقاف مؤقت")
                 } else {
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,
                         contentDescription = "تشغيل",
-                        tint = NoorColors.Emerald500,
+                        tint = NoorTheme.palette.Emerald500,
                         modifier = Modifier.size(NoorIconSize.md),
                     )
                 }

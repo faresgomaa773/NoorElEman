@@ -36,8 +36,173 @@ const colorValue = (value) => {
 const colorLines = Object.entries(tokens.colors)
   .map(([key, value]) => {
     const note = value.role ? ` // ${value.role}` : "";
-    return `    val ${pascal(key)} = Color(${argb(value.hsl)})${note}`;
+    return `    override val ${pascal(key)} = Color(${argb(value.hsl)})${note}`;
   })
+  .join("\n");
+
+// ---------------------------------------------------------------------------
+// الظلال: المصدر هو نفس CSS الموقع (src/index.css). بنقرا قيم --shadow-*
+// ونحوّلها لارتفاع (elevation) بكومبوز بمعادلة واحدة مكتوبة هنا:
+//   elevation = ceil( أقصى قيمة لـ (إزاحة Y + نصف التمويه + الانتشار) على طبقات الظل )
+// مفيش رقم مكتوب بإيد: أي تغيير في CSS بيتغيّر معاه التطبيق.
+const cssPath = join(root, "src/index.css");
+const css = readFileSync(cssPath, "utf8");
+const shadowRe = /--shadow-([a-z0-9-]+):\s*([^;]+);/g;
+const parseLayer = (layer) => {
+  // الأصفار في CSS بتتكتب من غير وحدة: `0 1px 2px`، فالوحدة اختيارية.
+  const m = layer
+    .trim()
+    .match(/^(-?\d+(?:\.\d+)?)(?:px)?\s+(-?\d+(?:\.\d+)?)(?:px)?\s+(-?\d+(?:\.\d+)?)(?:px)?(?:\s+(-?\d+(?:\.\d+)?)(?:px)?)?/);
+  if (!m) return null;
+  return { y: Number(m[2]), blur: Number(m[3]), spread: m[4] === undefined ? 0 : Number(m[4]) };
+};
+const cssShadows = {};
+for (const match of css.matchAll(shadowRe)) {
+  const [, name, value] = match;
+  if (value.includes("var(")) continue; // alias، مش قيمة
+  const layers = value.split(/,(?![^(]*\))/).map(parseLayer).filter(Boolean);
+  if (layers.length === 0) continue;
+  const reach = Math.max(...layers.map((l) => l.y + l.blur / 2 + l.spread));
+  cssShadows[name] = Math.max(1, Math.ceil(reach));
+}
+
+/** أسماء الظلال اللي التطبيق بيستخدمها، مربوطة بأسماء CSS. */
+const shadowMap = [
+  ["soft", "1"],
+  ["medium", "2"],
+  ["strong", "3"],
+  ["glow", "emerald"],
+  ["gold", "gold"],
+];
+const missingShadows = shadowMap.filter(([, cssName]) => cssShadows[cssName] === undefined);
+if (missingShadows.length > 0) {
+  console.error(`مفيش ظل في src/index.css بالأسماء: ${missingShadows.map(([, n]) => "--shadow-" + n).join(", ")}`);
+  process.exit(1);
+}
+const elevationLines = shadowMap
+  .map(([name, cssName]) => `    val ${name} = ${cssShadows[cssName]}.dp // --shadow-${cssName}`)
+  .join("\n");
+
+// ---------------------------------------------------------------------------
+// الوضع الداكن: من tokens.json.darkMode.colors، بأسماء التطبيق.
+// كل اسم هنا له مقابل في ملف التوكنز؛ اللي مالوش مقابل ما بيتولّدش،
+// واستخدامه في الشاشات لازم يتحوّل لدور Material بدل لون مكتوب.
+const darkMap = [
+  // أسماء الوضع الفاتح زي ما هي، والقيمة من أقرب توكن في darkMode.colors
+  // بنفس الدور (مش لون مخترع): الخلفية/السطح/النص/الحد بنفس الاسم،
+  // ودرجات الأخضر والذهبي بتروح لأدوارها الداكنة.
+  ["Background", "background"],
+  ["Surface", "surface"],
+  ["SurfaceMuted", "surface-muted"],
+  ["SurfaceSunken", "surface-sunken"],
+  ["Border", "border"],
+  ["Ink", "ink"],
+  ["InkSoft", "ink-soft"],
+  ["InkMuted", "muted-foreground"],
+  ["Emerald50", "muted"],
+  ["Emerald100", "surface-sunken"],
+  ["Emerald300", "border-strong"],
+  ["Emerald400", "primary-glow"],
+  ["Emerald500", "primary"],
+  ["Emerald600", "primary"],
+  ["Emerald700", "ink"],
+  ["Emerald800", "background"],
+  ["Gold50", "muted"],
+  ["Gold100", "muted"],
+  ["Gold200", "accent-soft"],
+  ["Gold300", "accent-soft"],
+  ["Gold400", "accent"],
+  ["Gold500", "accent"],
+  ["Gold700", "accent-ink"],
+  ["AccentOnEmerald", "accent-on-emerald"],
+  ["AccentInk", "accent-ink"],
+  ["PrimaryForeground", "primary-foreground"],
+  ["Error", "destructive"],
+];
+const darkColors = tokens.darkMode?.colors ?? {};
+const missingDark = darkMap.filter(([, token]) => !darkColors[token]?.hsl);
+if (missingDark.length > 0) {
+  console.error(`tokens.json.darkMode.colors ناقص: ${missingDark.map(([, t]) => t).join(", ")}`);
+  process.exit(1);
+}
+const darkColorLines = darkMap
+  .map(([name, token]) => `    override val ${name} = Color(${argb(darkColors[token].hsl)}) // ${token}`)
+  .join("\n");
+
+const darkColorKt = `package site.nooreleman.app.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+/**
+ * ملف مولّد من design/tokens.json. متعدّلوش بإيد.
+ * أعِد التوليد بـ: node scripts/generate-design-tokens.mjs
+ *
+ * ألوان الوضع الداكن: نفس أسماء الوضع الفاتح، والقيم من قسم
+ * \`darkMode.colors\` اللي الموقع بيستخدمه في \`:root.dark\`.
+ */
+object NoorDarkColors : NoorPalette {
+${darkColorLines}
+    // لوحة الهيرو في الوضع الداكن: توكنز panel/panel-raised من نفس الملف،
+    // عشان الكارت ما يبقاش أخضر ساطع في وسط واجهة غامقة.
+    override val Panel = Color(${argb(darkColors["panel"] ? darkColors["panel"].hsl : "")}) // panel
+    override val PanelRaised = Color(${argb(darkColors["panel-raised"] ? darkColors["panel-raised"].hsl : "")}) // panel-raised
+    override val HeroStart = PanelRaised
+    override val HeroEnd = Panel
+    override val OnPanel = Ink
+}
+`;
+
+// الحركة: المدة من نفس CSS الموقع (transition: ... 0.25s ease-out).
+const motionMatch = css.match(/transition:[^;]*?([0-9.]+)s\s+ease-out/);
+if (!motionMatch) {
+  console.error("مفيش transition بمدة ease-out في src/index.css");
+  process.exit(1);
+}
+const motionMillis = Math.round(Number(motionMatch[1]) * 1000);
+
+const motionKt = `package site.nooreleman.app.ui.theme
+
+/**
+ * ملف مولّد من src/index.css. متعدّلوش بإيد.
+ *
+ * الموقع بيحرّك بـ\`transition: ... ${motionMatch[1]}s ease-out\` (شوف hover-lift).
+ * نفس المدة هنا، والمنحنى في \`NoorMotion.easing\` (ease-out).
+ */
+object NoorMotion {
+    /** مدة الحركة بالملي ثانية، من CSS الموقع. */
+    const val durationMillis = ${motionMillis}
+}
+`;
+
+const elevationKt = `package site.nooreleman.app.ui.theme
+
+import androidx.compose.ui.unit.dp
+
+/**
+ * ملف مولّد من design/tokens.json + src/index.css. متعدّلوش بإيد.
+ *
+ * كومبوز مش فيه box-shadow، فبنقرا قيم \`--shadow-*\` من نفس CSS الموقع
+ * ونحوّلها لارتفاع (elevation):
+ *   elevation = ceil( أقصى (إزاحة Y + نصف التمويه + الانتشار) )
+ */
+object NoorElevation {
+${elevationLines}
+}
+`;
+
+// واجهة مشتركة: نفس الأسماء في الوضعين، فالواجهة تكتب الاسم مرة واحدة.
+const paletteInterface = Object.keys(tokens.colors)
+  .filter((key) => !key.startsWith("$"))
+  .map((key) => `    val ${pascal(key)}: Color`)
+  .concat([
+    "    /** لوحة الهيرو (كارت الصلاة القادمة): سطح أخضر غامق في الوضعين. */",
+    "    val Panel: Color",
+    "    val PanelRaised: Color",
+    "    val HeroStart: Color",
+    "    val HeroEnd: Color",
+    "    /** لون النص فوق لوحة الهيرو. */",
+    "    val OnPanel: Color",
+  ])
   .join("\n");
 
 const colorKt = `package site.nooreleman.app.ui.theme
@@ -48,8 +213,18 @@ import androidx.compose.ui.graphics.Color
  * ملف مولّد من design/tokens.json. متعدّلوش بإيد.
  * أعِد التوليد بـ: node scripts/generate-design-tokens.mjs
  */
-object NoorColors {
+interface NoorPalette {
+${paletteInterface}
+}
+
+object NoorColors : NoorPalette {
 ${colorLines}
+    // لوحة الهيرو في الوضع الفاتح: نفس درجات الأخضر الغامق المستخدمة في التصميم.
+    override val Panel = Emerald800
+    override val PanelRaised = Emerald700
+    override val HeroStart = Emerald800
+    override val HeroEnd = Emerald500
+    override val OnPanel = PrimaryForeground
 }
 `;
 
@@ -247,6 +422,9 @@ ${Object.entries(tokens.quranTextSize)
 
 const targets = [
   [join(themeDir, "Color.kt"), colorKt],
+  [join(themeDir, "DarkColor.kt"), darkColorKt],
+  [join(themeDir, "Elevation.kt"), elevationKt],
+  [join(themeDir, "Motion.kt"), motionKt],
   [join(themeDir, "Dimens.kt"), dimensKt],
   [join(themeDir, "Type.kt"), typeKt],
   [join(themeDir, "Mushaf.kt"), mushafKt],

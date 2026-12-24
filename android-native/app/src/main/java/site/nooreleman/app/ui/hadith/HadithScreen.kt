@@ -41,7 +41,7 @@ import site.nooreleman.app.ui.favorites.FavoriteButton
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
-import site.nooreleman.app.ui.theme.QuranTextSize
+import site.nooreleman.app.ui.theme.ContentTextSize
 import site.nooreleman.app.ui.theme.arabicDigits
 
 /**
@@ -212,7 +212,7 @@ private fun HadithCard(hadith: HadithItem, bookmarks: Bookmarks) {
         )
         Text(
             text = hadith.text,
-            style = QuranTextSize.L,
+            style = ContentTextSize.L,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .fillMaxWidth()
