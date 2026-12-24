@@ -45,7 +45,7 @@ import site.nooreleman.app.ui.favorites.FavoriteButton
 import site.nooreleman.app.ui.theme.NoorElevation
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
-import site.nooreleman.app.ui.theme.QuranTextSize
+import site.nooreleman.app.ui.theme.ContentTextSize
 import site.nooreleman.app.ui.theme.arabicDigits
 
 /**
@@ -168,7 +168,7 @@ private fun AdhkarCard(
     ) {
         Text(
             text = item.text,
-            style = QuranTextSize.M,
+            style = ContentTextSize.M,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.testTag("adhkar-text-${item.id}"),
         )
