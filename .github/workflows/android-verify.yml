@@ -600,8 +600,18 @@ jobs:
               -e screen "$store_screen" site.nooreleman.app.test/androidx.test.runner.AndroidJUnitRunner \
               > "../ci-results/store/instrument-$store_name.txt" 2>&1 &
             instrument_pid=$!
-            sleep 25
-            if ! check_foreground "$store_name"; then
+            # مش sleep ثابت: بنستنى التطبيق يبقى في المقدمة فعلاً (٢٥ ثانية
+            # على الأقل زي الأول، وبعدها بنعيد الفحص لحد ٤٥ ثانية). أول run
+            # وقع هنا: الإيموليتور كان لسه بيفتح التطبيق والفحص رفض اللقطة.
+            waited=0
+            focused=0
+            while [ "$waited" -lt 45 ]; do
+              sleep 2
+              waited=$((waited + 2))
+              if [ "$waited" -lt 25 ]; then continue; fi
+              if check_foreground "$store_name"; then focused=1; break; fi
+            done
+            if [ "$focused" -ne 1 ]; then
               echo "::error::التطبيق مش في المقدمة قبل لقطة $store_name — اللقطة هتطلع لشاشة تانية"
               exit 1
             fi
