@@ -1,118 +1,196 @@
 # نتيجة جوب build
 
-- الكوميت: 54bb12342958eff303340f22f626bdbac8ad36de
-- الفرع: web/sitemap-registry-qibla
-- وقت التشغيل: 2026-12-15 14:29 UTC
+- الكوميت: 2edaa6e331c9f04c7f1f8d6feee23639a2ea9030
+- الفرع: design/prayer-hero-actions
+- وقت التشغيل: 2026-12-24 07:03 UTC
 
 ## أحجام الـAPK
-- android-native/app/build/outputs/apk/debug/app-debug.apk: 21181357 بايت
-- android-native/app/build/outputs/apk/release/app-release-unsigned.apk: 15630586 بايت
+- android-native/app/build/outputs/apk/debug/app-debug.apk: 28591247 بايت
+- android-native/app/build/outputs/apk/release/app-release-unsigned.apk: 6423258 بايت
 
 ## اختبارات الوحدة
+- site.nooreleman.app.AdhkarProgressTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.AdhkarTasbihRenderTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ArabicDigitsGateTest: tests="11" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.ArabicTextTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.AsrDeclinationBoundTest: tests="1" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.AyahAudioTest: tests="4" skipped="0" failures="0" errors="0"
-- site.nooreleman.app.BookmarksTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.BackupPolicyTest: tests="2" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.BookmarksTest: tests="14" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.BootReceiverTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.CalculationMethodsTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.CompassSmoothingTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ContentLoadStatesTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DesignKitShotsTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DesignTokenGateTest: tests="1" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.DownloadManagerTest: tests="9" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.DownloadPlannerTest: tests="8" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.DownloadsRepositoryTest: tests="7" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.DownloadsScreenTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DuasHadithDataTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DuasHadithRenderTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.FavoritesScreenTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.FontProbeTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.HijriAnchorsTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.HijriDatesTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.HijriRangeTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.HijriReferenceTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.HomeHeaderGateTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.HomeQuickActionsTest: tests="2" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.LicensesScreenRenderTest: tests="1" skipped="0" failures="0" errors="0"
-- site.nooreleman.app.LicensesScreenTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.LicensesScreenTest: tests="5" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.LoadStateTest: tests="3" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafGeometryTest: tests="7" skipped="0" failures="0" errors="0"
-- site.nooreleman.app.MushafLineWidthTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafIndexGateTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafIndexScreenTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafKashidaTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafLineTextTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafLineWidthTest: tests="8" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafLinesTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafPageLayoutTest: tests="6" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafPageRenderTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafPageRowsTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafPageShotTest: tests="4" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafPixelClippingTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafTashkeelGateTest: tests="2" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafTextRenderTest: tests="1" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.MushafTruncationTest: tests="6" skipped="0" failures="0" errors="0"
-- site.nooreleman.app.NoorAppNavigationTest: tests="4" skipped="0" failures="0" errors="0"
-- site.nooreleman.app.NoorDestinationTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.NoorAppNavigationTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.NoorBottomBarTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.NoorDestinationTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.NotificationSettingsRenderTest: tests="3" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.PlaybackQueueTest: tests="7" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.PlaybackSessionTest: tests="10" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.PlayerBarTest: tests="10" skipped="0" failures="0" errors="0"
-- site.nooreleman.app.PrefsSchemaTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerAlarmSchedulerTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerAlarmsTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerCalculatorTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerFormatTest: tests="10" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerMethodsTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerPreferencesTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerScheduleTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerScreenRenderTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerScreenTest: tests="11" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerSettingsRenderTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerSettingsTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrefsSchemaTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.QiblaBearingTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.QiblaCompassTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.QiblaRouteTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.QiblaScreenRenderTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.QuranDatabasePersistenceTest: tests="2" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.QuranDatabaseTest: tests="20" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.QuranFlowTest: tests="14" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ReaderChromeTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ReaderMushafShotTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ReaderShotTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ReadingHeaderGateTest: tests="2" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.ReadingLifecycleTest: tests="4" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.ReadingPreferencesTest: tests="10" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ReadingStateTest: tests="2" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.RecitationStartTest: tests="7" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.SacredTextTruncationTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.SearchAgainstRealDatabaseTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.SearchScreenRenderTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.TasbihCounterTest: tests="3" skipped="0" failures="0" errors="0"
 - site.nooreleman.app.ThemeTokensTest: tests="9" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.UnifiedSearchTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.UxAuditTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.UxScreensRenderTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.UxShots390Test: tests="12" skipped="0" failures="0" errors="0"
 
 ## lint
 ```
 
-0 errors, 23 warnings, 2 hints
+0 errors, 47 warnings, 5 hints
 ```
 
 ### الأخطاء
 
 ### التحذيرات
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/PrefsSchema.kt:24: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/notifications/PrayerAlarmScheduler.kt:52: Warning: Setting Exact alarms with setAlarmClock requires the SCHEDULE_EXACT_ALARM permission or power exemption from user; it is intended for applications where the user knowingly schedules actions to happen at a precise time such as alarms, clocks, calendars, etc. Check out the javadoc on this permission to make sure your use case is valid. [MissingPermission]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/AdhkarProgress.kt:20: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/AdhkarProgress.kt:25: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/AdhkarProgress.kt:31: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/PrefsSchema.kt:34: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/TasbihCounter.kt:27: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/TasbihCounter.kt:32: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/home/HomeScreen.kt:309: Warning: To get local formatting use getDateInstance(), getDateTimeInstance(), or getTimeInstance(), or use new SimpleDateFormat(String template, Locale locale) with for example Locale.US for ASCII dates. [SimpleDateFormat]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/AndroidManifest.xml:23: Warning: Redundant label can be removed [RedundantLabel]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/PrefsSchema.kt:48: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/TasbihCounter.kt:41: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/TasbihCounter.kt:46: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:96: Warning: The result of onNodeWithTag is not used [CheckResult]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:106: Warning: The result of onNodeWithTag is not used [CheckResult]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/notifications/NotificationSettingsScreen.kt:154: Warning: Field requires API level 31 (current min is 26): android.provider.Settings#ACTION_REQUEST_SCHEDULE_EXACT_ALARM [InlinedApi]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/AndroidManifest.xml:39: Warning: Redundant label can be removed [RedundantLabel]
+/home/runner/work/NoorElEman/NoorElEman/android-native/gradle/libs.versions.toml:2: Warning: A newer version of androidx.media3:media3-exoplayer than 1.11.1 is available: 1.11.2 [GradleDependency]
+/home/runner/work/NoorElEman/NoorElEman/android-native/gradle/libs.versions.toml:2: Warning: A newer version of androidx.media3:media3-session than 1.11.1 is available: 1.11.2 [GradleDependency]
+/home/runner/work/NoorElEman/NoorElEman/android-native/gradle/libs.versions.toml:7: Warning: A newer version of androidx.activity:activity-compose than 1.13.0 is available: 1.13.1 [GradleDependency]
 /home/runner/work/NoorElEman/NoorElEman/android-native/gradle/libs.versions.toml:11: Warning: A newer version of androidx.test:core than 1.6.1 is available: 1.7.0 [GradleDependency]
 /home/runner/work/NoorElEman/NoorElEman/android-native/gradle/libs.versions.toml:12: Warning: A newer version of androidx.test.ext:junit than 1.2.1 is available: 1.3.0 [GradleDependency]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/notifications/NotificationSettingsCard.kt:75: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/notifications/AlarmReceiver.kt:43: Warning: Unnecessary; SDK_INT is never < 26 [ObsoleteSdkInt]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/res/values/strings.xml:5: Warning: The resource R.string.playback_notification_title appears to be unused [UnusedResources]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/offline/AyahStore.kt:57: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/Bookmarks.kt:29: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/Bookmarks.kt:36: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/Bookmarks.kt:41: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/PrefsSchema.kt:24: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/PrefsSchema.kt:28: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/AdhkarProgress.kt:20: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/AdhkarProgress.kt:25: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/AdhkarProgress.kt:29: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/Bookmarks.kt:156: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/notifications/NotificationSettings.kt:11: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/notifications/NotificationSettings.kt:15: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/notifications/NotificationSettings.kt:19: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/notifications/NotificationSettings.kt:24: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/notifications/NotificationSettingsScreen.kt:154: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/notifications/NotificationSettingsScreen.kt:171: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/notifications/NotificationSettingsScreen.kt:189: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/PrayerPreferences.kt:26: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/PrefsSchema.kt:34: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/PrefsSchema.kt:38: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/ReadingPreferences.kt:22: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/ReadingPreferences.kt:32: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/ReadingPreferences.kt:39: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/TasbihCounter.kt:15: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/TasbihCounter.kt:22: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/TasbihCounter.kt:27: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/TasbihCounter.kt:32: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/SettingsPreferences.kt:19: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+
+## أخطاء الترجمة
 
 ## آخر 40 سطر من اللوج
 ```
-> Task :app:processReleaseResources
-> Task :app:compressReleaseAssets
-> Task :app:generateReleaseLintVitalReportModel
-> Task :app:dexBuilderRelease
-> Task :app:mergeReleaseGlobalSynthetics
-> Task :app:compressReleaseJavaRes FROM-CACHE
-> Task :app:mergeReleaseJavaResource
-> Task :app:collectReleaseDependencies
-> Task :app:sdkReleaseDependencyData
-> Task :app:writeReleaseAppMetadata
-> Task :app:optimizeReleaseResources
-> Task :app:writeReleaseSigningConfigVersions
-> Task :app:bundleDebugClassesToCompileJar
-> Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:bundleDebugClassesToRuntimeJar
-> Task :app:compileDebugUnitTestKotlin FROM-CACHE
-> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/QiblaRouteTest.kt:32:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/QiblaScreenRenderTest.kt:43:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/ReaderChromeTest.kt:61:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/ReaderMushafShotTest.kt:35:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/ReaderShotTest.kt:29:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/ReadingHeaderGateTest.kt:31:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/ReadingLifecycleTest.kt:36:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/SearchScreenRenderTest.kt:55:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/TasbihCounterTest.kt:27:16 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxAuditTest.kt:78:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxAuditTest.kt:225:17 Unused return value of 'runCatching'.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxAuditTest.kt:226:99 Unused return value of 'invoke'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxAuditTest.kt:315:77 Unused return value of 'invoke'.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxScreensRenderTest.kt:34:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxShots390Test.kt:47:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:compressDebugUnitTestJavaRes FROM-CACHE
 > Task :app:extractDebugUnitTestJavaRes
-> Task :app:packageDebugUnitTestForUnitTest
-> Task :app:mergeDebugUnitTestManifest
-> Task :app:processDebugUnitTestManifest
 > Task :app:generateDebugUnitTestConfig
-> Task :app:testDebugUnitTest FROM-CACHE
-> Task :app:mergeDexRelease
-> Task :app:compileReleaseArtProfile
-> Task :app:lintVitalAnalyzeRelease
+> Task :app:testDebugUnitTest
+
+12-24 07:01:19.544  2668  2883 I HWUI    : Using FreeType backend (prop=Auto)
+
+> Task :app:mergeReleaseComposeMapping
 > Task :app:lintVitalReportRelease
 > Task :app:lintVitalRelease
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:optimizeReleaseResources
+> Task :app:compileReleaseArtProfile
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797344822983.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798095443418.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 16s
-94 actionable tasks: 60 executed, 34 from cache
+BUILD SUCCESSFUL in 5m 6s
+96 actionable tasks: 61 executed, 35 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
 ```
