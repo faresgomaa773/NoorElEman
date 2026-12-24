@@ -1,13 +1,103 @@
 # نتيجة جوب build
 
-- الكوميت: 3c939030ab78fa5e37110022ead8d69299486f91
+- الكوميت: 511d9f4937299dbed8ce65068fae1df1fd15d702
 - الفرع: refactor/c6-split
-- وقت التشغيل: 2026-12-24 15:37 UTC
+- وقت التشغيل: 2026-12-24 15:42 UTC
 
 ## أحجام الـAPK
 - android-native/app/build/outputs/apk/debug/app-debug.apk: 28591247 بايت
+- android-native/app/build/outputs/apk/release/app-release-unsigned.apk: 6423258 بايت
 
 ## اختبارات الوحدة
+- site.nooreleman.app.AdhkarProgressTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.AdhkarTasbihRenderTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ArabicDigitsGateTest: tests="11" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ArabicTextTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.AsrDeclinationBoundTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.AyahAudioTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.BackupPolicyTest: tests="2" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.BookmarksTest: tests="14" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.BootReceiverTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.CalculationMethodsTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.CompassSmoothingTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ContentLoadStatesTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DesignKitShotsTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DesignTokenGateTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DownloadManagerTest: tests="9" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DownloadPlannerTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DownloadsRepositoryTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DownloadsScreenTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DuasHadithDataTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.DuasHadithRenderTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.FavoritesScreenTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.FontProbeTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.HijriAnchorsTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.HijriDatesTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.HijriRangeTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.HijriReferenceTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.HomeHeaderGateTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.HomeQuickActionsTest: tests="2" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.LicensesScreenRenderTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.LicensesScreenTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.LoadStateTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafGeometryTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafIndexGateTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafIndexScreenTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafKashidaTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafLineTextTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafLineWidthTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafLinesTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafPageLayoutTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafPageRenderTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafPageRowsTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafPageShotTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafPixelClippingTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafTashkeelGateTest: tests="2" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafTextRenderTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.MushafTruncationTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.NoorAppNavigationTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.NoorBottomBarTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.NoorDestinationTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.NotificationSettingsRenderTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PlaybackQueueTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PlaybackSessionTest: tests="10" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PlayerBarTest: tests="10" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerAlarmSchedulerTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerAlarmsTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerCalculatorTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerFormatTest: tests="10" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerMethodsTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerPreferencesTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerScheduleTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerScreenRenderTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerScreenTest: tests="11" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerSettingsRenderTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrayerSettingsTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.PrefsSchemaTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.QiblaBearingTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.QiblaCompassTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.QiblaRouteTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.QiblaScreenRenderTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.QuranDatabasePersistenceTest: tests="2" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.QuranDatabaseTest: tests="20" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.QuranFlowTest: tests="14" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ReaderChromeTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ReaderMushafShotTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ReaderShotTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ReadingHeaderGateTest: tests="2" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ReadingLifecycleTest: tests="4" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ReadingPreferencesTest: tests="10" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ReadingStateTest: tests="2" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.RecitationStartTest: tests="7" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.SacredTextTruncationTest: tests="1" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.SearchAgainstRealDatabaseTest: tests="5" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.SearchScreenRenderTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.TasbihCounterTest: tests="3" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.ThemeTokensTest: tests="9" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.UnifiedSearchTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.UxAuditTest: tests="8" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.UxScreensRenderTest: tests="6" skipped="0" failures="0" errors="0"
+- site.nooreleman.app.UxShots390Test: tests="12" skipped="0" failures="0" errors="0"
 
 ## lint
 ```
@@ -63,23 +153,6 @@
 
 ## آخر 40 سطر من اللوج
 ```
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/MushafPageRenderTest.kt:38:16 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/MushafPageShotTest.kt:36:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/MushafTextRenderTest.kt:30:26 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/MushafTruncationTest.kt:59:16 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/MushafTruncationTest.kt:233:71 Unused return value of 'invoke'.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/MushafTruncationTest.kt:254:71 Unused return value of 'invoke'.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/MushafTruncationTest.kt:301:74 Unused return value of 'invoke'.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/NoorAppNavigationTest.kt:29:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/NoorBottomBarTest.kt:37:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/NotificationSettingsRenderTest.kt:41:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/PrayerScreenRenderTest.kt:48:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/PrayerScreenTest.kt:46:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/PrayerScreenTest.kt:166:23 Unused return value of 'invoke'.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/PrayerScreenTest.kt:188:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PrayerDay'.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/PrayerSettingsRenderTest.kt:51:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/QiblaRouteTest.kt:32:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/QiblaScreenRenderTest.kt:43:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
 w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/ReaderChromeTest.kt:61:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
 w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/ReaderMushafShotTest.kt:35:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
 w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/ReaderShotTest.kt:29:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
@@ -98,9 +171,26 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/ja
 > Task :app:compressDebugUnitTestJavaRes FROM-CACHE
 > Task :app:extractDebugUnitTestJavaRes
 > Task :app:generateDebugUnitTestConfig
-> Task :app:minifyReleaseWithR8
 > Task :app:lintVitalAnalyzeRelease
+> Task :app:minifyReleaseWithR8
 > Task :app:testDebugUnitTest
 
-12-24 15:36:53.964  2601  2946 I HWUI    : Using FreeType backend (prop=Auto)
+12-24 15:40:53.131  2682  2887 I HWUI    : Using FreeType backend (prop=Auto)
+
+> Task :app:mergeReleaseComposeMapping
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:optimizeReleaseResources
+> Task :app:compileReleaseArtProfile
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798126694958.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m 40s
+96 actionable tasks: 62 executed, 34 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
 ```
