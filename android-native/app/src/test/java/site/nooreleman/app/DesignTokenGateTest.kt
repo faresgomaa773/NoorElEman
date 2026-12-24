@@ -41,8 +41,12 @@ class DesignTokenGateTest {
         Allowed(
             "prayer/PrayerScreen.kt",
             fontSizes = 1,
+            why = "مقاس سطر مصدر التاريخ الهجري.",
+        ),
+        Allowed(
+            "prayer/PrayerRowsCard.kt",
             spacing = 1,
-            why = "مقاس سطر مصدر التاريخ الهجري + نقطة مؤشر صغيرة (٦dp).",
+            why = "نقطة مؤشر الصلاة الحالية (٦dp) في صف المواقيت.",
         ),
         Allowed(
             "qibla/QiblaDial.kt",
@@ -50,9 +54,14 @@ class DesignTokenGateTest {
             why = "مقاس نص الدرجات على قرص القبلة.",
         ),
         Allowed(
-            "quran/ReadingScreen.kt",
-            spacing = 3,
-            why = "حجم أيقونة المؤشر (٢٨dp) وسماكة/ارتفاع شريط التقدّم (٥/١٤dp) — مش مسافات.",
+            "quran/AyahList.kt",
+            spacing = 1,
+            why = "حجم أيقونة المؤشر (٢٨dp) في صف الآية — مش مسافة.",
+        ),
+        Allowed(
+            "quran/ReadingPlayerBar.kt",
+            spacing = 2,
+            why = "سماكة/ارتفاع شريط التقدّم (٥/١٤dp) — مش مسافات.",
         ),
         Allowed(
             "quran/SurahIndexScreen.kt",
