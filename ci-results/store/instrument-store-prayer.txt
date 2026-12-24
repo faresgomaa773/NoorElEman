@@ -1,8 +1,22 @@
 
-site.nooreleman.app.StoreScreenshotHoldTest:.
+site.nooreleman.app.StoreScreenshotHoldTest:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
 
-Time: 44.94
+Error in holdTheScreenOpen(site.nooreleman.app.StoreScreenshotHoldTest):
+java.lang.IllegalStateException: آخر 50 بكسل فوق شريط التنقّل مش سادة: 16950 بكسل بلون تاني (أول واحد x=33 y=1904، لون الشريط #fff6f1ea)
+	at site.nooreleman.app.StoreScreenshotHoldTest.assertPrayerShotPassesTheBarGates(StoreScreenshotHoldTest.kt:195)
+	at site.nooreleman.app.StoreScreenshotHoldTest.holdTheScreenOpen(StoreScreenshotHoldTest.kt:93)
 
-OK (1 test)
+
+Time: 4.846
+There was 1 failure:
+1) holdTheScreenOpen(site.nooreleman.app.StoreScreenshotHoldTest)
+java.lang.IllegalStateException: آخر 50 بكسل فوق شريط التنقّل مش سادة: 16950 بكسل بلون تاني (أول واحد x=33 y=1904، لون الشريط #fff6f1ea)
+	at site.nooreleman.app.StoreScreenshotHoldTest.assertPrayerShotPassesTheBarGates(StoreScreenshotHoldTest.kt:195)
+	at site.nooreleman.app.StoreScreenshotHoldTest.holdTheScreenOpen(StoreScreenshotHoldTest.kt:93)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
 
 
