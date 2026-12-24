@@ -1,5 +1,0 @@
-الملف: aab/nooreleman-main-8c4fbd6.aab
-الكوميت: 8c4fbd656b06cb7f9bcf506b6c36817be4d0b0af
-الحجم: 10716859 بايت
-sha256: c4d71cee41f5d76afc4903059f3bb8e895665687a09a1b39d84d9d63ca564025
-الـworkflow: https://github.com/faresgomaa773/NoorElEman/actions/runs/51518109377
