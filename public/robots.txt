@@ -32,5 +32,6 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
+# خريطة واحدة: sitemap.xml فيه كل الروابط العامة (١٤٨)، والفهرس الفرعي
+# بيقدّم نفس الروابط تاني — تقديم الاتنين معناه تقديم كل رابط مرتين.
 Sitemap: https://nooreleman.site/sitemap.xml
-Sitemap: https://nooreleman.site/sitemap-index.xml

@@ -130,7 +130,8 @@ describe("Public discovery & Google Search Console indexing policy", () => {
     const vercelJson = readFileSync("vercel.json", "utf8");
 
     expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
-    expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap-index.xml`);
+    expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
+    expect(robots.match(/^Sitemap: /gm)?.length ?? 0).toBe(1);
     expect(robots).toContain("Disallow: /admin");
     expect(robots).toContain("Disallow: /auth");
     expect(robots).toContain("Disallow: /profile");
