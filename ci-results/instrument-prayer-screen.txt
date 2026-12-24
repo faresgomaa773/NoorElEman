@@ -1,3 +1,6 @@
+INSTRUMENTATION_STATUS: Error=Unable to find instrumentation info for: ComponentInfo{site.nooreleman.app.test/androidx.test.runner.AndroidJUnitRunner}
+INSTRUMENTATION_STATUS: id=ActivityManagerService
+INSTRUMENTATION_STATUS_CODE: -1
 android.util.AndroidException: INSTRUMENTATION_FAILED: site.nooreleman.app.test/androidx.test.runner.AndroidJUnitRunner
 	at com.android.commands.am.Instrument.run(Instrument.java:535)
 	at com.android.commands.am.Am.runInstrument(Am.java:208)

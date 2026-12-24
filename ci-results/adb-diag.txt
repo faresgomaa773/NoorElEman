@@ -1,4 +1,4 @@
-start=2026-12-24 06:50:50 UTC
+start=2026-12-24 06:58:15 UTC
 pwd=/home/runner/work/NoorElEman/NoorElEman/android-native
 List of devices attached
 emulator-5554	device
@@ -14,9 +14,9 @@ emulator-5554	device
 --- app files ---
 run-as: unknown package: site.nooreleman.app
 --- shoot prayer-screen (makkah) ---
--rw-r--r-- 1 runner runner 1365618 Dec 24 06:51 ../ci-results/prayer-screen.png
+-rw-r--r-- 1 runner runner 1371530 Dec 24 06:59 ../ci-results/prayer-screen.png
 --- shoot prayer-screen-city (cairo) ---
--rw-r--r-- 1 runner runner 1370291 Dec 24 06:52 ../ci-results/prayer-screen-city.png
-focus[self-test-launcher]=  mCurrentFocus=Window{a57c81c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+-rw-r--r-- 1 runner runner 1370645 Dec 24 07:00 ../ci-results/prayer-screen-city.png
+focus[self-test-launcher]=  mCurrentFocus=Window{d87d6c9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
 --- store store-home (home) ---
-focus[store-home]=  mCurrentFocus=Window{a57c81c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+focus[store-home]=  mCurrentFocus=Window{d87d6c9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
