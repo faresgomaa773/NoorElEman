@@ -1,7 +1,7 @@
 import { useContentAnchor } from "@/hooks/useContentAnchor";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { readCachedContent, writeCachedContent } from "@/lib/content-cache";
 import { motion } from "framer-motion";
 import {
@@ -21,6 +21,8 @@ import {
   ChevronRight,
   ChevronLeft,
   ListFilter,
+  Download,
+  Trash2,
 } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { SEO } from "@/components/SEO";
@@ -62,6 +64,12 @@ import {
   type RawEditionApiResponse,
 } from "@/lib/hadithBook";
 import { BookSectionsIndex } from "@/components/hadith/BookSectionsIndex";
+import {
+  deleteDownloadedBook,
+  downloadBook,
+  formatBytes,
+  readDownloadedBook,
+} from "@/lib/hadithDownload";
 import { HadithCard } from "@/components/hadith/HadithCard";
 
 const Hadith = () => {
@@ -142,6 +150,69 @@ const Hadith = () => {
     return parseCompleteBookResponse(selectedBook, completeBookData);
   }, [selectedBook, completeBookData]);
 
+  // تنزيل الكتاب للقراءة أوفلاين: الحالة هنا عشان الزرار يقول الحقيقة
+  // (مش محمّل / بينزل بكذا / محفوظ)، والتحويل والكتابة في IndexedDB في
+  // `lib/hadithDownload.ts`.
+  const queryClient = useQueryClient();
+  const [bookDownload, setBookDownload] = useState<{
+    status: "idle" | "downloading" | "done";
+    received: number;
+    total: number | null;
+  }>({ status: "idle", received: 0, total: null });
+
+  useEffect(() => {
+    let cancelled = false;
+    setBookDownload({ status: "idle", received: 0, total: null });
+    if (!selectedBook) return;
+    void readDownloadedBook(selectedBook.edition).then((saved) => {
+      if (!cancelled && saved) setBookDownload({ status: "done", received: 0, total: null });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedBook]);
+
+  const handleDownloadBook = async () => {
+    if (!selectedBook) return;
+    setBookDownload({ status: "downloading", received: 0, total: null });
+    try {
+      await downloadBook(selectedBook.edition, {
+        onProgress: ({ received, total }) =>
+          setBookDownload({ status: "downloading", received, total }),
+      });
+      setBookDownload({ status: "done", received: 0, total: null });
+      toast({
+        title: "تم تنزيل الكتاب",
+        description: `${selectedBook.title} محفوظ على جهازك ويشتغل بدون نت.`,
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["hadith-complete-book", selectedBook.edition],
+      });
+    } catch (error) {
+      setBookDownload({ status: "idle", received: 0, total: null });
+      toast({
+        title: "تعذّر تنزيل الكتاب",
+        description: error instanceof Error ? error.message : undefined,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDeleteDownload = async () => {
+    if (!selectedBook) return;
+    try {
+      await deleteDownloadedBook(selectedBook.edition);
+      setBookDownload({ status: "idle", received: 0, total: null });
+      toast({ title: "تم مسح النسخة المحفوظة" });
+    } catch {
+      toast({
+        title: "تعذّر مسح النسخة",
+        description: "المساحة مقفولة أو المتصفح مش سامح بالحذف.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const filteredBookSections = useMemo(() => {
     if (!activeBookContent) return [];
     const q = normalizeQuestionText(chapterSearchQuery);
@@ -161,13 +232,13 @@ const Hadith = () => {
     if (!activeBookContent) return new Map<string, { text: string; sectionTitle: string }>();
     const map = new Map<string, { text: string; sectionTitle: string }>();
     for (const hadith of activeBookContent.hadiths) {
-      map.set(`${selectedBook.edition}-${hadith.hadithnumber}`, {
+      map.set(`${selectedBook?.edition ?? ""}-${hadith.hadithnumber}`, {
         text: normalizeQuestionText(hadith.text),
         sectionTitle: normalizeQuestionText(hadith.sectionTitle),
       });
     }
     return map;
-  }, [activeBookContent]);
+  }, [activeBookContent, selectedBook?.edition]);
 
   const filteredBookHadiths = useMemo(() => {
     if (!activeBookContent) return [];
@@ -181,11 +252,11 @@ const Hadith = () => {
 
     return bySection.filter((h) => {
       if (String(h.hadithnumber) === q.trim()) return true;
-      const normalized = normalizedBookText.get(`${selectedBook.edition}-${h.hadithnumber}`);
+      const normalized = normalizedBookText.get(`${selectedBook?.edition ?? ""}-${h.hadithnumber}`);
       if (!normalized) return false;
       return normalized.text.includes(q) || normalized.sectionTitle.includes(q);
     });
-  }, [activeBookContent, activeSectionNumber, bookSearchQuery, normalizedBookText]);
+  }, [activeBookContent, activeSectionNumber, bookSearchQuery, normalizedBookText, selectedBook?.edition]);
 
   const totalBookPages = Math.max(1, Math.ceil(filteredBookHadiths.length / HADITHS_PER_PAGE));
 
@@ -468,6 +539,56 @@ const Hadith = () => {
                 >
                   {selectedBook.description}
                 </p>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {bookDownload.status === "idle" && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleDownloadBook}
+                      className={cn(
+                        "gap-1.5 rounded-xl",
+                        nightMode && "bg-[#15241F] border-[#263B33] text-[#EAE3D2] hover:bg-[#24362F]"
+                      )}
+                    >
+                      <Download className="h-4 w-4" />
+                      <span>نزّل الكتاب للقراءة بدون نت</span>
+                    </Button>
+                  )}
+                  {bookDownload.status === "downloading" && (
+                    <span className="text-xs font-medium text-primary">
+                      جاري التنزيل:{" "}
+                      {bookDownload.total
+                        ? `${Math.min(100, Math.round((bookDownload.received / bookDownload.total) * 100))}٪`
+                        : formatBytes(bookDownload.received)}
+                    </span>
+                  )}
+                  {bookDownload.status === "done" && (
+                    <>
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1.5 text-xs font-medium",
+                          nightMode ? "text-emerald-400" : "text-emerald-700"
+                        )}
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                        <span>محفوظ على جهازك — يشتغل بدون نت</span>
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleDeleteDownload}
+                        aria-label="امسح النسخة المحفوظة"
+                        className="gap-1.5 rounded-xl text-xs"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>امسح</span>
+                      </Button>
+                    </>
+                  )}
+                </div>
 
                 {/* Quick switcher between the 9 books */}
                 <div className="flex flex-wrap gap-1.5 pt-3 border-t border-border/60">
