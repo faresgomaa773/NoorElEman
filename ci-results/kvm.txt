@@ -1,5 +1,5 @@
 == /dev/kvm ==
-crw-rw-rw- 1 root kvm 10, 232 Dec 24 05:28 /dev/kvm
+crw-rw-rw- 1 root kvm 10, 232 Dec 24 05:58 /dev/kvm
 == vmx/svm في /proc/cpuinfo ==
 vmx=0
 svm=4
