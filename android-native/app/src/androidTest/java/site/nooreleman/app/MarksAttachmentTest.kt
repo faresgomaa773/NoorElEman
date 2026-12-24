@@ -63,7 +63,7 @@ class MarksAttachmentTest {
         val measured = measure(style)
         println("marks[$label] $measured")
         check(measured.marks > 0) { "مفيش حركات اتلقطت في الرسم ($measured)" }
-        check(measured.attachmentRatio >= ATTACHMENT_MIN) {
+        check(measured.ratioValue >= ATTACHMENT_MIN) {
             "الحركات مش على حروفها: النسبة ${measured.attachmentRatio} أقل من $ATTACHMENT_MIN ($measured)"
         }
         check(measured.marksBelowBaseline == 0) {
