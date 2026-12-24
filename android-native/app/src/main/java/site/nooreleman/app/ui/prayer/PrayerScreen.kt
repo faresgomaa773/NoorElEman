@@ -634,6 +634,14 @@ private fun PrayerSettingsCard(
                 .testTag("prayer-footnote")
                 .padding(bottom = NoorSpacing.lg + NoorSpacing.xs),
         )
+        // علامة آخر القايمة: التزوّح لآخر عنصر بيثبت عند آخر مدى السكرول،
+        // فالفراغ اللي تحت السطر بيدخل الشاشة كله.
+        Spacer(
+            Modifier
+                .fillMaxWidth()
+                .height(NoorSpacing.xs)
+                .testTag("prayer-end"),
+        )
     }
 }
 

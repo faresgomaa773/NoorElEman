@@ -87,15 +87,11 @@ class StoreScreenshotHoldTest {
                 // عند حد صف، عشان ما يطلعش نص مقطوع عند شريط التنقّل.
                 // آخر سطر في الشاشة (ملاحظة طريقة الحساب) لازم يبان كامل:
                 // من غير التزويح ده كان بيتقطع أفقيًا عند حد الشاشة.
+                // التزوّح لعلامة آخر القايمة مش للسطر: التزوّح لسطر بيقف أول ما
+                // السطر يبان، والحشو اللي تحته بيفضل بره الشاشة. علامة الآخر
+                // بتوصل لآخر مدى السكرول، فالحشو كله بيبان.
                 rule.onNodeWithTag("screen-prayer")
-                    .performScrollToNode(hasTestTag("prayer-footnote"))
-                rule.waitForIdle()
-                // التزوّح للعنصر بيقف أول ما يبان، والحشو اللي تحته بيفضل بره
-                // الشاشة. الزوحة دي بتوصل لآخر مدى السكرول، فآخر سطر بيبعد عن
-                // شريط التنقّل بالحشو كله.
-                rule.onNodeWithTag("screen-prayer").performTouchInput {
-                    swipeUp(startY = bottom - 10f, endY = top + 10f, durationMillis = 600)
-                }
+                    .performScrollToNode(hasTestTag("prayer-end"))
                 rule.waitForIdle()
                 assertPrayerShotPassesTheBarGates()
             }
