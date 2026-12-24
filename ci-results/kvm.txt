@@ -1,7 +1,7 @@
 == /dev/kvm ==
-crw-rw-rw- 1 root kvm 10, 232 Dec 24 08:06 /dev/kvm
+crw-rw-rw- 1 root kvm 10, 232 Dec 24 08:28 /dev/kvm
 == vmx/svm في /proc/cpuinfo ==
-vmx=0
-svm=4
+vmx=8
+svm=0
 == مجموعات المستخدم ==
 uid=1001(runner) gid=1001(runner) groups=1001(runner),4(adm),100(users),112(docker),999(systemd-journal)
