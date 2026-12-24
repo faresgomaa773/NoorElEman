@@ -161,7 +161,7 @@ const Hadith = () => {
     if (!activeBookContent) return new Map<string, { text: string; sectionTitle: string }>();
     const map = new Map<string, { text: string; sectionTitle: string }>();
     for (const hadith of activeBookContent.hadiths) {
-      map.set(hadith.id, {
+      map.set(`${selectedBook.edition}-${hadith.hadithnumber}`, {
         text: normalizeQuestionText(hadith.text),
         sectionTitle: normalizeQuestionText(hadith.sectionTitle),
       });
@@ -181,7 +181,7 @@ const Hadith = () => {
 
     return bySection.filter((h) => {
       if (String(h.hadithnumber) === q.trim()) return true;
-      const normalized = normalizedBookText.get(h.id);
+      const normalized = normalizedBookText.get(`${selectedBook.edition}-${h.hadithnumber}`);
       if (!normalized) return false;
       return normalized.text.includes(q) || normalized.sectionTitle.includes(q);
     });

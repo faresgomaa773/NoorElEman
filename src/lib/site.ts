@@ -520,7 +520,7 @@ export const ROUTE_SEO_META: Record<string, RouteSeoMeta> = {
 export interface SitemapEntry {
   path: string;
   section: "pages" | "hadith" | "duas" | "quran";
-  changefreq: "daily" | "weekly" | "monthly";
+  changefreq: "daily" | "weekly" | "monthly" | "yearly";
   priority: string;
 }
 

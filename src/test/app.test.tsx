@@ -31,7 +31,6 @@ function renderWithProviders(ui: React.ReactElement, initialRoute = "/") {
         <QuranAudioProvider>
           <MemoryRouter
             initialEntries={[initialRoute]}
-            future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
           >
             {ui}
           </MemoryRouter>
