@@ -56,153 +56,13 @@ import {
 } from "@/lib/quranAndQuizUtils";
 import { cn } from "@/lib/utils";
 import { ShareCardButton } from "@/components/ShareCardButton";
-
-interface RawEditionApiResponse {
-  metadata?: {
-    name?: string;
-    sections?: Record<string, string>;
-    section_detail?: Record<
-      string,
-      {
-        hadithnumber_first?: number;
-        hadithnumber_last?: number;
-        arabicnumber_first?: number;
-        arabicnumber_last?: number;
-      }
-    >;
-  };
-  hadiths?: Array<{
-    hadithnumber: number;
-    arabicnumber?: number;
-    text: string;
-    grades?: Array<{ name?: string; grade?: string }>;
-    reference?: { book?: number; hadith?: number };
-  }>;
-}
-
-const HADITHS_PER_PAGE = 30;
-
-function parseCompleteBookResponse(
-  book: HadithBookCollection,
-  raw: RawEditionApiResponse | null | undefined
-): { sections: HadithBookSection[]; hadiths: HadithBookEntry[] } {
-  if (!raw || !Array.isArray(raw.hadiths) || raw.hadiths.length === 0) {
-    return {
-      sections: book.fallbackSections,
-      hadiths: book.fallbackHadiths,
-    };
-  }
-
-  const rawSections = raw.metadata?.sections ?? {};
-  const rawDetails = raw.metadata?.section_detail ?? {};
-  const sectionTitleMap = new Map<number, string>();
-  const parsedSections: HadithBookSection[] = [];
-
-  for (const [key, rawName] of Object.entries(rawSections)) {
-    const secNum = Number(key);
-    if (!Number.isFinite(secNum) || secNum <= 0) continue;
-    if (!rawName && Object.keys(rawSections).length > 1) continue;
-
-    const detail = rawDetails[key];
-    const first = detail?.hadithnumber_first ?? 0;
-    const last = detail?.hadithnumber_last ?? 0;
-    const arabicTitle = translateHadithSectionTitle(rawName, secNum);
-    sectionTitleMap.set(secNum, arabicTitle);
-
-    parsedSections.push({
-      id: key,
-      number: secNum,
-      title: arabicTitle,
-      englishTitle: rawName,
-      hadithFirst: first,
-      hadithLast: last,
-      count: last >= first && first > 0 ? last - first + 1 : 0,
-    });
-  }
-
-  if (parsedSections.length === 0) {
-    for (const fb of book.fallbackSections) {
-      sectionTitleMap.set(fb.number, fb.title);
-      parsedSections.push(fb);
-    }
-  }
-
-  // A1: قبل اللوب مرة واحدة، مش لكل حديث.
-  // قبل كده كل حديث كان بيعمل find على الأقسام، وفي حالة الفشل كان بيعمل
-  // [...parsedSections].reverse().find — نسخة كاملة من المصفوفة + عكس لكل حديث.
-  // دلوقتي: الأقسام اللي عندها مدى أرقام مرتبة مرة واحدة، والبحث فيها ثنائي.
-  const rangedSections = parsedSections
-    .filter((section) => section.hadithFirst > 0)
-    .sort((a, b) => a.hadithFirst - b.hadithFirst);
-  const fallbackTitleByNumber = new Map(book.fallbackSections.map((section) => [section.number, section.title]));
-
-  const sectionFor = (hadithNumber: number): { exact: number | null; preceding: number | null } => {
-    let low = 0;
-    let high = rangedSections.length - 1;
-    let precedingIndex = -1;
-    while (low <= high) {
-      const mid = (low + high) >> 1;
-      if (rangedSections[mid].hadithFirst <= hadithNumber) {
-        precedingIndex = mid;
-        low = mid + 1;
-      } else {
-        high = mid - 1;
-      }
-    }
-    if (precedingIndex < 0) return { exact: null, preceding: null };
-    const candidate = rangedSections[precedingIndex];
-    const withinRange = hadithNumber <= candidate.hadithLast;
-    return {
-      exact: withinRange ? candidate.number : null,
-      preceding: candidate.number,
-    };
-  };
-
-  const parsedHadiths: HadithBookEntry[] = [];
-  for (const item of raw.hadiths) {
-    const cleanText = item.text?.trim();
-    if (!cleanText) continue;
-
-    let secNum = item.reference?.book ?? 0;
-    if (!secNum || !sectionTitleMap.has(secNum)) {
-      const { exact, preceding } = sectionFor(item.hadithnumber);
-      secNum = exact ?? preceding ?? parsedSections[0]?.number ?? 1;
-    }
-
-    const secTitle =
-      sectionTitleMap.get(secNum) ??
-      fallbackTitleByNumber.get(secNum) ??
-      book.title;
-
-    const rawGrade = item.grades?.[0]?.grade;
-    const grade = rawGrade ? translateHadithGrade(rawGrade) : book.gradeSummary.split(" ")[0] || "صحيح";
-
-    parsedHadiths.push({
-      hadithnumber: item.hadithnumber,
-      arabicnumber: item.arabicnumber,
-      text: cleanText,
-      sectionNumber: secNum,
-      sectionTitle: secTitle,
-      grade,
-      referenceHadith: item.reference?.hadith,
-    });
-  }
-
-  // Recompute exact counts per section
-  const countsBySec = new Map<number, number>();
-  for (const h of parsedHadiths) {
-    countsBySec.set(h.sectionNumber, (countsBySec.get(h.sectionNumber) ?? 0) + 1);
-  }
-  const enrichedSections = parsedSections.map((s) => ({
-    ...s,
-    count: countsBySec.get(s.number) ?? s.count,
-  }));
-
-  return {
-    sections: enrichedSections,
-    hadiths: parsedHadiths.length > 0 ? parsedHadiths : book.fallbackHadiths,
-  };
-}
+import {
+  HADITHS_PER_PAGE,
+  parseCompleteBookResponse,
+  type RawEditionApiResponse,
+} from "@/lib/hadithBook";
+import { BookSectionsIndex } from "@/components/hadith/BookSectionsIndex";
+import { HadithCard } from "@/components/hadith/HadithCard";
 
 const Hadith = () => {
   const { categorySlug } = useParams<{ categorySlug?: string }>();
@@ -636,147 +496,23 @@ const Hadith = () => {
 
               {/* Book Chapters / Sections Index (فهرس الكتب والأبواب) */}
               {activeBookContent.sections.length > 1 && (
-                <div
-                  data-testid="book-sections-index"
-                  className={cn(
-                    "rounded-2xl border p-4 sm:p-5",
-                    nightMode
-                      ? "bg-[#14251F] border-[#2C473D]"
-                      : "bg-card border-border shadow-soft"
-                  )}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                    <div className="flex items-center gap-2">
-                      <ListFilter className="h-4 w-4 text-primary" />
-                      <h3 className="font-display text-base sm:text-lg font-bold">
-                        فهرس كتب وأبواب {selectedBook.title} (
-                        {toArabicNumerals(activeBookContent.sections.length)} كتاباً)
-                      </h3>
-                    </div>
-
-                    <div className="relative w-full sm:w-64">
-                      <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
-                      <Input
-                        value={chapterSearchQuery}
-                        onChange={(e) => setChapterSearchQuery(e.target.value)}
-                        placeholder="ابحث في الأبواب..."
-                        aria-label="ابحث في أبواب الكتاب"
-                        className={cn(
-                          "h-11 rounded-xl pr-10 pl-9 text-label",
-                          nightMode &&
-                            "bg-[#15241F] border-[#263B33] text-[#EAE3D2] placeholder:text-[#8FA39A]"
-                        )}
-                      />
-                      {chapterSearchQuery && (
-                        <button
-                          type="button"
-                          onClick={() => setChapterSearchQuery("")}
-                          aria-label="مسح بحث الأبواب"
-                          className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveSectionNumber("all");
-                        setCurrentPage(1);
-                      }}
-                      className={cn(
-                        "inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition-smooth",
-                        activeSectionNumber === "all"
-                          ? "bg-primary text-primary-foreground shadow-soft"
-                          : nightMode
-                            ? "bg-[#15241F] text-[#EAE3D2] border border-[#263B33] hover:bg-[#1E332C]"
-                            : "bg-muted text-foreground hover:bg-muted/70"
-                      )}
-                    >
-                      <span>جميع أحاديث الكتاب كاملاً</span>
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "rounded-full px-1.5 py-0.5 text-caption font-bold tabular-nums",
-                          activeSectionNumber === "all"
-                            ? "bg-panel text-panel-foreground"
-                            : "bg-background/80 text-muted-foreground"
-                        )}
-                      >
-                        {toArabicNumerals(activeBookContent.hadiths.length)}
-                      </span>
-                    </button>
-
-                    {displayedSections.map((sec) => {
-                      const isActive = activeSectionNumber === sec.number;
-                      return (
-                        <button
-                          key={sec.id}
-                          type="button"
-                          onClick={() => {
-                            setActiveSectionNumber(sec.number);
-                            setCurrentPage(1);
-                          }}
-                          className={cn(
-                            "inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-smooth text-right",
-                            isActive
-                              ? "bg-primary text-primary-foreground shadow-soft"
-                              : nightMode
-                                ? "bg-[#15241F] text-[#EAE3D2] border border-[#263B33] hover:bg-[#1E332C]"
-                                : "bg-muted text-foreground hover:bg-muted/70"
-                          )}
-                        >
-                          <span className="opacity-75 tabular-nums">
-                            {toArabicNumerals(sec.number)}.
-                          </span>
-                          <span>{sec.title}</span>
-                          {sec.count > 0 && (
-                            <span
-                              aria-hidden="true"
-                              className={cn(
-                                "rounded-full px-1.5 py-0.5 text-caption font-bold tabular-nums",
-                                isActive
-                                  ? "bg-panel text-panel-foreground"
-                                  : "bg-background/80 text-muted-foreground"
-                              )}
-                            >
-                              {toArabicNumerals(sec.count)}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {filteredBookSections.length > 16 && !chapterSearchQuery.trim() && (
-                    <div className="mt-3 text-center">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setShowAllChapters((prev) => !prev)}
-                        className="text-xs gap-1.5"
-                      >
-                        {showAllChapters ? (
-                          <>
-                            <ChevronUp className="h-3.5 w-3.5" />
-                            <span>طيّ قائمة الأبواب</span>
-                          </>
-                        ) : (
-                          <>
-                            <ChevronDown className="h-3.5 w-3.5" />
-                            <span>
-                              عرض جميع الأبواب ({toArabicNumerals(filteredBookSections.length)} كتاباً)
-                            </span>
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  )}
-                </div>
+                <BookSectionsIndex
+                  bookTitle={selectedBook.title}
+                  nightMode={nightMode}
+                  sectionsCount={activeBookContent.sections.length}
+                  hadithsCount={activeBookContent.hadiths.length}
+                  displayedSections={displayedSections}
+                  filteredSectionsCount={filteredBookSections.length}
+                  chapterSearchQuery={chapterSearchQuery}
+                  onChapterSearchChange={setChapterSearchQuery}
+                  activeSectionNumber={activeSectionNumber}
+                  onSelectSection={(section) => {
+                    setActiveSectionNumber(section);
+                    setCurrentPage(1);
+                  }}
+                  showAllChapters={showAllChapters}
+                  onToggleShowAll={() => setShowAllChapters((prev) => !prev)}
+                />
               )}
 
               {/* Search inside the selected complete book */}
@@ -854,138 +590,19 @@ const Hadith = () => {
                 <div className="grid gap-4 min-w-0">
                   {paginatedBookHadiths.map((entry) => {
                     const favKey = `${selectedBook.edition}-${entry.hadithnumber}`;
-                    const fav = isBookmarked("hadith", favKey);
-                    const copied = copiedId === favKey;
-
                     return (
-                      <article
+                      <HadithCard
                         key={favKey}
-                        className={cn(
-                          "min-w-0 rounded-2xl border p-5 sm:p-6 transition-smooth",
-                          nightMode
-                            ? NIGHT_MODE_STYLES.cardStyle
-                            : cn(
-                                activeTheme.cardStyle,
-                                "shadow-soft hover:shadow-medium hover:border-primary/30"
-                              )
-                        )}
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                          <div className="min-w-0 flex-1 basis-40">
-                            <div className="flex flex-wrap items-center gap-2 mb-1">
-                              <span
-                                className={cn(
-                                  "inline-flex h-8 min-w-8 px-2 items-center justify-center rounded-full text-xs font-bold shrink-0 tabular-nums",
-                                  nightMode
-                                    ? "bg-[#24362F] text-[#E5C158]"
-                                    : "bg-primary/10 text-primary"
-                                )}
-                              >
-                                {toArabicNumerals(entry.hadithnumber)}
-                              </span>
-                              <h3
-                                className={cn(
-                                  "font-display text-base sm:text-lg font-bold",
-                                  nightMode ? "text-[#E5C158]" : "text-primary"
-                                )}
-                              >
-                                {entry.sectionTitle}
-                              </h3>
-                            </div>
-                            <div
-                              className={cn(
-                                "flex flex-wrap items-center gap-2 text-xs",
-                                nightMode ? "text-[#A7B8B0]" : "text-muted-foreground"
-                              )}
-                            >
-                              <span>{selectedBook.title}</span>
-                              <span aria-hidden="true">·</span>
-                              <span>حديث رقم {toArabicNumerals(entry.hadithnumber)}</span>
-                            </div>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleCopyBookHadith(selectedBook, entry)}
-                              aria-label="نسخ الحديث"
-                              className={cn(
-                                "h-11 gap-1 px-3 text-label whitespace-nowrap shrink-0",
-                                nightMode &&
-                                  "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
-                              )}
-                            >
-                              {copied ? (
-                                <Check className="h-3.5 w-3.5 text-emerald-500" />
-                              ) : (
-                                <Copy className="h-3.5 w-3.5" />
-                              )}
-                              <span>{copied ? "تم النسخ" : "نسخ"}</span>
-                            </Button>
-
-                            <ShareCardButton
-                              text={entry.text}
-                              reference={`${selectedBook.title} • حديث ${toArabicNumerals(entry.hadithnumber)}`}
-                              kind="hadith"
-                              className={nightMode ? "bg-[#15241F] border-[#263B33] text-[#EAE3D2] hover:bg-[#24362F]" : undefined}
-                            />
-
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleToggleBookHadithFavorite(selectedBook, entry)}
-                              aria-pressed={fav}
-                              aria-label={fav ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
-                              className={cn(
-                                "h-11 gap-1.5 whitespace-nowrap shrink-0 text-label",
-                                fav
-                                  ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
-                                  : nightMode &&
-                                      "bg-[#15241F] border-[#263B33] text-[#EAE3D2] hover:bg-[#24362F]"
-                              )}
-                            >
-                              <Heart className={cn("h-3.5 w-3.5", fav && "fill-current")} />
-                              <span>{fav ? "في مفضلتك" : "حفظ في المفضلة"}</span>
-                            </Button>
-                          </div>
-                        </div>
-
-                        <p
-                          className={cn(
-                            "font-quran leading-loose mb-4",
-                            fontClass,
-                            nightMode ? "text-[#EAE3D2]" : "text-foreground"
-                          )}
-                        >
-                          {entry.text}
-                        </p>
-
-                        <div
-                          className={cn(
-                            "flex flex-wrap items-center justify-between gap-2 text-xs border-t pt-3",
-                            nightMode
-                              ? "border-[#263B33] text-[#8FA39A]"
-                              : "border-border text-muted-foreground"
-                          )}
-                        >
-                          <span>
-                            المصدر: {selectedBook.title} • {entry.sectionTitle}
-                          </span>
-                          <span
-                            className={cn(
-                              "font-semibold",
-                              nightMode
-                                ? "text-emerald-400"
-                                : "text-emerald-700 dark:text-emerald-400"
-                            )}
-                          >
-                            الدرجة: {entry.grade}
-                          </span>
-                        </div>
-                      </article>
+                        entry={entry}
+                        bookTitle={selectedBook.title}
+                        nightMode={nightMode}
+                        cardStyle={activeTheme.cardStyle}
+                        fontClass={fontClass}
+                        copied={copiedId === favKey}
+                        bookmarked={isBookmarked("hadith", favKey)}
+                        onCopy={() => handleCopyBookHadith(selectedBook, entry)}
+                        onToggleFavorite={() => handleToggleBookHadithFavorite(selectedBook, entry)}
+                      />
                     );
                   })}
                 </div>
