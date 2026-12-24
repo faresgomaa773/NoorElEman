@@ -65,12 +65,11 @@ import {
 } from "@/lib/hadithBook";
 import { BookSectionsIndex } from "@/components/hadith/BookSectionsIndex";
 import {
-  bookCacheKey,
+  deleteDownloadedBook,
   downloadBook,
   formatBytes,
   readDownloadedBook,
 } from "@/lib/hadithDownload";
-import { deleteCachedContent } from "@/lib/content-cache";
 import { HadithCard } from "@/components/hadith/HadithCard";
 
 const Hadith = () => {
@@ -189,17 +188,29 @@ const Hadith = () => {
       await queryClient.invalidateQueries({
         queryKey: ["hadith-complete-book", selectedBook.edition],
       });
-    } catch {
+    } catch (error) {
       setBookDownload({ status: "idle", received: 0, total: null });
-      toast({ title: "تعذّر تنزيل الكتاب", variant: "destructive" });
+      toast({
+        title: "تعذّر تنزيل الكتاب",
+        description: error instanceof Error ? error.message : undefined,
+        variant: "destructive",
+      });
     }
   };
 
   const handleDeleteDownload = async () => {
     if (!selectedBook) return;
-    await deleteCachedContent(bookCacheKey(selectedBook.edition));
-    setBookDownload({ status: "idle", received: 0, total: null });
-    toast({ title: "تم مسح النسخة المحفوظة" });
+    try {
+      await deleteDownloadedBook(selectedBook.edition);
+      setBookDownload({ status: "idle", received: 0, total: null });
+      toast({ title: "تم مسح النسخة المحفوظة" });
+    } catch {
+      toast({
+        title: "تعذّر مسح النسخة",
+        description: "المساحة مقفولة أو المتصفح مش سامح بالحذف.",
+        variant: "destructive",
+      });
+    }
   };
 
   const filteredBookSections = useMemo(() => {

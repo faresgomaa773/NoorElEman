@@ -1,4 +1,4 @@
-import { readCachedContent, writeCachedContent } from "@/lib/content-cache";
+import { deleteCachedContentStrict, readCachedContent, writeCachedContentStrict } from "@/lib/content-cache";
 import type { RawEditionApiResponse } from "@/lib/hadithBook";
 
 /**
@@ -10,10 +10,17 @@ import type { RawEditionApiResponse } from "@/lib/hadithBook";
  * القراءة تشتغل أوفلاين في الزيارة اللي بعدها.
  */
 
-export const BOOK_CACHE_PREFIX = "hadith:";
+/**
+ * مفتاح التنزيل المتعمّد — **منفصل** عن كاش القراءة التلقائي
+ * (`hadith:<edition>` في content-cache، صلاحية ٣٠ يوم).
+ *
+ * السبب: فتح الكتاب أونلاين بيكتب كاش تلقائي، وده مش «المستخدم نزّل الكتاب».
+ * وكمان التنزيل المتعمّد المفروض ما يبطلش بعد ٣٠ يوم — المستخدم طلبه.
+ */
+export const BOOK_DOWNLOAD_PREFIX = "noor-download:";
 
 export function bookCacheKey(edition: string): string {
-  return `${BOOK_CACHE_PREFIX}${edition}`;
+  return `${BOOK_DOWNLOAD_PREFIX}${edition}`;
 }
 
 export function bookUrl(edition: string): string {
@@ -30,9 +37,16 @@ export interface DownloadOptions {
   signal?: AbortSignal;
 }
 
-/** نسخة محفوظة من غير شبكة، أو null لو مفيش. */
+/** نسخة منزّلة من غير شبكة، أو null لو مفيش. من غير صلاحية انتهاء. */
 export function readDownloadedBook(edition: string): Promise<RawEditionApiResponse | null> {
-  return readCachedContent<RawEditionApiResponse>(bookCacheKey(edition));
+  return readCachedContent<RawEditionApiResponse>(bookCacheKey(edition), { maxAgeMs: null });
+}
+
+/**
+ * يمسح النسخة المنزّلة ويرمي لو المسح فشل — عشان «تم المسح» ما تطلعش كذبة.
+ */
+export async function deleteDownloadedBook(edition: string): Promise<void> {
+  await deleteCachedContentStrict(bookCacheKey(edition));
 }
 
 /**
@@ -77,7 +91,13 @@ export async function downloadBook(
   }
 
   const data = JSON.parse(text) as RawEditionApiResponse;
-  await writeCachedContent(bookCacheKey(edition), data);
+  // كتابة صارمة: لو المساحة مش كفاية أو IndexedDB مقفول، المستخدم لازم يعرف
+  // إن الكتاب **مش** محفوظ، مش يشوف «محفوظ على جهازك» وهو مش محفوظ.
+  try {
+    await writeCachedContentStrict(bookCacheKey(edition), data);
+  } catch {
+    throw new Error("الكتاب اتنزّل بس مش قادر أحفظه على الجهاز — المساحة ممكن تكون خلصت");
+  }
   return data;
 }
 
