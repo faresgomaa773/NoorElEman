@@ -1,8 +1,8 @@
 # نتيجة جوب build
 
-- الكوميت: 66bf091da58aa7e567ae174e382f3a8e1d321d58
-- الفرع: fix/prayer-shot-footnote
-- وقت التشغيل: 2026-12-24 06:31 UTC
+- الكوميت: 69ea0a8c0d8a2a71ea974f86e0088ec7700e56d7
+- الفرع: ci/marks-attachment-gate
+- وقت التشغيل: 2026-12-24 06:33 UTC
 
 ## أحجام الـAPK
 - android-native/app/build/outputs/apk/debug/app-debug.apk: 28591247 بايت
@@ -116,8 +116,8 @@
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/PrefsSchema.kt:48: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/TasbihCounter.kt:41: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/TasbihCounter.kt:46: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:96: Warning: The result of onNodeWithTag is not used [CheckResult]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:106: Warning: The result of onNodeWithTag is not used [CheckResult]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:94: Warning: The result of onNodeWithTag is not used [CheckResult]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:104: Warning: The result of onNodeWithTag is not used [CheckResult]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/notifications/NotificationSettingsScreen.kt:154: Warning: Field requires API level 31 (current min is 26): android.provider.Settings#ACTION_REQUEST_SCHEDULE_EXACT_ALARM [InlinedApi]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/AndroidManifest.xml:39: Warning: Redundant label can be removed [RedundantLabel]
 /home/runner/work/NoorElEman/NoorElEman/android-native/gradle/libs.versions.toml:2: Warning: A newer version of androidx.media3:media3-exoplayer than 1.11.1 is available: 1.11.2 [GradleDependency]
@@ -167,15 +167,15 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/ja
 w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxScreensRenderTest.kt:34:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
 w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/UxShots390Test.kt:47:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
 
+> Task :app:lintVitalAnalyzeRelease
 > Task :app:minifyReleaseWithR8
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:compressDebugUnitTestJavaRes FROM-CACHE
 > Task :app:extractDebugUnitTestJavaRes
 > Task :app:generateDebugUnitTestConfig
-> Task :app:lintVitalAnalyzeRelease
 > Task :app:testDebugUnitTest
 
-12-24 06:29:27.010  2906  3103 I HWUI    : Using FreeType backend (prop=Auto)
+12-24 06:31:13.291  2642  2840 I HWUI    : Using FreeType backend (prop=Auto)
 
 > Task :app:mergeReleaseComposeMapping
 > Task :app:lintVitalReportRelease
@@ -186,11 +186,11 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/ja
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798093587742.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798093704917.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 4m
+BUILD SUCCESSFUL in 3m 53s
 96 actionable tasks: 62 executed, 34 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
 ```
