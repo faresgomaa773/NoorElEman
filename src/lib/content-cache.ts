@@ -33,3 +33,18 @@ export async function writeCachedContent<T>(key: string, data: T): Promise<void>
     // Quota or private mode: the page still works, it just will not cache.
   }
 }
+
+/** حذف نسخة محفوظة (زر «امسح التنزيل»). */
+export async function deleteCachedContent(key: string): Promise<void> {
+  try {
+    const { del } = await import("idb-keyval");
+    await del(PREFIX + key);
+  } catch {
+    // Private mode or a blocked database: nothing to delete.
+  }
+}
+
+/** هل فيه نسخة محفوظة صالحة للمفتاح ده؟ */
+export async function hasCachedContent(key: string): Promise<boolean> {
+  return (await readCachedContent<unknown>(key)) !== null;
+}
