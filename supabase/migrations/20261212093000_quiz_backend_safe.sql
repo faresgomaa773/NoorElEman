@@ -177,7 +177,11 @@ as $fn$
   order by random();
 $fn$;
 
-grant execute on function public.get_public_questions() to public;
+-- الصلاحيات النهائية هنا لازم تساوي اللي في 20261216000000_security_hardening،
+-- لأن الملف ده مكتوب إنه يتشغّل على أي حالة وأكتر من مرة. لو ساب grant أوسع،
+-- إعادة تشغيله بترجّع الصلاحية اللي الهاردرننج شالها.
+revoke all on function public.get_public_questions() from public;
+grant execute on function public.get_public_questions() to anon, authenticated;
 
 -- the admin screen lists every question, including the answer key
 do $do$
@@ -208,6 +212,7 @@ begin
 end;
 $fn$;
 
+revoke all on function public.admin_get_questions() from anon;
 revoke all on function public.admin_get_questions() from public;
 grant execute on function public.admin_get_questions() to authenticated;
 
@@ -359,7 +364,8 @@ end;
 $fn$;
 
 revoke all on function public.submit_quiz_answer(uuid, text) from public;
-grant execute on function public.submit_quiz_answer(uuid, text) to anon, authenticated;
+revoke all on function public.submit_quiz_answer(uuid, text) from anon;
+grant execute on function public.submit_quiz_answer(uuid, text) to authenticated;
 
 -- 7) a profile row for every account ----------------------------------------
 create or replace function public.handle_new_user()
