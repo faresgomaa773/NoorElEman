@@ -61,7 +61,7 @@ class StoreScreenshotHoldTest {
                 // آخر صف باين يبقى صف كامل: عند المقاس ده «سورة الأنفال» كان
                 // بيتقطع نصّه عند حد الشاشة.
                 rule.onNodeWithTag("surah-list")
-                    .performScrollToNode(hasTestTag("surah-8"))
+                    .performScrollToNode(hasTestTag("surah-6"))
             }
             "adhkar" -> {
                 rule.onNodeWithTag("tab-adhkar").performClick()

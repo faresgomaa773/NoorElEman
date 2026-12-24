@@ -243,7 +243,7 @@ fun PrayerScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(NoorSpacing.screen)
+            .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.md)
             .testTag("screen-prayer"),
         verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
     ) {
@@ -294,7 +294,7 @@ private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) 
                     listOf(NoorTheme.palette.HeroStart, NoorTheme.palette.HeroEnd),
                 ),
             )
-            .padding(NoorSpacing.lg),
+            .padding(NoorSpacing.md),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -330,7 +330,7 @@ private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) 
 
         val next = state.next
         if (next != null) {
-            Spacer(Modifier.height(NoorSpacing.lg))
+            Spacer(Modifier.height(NoorSpacing.md))
             // نفس ترتيب هيرو الرئيسية: اسم الصلاة هو نقطة التركيز على اليمين،
             // والوقت والعدّاد في عمود واحد على الشمال. قبل كده كان العنوان
             // والاسم والوقت والعدّاد أربع سطور في النص، فالشاشة كانت بتطول
