@@ -250,9 +250,10 @@ function createHybridClient(rawRemoteClient: SupabaseClient<Database> | null): S
     },
     rpc: async (fnName: keyof Database["public"]["Functions"], args?: Record<string, unknown>) => {
       if (!rawRemoteClient) return executeLocalRpc(fnName, args);
-      const res = await rawRemoteClient.rpc(fnName, args as never);
-      if (res.error) return executeLocalRpc(fnName, args);
-      return res;
+      // S5: خطأ السيرفر بيرجع خطأ. قبل كده كان بيتحوّل لنتيجة محلية ناجحة،
+      // فالمستخدم يشوف «تم» والنقاط مش متسجّلة على السيرفر — وده أسوأ من
+      // رسالة خطأ، لأن صاحب الحساب بيفتكر العملية حصلت.
+      return await rawRemoteClient.rpc(fnName, args as never);
     },
     auth: {
       getSession: async () => {
