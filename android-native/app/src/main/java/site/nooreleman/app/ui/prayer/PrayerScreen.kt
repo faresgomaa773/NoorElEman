@@ -245,7 +245,7 @@ fun PrayerScreen(
             .verticalScroll(rememberScrollState())
             .padding(NoorSpacing.screen)
             .testTag("screen-prayer"),
-        verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
     ) {
         if (state == null) {
             UnavailableCard(selected)
@@ -434,7 +434,9 @@ private fun PrayerRow(prayer: Prayer, clock: String, active: Boolean) {
             .heightIn(min = MinTouchTarget)
             .clip(RoundedCornerShape(NoorRadius.chip))
             .background(if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
-            .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm)
+            // الحشو الرأسي مش محتاج يزيد على ٤٨dp: الصف نفسه حد أدنى للمس،
+            // والحشو الزيادة كان بيطلّع الشاشة أطول من قد الشاشة فيتقطع آخر كارت.
+            .padding(horizontal = NoorSpacing.md)
             .testTag("prayer-row-${prayer.name.lowercase()}"),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,

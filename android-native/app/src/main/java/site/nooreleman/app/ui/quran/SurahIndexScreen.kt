@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -210,21 +211,33 @@ private fun IndexTabs(selected: IndexTab, onSelect: (IndexTab) -> Unit) {
 
 @Composable
 private fun SurahList(surahs: List<Surah>, onOpenSurah: (Int) -> Unit) {
-    LazyColumn(modifier = Modifier.fillMaxSize().testTag("surah-list")) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().testTag("surah-list"),
+        contentPadding = PaddingValues(
+            start = NoorSpacing.screen,
+            end = NoorSpacing.screen,
+            top = NoorSpacing.xs,
+            bottom = NoorSpacing.lg,
+        ),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+    ) {
         items(surahs, key = { it.number }) { surah ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 60.dp)
-                    .testTag("surah-${surah.number}")
+                    .clip(RoundedCornerShape(NoorRadius.card))
+                    .background(NoorTheme.palette.Surface)
+                    .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.card))
                     .clickable { onOpenSurah(surah.number) }
-                    .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.sm),
+                    .heightIn(min = 64.dp)
+                    .testTag("surah-${surah.number}")
+                    .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(36.dp)
                         .clip(RoundedCornerShape(NoorRadius.chip))
                         .background(NoorTheme.palette.Emerald50)
                         .border(1.dp, NoorTheme.palette.Emerald500.copy(alpha = 0.12f), RoundedCornerShape(NoorRadius.chip)),
@@ -255,21 +268,33 @@ private fun SurahList(surahs: List<Surah>, onOpenSurah: (Int) -> Unit) {
 
 @Composable
 private fun JuzList(juz: List<Juz>, onOpenSurah: (Int) -> Unit) {
-    LazyColumn(modifier = Modifier.fillMaxSize().testTag("juz-list")) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().testTag("juz-list"),
+        contentPadding = PaddingValues(
+            start = NoorSpacing.screen,
+            end = NoorSpacing.screen,
+            top = NoorSpacing.xs,
+            bottom = NoorSpacing.lg,
+        ),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+    ) {
         items(juz, key = { it.number }) { item ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 60.dp)
-                    .testTag("juz-${item.number}")
+                    .clip(RoundedCornerShape(NoorRadius.card))
+                    .background(NoorTheme.palette.Surface)
+                    .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.card))
                     .clickable { onOpenSurah(item.startSurah) }
-                    .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.sm),
+                    .heightIn(min = 64.dp)
+                    .testTag("juz-${item.number}")
+                    .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(36.dp)
                         .clip(RoundedCornerShape(NoorRadius.chip))
                         .background(NoorTheme.palette.Gold50)
                         .border(1.dp, NoorTheme.palette.Gold500.copy(alpha = 0.2f), RoundedCornerShape(NoorRadius.chip)),
