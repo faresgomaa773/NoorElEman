@@ -245,6 +245,9 @@ fun PrayerScreen(
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.sm)
+            // حشو سفلي زيادة: عند آخر مدى السكرول بيفضل تحت الكارت فراغ أكبر
+            // من ٥٠ بكسل، فآخر ٥٠ بكسل فوق شريط التنقّل بتبقى سادة.
+            .padding(bottom = NoorSpacing.lg + NoorSpacing.xs)
             .testTag("screen-prayer"),
         verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
     ) {

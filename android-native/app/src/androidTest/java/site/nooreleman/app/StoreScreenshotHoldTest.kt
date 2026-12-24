@@ -3,7 +3,9 @@ package site.nooreleman.app
 import android.os.Build
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -87,13 +89,19 @@ class StoreScreenshotHoldTest {
                 // عند حد صف، عشان ما يطلعش نص مقطوع عند شريط التنقّل.
                 // آخر سطر في الشاشة (ملاحظة طريقة الحساب) لازم يبان كامل:
                 // من غير التزويح ده كان بيتقطع أفقيًا عند حد الشاشة.
-                // التزوّح لعلامة آخر القايمة مش للسطر: التزوّح لسطر بيقف أول ما
-                // السطر يبان، والحشو اللي تحته بيفضل بره الشاشة. علامة الآخر
-                // بتوصل لآخر مدى السكرول، فالحشو كله بيبان.
-                rule.onNodeWithTag("screen-prayer")
-                    .performScrollToNode(hasTestTag("prayer-end"))
-                rule.waitForIdle()
-                assertPrayerShotPassesTheBarGates()
+                // الشريحتين بيتقاسوا والشاشة لسه في أولها — بعد السكرول
+                // بيلزقوا في الهيرو اللي بيطلع بره الشاشة.
+                assertHeroChipsLookLikeSurfaces()
+                // بنسحب لآخر مدى السكرول بأكشن السكرول نفسه، مش بالتزوّح لعنصر:
+                // التزوّح لعنصر بيقف أول ما يبان، فالحشو اللي تحت السطر بيفضل
+                // بره الشاشة والسطر بيلزق في الشريط.
+                repeat(SCROLL_STEPS) {
+                    rule.onNodeWithTag("screen-prayer").performSemanticsAction(SemanticsActions.ScrollBy) {
+                        scroll -> scroll(0f, SCROLL_STEP_PX)
+                    }
+                    rule.waitForIdle()
+                }
+                assertPlainBandAboveNavBar()
             }
             "mushaf-index" -> {
                 rule.onNodeWithTag("tab-quran").performClick()
@@ -170,14 +178,14 @@ class StoreScreenshotHoldTest {
      *
      * الاتنين بيتقاسوا على البكسل، فالاختبار بيحمر لو الشكل رجع.
      */
-    private fun assertPrayerShotPassesTheBarGates() {
+    private fun assertPlainBandAboveNavBar() {
         val shot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
             ?: error("مقدرتش آخد لقطة شاشة من الجهاز")
         val density = rule.density.density
         val navTop = (rule.onNodeWithTag("bottom-nav").getUnclippedBoundsInRoot().top.value * density)
             .roundToInt()
 
-        // ١) الشريط السادة فوق شريط التنقّل
+        // الشريط السادة فوق شريط التنقّل
         val bandTop = navTop - PLAIN_BAND_PX
         check(bandTop > 0) { "شريط التنقّل مش في مكانه: navTop=$navTop" }
         val bandColour = shot.getPixel(2, bandTop)
@@ -193,23 +201,30 @@ class StoreScreenshotHoldTest {
         }
         val footnote = rule.onNodeWithTag("prayer-footnote").getUnclippedBoundsInRoot()
         val end = rule.onNodeWithTag("prayer-end").getUnclippedBoundsInRoot()
-        println(
-            "bar-gate: navTop=$navTop band=$bandTop..${navTop - 1} " +
-                "colour=#${Integer.toHexString(bandColour)} different=$different " +
-                "footnoteBottom=${(footnote.bottom.value * density).roundToInt()} " +
-                "endBottom=${(end.bottom.value * density).roundToInt()}",
-        )
+        val numbers = "navTop=$navTop band=$bandTop..${navTop - 1} " +
+            "footnoteBottom=${(footnote.bottom.value * density).roundToInt()} " +
+            "endBottom=${(end.bottom.value * density).roundToInt()} " +
+            "different=$different first=$firstDifferent colour=#${Integer.toHexString(bandColour)}"
+        println("bar-gate: $numbers")
         check(different == 0) {
-            "آخر $PLAIN_BAND_PX بكسل فوق شريط التنقّل مش سادة: $different بكسل بلون تاني " +
-                "(أول واحد $firstDifferent، لون الشريط #${Integer.toHexString(bandColour)})"
+            "آخر $PLAIN_BAND_PX بكسل فوق شريط التنقّل مش سادة ($numbers)"
         }
 
-        // ٢) الشريحتين لازم يبانوا كسطح
+    }
+
+    /** الشريحتين لازم يبانوا كسطح فوق الهيرو، في الفاتح والداكن. */
+    private fun assertHeroChipsLookLikeSurfaces() {
+        val shot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+            ?: error("مقدرتش آخد لقطة شاشة من الجهاز")
+        val density = rule.density.density
         for (tag in listOf("open-qibla", "open-notifications")) {
             val bounds = rule.onNodeWithTag(tag).getUnclippedBoundsInRoot()
             val left = (bounds.left.value * density).roundToInt() + CHIP_EDGE_INSET_PX
             val midY = ((bounds.top.value + bounds.bottom.value) / 2f * density).roundToInt()
             val aboveChip = (bounds.top.value * density).roundToInt() - CHIP_EDGE_INSET_PX
+            check(midY in 0 until shot.height && aboveChip in 0 until shot.height) {
+                "الشريحة $tag بره الشاشة (top=${aboveChip} mid=${midY} height=${shot.height})"
+            }
             val chip = shot.getPixel(left, midY)
             val hero = shot.getPixel(left, aboveChip)
             val ratio = contrastRatio(chip, hero)
@@ -257,5 +272,9 @@ class StoreScreenshotHoldTest {
 
         /** مسافة أخذ العيّنة من حد الشريحة، بعيد عن الحرف وعن الحد المدوّر. */
         const val CHIP_EDGE_INSET_PX = 8
+
+        /** سحب لآخر القايمة: خطوة أكبر من الشاشة، مكرّرة، فبتثبت عند آخر مدى. */
+        const val SCROLL_STEPS = 3
+        const val SCROLL_STEP_PX = 2_000f
     }
 }
