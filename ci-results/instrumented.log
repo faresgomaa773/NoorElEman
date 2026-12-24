@@ -51,15 +51,15 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:checkDebugAndroidTestAarMetadata
 > Task :app:mapDebugAndroidTestSourceSetPaths
 > Task :app:compileDebugAndroidTestNavigationResources FROM-CACHE
-> Task :app:mergeExtDexDebugAndroidTest
-> Task :app:mergeDebugAndroidTestResources
 > Task :app:mergeDebugAndroidTestManifest
 > Task :app:processDebugAndroidTestManifest
+> Task :app:mergeExtDexDebugAndroidTest
 > Task :app:mergeDebugAndroidTestJniLibFolders
 > Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
 > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebugAndroidTest
 > Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :app:mergeDebugAndroidTestResources
 > Task :app:processDebugAndroidTestResources
 > Task :app:compileDebugKotlin
 w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/home/HomeScreen.kt:141:34 'val Icons.Filled.MenuBook: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.MenuBook.
@@ -88,8 +88,8 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/android
 > Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
 > Task :app:compressDebugAndroidTestJavaRes
 > Task :app:mergeDebugAndroidTestJavaResource
-> Task :app:mergeProjectDexDebug
 > Task :app:dexBuilderDebugAndroidTest
+> Task :app:mergeProjectDexDebug
 > Task :app:mergeProjectDexDebugAndroidTest
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
@@ -98,10 +98,10 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/android
 
 > Task :app:connectedDebugAndroidTest
 Running tests on devices: ci34(AVD) - 14
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1798126492230.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1798127447585.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 23s
+BUILD SUCCESSFUL in 1m 42s
 68 actionable tasks: 45 executed, 23 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
