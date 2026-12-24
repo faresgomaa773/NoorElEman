@@ -1,3 +1,4 @@
+import { toArabicNumerals } from "@/lib/quranAndQuizUtils";
 import { cn } from "@/lib/utils";
 
 /**
