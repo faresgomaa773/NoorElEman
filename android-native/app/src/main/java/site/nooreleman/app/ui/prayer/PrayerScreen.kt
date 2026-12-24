@@ -629,10 +629,10 @@ private fun PrayerSettingsCard(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                // ٢٠dp تحت آخر سطر: لما القايمة تتزوّح لآخرها يفضل ٥٠ بكسل
-                // سادة فوق شريط التنقّل، فمفيش حرف بيلزق في الشريط.
-                .padding(bottom = NoorSpacing.lg + NoorSpacing.xs)
-                .testTag("prayer-footnote"),
+                // الـtag قبل الحشو: عشان حد العنصر اللي بيتزوّح ليه يشمل الحشو،
+                // والتزوّح يطلّع السطر لفوق ويسب ٥٠ بكسل سادة فوق شريط التنقّل.
+                .testTag("prayer-footnote")
+                .padding(bottom = NoorSpacing.lg + NoorSpacing.xs),
         )
     }
 }
