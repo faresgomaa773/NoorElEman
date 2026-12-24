@@ -48,7 +48,12 @@ class StoreScreenshotHoldTest {
         // إخفاء الأشرطة بيعيد تخطيط الشاشة؛ بنستنى التخطيط يستقر قبل أي تنقّل.
         Thread.sleep(SETTLE_MILLIS)
         when (screen) {
-            "home" -> rule.onNodeWithTag("screen-home")
+            "home" -> {
+                // الرئيسية أطول من الشاشة: بنزوّحها لحد آخر صف باين في كارت
+                // المواقيت، فالحد يقع عند فاصل الصفوف مش في نص سطر.
+                rule.onNodeWithTag("screen-home")
+                    .performScrollToNode(hasTestTag("home-times-dhuhr"))
+            }
             "quran" -> {
                 rule.onNodeWithTag("tab-quran").performClick()
                 rule.waitForIdle()

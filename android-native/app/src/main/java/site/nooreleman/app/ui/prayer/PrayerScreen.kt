@@ -330,42 +330,50 @@ private fun NextPrayerCard(state: PrayerUiState, onSelectCity: (PrayerLocation) 
 
         val next = state.next
         if (next != null) {
-            Spacer(Modifier.height(NoorSpacing.xl))
-            Column(
+            Spacer(Modifier.height(NoorSpacing.lg))
+            // نفس ترتيب هيرو الرئيسية: اسم الصلاة هو نقطة التركيز على اليمين،
+            // والوقت والعدّاد في عمود واحد على الشمال. قبل كده كان العنوان
+            // والاسم والوقت والعدّاد أربع سطور في النص، فالشاشة كانت بتطول
+            // عن قدّها وآخر كارت بيتقطع.
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom,
             ) {
-                Text(
-                    text = "الصلاة القادمة",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = NoorTheme.palette.OnPanel.copy(alpha = 0.75f),
-                )
-                Text(
-                    text = PrayerFormat.name(next.prayer),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = NoorTheme.palette.OnPanel,
-                    modifier = Modifier.testTag("prayer-next-name"),
-                )
-                Text(
-                    text = PrayerFormat.clock(
-                        (state.nextDay ?: state.day).localTime(next.prayer, state.location.zone),
-                    ),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = NoorTheme.palette.OnPanel,
-                    modifier = Modifier.testTag("prayer-next-time"),
-                )
-                Spacer(Modifier.height(NoorSpacing.md))
-                Text(
-                    text = PrayerFormat.countdown(next.remaining),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = NoorTheme.palette.OnPanel,
-                    modifier = Modifier.testTag("prayer-countdown"),
-                )
-                Spacer(Modifier.height(NoorSpacing.md))
-                ProgressBar(progress = next.progress)
+                Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs)) {
+                    Text(
+                        text = "الصلاة القادمة",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = NoorTheme.palette.OnPanel.copy(alpha = 0.75f),
+                    )
+                    Text(
+                        text = PrayerFormat.name(next.prayer),
+                        style = MaterialTheme.typography.displayLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = NoorTheme.palette.OnPanel,
+                        modifier = Modifier.testTag("prayer-next-name"),
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs)) {
+                    Text(
+                        text = PrayerFormat.clock(
+                            (state.nextDay ?: state.day).localTime(next.prayer, state.location.zone),
+                        ),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = NoorTheme.palette.AccentOnEmerald,
+                        modifier = Modifier.testTag("prayer-next-time"),
+                    )
+                    Text(
+                        text = PrayerFormat.countdown(next.remaining),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = NoorTheme.palette.OnPanel,
+                        modifier = Modifier.testTag("prayer-countdown"),
+                    )
+                }
             }
+            Spacer(Modifier.height(NoorSpacing.md))
+            ProgressBar(progress = next.progress)
         }
     }
 }
