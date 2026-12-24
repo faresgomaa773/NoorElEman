@@ -1,4 +1,4 @@
-start=2026-12-24 05:32:09 UTC
+start=2026-12-24 05:30:13 UTC
 pwd=/home/runner/work/NoorElEman/NoorElEman/android-native
 List of devices attached
 emulator-5554	device
@@ -14,20 +14,47 @@ package:site.nooreleman.app
 package:site.nooreleman.app.test
 --- app files ---
 total 8
--rw------- 1 u0_a192 u0_a192 24 2026-12-24 05:33 profileInstalled
+-rw------- 1 u0_a192 u0_a192 24 2026-12-24 05:31 profileInstalled
 --- shoot prayer-screen (makkah) ---
--rw-r--r-- 1 runner runner 160668 Dec 24 05:33 ../ci-results/prayer-screen.png
+-rw-r--r-- 1 runner runner 389720 Dec 24 05:32 ../ci-results/prayer-screen.png
 --- shoot prayer-screen-city (cairo) ---
--rw-r--r-- 1 runner runner 160873 Dec 24 05:34 ../ci-results/prayer-screen-city.png
+-rw-r--r-- 1 runner runner 390435 Dec 24 05:33 ../ci-results/prayer-screen-city.png
+focus[self-test-launcher]=  mCurrentFocus=Window{19db197 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
 --- store store-home (home) ---
--rw-r--r-- 1 runner runner 414933 Dec 24 05:35 ../ci-results/store/store-home.png
+focus[store-home]=  mCurrentFocus=Window{eb648da u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 407773 Dec 24 05:34 ../ci-results/store/store-home.png
 --- store store-quran (quran) ---
--rw-r--r-- 1 runner runner 167059 Dec 24 05:36 ../ci-results/store/store-quran.png
+focus[store-quran]=  mCurrentFocus=Window{a623f70 u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 178111 Dec 24 05:35 ../ci-results/store/store-quran.png
 --- store store-mushaf (mushaf) ---
--rw-r--r-- 1 runner runner 258113 Dec 24 05:37 ../ci-results/store/store-mushaf.png
+focus[store-mushaf]=  mCurrentFocus=Window{96e4d3a u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 258113 Dec 24 05:35 ../ci-results/store/store-mushaf.png
 --- store store-mushaf-index (mushaf-index) ---
--rw-r--r-- 1 runner runner 190118 Dec 24 05:37 ../ci-results/store/store-mushaf-index.png
+focus[store-mushaf-index]=  mCurrentFocus=Window{c1bb0e1 u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 190118 Dec 24 05:36 ../ci-results/store/store-mushaf-index.png
 --- store store-prayer (prayer) ---
--rw-r--r-- 1 runner runner 143494 Dec 24 05:38 ../ci-results/store/store-prayer.png
+focus[store-prayer]=  mCurrentFocus=Window{ffd9e u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 429417 Dec 24 05:37 ../ci-results/store/store-prayer.png
 --- store store-adhkar (adhkar) ---
--rw-r--r-- 1 runner runner 325647 Dec 24 05:39 ../ci-results/store/store-adhkar.png
+focus[store-adhkar]=  mCurrentFocus=Window{6745ee1 u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 242334 Dec 24 05:38 ../ci-results/store/store-adhkar.png
+Night mode: yes
+--- store store-home-dark (home) ---
+focus[store-home-dark]=  mCurrentFocus=Window{d9d827c u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 316223 Dec 24 05:39 ../ci-results/store/store-home-dark.png
+--- store store-quran-dark (quran) ---
+focus[store-quran-dark]=  mCurrentFocus=Window{6de8fc1 u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 173031 Dec 24 05:39 ../ci-results/store/store-quran-dark.png
+--- store store-mushaf-dark (mushaf) ---
+focus[store-mushaf-dark]=  mCurrentFocus=Window{564d80b u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 262464 Dec 24 05:40 ../ci-results/store/store-mushaf-dark.png
+--- store store-mushaf-index-dark (mushaf-index) ---
+focus[store-mushaf-index-dark]=  mCurrentFocus=Window{f054b3 u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 188388 Dec 24 05:41 ../ci-results/store/store-mushaf-index-dark.png
+--- store store-prayer-dark (prayer) ---
+focus[store-prayer-dark]=  mCurrentFocus=Window{6644412 u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 349758 Dec 24 05:42 ../ci-results/store/store-prayer-dark.png
+--- store store-adhkar-dark (adhkar) ---
+focus[store-adhkar-dark]=  mCurrentFocus=Window{809f5a u0 site.nooreleman.app/site.nooreleman.app.MainActivity}
+-rw-r--r-- 1 runner runner 219175 Dec 24 05:42 ../ci-results/store/store-adhkar-dark.png
+Night mode: no
