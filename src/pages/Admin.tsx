@@ -183,7 +183,9 @@ const Admin = () => {
       toast({ title: "تنبيه", description: "لا يمكنك حذف حسابك الشخصي من لوحة التحكم.", variant: "destructive" });
       return;
     }
-    const { error } = await supabase.from("profiles").delete().eq("id", id);
+    // S3: الحذف من auth.users مش من profiles. حذف صف البروفايل لوحده كان
+    // بيسيب الحساب شغّال، وhandle_new_user كان بيرجّع يعمل بروفايل جديد.
+    const { error } = await supabase.rpc("admin_delete_user", { _user_id: id });
     if (error) toast({ title: "خطأ", description: error.message, variant: "destructive" });
     else { toast({ title: "تم الحذف" }); refresh(); }
   };
