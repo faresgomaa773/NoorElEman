@@ -90,6 +90,13 @@ class StoreScreenshotHoldTest {
                 rule.onNodeWithTag("screen-prayer")
                     .performScrollToNode(hasTestTag("prayer-footnote"))
                 rule.waitForIdle()
+                // التزوّح للعنصر بيقف أول ما يبان، والحشو اللي تحته بيفضل بره
+                // الشاشة. الزوحة دي بتوصل لآخر مدى السكرول، فآخر سطر بيبعد عن
+                // شريط التنقّل بالحشو كله.
+                rule.onNodeWithTag("screen-prayer").performTouchInput {
+                    swipeUp(startY = bottom - 10f, endY = top + 10f, durationMillis = 600)
+                }
+                rule.waitForIdle()
                 assertPrayerShotPassesTheBarGates()
             }
             "mushaf-index" -> {
