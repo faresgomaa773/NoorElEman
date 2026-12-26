@@ -77,7 +77,10 @@ const Auth = () => {
       password: parsed.output.password,
       options: {
         emailRedirectTo: `${window.location.origin}/`,
-        data: { display_name: parsed.output.displayName, role: "user" },
+        // `display_name` بس. الدور مش مكانه هنا: `user_metadata` المستخدم
+        // نفسه يقدر يعدّله، فأي حاجة بتتحكم في الصلاحيات لازم تبقى في
+        // `user_roles` (وهي اللي `useAuth` بيقرا منها).
+        data: { display_name: parsed.output.displayName },
       },
     });
 
