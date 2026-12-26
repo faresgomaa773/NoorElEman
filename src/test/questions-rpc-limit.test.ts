@@ -17,6 +17,7 @@ const latest = readdirSync(MIGRATIONS)
 
 const sql = readFileSync(path.join(MIGRATIONS, latest), "utf8").replace(/--[^\n]*/g, "");
 const quiz = readFileSync(path.resolve(__dirname, "../pages/Quiz.tsx"), "utf8");
+const helper = readFileSync(path.resolve(__dirname, "../lib/quizQuestions.ts"), "utf8");
 const client = readFileSync(path.resolve(__dirname, "../integrations/supabase/client.ts"), "utf8");
 
 describe("D6: سقف أسئلة الكويز", () => {
@@ -41,9 +42,9 @@ describe("D6: سقف أسئلة الكويز", () => {
   });
 
   it("العميل بيطلب مجموعة محدودة", () => {
-    expect(quiz).toContain('supabase.rpc("get_public_questions", {');
-    expect(quiz).toContain("limit_count: QUIZ_POOL_LIMIT");
+    expect(quiz).toContain("fetchPublicQuestions<Question>(QUIZ_POOL_LIMIT)");
     expect(quiz).toMatch(/const QUIZ_POOL_LIMIT = \d+;/);
+    expect(helper).toContain('supabase.rpc("get_public_questions", { limit_count: limit })');
   });
 
   it("الوضع المحلي بيحترم نفس السقف", () => {

@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Trophy, Check, X, Sparkles, LogIn, BookOpen, Award, Target } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { DEFAULT_QUESTIONS, type PublicQuestion } from "@/data/quizQuestions";
+import { fetchPublicQuestions } from "@/lib/quizQuestions";
 import { useAuth } from "@/hooks/useAuth";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -83,10 +84,10 @@ const Quiz = () => {
     async (forceNewRound = false) => {
       try {
         // سقف صريح: الجدول بيكبر، ومش محتاجين ننزّل كل الأسئلة عشان نلعب
-        // جولة من ١٠. الدالة على السيرفر بتقصّ على ٥٠٠ برضه.
-        const { data, error } = await supabase.rpc("get_public_questions", {
-          limit_count: QUIZ_POOL_LIMIT,
-        });
+        // جولة من ١٠. الدالة على السيرفر بتقصّ على ٥٠٠ برضه. ولو القاعدة لسه
+        // على النسخة القديمة (من غير الوسيط) النداء بيرجع للنسخة القديمة
+        // تلقائيًا — الكويز بيشتغل قبل ووضع الـmigration.
+        const { data, error } = await fetchPublicQuestions<Question>(QUIZ_POOL_LIMIT);
         if (!isMountedRef.current) return;
         if (!error && Array.isArray(data) && data.length > 0) {
           const mergedPool = deduplicateQuestions([
