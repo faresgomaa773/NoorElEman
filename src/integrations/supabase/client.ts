@@ -197,7 +197,13 @@ function createLocalQueryBuilder(table: TableName) {
 
 function executeLocalRpc(fnName: string, args?: Record<string, unknown>) {
   if (fnName === "get_public_questions") {
-    const questions = getTableRows("questions") as unknown as Database["public"]["Tables"]["questions"]["Row"][];
+    const limit = Math.min(
+      Math.max(Number(args?.limit_count ?? 200) || 200, 1),
+      500
+    );
+    const questions = (
+      getTableRows("questions") as unknown as Database["public"]["Tables"]["questions"]["Row"][]
+    ).slice(0, limit);
     const publicQuestions = questions.map((q) => ({
       id: q.id,
       category: q.category,
