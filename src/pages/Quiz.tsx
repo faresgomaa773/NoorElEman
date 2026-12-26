@@ -26,6 +26,8 @@ import { useToast } from "@/hooks/use-toast";
 type Question = PublicQuestion;
 
 const QUIZ_ROUND_SIZE = 10;
+/** أكتر عدد أسئلة بنحمّله في الجولة الواحدة — يكفي لعدة جولات من غير تكرار. */
+const QUIZ_POOL_LIMIT = 200;
 
 const Quiz = () => {
   const { user } = useAuth();
@@ -80,7 +82,11 @@ const Quiz = () => {
   const loadQuestions = useCallback(
     async (forceNewRound = false) => {
       try {
-        const { data, error } = await supabase.rpc("get_public_questions");
+        // سقف صريح: الجدول بيكبر، ومش محتاجين ننزّل كل الأسئلة عشان نلعب
+        // جولة من ١٠. الدالة على السيرفر بتقصّ على ٥٠٠ برضه.
+        const { data, error } = await supabase.rpc("get_public_questions", {
+          limit_count: QUIZ_POOL_LIMIT,
+        });
         if (!isMountedRef.current) return;
         if (!error && Array.isArray(data) && data.length > 0) {
           const mergedPool = deduplicateQuestions([

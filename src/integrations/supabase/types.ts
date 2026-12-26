@@ -256,7 +256,10 @@ export type Database = {
         }
       }
       get_public_questions: {
-        Args: never
+        Args: {
+          /** سقف عدد الأسئلة اللي بترجع (السيرفر بيقصّه على ٥٠٠). */
+          limit_count?: number
+        }
         Returns: {
           category: string
           explanation: string
