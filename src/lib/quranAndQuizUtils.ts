@@ -476,36 +476,25 @@ export function mergeUniqueAzkar<
   }
 >(defaultItems: readonly T[], remoteOrStoredItems: readonly T[] = []): T[] {
   const seenIds = new Set<string>();
+  // المقارنة على **النص كامل** بعد التطبيع. قبل كده كان أي ذكرين أول ٢٥ حرف
+  // منهم متساويين بيتحسبوا مكرر والتاني بيتشال — وده كان بيمسح أذكار مختلفة
+  // (بدايات مشتركة زي «اللهم إني أسألك» أو «سبحان الله وبحمده») من غير ما
+  // حد ياخد باله. البسمله في الأول بس هي اللي بتتشال، وده نفس النص مش جزء منه.
   const seenTexts = new Set<string>();
   const result: T[] = [];
 
   const stripBasmalahPrefix = (norm: string) =>
     norm.replace(/^بسم الله الرحمن الرحيم\s+/, "").trim();
 
-  const isDuplicateOfExisting = (norm: string) => {
-    if (seenTexts.has(norm)) return true;
-    const core = stripBasmalahPrefix(norm);
-    for (const existing of seenTexts) {
-      const existingCore = stripBasmalahPrefix(existing);
-      if (core === existingCore) return true;
-      if (
-        core.length >= 25 &&
-        existingCore.length >= 25 &&
-        core.slice(0, 25) === existingCore.slice(0, 25)
-      ) {
-        return true;
-      }
-    }
-    return false;
-  };
-
   for (const item of [...defaultItems, ...remoteOrStoredItems]) {
     if (!item || typeof item.id !== "string" || typeof item.text !== "string") continue;
     const norm = normalizeQuestionText(item.text);
     if (!norm) continue;
-    if (seenIds.has(item.id) || isDuplicateOfExisting(norm)) continue;
+    const core = stripBasmalahPrefix(norm);
+    if (seenIds.has(item.id) || seenTexts.has(norm) || seenTexts.has(core)) continue;
     seenIds.add(item.id);
     seenTexts.add(norm);
+    if (core) seenTexts.add(core);
     result.push(item);
   }
 
@@ -554,37 +543,21 @@ export function mergeUniqueDuas<
   }
 >(defaultItems: readonly T[], remoteOrStoredItems: readonly T[] = []): T[] {
   const seenIds = new Set<string>();
+  // زي الأذكار: التكرار بيتحدد بالنص كامل بعد التطبيع، مش بأول ٢٥ حرف ومش
+  // بالعنوان لوحده. دعاءين بعنوان واحد ونصين مختلفين محتوى مختلف ومينفعش
+  // واحد منهم يختفي.
   const seenTexts = new Set<string>();
-  const seenTitles = new Set<string>();
   const result: T[] = [];
-
-  const isDuplicateText = (normText: string) => {
-    if (seenTexts.has(normText)) return true;
-    for (const existing of seenTexts) {
-      if (
-        normText.length >= 25 &&
-        existing.length >= 25 &&
-        normText.slice(0, 25) === existing.slice(0, 25)
-      ) {
-        return true;
-      }
-    }
-    return false;
-  };
 
   for (const item of [...defaultItems, ...remoteOrStoredItems]) {
     if (!item || typeof item.id !== "string" || typeof item.text !== "string" || typeof item.title !== "string") {
       continue;
     }
     const normText = normalizeQuestionText(item.text);
-    const normTitle = normalizeQuestionText(item.title);
     if (!normText) continue;
-    if (seenIds.has(item.id) || isDuplicateText(normText) || (normTitle && seenTitles.has(normTitle))) {
-      continue;
-    }
+    if (seenIds.has(item.id) || seenTexts.has(normText)) continue;
     seenIds.add(item.id);
     seenTexts.add(normText);
-    if (normTitle) seenTitles.add(normTitle);
     result.push({
       ...item,
       category: normalizeDuaCategory(item.category),
