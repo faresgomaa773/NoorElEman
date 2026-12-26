@@ -55,9 +55,11 @@
         </receiver>
 
         <!-- إعادة الجدولة بعد الريستارت/تغيير الوقت/تحديث التطبيق/تغيّر الصلاحية. -->
+        <!-- النظام هو اللي بيبعت BOOT_COMPLETED/TIME_SET، مش تطبيق تاني،
+             فمفيش سبب إن الـreceiver يبقى مفتوح لتطبيقات تانية. -->
         <receiver
             android:name=".notifications.BootReceiver"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
