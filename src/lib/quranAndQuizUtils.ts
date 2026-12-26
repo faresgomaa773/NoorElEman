@@ -1,3 +1,4 @@
+import { normalizeArabicText } from "@/lib/arabic-normalize";
 export interface QuranBookmark {
   surahNumber: number;
   surahName: string;
@@ -246,22 +247,7 @@ export function getNextContinuousPlaybackTarget(params: {
 }
 
 export function normalizeQuestionText(text: string): string {
-  return text
-    .normalize("NFKC")
-    // Strip BOM and zero-width formatting characters (present in api.alquran.cloud ayah 1)
-    .replace(/[\uFEFF\u200B-\u200F\u061C]/g, "")
-    // Strip Arabic diacritics (tashkeel), Quranic annotation signs, and tatweel
-    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
-    // Normalize alef variants including Uthmani alif wasla (ٱ)
-    .replace(/[أإآٱ]/g, "ا")
-    // Normalize teh marbuta, alef maksura, and Farsi yeh (U+06CC used in Uthmani Quran editions)
-    .replace(/ة/g, "ه")
-    .replace(/[ىی]/g, "ي")
-    // Strip punctuation Marks
-    .replace(/[؟?!.,،؛:"'«»()[\]\-_]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
+  return normalizeArabicText(text);
 }
 
 export function deduplicateQuestions<T extends { id: string; question_text: string }>(
