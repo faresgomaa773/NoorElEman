@@ -1,3 +1,5 @@
+import { normalizeArabicText } from "@/lib/arabic-normalize";
+
 export type SearchResult = {
   id: string;
   title: string;
@@ -8,9 +10,7 @@ export type SearchResult = {
 };
 
 export function normalizeSearch(text: string) {
-  return text.normalize("NFKC").toLowerCase().replace(/\p{M}/gu, "")
-    .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
-    .replace(/ـ/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  return normalizeArabicText(text);
 }
 
 export function searchSection(items: SearchResult[], query: string, limit = 6) {
