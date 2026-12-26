@@ -204,13 +204,28 @@ export function useBookmarkContents(bookmarks: Bookmark[]): {
   );
   const editions = Array.from(new Set(bookHadiths.map((ref) => ref.edition)));
 
+  // بنجيب الصفوف المفضّلة بس — مش الجدول كله. قبل كده كان `select("*")` على
+  // `azkar` و`duas` كاملين عشان نعرض ٢–٣ عناصر، وده بيكبر مع كل ذكر جديد
+  // في القاعدة وبيتبعت للموبايل على النت الضعيف.
+  const azkarRefIds = useMemo(
+    () => Array.from(new Set(unresolvedAzkar.map((item) => item.refId))).sort(),
+    [unresolvedAzkar]
+  );
+  const duaRefIds = useMemo(
+    () => Array.from(new Set(unresolvedDuas.map((item) => item.refId))).sort(),
+    [unresolvedDuas]
+  );
+
   const { data: azkarRows = [] } = useQuery<AzkarLike[]>({
-    queryKey: ["bookmarks", "azkar"],
-    enabled: unresolvedAzkar.length > 0,
+    queryKey: ["bookmarks", "azkar", azkarRefIds],
+    enabled: azkarRefIds.length > 0,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       try {
-        const { data, error } = await supabase.from("azkar").select("*");
+        const { data, error } = await supabase
+          .from("azkar")
+          .select("id, category, text, repeat_count, virtue, source")
+          .in("id", azkarRefIds);
         if (error || !Array.isArray(data)) return [];
         return data as AzkarLike[];
       } catch {
@@ -220,12 +235,15 @@ export function useBookmarkContents(bookmarks: Bookmark[]): {
   });
 
   const { data: duaRows = [] } = useQuery<DuaLike[]>({
-    queryKey: ["bookmarks", "duas"],
-    enabled: unresolvedDuas.length > 0,
+    queryKey: ["bookmarks", "duas", duaRefIds],
+    enabled: duaRefIds.length > 0,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       try {
-        const { data, error } = await supabase.from("duas").select("*");
+        const { data, error } = await supabase
+          .from("duas")
+          .select("id, title, category, text, source")
+          .in("id", duaRefIds);
         if (error || !Array.isArray(data)) return [];
         return data as DuaLike[];
       } catch {
