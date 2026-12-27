@@ -39,7 +39,9 @@ class HomeQuickActionsTest {
         "home-pill-quran",
         "home-pill-tasbih",
         "home-pill-search",
+        "home-pill-qibla",
         "home-pill-duas",
+        "home-pill-hadith",
         "home-pill-bookmarks",
         "home-pill-prayer",
     )
@@ -63,10 +65,20 @@ class HomeQuickActionsTest {
     }
 
     @Test
+    fun resumeOpensTheStoredVerse() {
+        var route = ""
+        rule.setContent {
+            HomeScreen(resume = 2 to 255, onNavigate = { route = it })
+        }
+        rule.onNodeWithTag("home-pill-resume").performScrollTo().performClick()
+        assertEquals("quran/2?ayah=255", route)
+    }
+
+    @Test
     fun gridClosesWithoutAnOrphanCard() {
         rule.setContent { HomeScreen(city = PrayerCities.all.first(), onNavigate = {}) }
         rule.waitForIdle()
-        // ٨ أقسام = ٤ صفوف × ٢، مفيش كارت لوحده في آخر صف
+        // ١٠ أقسام = ٥ صفوف × ٢، مفيش كارت لوحده في آخر صف
         assertEquals(0, tiles.size % 2)
         rule.onNodeWithTag("home-pill-prayer").assertExists()
         rule.onNodeWithTag("home-closing").assertExists()

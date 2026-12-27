@@ -388,7 +388,7 @@ const Hadith = () => {
       />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#113125] via-[#1d4a37] to-[#2d6a4f] py-10 text-panel-foreground sm:py-14">
+      <section className="reading-banner relative overflow-hidden text-panel-foreground">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb
@@ -423,7 +423,7 @@ const Hadith = () => {
         </div>
       </section>
 
-      <section className="container py-10">
+      <section className="container py-4">
         <div
           className={cn(
             "max-w-5xl mx-auto rounded-3xl transition-colors duration-300",
@@ -984,7 +984,7 @@ const Hadith = () => {
                     type="button"
                     onClick={() => handleSelectCategory("all")}
                     className={cn(
-                      "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-nowrap shrink-0 sm:text-sm",
+                      "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-normal sm:text-sm",
                       filter === "all"
                         ? "bg-primary text-primary-foreground shadow-soft"
                         : nightMode
@@ -1011,7 +1011,7 @@ const Hadith = () => {
                       type="button"
                       onClick={() => handleSelectCategory(cat)}
                       className={cn(
-                        "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-nowrap shrink-0 sm:text-sm",
+                        "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-normal sm:text-sm",
                         filter === cat
                           ? "bg-primary text-primary-foreground shadow-soft"
                           : nightMode
@@ -1114,7 +1114,7 @@ const Hadith = () => {
                                 onClick={() => handleCopyHadith(h)}
                                 aria-label="نسخ الحديث"
                                 className={cn(
-                                  "h-11 gap-1 px-3 text-label whitespace-nowrap shrink-0",
+                                  "h-11 gap-1 px-3 text-label whitespace-normal",
                                   nightMode &&
                                     "text-[#A7B8B0] hover:text-[#EAE3D2] hover:bg-[#24362F]"
                                 )}
@@ -1135,7 +1135,7 @@ const Hadith = () => {
                                 aria-pressed={fav}
                                 aria-label={fav ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
                                 className={cn(
-                                  "h-11 gap-1.5 whitespace-nowrap shrink-0 text-label",
+                                  "h-11 gap-1.5 whitespace-normal text-label",
                                   fav
                                     ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
                                     : nightMode &&
@@ -1174,7 +1174,7 @@ const Hadith = () => {
                               <span
                                 className={cn(
                                   "inline-flex items-center gap-1.5",
-                                  nightMode ? NIGHT_MODE_STYLES.virtueLabel : "text-accent-foreground"
+                                  nightMode ? NIGHT_MODE_STYLES.virtueLabel : "text-foreground"
                                 )}
                               >
                                 <BookOpenCheck className="h-4 w-4 shrink-0" />

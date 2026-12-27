@@ -12,8 +12,9 @@ import { Footer } from "./Footer";
 export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <a className="skip-content" href="#main-content">انتقل إلى المحتوى</a>
       <Navbar />
-      <main className="flex-1">{children}</main>
+      <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">{children}</main>
       <Footer />
     </div>
   );

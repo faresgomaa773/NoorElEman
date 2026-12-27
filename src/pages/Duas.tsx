@@ -160,7 +160,7 @@ const Duas = () => {
             : [{ name: "الأدعية المأثورة", path: "/duas" }]
         }
       />
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#113125] via-[#1d4a37] to-[#2d6a4f] py-10 text-panel-foreground sm:py-14">
+      <section className="reading-banner relative overflow-hidden text-panel-foreground">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb
@@ -183,7 +183,7 @@ const Duas = () => {
         </div>
       </section>
 
-      <section className="container py-10">
+      <section className="container py-4">
         <h2 className="sr-only">قائمة الأدعية</h2>
         <div
           className={cn(
@@ -236,7 +236,7 @@ const Duas = () => {
               type="button"
               onClick={() => handleSelectCategory("all")}
               className={cn(
-                "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-nowrap shrink-0 sm:text-sm",
+                "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-normal sm:text-sm",
                 filter === "all"
                   ? "bg-primary text-primary-foreground shadow-soft"
                   : nightMode
@@ -263,7 +263,7 @@ const Duas = () => {
                 type="button"
                 onClick={() => handleSelectCategory(cat)}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-nowrap shrink-0 sm:text-sm",
+                  "inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-normal sm:text-sm",
                   filter === cat
                     ? "bg-primary text-primary-foreground shadow-soft"
                     : nightMode
@@ -337,7 +337,7 @@ const Duas = () => {
                     )}
                   >
                     <div className="mb-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-                      <div className="min-w-[12rem] flex-1">
+                      <div className="min-w-0 basis-48 flex-1">
                         <h3
                           className={cn(
                             "font-display text-lg sm:text-xl font-bold mb-1",
@@ -357,7 +357,7 @@ const Duas = () => {
                           {d.category}
                         </span>
                       </div>
-                      <div className="ms-auto flex shrink-0 items-center gap-1.5">
+                      <div className="ms-auto flex max-w-full flex-wrap items-center gap-1.5">
                         <Button
                           type="button"
                           variant="ghost"
@@ -380,7 +380,7 @@ const Duas = () => {
                           aria-pressed={fav}
                           aria-label={fav ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
                           className={cn(
-                            "h-11 gap-1.5 whitespace-nowrap shrink-0 text-label",
+                            "h-11 gap-1.5 whitespace-normal text-label",
                             fav
                               ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
                               : nightMode && "bg-[#15241F] border-[#263B33] text-[#EAE3D2] hover:bg-[#24362F]"

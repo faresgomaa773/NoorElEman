@@ -8,6 +8,7 @@
     "build": "vite build && node scripts/prerender-routes.mjs",
     "check:indexing": "node scripts/check-indexing.mjs",
     "check:contrast": "node scripts/contrast-check.mjs",
+    "check:daily-ui": "node scripts/check-daily-ui.mjs",
     "build:dev": "vite build --mode development && node scripts/prerender-routes.mjs",
     "lint": "eslint .",
     "preview": "vite preview",

@@ -1,5 +1,6 @@
 package site.nooreleman.app.ui.home
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,18 +44,30 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import site.nooreleman.app.R
+import site.nooreleman.app.data.PrayerPreferences
+import site.nooreleman.app.data.ReadingPreferences
+import site.nooreleman.app.data.SettingsPreferences
+import site.nooreleman.app.prayer.CalculationMethods
+import site.nooreleman.app.prayer.PrayerParams
 import kotlinx.coroutines.withContext
 import site.nooreleman.app.data.Ayah
 import site.nooreleman.app.data.QuranDatabase
@@ -75,12 +88,44 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
+/** Reload the saved city and the reader position whenever Home re-enters composition. */
+@Composable
+fun HomeRoute(onNavigate: (String) -> Unit) {
+    val context = LocalContext.current.applicationContext
+    val city = remember(context) { PrayerPreferences.open(context).location(ZoneId.systemDefault()) }
+    val settings = remember(context) { SettingsPreferences.open(context) }
+    val reading = remember(context) { ReadingPreferences.open(context) }
+    val surah = remember(reading) { reading.lastSurah() }
+    val resume = remember(surah) {
+        if (surah in 1..114) surah to reading.lastAyah(surah) else null
+    }
+    var now by remember { mutableStateOf(Instant.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1_000L)
+            now = Instant.now()
+        }
+    }
+    HomeScreen(
+        today = now.atZone(city.zone).toLocalDate(),
+        now = now,
+        city = city,
+        params = remember(settings) { CalculationMethods.byId(settings.calculationMethod) },
+        offsetMinutes = remember(settings) { settings.adhanOffsetMinutes },
+        resume = resume,
+        onNavigate = onNavigate,
+    )
+}
+
 /** الرئيسية: مواقيت الصلاة ومحتوى القرآن من قاعدة بيانات التطبيق. */
 @Composable
 fun HomeScreen(
     today: LocalDate = LocalDate.now(),
     now: Instant = Instant.now(),
     city: PrayerLocation = PrayerCities.default(ZoneId.systemDefault()),
+    params: PrayerParams = PrayerParams.UmmAlQura,
+    offsetMinutes: Int = 0,
+    resume: Pair<Int, Int>? = null,
     onNavigate: (String) -> Unit = {},
 ) {
     val context = LocalContext.current.applicationContext
@@ -101,7 +146,9 @@ fun HomeScreen(
         verseLoading = false
     }
 
-    val prayerState = remember(city, now) { PrayerUi.state(city, now) }
+    val prayerState = remember(city, now, params, offsetMinutes) {
+        PrayerUi.state(city, now, params, offsetMinutes)
+    }
     Surface(modifier = Modifier.fillMaxSize(), color = NoorTheme.palette.Background) {
         Column(
             modifier = Modifier
@@ -113,10 +160,21 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.lg),
         ) {
             HomeHeader(today)
-            QuranVerseCard(verse = verse, loading = verseLoading)
             PrayerHeroCard(state = prayerState, city = city)
-            TodayTimesCard(state = prayerState, city = city)
+            resume?.let { (surah, ayah) ->
+                QuickActionTile(
+                    action = QuickAction(
+                        arabicDigits("متابعة القراءة · السورة $surah، الآية $ayah"),
+                        "resume",
+                        Icons.Filled.MenuBook,
+                    ),
+                    onClick = { onNavigate("quran/$surah?ayah=$ayah") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            QuranVerseCard(verse = verse, loading = verseLoading)
             QuickPills(onNavigate)
+            TodayTimesCard(state = prayerState, city = city)
             HomeClosingLine()
             Spacer(Modifier.height(NoorSpacing.lg))
         }
@@ -255,6 +313,14 @@ private fun PrayerHeroCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
             .background(Brush.linearGradient(listOf(NoorTheme.palette.HeroStart, NoorTheme.palette.HeroEnd)))
             .testTag("home-prayer-card"),
     ) {
+        Image(
+            painter = painterResource(R.drawable.prayer_ornament),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment = AbsoluteAlignment.CenterLeft,
+            alpha = 0.55f,
+            modifier = Modifier.matchParentSize(),
+        )
         Column(
             modifier = Modifier.padding(NoorSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.lg),
@@ -441,13 +507,16 @@ private fun QuickPills(onNavigate: (String) -> Unit) {
         QuickAction("القرآن الكريم", "quran", Icons.Filled.MenuBook),
         QuickAction("السبحة", "tasbih", Icons.Filled.Fingerprint),
         QuickAction("البحث", "search", Icons.Filled.Search),
-        QuickAction("الأدعية والأحاديث", "duas", Icons.Filled.AutoStories),
+        QuickAction("القبلة", "qibla", Icons.Filled.LocationOn),
+        QuickAction("الأدعية", "duas", Icons.Filled.AutoStories),
+        QuickAction("الأحاديث", "hadith", Icons.Filled.MenuBook),
         QuickAction("المفضلة", "bookmarks", Icons.Filled.Favorite),
         QuickAction("مواقيت الصلاة", "prayer", Icons.Filled.Schedule),
     )
     Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.lg)) {
         Text("الأقسام", style = MaterialTheme.typography.titleMedium, color = NoorTheme.palette.Ink)
-        actions.chunked(2).forEach { row ->
+        val columns = if (LocalDensity.current.fontScale >= 1.4f) 1 else 2
+        actions.chunked(columns).forEach { row ->
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
                 row.forEach { action ->
                     QuickActionTile(
@@ -456,7 +525,7 @@ private fun QuickPills(onNavigate: (String) -> Unit) {
                         modifier = Modifier.weight(1f),
                     )
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+                if (row.size < columns) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -471,7 +540,7 @@ private fun QuickActionTile(action: QuickAction, onClick: () -> Unit, modifier: 
             .clip(RoundedCornerShape(NoorRadius.button))
             .background(NoorTheme.palette.Surface)
             .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.button))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.sm)
             .testTag("home-pill-${action.route}"),
         verticalAlignment = Alignment.CenterVertically,

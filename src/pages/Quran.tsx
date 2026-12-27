@@ -446,7 +446,7 @@ const Quran = () => {
             : [{ name: "القرآن الكريم", path: "/quran" }]
         }
       />
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0f2a22] via-[#12352a] to-[#1b4636] text-white py-9 md:py-12 border-b border-[#C8A24A]/30">
+      <section className="reading-banner relative overflow-hidden text-white">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb
@@ -474,7 +474,7 @@ const Quran = () => {
         </div>
       </section>
 
-      <section className="container py-6 sm:py-8">
+      <section className="container py-4">
         <div className="max-w-4xl mx-auto">
           <ReadingModeToolbar
             settings={settings}
@@ -546,7 +546,7 @@ const Quran = () => {
             {/* Reciter & Continuous Audio Toolbar */}
             <div
               className={cn(
-                "border rounded-xl p-4 mb-5 shadow-soft sticky top-2 z-20 backdrop-blur-sm",
+                "border rounded-xl p-4 mb-5 shadow-soft md:sticky md:top-20 z-20 backdrop-blur-sm",
                 nightMode
                   ? "bg-[#17221E]/95 border-[#283932] text-[#EAE3D2]"
                   : "bg-card/95 border-[#C8A24A]/35"
@@ -555,8 +555,9 @@ const Quran = () => {
               <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
                 <div className="flex items-center gap-2 flex-1">
                   <Volume2 className={cn("h-5 w-5 shrink-0", nightMode ? "text-[#E5C158]" : "text-primary")} />
-                  <Select value={reciter} onValueChange={handleReciterChange}>
+                  <Select dir="rtl" value={reciter} onValueChange={handleReciterChange}>
                     <SelectTrigger
+                      aria-label="اختيار القارئ"
                       className={cn(
                         "flex-1",
                         nightMode && "bg-[#101815] border-[#283932] text-[#EAE3D2]"
@@ -841,7 +842,7 @@ const Quran = () => {
                           data-ayah-active={activeAyahNumber === a.numberInSurah ? "true" : undefined}
                           role="button"
                           tabIndex={0}
-                          aria-label={`الآية ${a.numberInSurah} — مشاركة`}
+                          aria-label={`${displayText}، الآية ${a.numberInSurah}، حفظ الموضع أو مشاركة`}
                           onClick={() => setShareAyah(a)}
                           onKeyDown={(event) => {
                             if (event.key === "Enter" || event.key === " ") {
@@ -972,7 +973,7 @@ const Quran = () => {
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <div className="relative min-w-[220px]">
+                  <div className="relative min-w-0">
                     <Search
                       className={cn(
                         "h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none",
@@ -1063,7 +1064,7 @@ const Quran = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: DURATION.base, ease: EASE.standard }}
-            className="fixed inset-0 z-40 bg-black/30"
+            className="fixed inset-0 z-[80] bg-black/30"
             onClick={() => setShareAyah(null)}
           >
             <motion.div
@@ -1071,7 +1072,7 @@ const Quran = () => {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 24, opacity: 0 }}
               transition={{ duration: DURATION.surface, ease: EASE.enter }}
-              className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-card p-5 pb-8 shadow-medium"
+              className="absolute inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto rounded-t-3xl bg-card p-5 pb-8 shadow-medium"
               onClick={(event) => event.stopPropagation()}
               role="dialog"
               aria-label={`الآية ${shareAyah.numberInSurah} من سورة ${cleanSurahName}`}

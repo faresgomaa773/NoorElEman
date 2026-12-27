@@ -153,12 +153,12 @@ const Auth = () => {
       />
       <div className="min-h-[calc(100vh-200px)] flex items-center justify-center py-12 px-4">
         <div className="w-full max-w-md">
-          <div className="text-center mb-8">
+          <div className="reading-banner mb-4 rounded-3xl px-4 py-5 text-center text-panel-foreground">
             <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-emerald shadow-glow mb-4">
               <Sparkles className="h-7 w-7 text-primary-foreground" />
             </div>
-            <h1 className="font-display text-3xl font-bold text-foreground">تسجيل الدخول إلى نور الإيمان</h1>
-            <p className="text-muted-foreground text-sm mt-2">سجّل دخولك لحفظ نقاطك ومتابعة تقدمك</p>
+            <h1 className="font-display text-3xl font-bold text-panel-foreground">تسجيل الدخول إلى نور الإيمان</h1>
+            <p className="text-panel-foreground text-sm mt-2">سجّل دخولك لحفظ نقاطك ومتابعة تقدمك</p>
           </div>
 
           <div className="bg-gradient-card border border-border rounded-2xl p-6 shadow-medium">

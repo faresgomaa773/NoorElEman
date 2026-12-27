@@ -8,7 +8,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { DEFAULT_AZKAR } from "@/data/islamicData";
 import { Layout } from "@/components/Layout";
 import { SmartLink } from "@/components/SmartLink";
-import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
@@ -128,40 +127,17 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
 
   return (
     <Layout>
-      <section className={`relative overflow-hidden bg-gradient-to-br ${gradient} text-panel-foreground py-10 sm:py-14`}>
-        <div className="absolute inset-0 pattern-arabesque opacity-20" />
-        <div className="container relative text-center">
-          <PageBreadcrumb items={[{ label: title }]} className="mb-5" />
-          <Icon className="mx-auto mb-3 h-10 w-10 text-accent-on-emerald" />
-          <h1 className="mb-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">{title}</h1>
-          <p className="mx-auto mb-5 max-w-xl text-[0.95rem] leading-relaxed text-panel-foreground/90 sm:text-base">{subtitle}</p>
-          <div className="flex flex-wrap items-center justify-center gap-2 text-label">
-            {category === "morning" ? (
-              <SmartLink
-                to="/evening"
-                className="hero-ghost inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-smooth"
-              >
-                انتقل إلى أذكار المساء الكاملة
-              </SmartLink>
-            ) : (
-              <SmartLink
-                to="/morning"
-                className="hero-ghost inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-smooth"
-              >
-                انتقل إلى أذكار الصباح الكاملة
-              </SmartLink>
-            )}
-            <SmartLink
-              to="/duas"
-              className="hero-ghost inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-smooth"
-            >
-              تصفّح الأدعية المأثورة من القرآن والسنة
-            </SmartLink>
-          </div>
+      <section className="container py-3">
+        <div className={cn("ornament mx-auto mb-3 flex max-w-3xl flex-wrap items-center justify-between gap-1 rounded-2xl bg-gradient-to-br px-4 py-2 text-panel-foreground", gradient)}>
+          <h1 className="flex items-center gap-2 font-display text-xl font-bold">
+            <Icon className="size-5 text-accent-on-emerald" aria-hidden />{title}
+          </h1>
+          <span className="sr-only">{subtitle}</span>
+          <SmartLink className="inline-flex min-h-11 items-center rounded-lg bg-black/20 px-2 text-label font-bold !text-accent-on-emerald"
+            to={category === "morning" ? "/evening" : "/morning"}>
+            {category === "morning" ? "أذكار المساء" : "أذكار الصباح"} ←
+          </SmartLink>
         </div>
-      </section>
-
-      <section className="container py-10">
         <div
           className={cn(
             "max-w-3xl mx-auto rounded-3xl transition-colors duration-300",
@@ -183,13 +159,13 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
           />
 
           {/* Search and session progress bar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6">
-            <div className="relative flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="relative min-w-0 flex-1 basis-[148px]">
               <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="ابحث في الأذكار أو الفضل أو المصدر..."
+                placeholder="ابحث هنا"
                 aria-label="ابحث في الأذكار"
                 className={cn(
                   "h-11 rounded-xl pr-10 pl-10",
@@ -201,7 +177,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="مسح البحث"
-                  className="absolute left-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
+                  className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -210,7 +186,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
 
             <div
               className={cn(
-                "flex items-center justify-between sm:justify-end gap-3 rounded-xl border px-3.5 py-2 text-xs sm:text-sm shrink-0",
+                "flex items-center justify-between sm:justify-end flex-wrap gap-2 rounded-xl border px-2 py-1 min-h-11 text-caption sm:text-sm",
                 nightMode
                   ? "bg-[#15241F] border-[#263B33] text-[#EAE3D2]"
                   : "bg-muted/60 border-border text-foreground"
@@ -227,7 +203,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                   variant="ghost"
                   size="sm"
                   onClick={resetAll}
-                  className="h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground"
+                  className="min-h-11 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground"
                 >
                   <RotateCcw className="h-3 w-3" />
                   تصفير الكل
@@ -284,7 +260,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                     key={z.id}
                     id={`content-${z.id}`}
                     tabIndex={-1}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={false}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: Math.min(idx, 4) * 0.05 }}
@@ -312,7 +288,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                       />
                     </div>
 
-                    <div className="flex items-start gap-2 sm:gap-3 mb-3">
+                    <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-start sm:gap-3 mb-3">
                       {/* index badge */}
                       <div
                         className={cn(
@@ -330,7 +306,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                         onClick={() => increment(z.id, z.repeat_count)}
                         disabled={done}
                         className={cn(
-                          "flex-1 min-w-0 text-right font-quran tracking-wide rounded-xl px-2 sm:px-3 py-2 transition-smooth cursor-pointer break-words",
+                          "sm:flex-1 min-w-0 text-right font-quran tracking-wide rounded-xl px-2 sm:px-3 py-2 transition-smooth cursor-pointer break-words",
                           fontClass,
                           done
                             ? nightMode
@@ -355,7 +331,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                       </button>
 
                       {/* side counter + favorite + reset */}
-                      <div className="flex flex-col items-center gap-1 shrink-0">
+                      <div className="flex flex-wrap items-center justify-center gap-2 sm:flex-col sm:gap-1 shrink-0">
                         <button
                           onClick={() => increment(z.id, z.repeat_count)}
                           disabled={done}
@@ -427,7 +403,7 @@ export function AzkarPage({ category, title, subtitle, Icon, gradient }: Props) 
                         <span
                           className={cn(
                             "font-semibold",
-                            nightMode ? NIGHT_MODE_STYLES.virtueLabel : "text-accent-foreground"
+                            nightMode ? NIGHT_MODE_STYLES.virtueLabel : "text-foreground"
                           )}
                         >
                           الفضل:{" "}

@@ -100,11 +100,16 @@ export function MobileNavDrawer({ open, onClose, triggerRef, title, children }: 
       }
     };
 
+    const desktop = window.matchMedia?.("(min-width: 1280px)");
+    const closeOnDesktop = () => { if (desktop?.matches) onClose(); };
+    desktop?.addEventListener?.("change", closeOnDesktop);
+    closeOnDesktop();
     document.addEventListener("keydown", onKeyDown);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     return () => {
+      desktop?.removeEventListener?.("change", closeOnDesktop);
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
       const target = trigger ?? previouslyFocused;
@@ -117,7 +122,7 @@ export function MobileNavDrawer({ open, onClose, triggerRef, title, children }: 
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[60] lg:hidden">
+        <div className="fixed inset-0 z-[90] xl:hidden">
           <motion.div
             data-testid="mobile-nav-backdrop"
             className="absolute inset-0 bg-black/40"

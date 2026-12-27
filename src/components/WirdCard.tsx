@@ -85,28 +85,19 @@ export function WirdCard({ className }: { className?: string }) {
           <span className="eyebrow">وردك</span>
         </div>
 
-        <h2 className="mb-1.5 font-display text-xl font-bold text-ink">ابدأ ختمة</h2>
-        <p className="mb-4 text-[13px] leading-relaxed text-muted-foreground">
-          حدّد خطة، وعلّم موقفك كل ما تقرا، والموقع يقولك إنت واقف فين وفاضل كام والنهارده عليك قد إيه. كل
-          حاجة بتتحفظ على جهازك، من غير حساب ولا بيانات.
-        </p>
-
-        <div className="mb-4 rounded-xl bg-surface-muted p-3 ring-1 ring-inset ring-white/70">
-          <div className="mb-2 flex items-center justify-between text-caption text-muted-foreground">
-            <span>ختمة في ٣٠ يوم</span>
-            <span className="tabular-numbers">جزء كل يوم</span>
+        <h2 className="mb-1 font-display text-xl font-bold text-ink">القرآن الكريم</h2>
+        <p className="mb-3 text-sm text-muted-foreground">اضغط على آية لتحديد موضعك وبدء خطة ختمة.</p>
+        <Button asChild variant="emerald" className="w-full rounded-xl">
+          <Link to="/quran">تصفح المصحف الشريف <ArrowLeft aria-hidden /></Link>
+        </Button>
+        <details className="mt-2">
+          <summary className="min-h-11 cursor-pointer py-2 text-sm font-bold text-primary">ابدأ ختمة</summary>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => start(30)} variant="outline" className="flex-1">٣٠ يومًا</Button>
+            <Button onClick={() => start(60)} variant="outline" className="flex-1">٦٠ يومًا</Button>
           </div>
-          <JuzStrip done={0} total={30} />
-        </div>
-
-        <div className="mt-auto flex flex-wrap gap-2">
-          <Button onClick={() => start(30)} variant="emerald" className="min-h-11 flex-1">
-            ختمة في ٣٠ يوم
-          </Button>
-          <Button onClick={() => start(60)} variant="outline" className="min-h-11 flex-1">
-            ختمة في ٦٠ يوم
-          </Button>
-        </div>
+          <p className="mb-0 mt-2 text-caption text-muted-foreground">تُحفظ الخطة على هذا الجهاز.</p>
+        </details>
       </article>
     );
   }
@@ -187,7 +178,7 @@ export function WirdCard({ className }: { className?: string }) {
       <div className="mt-auto flex flex-wrap items-center gap-2">
         <Button asChild variant="emerald" className="min-h-11">
           <Link to={continueHref}>
-            كمّل من حيث وقفت
+            {position ? "متابعة القراءة" : "تصفح المصحف الشريف"}
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </Link>
         </Button>

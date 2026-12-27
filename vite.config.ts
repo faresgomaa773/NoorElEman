@@ -55,7 +55,7 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /\.(?:js|woff2|png|svg|ico)$/,
+            urlPattern: /\.(?:js|woff2|webp|png|svg|ico)$/,
             handler: "CacheFirst",
             options: {
               cacheName: "noor-static",
@@ -70,6 +70,16 @@ export default defineConfig({
       resolvePath: (id) => (id.startsWith("/") ? path.resolve(__dirname, "public", id.slice(1)) : id),
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("/node_modules/@supabase/")) return "supabase";
+          if (/\/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom)\//.test(id)) return "react";
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

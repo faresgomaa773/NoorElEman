@@ -38,8 +38,26 @@ describe("anonymous quiz play", () => {
     await waitFor(() => {
       expect(screen.getByText(/تدريب من غير حساب/)).toBeInTheDocument();
     });
+    expect(options[0].querySelector(".lucide-x, .bg-destructive")).toBeNull();
+    expect(options[0]).toHaveAttribute("aria-pressed", "true");
     expect(screen.queryByText(/إجابة صحيحة/)).toBeNull();
     expect(screen.queryByText(/إجابة خاطئة/)).toBeNull();
     expect(screen.getByText(/سجّل دخول وكمّل بنقاط/)).toBeInTheDocument();
   });
+
+  it("ends guest practice without a fabricated score", async () => {
+    renderQuiz();
+    for (let n = 1; n <= 10; n++) {
+      const choice = await waitFor(() => {
+        const button = screen.getByRole("button", { name: /^A\s/ });
+        expect(button).toBeEnabled();
+        expect(button).toHaveAttribute("aria-pressed", "false");
+        return button;
+      });
+      fireEvent.click(choice);
+      fireEvent.click(await screen.findByRole("button", { name: n === 10 ? "إنهاء الاختبار" : "السؤال التالي" }));
+    }
+    expect(await screen.findByText("أكملت 10 أسئلة تدريبية")).toBeInTheDocument();
+    expect(screen.queryByText(/الدقة|أطول سلسلة|0%/)).toBeNull();
+  }, 15000);
 });

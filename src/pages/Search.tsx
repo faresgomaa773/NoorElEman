@@ -139,7 +139,7 @@ export default function SearchPage() {
   }
 
   return <Layout>
-    <SEO title="البحث | نور الإيمان" description="ابحث في الأذكار والأدعية والأحاديث المختارة والقرآن." noindex />
+    <SEO />
     <div className="container max-w-3xl space-y-6 py-10" dir="rtl">
       <h1 className="font-display text-3xl font-bold">البحث في نور الإيمان</h1>
       <form role="search" onSubmit={submit} className="space-y-2">
