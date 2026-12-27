@@ -22,11 +22,10 @@ import site.nooreleman.app.ui.adhkar.AdhkarScreen
 import site.nooreleman.app.ui.downloads.DownloadsScreen
 import site.nooreleman.app.ui.duas.DuasScreen
 import site.nooreleman.app.ui.hadith.HadithScreen
-import site.nooreleman.app.ui.home.HomeScreen
+import site.nooreleman.app.ui.home.HomeRoute
 import site.nooreleman.app.ui.licenses.LicensesScreen
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
-import site.nooreleman.app.ui.licenses.LicensesScreen
 import site.nooreleman.app.ui.placeholder.PlaceholderScreen
 import site.nooreleman.app.ui.notifications.NotificationSettingsRoute
 import site.nooreleman.app.ui.mushaf.MushafIndexScreen
@@ -74,7 +73,7 @@ fun NoorApp(modifier: Modifier = Modifier) {
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(NoorDestination.Home.route) {
-                HomeScreen(
+                HomeRoute(
                     onNavigate = { route ->
                         navController.navigate(route) { launchSingleTop = true }
                     },
