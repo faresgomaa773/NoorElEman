@@ -68,10 +68,11 @@ describe("Public discovery & Google Search Console indexing policy", () => {
   });
 
   it("does not index removed or private pages", () => {
-    for (const path of ["/qibla", "/prayer-times", "/auth", "/admin", "/profile", "/favorites", "/missing"]) {
+    for (const path of ["/search?q=test", "/prayer-times", "/auth", "/admin", "/profile", "/favorites", "/missing"]) {
       expect(isIndexablePath(path)).toBe(false);
     }
     expect(isIndexablePath("/quran")).toBe(true);
+    for (const path of SITEMAP_PATHS) expect(isIndexablePath(path), path).toBe(true);
     expect(isIndexablePath("/hadith")).toBe(true);
   });
 
@@ -226,7 +227,7 @@ describe("Security hardening & RBAC policy", () => {
     const sources = (vercelJson.rewrites ?? []).map((rewrite) => rewrite.source);
     // No catch-all rewrite: unmatched paths must fall through to 404.html.
     expect(sources).not.toContain("/(.*)");
-    expect(sources.every((source) => source === "/search" || source.includes(":categorySlug"))).toBe(true);
+    expect(sources.every((source) => source.includes(":categorySlug"))).toBe(true);
   });
 });
 

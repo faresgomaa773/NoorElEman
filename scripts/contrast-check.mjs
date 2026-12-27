@@ -9,9 +9,9 @@ const ROUTES = (process.env.ROUTES || "/,/morning,/evening,/duas,/hadith/sahih-a
 const WIDTH = Number(process.env.WIDTH || 390);
 
 const browser = await puppeteer.launch({
-  executablePath: "/usr/bin/google-chrome",
+  executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome",
   headless: "new",
-  args: ["--no-sandbox", "--disable-dev-shm-usage"],
+  args: ["--no-sandbox", "--disable-dev-shm-usage", "--hide-scrollbars"],
 });
 
 // صفحة فاضية بتحوّل الـPNG لبيكسلات
@@ -60,110 +60,71 @@ await page.setViewport({ width: WIDTH, height: 1000, deviceScaleFactor: 1, isMob
 
 const failures = [];
 for (const theme of THEMES) {
-  await page.evaluateOnNewDocument((t) => {
-    try { localStorage.setItem("theme", t); } catch {}
+  const initial = await page.evaluateOnNewDocument((value) => {
+    localStorage.setItem("theme", value);
   }, theme);
-
   for (const route of ROUTES) {
-    await page.goto(BASE + route, { waitUntil: "networkidle2", timeout: 45000 }).catch(() => {});
-    await new Promise((r) => setTimeout(r, 900));
+    const response = await page.goto(BASE + route, { waitUntil: "networkidle2", timeout: 45000 });
+    if (!response?.ok()) throw new Error(route + " HTTP " + response?.status());
+    await page.waitForSelector("main h1", { timeout: 10000 });
+    await page.addStyleTag({ content: "* { transition: none !important; }" });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await page.evaluate(() => document.fonts.ready);
+    if (await page.evaluate(() => document.documentElement.classList.contains("dark")) !== (theme === "dark")) {
+      throw new Error("Theme did not load: " + theme);
+    }
 
     const texts = await page.evaluate(() => {
       const out = [];
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       let node;
       while ((node = walker.nextNode())) {
-        const text = (node.textContent || "").trim();
-        if (text.length < 2) continue;
         const el = node.parentElement;
-        if (!el) continue;
+        const text = node.textContent.trim();
+        if (!text || !el || el.closest(".sr-only, [aria-hidden=true], :disabled")) continue;
+        if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
         const cs = getComputedStyle(el);
-        if (cs.visibility === "hidden" || cs.display === "none" || Number(cs.opacity) === 0) continue;
         const range = document.createRange();
         range.selectNodeContents(node);
-        const rect = range.getBoundingClientRect();
-        if (rect.width < 4 || rect.height < 4) continue;
-        // عنصر مخفي (زي روابط الديسكتوب على الموبايل) صندوقه صفر — مش مرئي أصلًا
-        const box = el.getBoundingClientRect();
-        if (box.width < 4 || box.height < 4) continue;
-        if (rect.bottom < 0 || rect.top > window.innerHeight) continue;
-        // خلفية صلبة (alpha ≥0.9) من الـDOM: أدق للشارات الصغيرة اللي نقطة
-        // القياس حوالينها بتقع على العنصر اللي تحتها. المتدرجات شفافة فبترجع للبكسل.
-        let ownBg = null;
-        let anc = el;
-        for (let i = 0; i < 4 && anc; i++) {
-          const ancStyle = getComputedStyle(anc);
-          if (ancStyle.backgroundImage && ancStyle.backgroundImage !== "none") { ownBg = null; break; }
-          const b = ancStyle.backgroundColor;
-          const m = b && b.match(/rgba?\(([^)]+)\)/);
-          if (m) {
-            const parts = m[1].split(",").map(Number);
-            if ((parts[3] ?? 1) >= 0.9) { ownBg = [parts[0], parts[1], parts[2]]; break; }
-          }
-          anc = anc.parentElement;
+        for (const rect of range.getClientRects()) {
+          const y = Math.floor(rect.top + rect.height / 2);
+          if (rect.width < 4 || rect.height < 4 || y < 0 || y >= innerHeight) continue;
+          const points = [0.25, 0.5, 0.75]
+            .map((fraction) => ({ x: Math.floor(rect.left + fraction * rect.width), y }))
+            .filter(({ x }) => el.contains(document.elementFromPoint(x, y)));
+          if (!points.length) continue;
+          out.push({
+            text: text.slice(0, 32), color: cs.color, points,
+            fontSize: parseFloat(cs.fontSize), weight: Number(cs.fontWeight),
+            main: !!el.closest("main"),
+          });
         }
-        out.push({
-          text: text.slice(0, 32),
-          color: cs.color,
-          ownBg,
-          fontSize: parseFloat(cs.fontSize),
-          weight: Number(cs.fontWeight),
-          rect: { x: rect.left, y: rect.top, w: rect.width, h: rect.height },
-        });
       }
-      return out.slice(0, 220);
+      return out;
     });
+    if (!texts.some(t => t.main)) throw new Error("No visible content: " + route);
 
+    // Hide glyphs without moving the text or changing currentColor backgrounds.
+    await page.addStyleTag({ content: "* { -webkit-text-fill-color: transparent !important; text-shadow: none !important; }" });
     const shot = await page.screenshot({ encoding: "base64", fullPage: false });
-
-    // ٥ نقاط حوالين النص، وبناخد اللون الأكثر تكرارًا — نقطة واحدة ممكن تقع
-    // على عنصر مجاور (زرار أو حدود) فتعطي قراءة غلط.
-    const points = [];
+    const sampled = await sample(shot, texts.flatMap(t => t.points));
+    let offset = 0;
     for (const t of texts) {
-      const cy = t.rect.y + t.rect.h / 2;
-      const right = t.rect.x + t.rect.w + 6;
-      const left = t.rect.x - 6;
-      const x = right + 6 < WIDTH ? right : left;
-      // فوق وتحت سطر النص (٦px) — جوه الصندوق ممكن تقع على حرف فتعطي لون النص نفسه
-      points.push(
-        { x: t.rect.x + 2, y: t.rect.y - 6 },
-        { x: t.rect.x + t.rect.w - 2, y: t.rect.y - 6 },
-        { x: t.rect.x + 2, y: t.rect.y + t.rect.h + 6 },
-        { x: t.rect.x + t.rect.w - 2, y: t.rect.y + t.rect.h + 6 },
-        { x, y: cy },
-      );
-    }
-
-    const sampled = await sample(shot, points);
-    texts.forEach((t, i) => {
-      if (t.ownBg) {
-        const fg0 = parseColor(t.color);
-        if (!fg0 || fg0[3] < 0.5) return;
-        const r0 = ratio([fg0[0], fg0[1], fg0[2]], t.ownBg);
-        const large0 = t.fontSize >= 24 || (t.fontSize >= 18.66 && t.weight >= 700);
-        const min0 = large0 ? 3 : 4.5;
-        if (r0 < min0) failures.push({ theme, route, ratio: Math.round(r0 * 100) / 100, min: min0, text: t.text, fg: t.color, bg: `rgb(${t.ownBg.join(",")})` });
-        return;
-      }
-      const candidates = sampled.out.slice(i * 5, i * 5 + 5).filter(Boolean);
-      if (!candidates.length) return;
-      const counts = new Map();
-      for (const c of candidates) {
-        const key = `${c[0]},${c[1]},${c[2]}`;
-        counts.set(key, (counts.get(key) ?? 0) + 1);
-      }
-      const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0].split(",").map(Number);
-      const bg = [best[0], best[1], best[2], 255];
       const fg = parseColor(t.color);
-      if (!fg || fg[3] < 0.5) return;
-      const r = ratio([fg[0], fg[1], fg[2]], [bg[0], bg[1], bg[2]]);
-      const large = t.fontSize >= 24 || (t.fontSize >= 18.66 && t.weight >= 700);
-      const min = large ? 3 : 4.5;
-      if (r < min) {
-        failures.push({ theme, route, ratio: Math.round(r * 100) / 100, min, text: t.text, fg: t.color, bg: `rgb(${bg[0]},${bg[1]},${bg[2]})` });
+      if (!fg) throw new Error("Unsupported color " + t.color);
+      const min = t.fontSize >= 24 || (t.fontSize >= 18.66 && t.weight >= 700) ? 3 : 4.5;
+      for (const point of t.points) {
+        const bg = sampled.out[offset++];
+        if (!bg) throw new Error("Missing pixel at " + JSON.stringify(point));
+        const blended = fg.slice(0, 3).map((v, i) => v * fg[3] + bg[i] * (1 - fg[3]));
+        const r = ratio(blended, bg);
+        if (r < min) {
+          failures.push({ theme, route, ratio: Math.round(r * 100) / 100, min, text: t.text, fg: t.color, bg: "rgb(" + bg.slice(0, 3).join(",") + ")" });
+        }
       }
-    });
+    }
   }
+  await page.removeScriptToEvaluateOnNewDocument(initial.identifier);
 }
 
 await browser.close();

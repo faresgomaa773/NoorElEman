@@ -45,7 +45,7 @@ export function SEO({
   breadcrumbs,
   canonicalPath,
 }: SEOProps) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const normalizedPath = normalizePath(canonicalPath ?? pathname);
   const routeMeta = ROUTE_SEO_META[normalizedPath];
 
@@ -54,7 +54,7 @@ export function SEO({
     description || routeMeta?.description || ROUTE_SEO_META["/"].description;
   const finalKeywords = keywords ?? routeMeta?.keywords ?? ROUTE_SEO_META["/"].keywords;
 
-  const indexable = !noindex && isIndexablePath(normalizedPath);
+  const indexable = !noindex && isIndexablePath(normalizedPath + search);
   const robotsDirective = indexable
     ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     : "noindex, follow";

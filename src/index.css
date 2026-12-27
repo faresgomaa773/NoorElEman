@@ -440,3 +440,62 @@
     background: linear-gradient(to left, transparent, hsl(var(--gold-500) / 0.55), transparent);
   }
 }
+
+/* Reading and daily navigation. Keep the outer margins usable with enlarged type. */
+.skip-content {
+  position: fixed;
+  z-index: 110;
+  inset-inline-start: 1rem;
+  top: 8px;
+  transform: translateY(-160%);
+  padding: 12px 20px;
+  border-radius: 12px;
+  color: hsl(var(--panel-foreground));
+  background: hsl(var(--panel));
+}
+.skip-content:focus { transform: none; }
+:where(a, button, input, select, summary):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+:where(main, footer, header) { overflow-wrap: anywhere; }
+:where(main, header, footer) :where(.flex, .grid) > :where(div, section, article, p) { min-inline-size: 0; }
+:where(main, header, footer) :is(.flex, .grid) > svg { flex-shrink: 0; }
+:where(main, footer, header) :is(a, button, select, input) { scroll-margin-block: 100px; }
+/* Keep keyboard and anchor destinations above the fixed audio controls. */
+html:has(.audio-player) { scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
+body:has(.audio-player) { padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
+.audio-player { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+/* Reuse the same paper and rosette at every breakpoint, with a flat fallback. */
+.prayer-panel, .reading-banner, .ornament {
+  background: linear-gradient(90deg, rgb(11 47 39 / .24), #103932 80%),
+    url("/prayer-ornament.webp") left center / auto min(100%, 380px) no-repeat, #103932;
+}
+.reading-banner > .pattern-arabesque { display: none; }
+.prayer-panel {
+  padding: clamp(16px, 4vw, 28px);
+}
+.prayer-panel option { color: hsl(var(--ink)); background: hsl(var(--surface)); }
+.prayer-grid, .daily-links { display: grid; gap: 10px; }
+.prayer-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,5.25rem),1fr)); }
+.daily-links { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.reading-tools button { min-height: 44px; min-width: 44px; height: auto; }
+.reading-tools button[aria-expanded] { background: hsl(var(--primary) / .09); }
+.reading-tools [hidden] { display: none; }
+.reading-banner { padding-block: 16px; }
+.reading-banner h1 { font-size: clamp(1.45rem,3.3vw,2rem); margin: 0; line-height: 1.5; }
+.reading-banner p { margin: 4px auto 0; font-size: .9rem; line-height: 1.7; }
+.reading-banner nav { margin-bottom: 4px; }
+.reading-banner .container > svg { display: none; }
+@media (max-width: 640px) {
+  body .container { padding-inline: clamp(12px,4vw,20px); }
+  body header .container { gap: 0; }
+  body header .container > a { margin-inline-end: auto; }
+  body header .container button { width: 44px; height: 44px; }
+  body .reading-banner { padding-block: 12px; }
+  body .reading-banner > .container > p { font-size: .84rem; }
+  main :is(.flex, .inline-flex) > .whitespace-nowrap { white-space: normal; }
+  main :is(button, a, summary) { max-inline-size: 100%; }
+  main :is(button, a).h-11 { height: auto; min-height: 44px; }
+  .daily-links { grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
+}

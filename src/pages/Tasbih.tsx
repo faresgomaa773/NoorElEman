@@ -97,7 +97,7 @@ const Tasbih = () => {
   return (
     <Layout>
       <SEO />
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#113125] via-[#1d4a37] to-[#2d6a4f] py-10 text-panel-foreground sm:py-14">
+      <section className="reading-banner relative overflow-hidden text-panel-foreground">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb items={[{ label: "السبحة الإلكترونية" }]} className="mb-5 text-panel-foreground/80" />
@@ -107,7 +107,7 @@ const Tasbih = () => {
         </div>
       </section>
 
-      <section className="container py-12 max-w-xl">
+      <section className="container py-4 max-w-xl">
         {/* Phrase selector */}
         <div className="flex items-center justify-between gap-2 mb-6">
           <Button variant="outline" size="icon" onClick={() => changePhrase(-1)} aria-label="السابق">
@@ -123,10 +123,10 @@ const Tasbih = () => {
         </div>
 
         {/* Counter */}
-        <Card className="p-8 bg-gradient-card text-center mb-6">
+        <Card className="p-4 bg-gradient-card text-center mb-6">
           <button
             onClick={increment}
-            className="relative w-56 h-56 mx-auto rounded-full bg-gradient-emerald shadow-glow active:scale-95 transition-spring select-none"
+            className="relative w-full max-w-[224px] aspect-square mx-auto rounded-full bg-gradient-emerald shadow-glow active:scale-95 transition-spring select-none"
             aria-label="عدّ"
           >
             {/* Progress ring */}
@@ -145,7 +145,7 @@ const Tasbih = () => {
                 key={state.count}
                 initial={{ scale: 0.7, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="font-display text-6xl font-bold"
+                className="font-display text-[clamp(2rem,14vw,3.75rem)] font-bold"
               >
                 {state.count}
               </motion.span>
@@ -153,7 +153,7 @@ const Tasbih = () => {
             </div>
           </button>
 
-          <div className="flex justify-center gap-3 mt-6">
+          <div className="flex flex-wrap justify-center gap-3 mt-6">
             <Button variant="outline" onClick={reset}>
               <RotateCcw className="h-4 w-4" /> تصفير
             </Button>
@@ -172,7 +172,7 @@ const Tasbih = () => {
           </Card>
           <Card className="p-5 text-center bg-gradient-card">
             <p className="text-xs text-muted-foreground mb-1">الإجمالي الكلي</p>
-            <p className="font-display text-3xl font-bold text-accent">{state.total}</p>
+            <p className="font-display text-3xl font-bold text-gold-ink">{state.total}</p>
           </Card>
         </div>
 
@@ -181,7 +181,7 @@ const Tasbih = () => {
           <Card className="p-5 bg-gradient-card">
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-display font-bold text-foreground">آخر الجلسات</h3>
-              <button onClick={resetAll} className="text-xs text-destructive hover:underline">
+              <button onClick={resetAll} className="min-h-11 text-xs text-destructive hover:underline">
                 مسح الكل
               </button>
             </div>

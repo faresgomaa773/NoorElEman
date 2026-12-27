@@ -10,7 +10,7 @@ export const SITE_ALTERNATE_NAMES = [
   "nooreleman.site",
 ];
 
-export const PUBLIC_PATHS = ["/", "/search", "/morning", "/evening", "/duas", "/hadith", "/quran", "/tasbih", "/quiz", "/privacy"];
+export const PUBLIC_PATHS = ["/", "/search", "/morning", "/evening", "/duas", "/hadith", "/quran", "/tasbih", "/quiz", "/qibla", "/privacy"];
 
 /**
  * Descriptive URL aliases that map human-readable SEO slugs to canonical public routes.
@@ -24,6 +24,7 @@ export const DESCRIPTIVE_ROUTE_ALIASES: Record<string, string> = {
   "/prophetic-hadiths": "/hadith",
   "/ahadith-nabawiya": "/hadith",
   "/ahadith": "/hadith",
+  "/qibla-direction": "/qibla",
   "/holy-quran": "/quran",
   "/electronic-tasbih": "/tasbih",
   "/islamic-quiz": "/quiz",
@@ -346,6 +347,14 @@ export const ROUTE_SEO_META: Record<string, RouteSeoMeta> = {
     ctaLabel: "الصفحة الرئيسية لنور الإيمان",
     faqs: HOME_FAQS,
   },
+  "/qibla": {
+    path: "/qibla",
+    title: "اتجاه القبلة | بوصلة الكعبة | نور الإيمان",
+    description: "حدّد اتجاه القبلة من موقعك أو اختر مدينتك لاتجاه تقريبي، واعرف المسافة إلى الكعبة المشرفة.",
+    keywords: "اتجاه القبلة, بوصلة القبلة, الكعبة, مكة, نور الإيمان",
+    heading: "اتجاه القبلة",
+    ctaLabel: "حدّد اتجاه القبلة",
+  },
   "/search": {
     path: "/search",
     title: "البحث في القرآن والأذكار والأدعية والأحاديث | نور الإيمان",
@@ -597,6 +606,7 @@ export function normalizePath(path: string): string {
 
 export function isIndexablePath(path: string): boolean {
   const normalized = normalizePath(path);
+  if (normalized === "/search" && new URLSearchParams(path.split("#")[0].split("?")[1]).has("q")) return false;
   if (PUBLIC_PATHS.includes(normalized)) return true;
 
   // Descriptive Surah URLs: /quran/1-al-fatiha .. /quran/114-an-nas

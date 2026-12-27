@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { Sparkles, Heart } from "lucide-react";
 
 const publicLinks = [
+  { to: "/search", label: "البحث", title: "البحث في الموقع" },
+  { to: "/qibla", label: "اتجاه القبلة", title: "تحديد اتجاه القبلة" },
   { to: "/morning", label: "أذكار الصباح مكتوبة", title: "قراءة أذكار الصباح الصحيحة من حصن المسلم" },
   { to: "/evening", label: "أذكار المساء مكتوبة", title: "قراءة أذكار المساء الصحيحة من حصن المسلم" },
   { to: "/duas", label: "الأدعية المأثورة", title: "أدعية من القرآن الكريم والسنة النبوية" },

@@ -31,7 +31,7 @@ const QUIZ_ROUND_SIZE = 10;
 const QUIZ_POOL_LIMIT = 200;
 
 const Quiz = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
   const questionPoolRef = useRef<Question[]>(deduplicateQuestions(DEFAULT_QUESTIONS));
   const [questions, setQuestions] = useState<Question[]>(() => {
@@ -48,6 +48,7 @@ const Quiz = () => {
   const [selected, setSelected] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   /** true when the current answer was played without an account (practice). */
+  const [practiceRound, setPracticeRound] = useState(false);
   const [practice, setPractice] = useState(false);
   const [correctAnswer, setCorrectAnswer] = useState<string | null>(null);
   const [revealedExplanation, setRevealedExplanation] = useState<string | null>(null);
@@ -135,7 +136,8 @@ const Quiz = () => {
     // The answer key lives on the server (src/data/quizAnswers.ts never reaches
     // the bundle), so a signed-in player is scored by submit_quiz_answer and
     // nothing is decided here.
-    if (!user) {
+    if (!user || practiceRound) {
+      setPracticeRound(true);
       // Practice: playable, but nothing here can say what is right, and there
       // is no account to keep points on. Say that instead of pretending.
       setPractice(true);
@@ -189,7 +191,7 @@ const Quiz = () => {
       setDone(true);
       toast({
         title: "أتممت الاختبار!",
-        description: user ? `حصلت على ${score} نقطة` : "الجولة دي كانت تدريب من غير نقاط",
+        description: user && !practiceRound ? `حصلت على ${score} نقطة` : "الجولة دي كانت تدريب من غير نقاط",
       });
     } else {
       setIdx((i) => i + 1);
@@ -203,6 +205,7 @@ const Quiz = () => {
   };
 
   const restart = () => {
+    setPracticeRound(false);
     setIdx(0);
     setSelected(null);
     setPractice(false);
@@ -235,7 +238,7 @@ const Quiz = () => {
   return (
     <Layout>
       <SEO />
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#113125] via-[#1d4a37] to-[#2d6a4f] py-10 text-panel-foreground sm:py-14">
+      <section className="reading-banner relative overflow-hidden text-panel-foreground">
         <div className="absolute inset-0 pattern-arabesque opacity-20" />
         <div className="container relative text-center">
           <PageBreadcrumb items={[{ label: "الاختبار الديني" }]} className="mb-5 text-panel-foreground/80" />
@@ -245,7 +248,7 @@ const Quiz = () => {
         </div>
       </section>
 
-      <section className="container py-12 max-w-2xl">
+      <section className="container py-4 max-w-2xl">
         {!user && (
           <div className="mb-6 bg-accent-soft border border-accent/30 rounded-xl p-4 flex items-center justify-between gap-3 flex-wrap">
             <p className="text-sm text-foreground">
@@ -274,7 +277,7 @@ const Quiz = () => {
               <Trophy className="h-10 w-10 text-accent-foreground" />
             </div>
             <h2 className="font-display text-3xl font-bold mb-2">أحسنت!</h2>
-            {user ? (
+            {!practiceRound ? (
               <>
                 <p className="text-muted-foreground mb-6">حصلت على</p>
                 <p className="font-display text-6xl font-bold text-primary mb-2">{score}</p>
@@ -288,6 +291,9 @@ const Quiz = () => {
                 </p>
               </>
             )}
+            {practiceRound ? (
+              <p role="status" className="my-6 font-bold text-primary">أكملت {questions.length} أسئلة تدريبية</p>
+            ) : (
             <div className="grid grid-cols-3 gap-3 max-w-md mx-auto mb-8">
               <div className="bg-accent-soft border border-accent/30 rounded-xl p-3">
                 <Target className="mx-auto mb-1 h-4 w-4 text-gold-ink" />
@@ -304,7 +310,7 @@ const Quiz = () => {
                 <p className="text-xs text-muted-foreground">أطول سلسلة</p>
                 <p className="font-display font-bold text-foreground">🔥 {bestStreak}</p>
               </div>
-            </div>
+            </div>)}
             <div className="flex gap-3 justify-center flex-wrap">
               <Button variant="emerald" size="lg" onClick={restart}>
                 اختبار جديد
@@ -319,9 +325,9 @@ const Quiz = () => {
             <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
               <div className="flex items-center gap-2">
                 <Badge variant="secondary">{current.category}</Badge>
-                <Badge variant="outline" className="gap-1 text-accent-ink">
+                {user && !practiceRound && <Badge variant="outline" className="gap-1 text-accent-ink">
                   <Award className="h-3 w-3" /> {current.points} نقطة
-                </Badge>
+                </Badge>}
               </div>
               <div className="flex items-center gap-3 text-sm text-muted-foreground">
                 {streak >= 2 && (
@@ -336,7 +342,7 @@ const Quiz = () => {
                 )}
                 <span>
                   سؤال {idx + 1} / {questions.length} •{" "}
-                  <span className="text-gold-ink font-bold">{score} نقطة</span>
+                  <span className="text-gold-ink font-bold">{user && !practiceRound ? score + " نقطة" : "تدريب"}</span>
                 </span>
               </div>
             </div>
@@ -383,7 +389,8 @@ const Quiz = () => {
                         key={opt.key}
                         whileTap={{ scale: revealed ? 1 : 0.98 }}
                         onClick={() => handleSelect(opt.key)}
-                        disabled={revealed || submitting}
+                        aria-pressed={isSelected}
+                        disabled={authLoading || revealed || submitting}
                         className={`w-full text-right border-2 rounded-xl p-4 transition-smooth flex items-center justify-between gap-3 ${cls}`}
                       >
                         <div className="flex items-center gap-3 flex-1">
@@ -391,7 +398,7 @@ const Quiz = () => {
                             className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-display font-bold text-sm ${
                               revealed && isCorrect
                                 ? "bg-success text-success-foreground"
-                                : revealed && isSelected
+                                : revealed && !practice && isSelected
                                   ? "bg-destructive text-destructive-foreground"
                                   : "bg-muted text-muted-foreground"
                             }`}
@@ -403,7 +410,7 @@ const Quiz = () => {
                         {revealed && isCorrect && (
                           <Check className="h-5 w-5 text-success shrink-0" />
                         )}
-                        {revealed && isSelected && !isCorrect && (
+                        {revealed && !practice && isSelected && !isCorrect && (
                           <X className="h-5 w-5 text-destructive shrink-0" />
                         )}
                       </motion.button>
@@ -421,8 +428,7 @@ const Quiz = () => {
                       <Sparkles className="h-4 w-4 text-accent" /> تدريب من غير حساب
                     </p>
                     <p className="text-sm text-foreground/80 leading-relaxed">
-                      اختيارك اتسجل، لكن الإجابة الصح والنقاط محتاجة حساب: التصحيح بيحصل على
-                      السيرفر عشان مفتاح الإجابات مايبقاش في المتصفح.
+                      تم تسجيل اختيارك. سجّل الدخول قبل بدء جولة جديدة لتصحيح الإجابات وجمع النقاط.
                     </p>
                     <Button asChild size="sm" variant="gold" className="mt-3">
                       <Link to="/auth">

@@ -61,7 +61,7 @@ const ScrollToTop = () => {
 
 const App = () => {
   useEffect(() => {
-    return prefetchPriorityRoutes(["/morning", "/evening", "/duas", "/hadith", "/favorites", "/quran", "/tasbih"]);
+    return prefetchPriorityRoutes(["/morning", "/evening", "/quran"]);
   }, []);
 
   return (

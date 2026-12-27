@@ -47,10 +47,13 @@ describe("Application Pages & Core Functionality", () => {
 
   it("renders the Home page with hero, daily dhikr, and navigation sections", () => {
     renderWithProviders(<Index />);
-    // The h1 is the site name; the verse sits next to it as a paragraph.
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/^نور الإيمان$/);
     expect(screen.getByText(/وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /أذكار الصباح والمساء/ })).toHaveAttribute("href", "/morning");
+    const shortcuts = screen.getByRole("navigation", { name: "اختصارات سريعة" });
+    expect(shortcuts.querySelector('a[href="/morning"]')).toHaveTextContent("أذكار الصباح");
+    expect(shortcuts.querySelector('a[href="/evening"]')).toHaveTextContent("أذكار المساء");
+    expect(screen.getByLabelText("البحث في الموقع")).toHaveAttribute("href", "/search");
+    expect(screen.getByLabelText("مواقيت الصلاة").querySelector('a[href="/qibla"]')).toBeTruthy();
     expect(screen.getByRole("link", { name: /تصفح المصحف الشريف/ })).toHaveAttribute("href", "/quran");
     expect(screen.getByText("استكشف أقسام الموقع")).toBeInTheDocument();
     expect(screen.getByText("أقسام الموقع")).toBeInTheDocument();
@@ -83,6 +86,7 @@ describe("Application Pages & Core Functionality", () => {
   it("supports Reading Mode (font size, background color, and Night Mode) in Azkar and Quran pages", async () => {
     const { unmount } = renderWithProviders(<Morning />, "/morning");
 
+    fireEvent.click(screen.getByRole("button", { name: "ضبط القراءة" }));
     const readingModeBtn = screen.getByRole("button", { name: /وضع القراءة/ });
     fireEvent.click(readingModeBtn);
 
@@ -105,6 +109,7 @@ describe("Application Pages & Core Functionality", () => {
 
     // Verify settings persist when navigating to the Quran page
     renderWithProviders(<Quran />, "/quran");
+    fireEvent.click(screen.getByRole("button", { name: "ضبط القراءة" }));
     expect(screen.getByText("الخط: كبير")).toBeInTheDocument();
     expect(screen.getByLabelText("تفعيل وضع الراحة للعين")).toHaveAttribute("aria-pressed", "true");
 

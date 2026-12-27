@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { SEO } from "@/components/SEO";
 import { HOME_FAQS, POPULAR_SURAHS, DUA_CATEGORY_SLUGS, HADITH_CATEGORY_SLUGS } from "@/lib/site";
-import { Link } from "react-router-dom";
 import {
   Sun,
   Moon,
@@ -11,12 +10,10 @@ import {
   Trophy,
   Sparkles,
   ArrowLeft,
-  Calendar,
   CircleDot,
   Heart,
   HelpCircle,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/Layout";
 import { DailyDhikrCard } from "@/components/DailyDhikrCard";
 import { WirdCard } from "@/components/WirdCard";
@@ -35,12 +32,11 @@ const features = [
   { to: "/profile", title: "حسابي ونقاطي", desc: "تابع تقدمك وإحصائيات إجاباتك ونقاطك في الاختبارات", icon: Sparkles },
 ];
 
-/** الوجهات الأربع اللي بيفتحها القارئ كل يوم، في صف واحد فوق. */
 const quickTiles = [
   { to: "/morning", label: "أذكار الصباح", icon: Sun },
-  { to: "/quran", label: "القرآن", icon: BookOpen },
+  { to: "/evening", label: "أذكار المساء", icon: Moon },
   { to: "/tasbih", label: "السبحة", icon: CircleDot },
-  { to: "/profile", label: "حسابي", icon: Sparkles },
+  { to: "/favorites", label: "المفضلة", icon: Heart },
 ];
 
 const dailyVerses = [
@@ -81,34 +77,6 @@ const getDailyVerse = () => {
   const today = new Date();
   const seed = today.getFullYear() * 372 + (today.getMonth() + 1) * 31 + today.getDate();
   return dailyVerses[seed % dailyVerses.length];
-};
-
-const getHijriToday = () => {
-  const now = new Date();
-  try {
-    return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(now);
-  } catch {
-    try {
-      return new Intl.DateTimeFormat("ar-SA-u-ca-islamic", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      }).format(now);
-    } catch {
-      return now.toLocaleDateString("ar-EG", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      });
-    }
-  }
 };
 
 /** عنوان بطاقة: لافتة ذهبية صغيرة فوق العنوان، ولينك «الكل» على الشمال. */
@@ -167,7 +135,6 @@ function CategoryChip({ to, title, children }: { to: string; title: string; chil
 
 const Index = () => {
   const verse = getDailyVerse();
-  const hijriToday = getHijriToday();
   const today = new Date().toLocaleDateString("ar-EG", {
     weekday: "long",
     year: "numeric",
@@ -178,91 +145,33 @@ const Index = () => {
   return (
     <Layout>
       <SEO faqs={HOME_FAQS} />
+      <h1 className="sr-only">نور الإيمان</h1>
       <div className="container space-y-5 pb-4 pt-3 md:space-y-6 md:pt-6">
-        {/* البانر: التاريخ، الاسم، سطر شرح، فعلين، والآية في لوحة على الجناب */}
-        <section>
-          <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-emerald text-panel-foreground shadow-emerald">
-            <div className="absolute inset-0 pattern-arabesque opacity-[0.07]" aria-hidden="true" />
-            <div
-              className="pointer-events-none absolute -top-28 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-gold-500/10 blur-3xl"
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute inset-1.5 rounded-[1.45rem] border border-gold-500/20"
-              aria-hidden="true"
-            />
-            <div className="relative px-5 py-5 md:px-9 md:py-9 lg:flex lg:items-center lg:justify-between lg:gap-8">
-              <div className="min-w-0 lg:max-w-2xl">
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-gold-500/25 bg-white/5 px-2.5 py-1 text-caption font-medium text-accent-on-emerald">
-                  <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{hijriToday}</span>
-                </span>
-                <h1 className="mb-0 mt-3 font-display text-[2rem] font-bold leading-[1.18] text-panel-foreground lg:text-[2.6rem]">
-                  نور الإيمان
-                </h1>
-                <p className="sr-only">
-                  نور الإيمان (نور الايمان) — موقع الأذكار والأدعية والأحاديث النبوية والقرآن الكريم
-                </p>
-                <p className="mb-0 mt-2 max-w-md text-[0.95rem] leading-relaxed text-panel-foreground/80 md:text-base">
-                  أذكار الصباح والمساء، الأدعية المأثورة، والقرآن الكريم، في مكان واحد منظّم.
-                </p>
-                <div className="mt-4 flex flex-col items-stretch gap-1 sm:flex-row sm:items-center sm:gap-x-4 md:mt-5">
-                  <Button asChild variant="gold" className="h-12 rounded-xl px-5 font-display text-[0.95rem] sm:w-auto">
-                    <Link to="/morning">
-                      أذكار الصباح والمساء <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </Button>
-                  <Link
-                    to="/quran"
-                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-[0.95rem] font-semibold text-accent-on-emerald underline-offset-4 transition-base hover:underline"
-                  >
-                    تصفح المصحف الشريف
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-              <div className="mt-5 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-4 text-center lg:mt-0 lg:w-full lg:max-w-md lg:shrink-0">
-                <p className="mb-0 font-quran text-[1.1rem] leading-[2] text-accent-on-emerald md:text-[1.2rem]">
-                  ﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* أربع وجهات سريعة */}
-        <section aria-label="اختصارات سريعة">
-          <div className="grid grid-cols-4 gap-2 md:gap-3">
-            {quickTiles.map((tile) => {
-              const Icon = tile.icon;
-              return (
-                <SmartLink
-                  key={tile.to}
-                  to={tile.to}
-                  className="group flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-border bg-surface px-1 py-3 text-center shadow-e1 transition-base hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-e2 md:min-h-[68px] md:flex-row md:justify-start md:gap-3 md:px-4"
-                >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-primary ring-1 ring-inset ring-primary/10 transition-base group-hover:bg-brand-100">
-                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-                  </span>
-                  <span className="text-caption font-semibold leading-tight text-ink-soft md:text-label">
-                    {tile.label}
-                  </span>
-
+        <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_1fr]">
+          <section aria-label="مواقيت الصلاة">
+            <PrayerTimesHero />
+          </section>
+          <div className="grid min-w-0 gap-4">
+            <WirdCard />
+            <nav aria-label="اختصارات سريعة" className="daily-links">
+              {quickTiles.map(({ to, label, icon: Icon }) => (
+                <SmartLink key={to} to={to}
+                  className="flex min-h-16 items-center gap-2 rounded-2xl border bg-surface px-3 py-2 font-semibold text-ink transition-colors hover:border-primary">
+                  <Icon className="size-5 shrink-0 text-primary" aria-hidden />
+                  {label}
                 </SmartLink>
-              );
-            })}
+              ))}
+            </nav>
           </div>
-        </section>
-
-        {/* مواقيت الصلاة: نفس الودجت المحسوبة على الجهاز */}
-        <section aria-label="مواقيت الصلاة">
-          <PrayerTimesHero />
-        </section>
-
-        {/* ذكر اليوم + الورد */}
-        <section className="grid gap-4 lg:grid-cols-2" aria-label="ذكر اليوم وورد الختمة">
+        </div>
+        <section className="grid items-stretch gap-4 lg:grid-cols-2" aria-label="ذكر اليوم">
           <DailyDhikrCard />
-          <WirdCard />
+          <div className="flex flex-col items-center justify-center gap-3 rounded-3xl border bg-surface px-5 py-6 text-center">
+            <p className="mb-0 font-quran text-2xl leading-loose text-ink">﴿ وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ ﴾</p>
+            <SmartLink to="/quran/51-adh-dhaariyat#quran-ayah-55" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary">
+              سورة الذاريات · الآية ٥٥ <ArrowLeft className="size-4" aria-hidden />
+            </SmartLink>
+          </div>
         </section>
 
         {/* أقسام الموقع كصفوف داخل بطاقة واحدة */}
