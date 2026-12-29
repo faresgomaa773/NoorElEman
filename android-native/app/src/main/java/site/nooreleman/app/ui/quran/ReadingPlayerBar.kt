@@ -61,11 +61,11 @@ internal fun PlayerBar(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
+            .clip(RoundedCornerShape(topStart = NoorRadius.card, topEnd = NoorRadius.card))
             .testTag("player-bar"),
         color = NoorTheme.palette.HeroStart,
     ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = buildString {
                     append(if (surahName != null) "سورة $surahName" else arabicDigits("سورة ${state.surah}"))
@@ -88,7 +88,7 @@ internal fun PlayerBar(
             }
             Row(
                 Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PlayerButton(tag = "player-repeat", label = "غيّر التكرار", onClick = { controller.cycleRepeat() }) {
@@ -147,7 +147,7 @@ internal fun PlayerButton(tag: String, label: String, onClick: () -> Unit, conte
             .background(if (tag == "player-toggle") NoorTheme.palette.AccentOnEmerald else NoorTheme.palette.OnPanel.copy(alpha = 0.09f))
             .testTag(tag)
             .clickable(onClickLabel = label, onClick = onClick)
-            .padding(horizontal = 7.dp),
+            .padding(horizontal = NoorSpacing.sm),
         contentAlignment = Alignment.Center,
     ) {
         content()

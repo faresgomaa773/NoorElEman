@@ -63,6 +63,7 @@ import site.nooreleman.app.ui.theme.MushafPalette
 import site.nooreleman.app.ui.theme.NoorIconSize
 import site.nooreleman.app.ui.theme.NoorIcons
 import site.nooreleman.app.ui.theme.NoorSpacing
+import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.arabicDigits
 
 /**
@@ -172,9 +173,9 @@ internal fun ReaderMushaf(
                         "${arabicDigits(it.toString())} من ${arabicDigits(MUSHAF_PAGE_COUNT.toString())}"
                     } ?: "",
                     modifier = Modifier.heightIn(min = 48.dp).testTag("mushaf-page-counter")
-                        .clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer)
+                        .clip(RoundedCornerShape(NoorRadius.chip)).background(MaterialTheme.colorScheme.primaryContainer)
                         .clickable(onClickLabel = "الانتقال إلى صفحة") { pageInput = ""; jumpOpen = true }
-                        .wrapContentHeight().padding(horizontal = 5.dp),
+                        .wrapContentHeight().padding(horizontal = NoorSpacing.sm),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,

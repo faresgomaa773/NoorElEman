@@ -131,7 +131,7 @@ fun TasbihCounterCard(
             contentAlignment = Alignment.Center,
         ) {
             val accent = NoorTheme.palette.AccentOnEmerald
-            Canvas(Modifier.matchParentSize().padding(7.dp)) {
+            Canvas(Modifier.matchParentSize().padding(NoorSpacing.sm)) {
                 val stroke = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
                 drawCircle(accent.copy(alpha = 0.24f), style = stroke)
                 if (!free && count > 0) {

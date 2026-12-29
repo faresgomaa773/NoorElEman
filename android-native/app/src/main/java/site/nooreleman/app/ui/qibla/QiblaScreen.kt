@@ -55,6 +55,7 @@ import site.nooreleman.app.qibla.CompassState
 import site.nooreleman.app.qibla.SensorCompassSource
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorSpacing
+import site.nooreleman.app.ui.theme.NoorRadius
 import kotlinx.coroutines.delay
 import site.nooreleman.app.ui.theme.arabicDigits
 import java.time.ZoneId
@@ -167,9 +168,9 @@ fun QiblaScreen(
         }
 
         Column(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(NoorRadius.card))
                 .background(Brush.linearGradient(listOf(NoorTheme.palette.HeroStart, NoorTheme.palette.HeroEnd)))
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.sm),
         ) {
             Text(
                 text = state.city.name,
@@ -219,8 +220,8 @@ fun QiblaScreen(
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.primaryContainer).padding(10.dp).testTag("qibla-status"),
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(NoorRadius.button))
+                .background(MaterialTheme.colorScheme.primaryContainer).padding(NoorSpacing.md).testTag("qibla-status"),
         )
         TextButton(
             onClick = onCalibrate,
