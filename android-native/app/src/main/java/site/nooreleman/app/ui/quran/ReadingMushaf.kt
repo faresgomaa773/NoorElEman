@@ -1,5 +1,19 @@
 package site.nooreleman.app.ui.quran
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +63,7 @@ import site.nooreleman.app.ui.theme.MushafPalette
 import site.nooreleman.app.ui.theme.NoorIconSize
 import site.nooreleman.app.ui.theme.NoorIcons
 import site.nooreleman.app.ui.theme.NoorSpacing
+import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.arabicDigits
 
 /**
@@ -74,6 +89,31 @@ internal fun ReaderMushaf(
     // A request for page zero resolves the reading position once. Do not write
     // the resulting page back into the request, which would load it again and
     // detach the page layout just as the first result becomes visible.
+    var jumpOpen by rememberSaveable { mutableStateOf(false) }
+    var pageInput by rememberSaveable { mutableStateOf("") }
+    if (jumpOpen) {
+        val destination = parseMushafPage(pageInput)
+        AlertDialog(
+            onDismissRequest = { jumpOpen = false },
+            title = { Text("الانتقال إلى صفحة") },
+            text = {
+                OutlinedTextField(
+                    value = pageInput,
+                    onValueChange = { pageInput = it },
+                    singleLine = true,
+                    isError = pageInput.isNotEmpty() && destination == null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    label = { Text("رقم الصفحة من ١ إلى ٦٠٤") },
+                    modifier = Modifier.testTag("mushaf-page-input"),
+                )
+            },
+            confirmButton = {
+                TextButton(enabled = destination != null, modifier = Modifier.testTag("mushaf-jump"),
+                    onClick = { destination?.let { selectedPage = it }; jumpOpen = false }) { Text("انتقال") }
+            },
+            dismissButton = { TextButton(onClick = { jumpOpen = false }) { Text("إلغاء") } },
+        )
+    }
     val requested = selectedPage
     // الصفحة اللي بعدها واللي قبلها بيتحملوا في الخلفية، فالتقليب بالسحب بيعرض
     // صفحة جاهزة بدل ما يبان «بنفتح صفحة المصحف…».
@@ -105,7 +145,7 @@ internal fun ReaderMushaf(
         // the right and the auto-mirrored Android icon must point right.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = NoorSpacing.sm).testTag("mushaf-toolbar"),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = NoorSpacing.sm).testTag("mushaf-toolbar"),
                 horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -132,13 +172,17 @@ internal fun ReaderMushaf(
                     text = currentPage?.let {
                         "${arabicDigits(it.toString())} من ${arabicDigits(MUSHAF_PAGE_COUNT.toString())}"
                     } ?: "",
-                    modifier = Modifier.testTag("mushaf-page-counter"),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("mushaf-page-counter")
+                        .clip(RoundedCornerShape(NoorRadius.chip)).background(MaterialTheme.colorScheme.primaryContainer)
+                        .clickable(onClickLabel = "الانتقال إلى صفحة") { pageInput = ""; jumpOpen = true }
+                        .wrapContentHeight().padding(horizontal = NoorSpacing.sm),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                 )
                 Text(
                     text = arabicDigits(ReadingPreferences.label(fontScale)),
-                    modifier = Modifier.weight(1f).testTag("reading-font-value"),
+                    modifier = Modifier.testTag("reading-font-value"),
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                 )
@@ -210,6 +254,10 @@ private data class ReaderMushafPage(
 
 /** عدد صفحات المصحف. */
 private const val MUSHAF_PAGE_COUNT = 604
+
+internal fun parseMushafPage(input: String): Int? =
+    input.trim().takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
+        ?.toIntOrNull()?.takeIf { it in 1..MUSHAF_PAGE_COUNT }
 
 /** صفحة مصحف كاملة من قاعدة البيانات: كلماتها واسم السورة والجزء وأسماء سورها. */
 private fun readMushafPage(db: QuranDatabase, page: Int): ReaderMushafPage {

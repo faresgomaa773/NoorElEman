@@ -1,5 +1,12 @@
 package site.nooreleman.app.ui.quran
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +48,7 @@ import site.nooreleman.app.ui.theme.arabicDigits
 /**
  * شريط المشغّل السفلي وأزراره.
  *
- * مفصول من `ReadingScreen.kt` (C6) — نفس الكود منقول زي ما هو.
+ * التقدّم يمثّل ترتيب الآية في السورة، وليس زمن التسجيل.
  */
 @Composable
 internal fun PlayerBar(
@@ -49,21 +56,16 @@ internal fun PlayerBar(
     surahName: String?,
     controller: RecitationController,
     modifier: Modifier = Modifier,
+    ayahCount: Int = 0,
 ) {
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .height(PlayerBarHeight)
+            .clip(RoundedCornerShape(topStart = NoorRadius.card, topEnd = NoorRadius.card))
             .testTag("player-bar"),
-        color = NoorTheme.palette.SurfaceMuted,
+        color = NoorTheme.palette.HeroStart,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = NoorSpacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
-        ) {
+        Column(Modifier.padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = buildString {
                     append(if (surahName != null) "سورة $surahName" else arabicDigits("سورة ${state.surah}"))
@@ -71,51 +73,65 @@ internal fun PlayerBar(
                     if (state.hasError) append(" · تعذّر التشغيل") else if (state.isLoading) append(" · بيحمّل…")
                 },
                 style = MaterialTheme.typography.labelSmall,
-                color = NoorTheme.palette.Ink,
+                color = NoorTheme.palette.OnPanel,
                 modifier = Modifier
-                    .weight(1f)
+                    .fillMaxWidth()
                     .testTag("player-status"),
             )
-            PlayerButton(tag = "player-repeat", label = "غيّر التكرار", onClick = { controller.cycleRepeat() }) {
-                Text(
-                    text = when (state.options.repeat) {
-                        RepeatMode.Off -> "تكرار"
-                        RepeatMode.Ayah -> "آية"
-                        RepeatMode.Surah -> "سورة"
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = NoorTheme.palette.InkSoft,
+            if (ayahCount > 0 && state.ayah != null && state.ayah in 1..ayahCount) {
+                LinearProgressIndicator(
+                    progress = { state.ayah.toFloat() / ayahCount },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("player-verse-progress"),
+                    color = NoorTheme.palette.AccentOnEmerald,
+                    trackColor = NoorTheme.palette.OnPanel.copy(alpha = 0.2f),
                 )
             }
-            PlayerButton(tag = "player-speed", label = "غيّر السرعة", onClick = { controller.cycleSpeed() }) {
-                Text(
-                    text = arabicDigits("${state.options.speed}×"),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = NoorTheme.palette.InkSoft,
-                )
-            }
-            PlayerButton(tag = "player-next", label = "الآية اللي بعدها", onClick = { controller.next() }) {
-                Text(text = "›", style = MaterialTheme.typography.titleMedium, color = NoorTheme.palette.InkSoft)
-            }
-            if (state.hasError) {
-                PlayerButton(tag = "player-retry", label = "حاول تاني", onClick = { controller.retry() }) {
-                    Text(text = "↻", style = MaterialTheme.typography.titleMedium, color = NoorTheme.palette.Emerald500)
-                }
-            }
-            PlayerButton(
-                tag = "player-toggle",
-                label = if (state.isPlaying) "إيقاف مؤقت" else "تشغيل",
-                onClick = { controller.toggle() },
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (state.isPlaying) {
-                    PauseGlyph(color = NoorTheme.palette.Emerald500, description = "إيقاف مؤقت")
-                } else {
-                    Icon(
-                        imageVector = Icons.Filled.PlayArrow,
-                        contentDescription = "تشغيل",
-                        tint = NoorTheme.palette.Emerald500,
-                        modifier = Modifier.size(NoorIconSize.md),
+                PlayerButton(tag = "player-repeat", label = "غيّر التكرار", onClick = { controller.cycleRepeat() }) {
+                    Text(
+                        text = when (state.options.repeat) {
+                            RepeatMode.Off -> "تكرار"
+                            RepeatMode.Ayah -> "آية"
+                            RepeatMode.Surah -> "سورة"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = NoorTheme.palette.OnPanel,
                     )
+                }
+                PlayerButton(tag = "player-speed", label = "غيّر السرعة", onClick = { controller.cycleSpeed() }) {
+                    Text(
+                        text = arabicDigits("${state.options.speed}×"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = NoorTheme.palette.OnPanel,
+                    )
+                }
+                PlayerButton(tag = "player-next", label = "الآية اللي بعدها", onClick = { controller.next() }) {
+                    Icon(Icons.Filled.SkipPrevious, "الآية التالية", tint = NoorTheme.palette.OnPanel)
+                }
+                if (state.hasError) {
+                    PlayerButton(tag = "player-retry", label = "حاول تاني", onClick = { controller.retry() }) {
+                        Icon(Icons.Filled.Refresh, "إعادة المحاولة", tint = NoorTheme.palette.AccentOnEmerald)
+                    }
+                }
+                PlayerButton(
+                    tag = "player-toggle",
+                    label = if (state.isPlaying) "إيقاف مؤقت" else "تشغيل",
+                    onClick = { controller.toggle() },
+                ) {
+                    if (state.isPlaying) {
+                        PauseGlyph(color = NoorTheme.palette.HeroStart, description = "إيقاف مؤقت")
+                    } else {
+                        Icon(
+                            imageVector = Icons.Filled.PlayArrow,
+                            contentDescription = "تشغيل",
+                            tint = NoorTheme.palette.HeroStart,
+                            modifier = Modifier.size(NoorIconSize.md),
+                        )
+                    }
                 }
             }
         }
@@ -126,10 +142,12 @@ internal fun PlayerBar(
 internal fun PlayerButton(tag: String, label: String, onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
         modifier = Modifier
-            .size(MinTouchTarget)
+            .sizeIn(minWidth = MinTouchTarget, minHeight = MinTouchTarget)
             .clip(RoundedCornerShape(NoorRadius.chip))
+            .background(if (tag == "player-toggle") NoorTheme.palette.AccentOnEmerald else NoorTheme.palette.OnPanel.copy(alpha = 0.09f))
             .testTag(tag)
-            .clickable(onClickLabel = label, onClick = onClick),
+            .clickable(onClickLabel = label, onClick = onClick)
+            .padding(horizontal = NoorSpacing.sm),
         contentAlignment = Alignment.Center,
     ) {
         content()

@@ -70,6 +70,7 @@ class QiblaScreenRenderTest {
         rule.onNodeWithTag("qibla-turn").assertTextEquals("انحراف السهم: ٤٠٫٠°")
         rule.onNodeWithTag("qibla-status").assertTextEquals("لف التليفون لحد ما علامة الكعبة تبقى فوق")
         rule.onNodeWithTag("qibla-calibrate").assertIsDisplayed()
+        rule.onNodeWithTag("qibla-guidance").assertTextEquals("اتجه يمينًا")
         capture("qibla-screen.png")
 
         // البوابة على اتجاه السهم نفسه، بالبكسل: الانحراف +٤٠° (مع عقارب الساعة)

@@ -62,7 +62,6 @@ internal fun AyahList(
     bookmarks: Bookmarks,
     playerState: PlayerState,
     canPlay: Boolean,
-    reserveBottom: Boolean,
     onPlay: (Int) -> Unit,
 ) {
     LazyColumn(
@@ -76,12 +75,7 @@ internal fun AyahList(
             bottom = NoorSpacing.xxl,
         ),
     ) {
-        // مساحة شريط المشغّل موجودة دايمًا كعنصر واحد بارتفاع متغيّر:
-        // لو ظهر واختفى كعنصر، عدد عناصر القائمة بيتغيّر أثناء القياس وده
-        // بيرمي استثناء جوه LazyColumn على الأجهزة البطيئة.
-        item(key = "player-space") {
-            Box(Modifier.height(if (reserveBottom) PlayerBarHeight else 0.dp))
-        }
+        // Keep list indices aligned with the saved zero-based verse position.
         items(ayahs, key = { "${it.surah}-${it.numberInSurah}" }) { ayah ->
             Column(
                 modifier = Modifier

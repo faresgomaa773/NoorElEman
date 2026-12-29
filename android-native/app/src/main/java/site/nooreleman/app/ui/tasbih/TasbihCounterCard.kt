@@ -1,5 +1,10 @@
 package site.nooreleman.app.ui.tasbih
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,7 +41,7 @@ import site.nooreleman.app.data.AdhkarData
 import site.nooreleman.app.data.AdhkarItem
 import site.nooreleman.app.data.TasbihCounter
 import site.nooreleman.app.ui.theme.MinTouchTarget
-import site.nooreleman.app.ui.theme.NoorColors
+import site.nooreleman.app.ui.theme.NoorTheme
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 import site.nooreleman.app.ui.theme.QuranTextSize
@@ -79,6 +83,7 @@ fun TasbihCounterCard(
     var selected by remember { mutableStateOf(options.firstOrNull { it.id == counter.dhikrId } ?: options.first()) }
     var target by remember { mutableIntStateOf(counter.target) }
     var count by remember { mutableIntStateOf(counter.count) }
+    var resetCount by remember(counter) { mutableIntStateOf(0) }
     val haptics = LocalHapticFeedback.current
     val free = target <= 0
     val done = !free && count >= target
@@ -87,8 +92,8 @@ fun TasbihCounterCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(NoorRadius.card))
-            .background(NoorColors.Surface)
-            .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.card))
+            .background(NoorTheme.palette.Surface)
+            .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.card))
             .padding(NoorSpacing.lg)
             .testTag("tasbih-card"),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -97,7 +102,7 @@ fun TasbihCounterCard(
         Text(
             text = "عدّاد التسبيح",
             style = MaterialTheme.typography.labelSmall,
-            color = NoorColors.InkMuted,
+            color = NoorTheme.palette.InkMuted,
         )
 
         // الذكر الحالي فوق الدائرة، بخط المصحف.
@@ -109,64 +114,34 @@ fun TasbihCounterCard(
             modifier = Modifier.testTag("tasbih-dhikr"),
         )
 
-        // اختيار الذكر: صف كامل لكل ذكر عشان النص ما يتقصّش.
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
-        ) {
-            options.forEach { option ->
-                val active = option.id == selected.id
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = MinTouchTarget)
-                        .clip(RoundedCornerShape(NoorRadius.chip))
-                        .background(
-                            if (active) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.primaryContainer
-                        )
-                        .clickable {
-                            selected = option
-                            counter.dhikrId = option.id
-                            counter.reset()
-                            count = 0
-                        }
-                        .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.sm)
-                        .testTag("tasbih-pick-${option.id}"),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = option.text,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (active) MaterialTheme.colorScheme.onPrimary
-                        else MaterialTheme.colorScheme.onPrimaryContainer,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                    )
-                }
-            }
-        }
-
         Box(
             modifier = Modifier
-                .size(150.dp)
-                .clip(RoundedCornerShape(NoorRadius.chip))
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .border(2.dp, MaterialTheme.colorScheme.secondary, RoundedCornerShape(NoorRadius.chip))
+                .size(168.dp)
+                .clip(CircleShape)
+                .background(Brush.linearGradient(listOf(NoorTheme.palette.HeroStart, NoorTheme.palette.HeroEnd)))
                 .clickable {
                     if (counter.hapticsEnabled) {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     }
+                    resetCount = 0
                     count = counter.increment()
                 }
                 .semantics { contentDescription = "عدّاد التسبيح، اضغط للتسبيح. العدد الحالي $count" }
                 .testTag("tasbih-tap"),
             contentAlignment = Alignment.Center,
         ) {
+            val accent = NoorTheme.palette.AccentOnEmerald
+            Canvas(Modifier.matchParentSize().padding(NoorSpacing.sm)) {
+                val stroke = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
+                drawCircle(accent.copy(alpha = 0.24f), style = stroke)
+                if (!free && count > 0) {
+                    drawArc(accent, -90f, 360f * (count.toFloat() / target).coerceIn(0f, 1f), false, style = stroke)
+                }
+            }
             Text(
                 text = arabicDigits(count.toString()),
                 style = MaterialTheme.typography.displayLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = NoorTheme.palette.OnPanel,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.testTag("tasbih-count"),
             )
@@ -178,7 +153,7 @@ fun TasbihCounterCard(
             Text(
                 text = "اضغط للتسبيح",
                 style = MaterialTheme.typography.labelSmall,
-                color = NoorColors.InkMuted,
+                color = NoorTheme.palette.InkMuted,
                 modifier = Modifier.testTag("tasbih-hint"),
             )
         }
@@ -211,7 +186,7 @@ fun TasbihCounterCard(
                             if (active) MaterialTheme.colorScheme.secondaryContainer
                             else MaterialTheme.colorScheme.surface
                         )
-                        .border(1.dp, NoorColors.Border, RoundedCornerShape(NoorRadius.chip))
+                        .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.chip))
                         .clickable {
                             target = value
                             counter.target = value
@@ -223,23 +198,71 @@ fun TasbihCounterCard(
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelLarge,
-                        color = LocalContentColor.current,
+                        color = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
                     )
                 }
             }
         }
 
-        TextButton(
-            onClick = {
-                counter.reset()
-                count = 0
-            },
-            modifier = Modifier
-                .heightIn(min = MinTouchTarget)
-                .testTag("tasbih-reset"),
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(
+                onClick = {
+                    resetCount = count
+                    counter.reset()
+                    count = 0
+                },
+                enabled = count > 0,
+                modifier = Modifier.heightIn(min = MinTouchTarget).testTag("tasbih-reset"),
+            ) { Text("تصفير العدّاد") }
+            if (resetCount > 0) {
+                TextButton(
+                    onClick = {
+                        counter.count = resetCount
+                        count = resetCount
+                        resetCount = 0
+                    },
+                    modifier = Modifier.heightIn(min = MinTouchTarget).testTag("tasbih-undo"),
+                ) { Text("تراجع") }
+            }
+        }
+        // اختيار الذكر: صف كامل لكل ذكر عشان النص ما يتقصّش.
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
         ) {
-            Text("تصفير العدّاد")
+            options.forEach { option ->
+                val active = option.id == selected.id
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = MinTouchTarget)
+                        .clip(RoundedCornerShape(NoorRadius.chip))
+                        .background(
+                            if (active) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.primaryContainer
+                        )
+                        .clickable {
+                            if (active) return@clickable
+                            resetCount = 0
+                            selected = option
+                            counter.dhikrId = option.id
+                            counter.reset()
+                            count = 0
+                        }
+                        .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.sm)
+                        .testTag("tasbih-pick-${option.id}"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = option.text,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (active) MaterialTheme.colorScheme.onPrimary
+                        else MaterialTheme.colorScheme.onPrimaryContainer,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
         }
     }
 }

@@ -1,5 +1,12 @@
 package site.nooreleman.app.ui.qibla
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import site.nooreleman.app.ui.theme.NoorTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -48,6 +55,7 @@ import site.nooreleman.app.qibla.CompassState
 import site.nooreleman.app.qibla.SensorCompassSource
 import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorSpacing
+import site.nooreleman.app.ui.theme.NoorRadius
 import kotlinx.coroutines.delay
 import site.nooreleman.app.ui.theme.arabicDigits
 import java.time.ZoneId
@@ -87,6 +95,13 @@ data class QiblaUiState(
         get() = compass == CompassState.Reliable &&
             azimuthDegrees != null &&
             Qibla.isAligned(azimuthDegrees, bearingDegrees)
+
+    val guidance: String?
+        get() = when {
+            !showNeedle || aligned -> null
+            turnDegrees > 0f -> "اتجه يمينًا"
+            else -> "اتجه يسارًا"
+        }
 
     val status: String
         get() = when {
@@ -129,9 +144,11 @@ fun QiblaScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+            .statusBarsPadding()
             .padding(NoorSpacing.screen)
             .testTag("screen-qibla"),
-        verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -150,36 +167,48 @@ fun QiblaScreen(
             ) { Text("رجوع") }
         }
 
-        Text(
-            text = state.city.name,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("qibla-city"),
-        )
+        Column(
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(NoorRadius.card))
+                .background(Brush.linearGradient(listOf(NoorTheme.palette.HeroStart, NoorTheme.palette.HeroEnd)))
+                .padding(horizontal = NoorSpacing.lg, vertical = NoorSpacing.sm),
+        ) {
+            Text(
+                text = state.city.name,
+                style = MaterialTheme.typography.bodyMedium,
+                color = NoorTheme.palette.AccentOnEmerald,
+                modifier = Modifier.testTag("qibla-city"),
+            )
+            Text(
+                text = "القبلة ${state.bearingText} من الشمال",
+                style = MaterialTheme.typography.titleMedium,
+                color = NoorTheme.palette.OnPanel,
+                modifier = Modifier.testTag("qibla-bearing"),
+            )
+        }
 
         // البوصلة المدرّجة: الواجهة بتلف مع الجهاز وعلامة الكعبة على زاوية
         // القبلة، فالمستخدم بيلف التليفون لحد ما العلامة تيجي فوق.
         Box(
-            modifier = Modifier.fillMaxWidth().weight(1f),
+            modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center,
         ) {
             QiblaDialView(
                 state = state,
-                modifier = Modifier.fillMaxHeight().aspectRatio(1f),
+                modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth().aspectRatio(1f).clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surface),
             )
         }
 
-        Text(
-            text = "القبلة ${state.bearingText} من الشمال",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.testTag("qibla-bearing"),
-        )
+        state.guidance?.let { direction ->
+            Text(direction, style = MaterialTheme.typography.titleMedium,
+                color = NoorTheme.palette.Emerald700, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().testTag("qibla-guidance"))
+        }
         Text(
             text = "انحراف السهم: ${state.turnText}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("qibla-turn"),
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().testTag("qibla-turn"),
         )
         Text(
             text = state.status,
@@ -190,8 +219,9 @@ fun QiblaScreen(
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
-            textAlign = TextAlign.Start,
-            modifier = Modifier.fillMaxWidth().testTag("qibla-status"),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(NoorRadius.button))
+                .background(MaterialTheme.colorScheme.primaryContainer).padding(NoorSpacing.md).testTag("qibla-status"),
         )
         TextButton(
             onClick = onCalibrate,
@@ -236,7 +266,7 @@ fun QiblaRoute(
     QiblaScreen(
         state = QiblaUi.state(city, reading),
         onBack = onBack,
-        onCalibrate = { calibrateTick++ },
+        onCalibrate = { reading = null; calibrateTick++ },
     )
 }
 

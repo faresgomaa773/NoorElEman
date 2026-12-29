@@ -60,6 +60,17 @@ class TasbihCounterTest {
         assertEquals(0, counter.count)
     }
 
+    @Test
+    fun undoRestoresThePersistedCount() {
+        val counter = freshCounter()
+        counter.count = 12
+        rule.setContent { NoorTheme { TasbihCounterCard(counter = counter) } }
+        rule.onNodeWithTag("tasbih-reset").performClick()
+        rule.onNodeWithTag("tasbih-undo").performClick()
+        assertVisibleAndSpokenCount(12)
+        assertEquals(12, counter.count)
+    }
+
     private fun assertVisibleAndSpokenCount(expected: Int) {
         // The clickable card merges its descendants for accessibility. The
         // visual counter's tag lives on the underlying Text node.

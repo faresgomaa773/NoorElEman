@@ -62,13 +62,14 @@ fun QiblaDialView(
 
     // اتجاه الواجهة: بنجمّع أقصر فرق كل قراءة، فالزاوية بتفضل متصلة (مش بتقفز
     // من ٣٥٩ لـ١) والأنيميشن بيمشي في أقصر طريق لوحده.
-    var displayAzimuth by remember { mutableFloatStateOf(state.azimuthDegrees ?: 0f) }
-    state.azimuthDegrees?.let { raw ->
+    var displayAzimuth by remember(state.showNeedle) { mutableFloatStateOf(if (state.showNeedle) state.azimuthDegrees ?: 0f else 0f) }
+    androidx.compose.runtime.LaunchedEffect(state.showNeedle, state.azimuthDegrees) {
+        val raw = state.azimuthDegrees?.takeIf { state.showNeedle } ?: return@LaunchedEffect
         displayAzimuth += Qibla.turn(displayAzimuth, raw.toDouble())
     }
     val animatedAzimuth by animateFloatAsState(
-        targetValue = displayAzimuth,
-        animationSpec = if (reduceMotion) {
+        targetValue = if (state.showNeedle) displayAzimuth else 0f,
+        animationSpec = if (reduceMotion || !state.showNeedle) {
             snap()
         } else {
             spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
@@ -111,7 +112,7 @@ fun QiblaDialView(
             drawTicks(center, radius, animatedAzimuth, tickColor)
             drawCardinals(center, radius, animatedAzimuth, tickColor, measurer)
             // إبرة الجهاز ثابتة لفوق: رأس مثلث + مؤخرة خط رفيع.
-            drawNeedle(center, radius, needleColor)
+            if (state.showNeedle) drawNeedle(center, radius, needleColor)
             // علامة الكعبة على الواجهة عند زاوية القبلة.
             if (state.bearingDegrees >= 0) {
                 drawKaaba(
