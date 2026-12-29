@@ -54,7 +54,8 @@ internal fun ReadingHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.md),
+            .background(NoorTheme.palette.Surface)
+            .padding(horizontal = NoorSpacing.screen, vertical = NoorSpacing.sm),
         verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
     ) {
         // سطر العنوان لوحده: زرار الرجوع + اسم السورة + المقاس. الأزرار الأربعة
@@ -95,7 +96,7 @@ internal fun ReadingHeader(
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md),
+            horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             RoundButton(tag = "reading-line-down", label = "تقليل تباعد الأسطر", onClick = onTighterLines) {
@@ -135,7 +136,7 @@ internal fun RoundButton(
         modifier = Modifier
             .size(MinTouchTarget)
             .clip(RoundedCornerShape(NoorRadius.button))
-            .background(NoorTheme.palette.Surface)
+            .background(NoorTheme.palette.Emerald50)
             .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.button))
             .testTag(tag)
             .clickable(enabled = enabled, onClickLabel = label, onClick = onClick),

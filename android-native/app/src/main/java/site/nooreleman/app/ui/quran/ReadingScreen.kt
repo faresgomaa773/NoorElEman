@@ -1,5 +1,6 @@
 package site.nooreleman.app.ui.quran
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -47,9 +48,6 @@ import site.nooreleman.app.ui.theme.MinTouchTarget
 import site.nooreleman.app.ui.theme.NoorTheme
 import site.nooreleman.app.ui.theme.NoorSpacing
 import site.nooreleman.app.ui.theme.MushafTextStyle
-
-/** ارتفاع شريط المشغّل، وبيتحجز من تحت القائمة عشان آخر آية ما تتخبّاش تحته. */
-internal val PlayerBarHeight = 64.dp
 
 /**
  * قراءة سورة: النص من قاعدة البيانات المحلية بخط أميري، بتمرير أصلي،
@@ -131,13 +129,13 @@ fun ReadingScreen(
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("screen-reading-$surahNumber")
                 .statusBarsPadding(),
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 if (showingMushaf) {
                     ReaderMushaf(
                         surahNumber = surahNumber,
@@ -147,7 +145,7 @@ fun ReadingScreen(
                         onClose = closeMushaf,
                         onLargerFont = { fontStep = preferences.largerFont() },
                         onSmallerFont = { fontStep = preferences.smallerFont() },
-                        modifier = Modifier.weight(1f).padding(bottom = if (playerState.hasTrack) PlayerBarHeight else 0.dp),
+                        modifier = Modifier.weight(1f),
                     )
                 } else {
                     ReadingHeader(
@@ -163,7 +161,11 @@ fun ReadingScreen(
                     TextButton(
                         onClick = { mushafStartAyah = listState.firstVisibleItemIndex + 1 },
                         enabled = ayahs is LoadState.Ready,
-                        modifier = Modifier.testTag("reading-open-mushaf"),
+                        modifier = Modifier.fillMaxWidth().testTag("reading-open-mushaf"),
+                        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                            containerColor = NoorTheme.palette.Emerald50,
+                            contentColor = NoorTheme.palette.Emerald700,
+                        ),
                     ) { Text("عرض المصحف") }
                     when (val state = ayahs) {
                         is LoadState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -214,7 +216,6 @@ fun ReadingScreen(
                                 bookmarks = bookmarks,
                                 playerState = playerState,
                                 canPlay = canPlay,
-                                reserveBottom = playerState.hasTrack,
                                 onPlay = { ayahNumber ->
                                     // نفس شرط الجاهزية اللي الزر بيعتمد عليه.
                                     val queue = RecitationStart.queue(
@@ -234,10 +235,10 @@ fun ReadingScreen(
             if (playerState.hasTrack) {
                 PlayerBar(
                     state = playerState,
-                    surahName = (surah as? LoadState.Ready)?.value?.name,
+                    surahName = (surah as? LoadState.Ready)?.value?.name?.takeIf { playerState.surah == surahNumber },
+                    ayahCount = if (playerState.surah == surahNumber) ayahCount else 0,
                     controller = recitation,
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
                         .navigationBarsPadding(),
                 )
             }
