@@ -128,8 +128,15 @@ internal fun ReaderMushaf(
     }
     val data = (state as? LoadState.Ready)?.value
     val currentPage = data?.page?.takeIf { requested == 0 || it == requested }
+    val journal = remember { site.nooreleman.app.data.JournalStore(context) }
+    var record by remember { mutableStateOf(journal.current()) }
     LaunchedEffect(currentPage) {
         val page = currentPage ?: return@LaunchedEffect
+        record = journal.current().copy(page = page, visited = System.currentTimeMillis())
+        journal.save(record)
+        data?.words?.firstOrNull { !it.isOpeningBasmala }?.let {
+            ReadingPreferences.open(context).savePosition(it.surah, it.ayah)
+        }
         withContext(Dispatchers.IO) {
             QuranDatabase.open(context).use { db ->
                 for (neighbour in listOf(page - 1, page + 1)) {
@@ -180,6 +187,17 @@ internal fun ReaderMushaf(
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                 )
+                val read = currentPage != null && record.done(currentPage)
+                TextButton(
+                    onClick = {
+                        currentPage?.let {
+                            record = journal.current().mark(it, java.time.LocalDate.now().toEpochDay())
+                            journal.save(record)
+                        }
+                    },
+                    enabled = currentPage != null && !read,
+                    modifier = Modifier.testTag("mark-page"),
+                ) { Text(if (read) "تمّت القراءة" else "قرأت الصفحة") }
                 Text(
                     text = arabicDigits(ReadingPreferences.label(fontScale)),
                     modifier = Modifier.testTag("reading-font-value"),

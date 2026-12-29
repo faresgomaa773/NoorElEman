@@ -24,10 +24,12 @@ object HttpAudioFetcher : AudioFetcher {
         }
         try {
             val code = connection.responseCode
-            if (code !in 200..299) throw IOException("HTTP $code")
+            if (code != 200 || connection.contentType?.startsWith("text/", true) == true) throw IOException("HTTP $code")
             connection.inputStream.use { input ->
                 target.outputStream().use { output -> input.copyTo(output) }
             }
+            val length = connection.contentLengthLong
+            if (target.length() == 0L || (length >= 0 && target.length() != length)) throw IOException("Incomplete audio")
             target.length()
         } finally {
             connection.disconnect()

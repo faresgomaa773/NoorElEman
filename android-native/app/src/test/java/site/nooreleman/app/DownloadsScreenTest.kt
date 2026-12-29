@@ -69,6 +69,18 @@ class DownloadsScreenTest {
     }
 
     @Test
+    fun offlineQueueNeverFallsBackToNetwork() = kotlinx.coroutines.runBlocking {
+        val repo = repository()
+        val unit = DownloadUnit.Surah(1)
+        check(repo.offlineQueue(unit).isEmpty())
+        repo.download(unit)
+        val tracks = repo.offlineQueue(unit)
+        check(tracks.size == 3 && tracks.all { it.url.startsWith("file:") })
+        java.io.File(java.net.URI(tracks.last().url)).delete()
+        check(repo.offlineQueue(unit).isEmpty())
+    }
+
+    @Test
     fun theSurahsAreListedWithTheStorageSummary() {
         open(repository())
         rule.onNodeWithTag("download-row-surah:1").assertIsDisplayed()

@@ -105,11 +105,7 @@ class DesignKitShotsTest {
     @Test
     fun profile() {
         shot("profile") {
-            PlaceholderScreen(
-                tag = "screen-profile",
-                title = "حسابي",
-                description = "تسجيل الدخول ومزامنة الورد في الخطوة الجاية.",
-            )
+            site.nooreleman.app.ui.profile.ProfileScreen {}
         }
     }
 
