@@ -87,4 +87,18 @@ class ThemeTokensTest {
     fun touchTargetIsAtLeast44dp() {
         assertTrue(MinTouchTarget.value >= 44f)
     }
+
+    @Test
+    fun allAppearancesKeepPrayerTextLegible() {
+        for (style in site.nooreleman.app.ui.theme.Appearance.entries) {
+            for (dark in listOf(false, true)) {
+                val palette = style.palette(dark)
+                for (surface in listOf(palette.HeroStart, palette.HeroEnd)) {
+                    assertTrue("$style hero text", contrast(palette.OnPanel, surface) >= 4.5)
+                    assertTrue("$style hero accent", contrast(palette.AccentOnEmerald, surface) >= 4.5)
+                }
+                assertTrue("$style body", contrast(palette.Ink, palette.Surface) >= 7.0)
+            }
+        }
+    }
 }
