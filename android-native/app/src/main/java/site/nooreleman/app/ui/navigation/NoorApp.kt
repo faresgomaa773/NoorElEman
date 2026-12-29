@@ -1,5 +1,7 @@
 package site.nooreleman.app.ui.navigation
 
+import site.nooreleman.app.ui.daily.DailyScreen
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -44,11 +46,17 @@ import site.nooreleman.app.ui.theme.MinTouchTarget
  * بتاع النظام، والمساحات الآمنة متعالجة في الشريط والشاشات.
  */
 @Composable
-fun NoorApp(modifier: Modifier = Modifier) {
+fun NoorApp(modifier: Modifier = Modifier, openWird: Int = 0, onOpened: () -> Unit = {}) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = NoorDestination.fromRoute(backStackEntry?.destination?.route)
 
+    LaunchedEffect(openWird) {
+        if (openWird > 0) {
+            navController.navigate("wird") { launchSingleTop = true }
+            onOpened()
+        }
+    }
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
@@ -78,6 +86,11 @@ fun NoorApp(modifier: Modifier = Modifier) {
                         navController.navigate(route) { launchSingleTop = true }
                     },
                 )
+            }
+            composable("wird") {
+                DailyScreen(onBack = { navController.popBackStack() }, navigate = { route ->
+                    navController.navigate(route) { launchSingleTop = true }
+                })
             }
             composable("downloads") {
                 DownloadsScreen(onBack = { navController.popBackStack() })

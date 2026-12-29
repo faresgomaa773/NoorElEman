@@ -1,5 +1,6 @@
 package site.nooreleman.app.ui.home
 
+import site.nooreleman.app.ui.daily.DailyCard
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.filled.Palette
@@ -555,7 +556,8 @@ private fun QuickPills(onNavigate: (String) -> Unit, daily: Boolean) {
     )
     val visible = if (daily) actions.take(4) else actions.drop(4)
     Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
-        Text(if (daily) "ورد اليوم" else "الأقسام", style = MaterialTheme.typography.titleMedium, color = NoorTheme.palette.Ink)
+        if (daily) DailyCard { onNavigate("wird") }
+        else Text("الأقسام", style = MaterialTheme.typography.titleMedium, color = NoorTheme.palette.Ink)
         val columns = if (LocalDensity.current.fontScale >= 1.4f) 1 else 2
         visible.chunked(columns).forEach { row ->
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {

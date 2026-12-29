@@ -46,6 +46,8 @@
         </activity>
 
         <!-- منبّه الصلاة نفسه: بيعرض الإشعار ويعيد جدولة الباقي. -->
+        <receiver android:name=".notifications.WirdReceiver" android:exported="false" />
+
         <receiver
             android:name=".notifications.AlarmReceiver"
             android:exported="false">
