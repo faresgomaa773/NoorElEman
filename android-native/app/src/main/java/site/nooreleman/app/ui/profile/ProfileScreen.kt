@@ -1,5 +1,6 @@
 package site.nooreleman.app.ui.profile
 
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -177,7 +178,7 @@ private fun SyncPanel(store: JournalStore, j: ReadingJournal, setBusy: (Boolean)
                 file.write(merged)
             }
         }
-        val persistent = runCatching { context.contentResolver.takePersistableUriPermission(uri,3) }.isSuccess
+        val persistent = runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }.isSuccess
         if (persistent) store.link(merged.id,uri)
         link = store.linked(merged.id)
         message = if (persistent) "تمت المزامنة مع الملف." else "تم نقل البيانات. اختر الملف مجددًا للمزامنة."
@@ -199,7 +200,7 @@ private fun SyncPanel(store: JournalStore, j: ReadingJournal, setBusy: (Boolean)
         if (link != null) {
             Button({ link?.let { inspect(it) } },enabled = !busy) { Text("مزامنة الآن") }
             TextButton({
-                link?.let { runCatching { context.contentResolver.releasePersistableUriPermission(it,3) } }
+                link?.let { runCatching { context.contentResolver.releasePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } }
                 store.link(j.id,null)
                 link = null
                 message = "تم فصل الملف مع الاحتفاظ بالبيانات."
