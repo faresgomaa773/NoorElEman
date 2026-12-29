@@ -1,5 +1,6 @@
 package site.nooreleman.app
 
+import site.nooreleman.app.offline.DownloadUnit
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
@@ -66,6 +67,18 @@ class DownloadsScreenTest {
         rule.waitUntil(timeoutMillis = 10_000) {
             rule.onAllNodesWithTag("download-row-surah:1").fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun offlineQueueNeverFallsBackToNetwork() = kotlinx.coroutines.runBlocking {
+        val repo = repository()
+        val unit = DownloadUnit.Surah(1)
+        check(repo.offlineQueue(unit).isEmpty())
+        repo.download(unit)
+        val tracks = repo.offlineQueue(unit)
+        check(tracks.size == 3 && tracks.all { it.url.startsWith("file:") })
+        java.io.File(java.net.URI(tracks.last().url)).delete()
+        check(repo.offlineQueue(unit).isEmpty())
     }
 
     @Test

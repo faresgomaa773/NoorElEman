@@ -125,7 +125,7 @@ fun ReadingScreen(
     BackHandler(enabled = showingMushaf, onBack = closeMushaf)
 
     LaunchedEffect(surahNumber) {
-        preferences.savePosition(surahNumber, startIndex + 1)
+        if (startPage == null) preferences.savePosition(surahNumber, startIndex + 1)
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

@@ -28,7 +28,7 @@ import site.nooreleman.app.ui.home.HomeRoute
 import site.nooreleman.app.ui.licenses.LicensesScreen
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
-import site.nooreleman.app.ui.placeholder.PlaceholderScreen
+import site.nooreleman.app.ui.profile.ProfileScreen
 import site.nooreleman.app.ui.notifications.NotificationSettingsRoute
 import site.nooreleman.app.ui.mushaf.MushafIndexScreen
 import site.nooreleman.app.ui.prayer.PrayerRoute
@@ -183,21 +183,7 @@ fun NoorApp(modifier: Modifier = Modifier, openWird: Int = 0, onOpened: () -> Un
                 NotificationSettingsRoute(onBack = { navController.popBackStack() })
             }
             composable(NoorDestination.Profile.route) {
-                PlaceholderScreen(
-                    tag = "screen-profile",
-                    title = "حسابي",
-                    description = "تسجيل الدخول ومزامنة الورد في الخطوة الجاية.",
-                    footer = {
-                        TextButton(
-                            onClick = { navController.navigate("licenses") },
-                            modifier = Modifier
-                                .heightIn(min = MinTouchTarget)
-                                .testTag("open-licenses"),
-                        ) {
-                            Text("مصادر وتراخيص")
-                        }
-                    },
-                )
+                ProfileScreen { route -> navController.navigate(route) }
             }
             composable("licenses") { LicensesScreen() }
         }

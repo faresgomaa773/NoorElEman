@@ -46,6 +46,12 @@ class DownloadsRepository(
         onProgress: (DownloadProgress) -> Unit = {},
     ): DownloadProgress = manager.download(unit, items(unit), onProgress)
 
+    fun offlineQueue(unit: DownloadUnit): List<site.nooreleman.app.audio.Track> =
+        items(unit).map { item ->
+            val uri = localUri(item.globalAyahNumber) ?: return emptyList()
+            site.nooreleman.app.audio.Track(item.surah, item.ayah, item.globalAyahNumber, uri)
+        }
+
     fun cancel(unit: DownloadUnit) = manager.cancel(unit)
 
     /** بيمسح ملفات الوحدة ويرجّع المساحة اللي اتحررت. */

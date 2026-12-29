@@ -37,7 +37,10 @@ import site.nooreleman.app.offline.DownloadStatus
 import site.nooreleman.app.offline.DownloadUnit
 import site.nooreleman.app.offline.DownloadsRepository
 import site.nooreleman.app.ui.theme.MinTouchTarget
-import site.nooreleman.app.ui.theme.NoorColors
+import site.nooreleman.app.ui.theme.NoorTheme
+import androidx.compose.runtime.DisposableEffect
+import site.nooreleman.app.audio.SessionRecitationController
+import site.nooreleman.app.ui.quran.PlayerBar
 import site.nooreleman.app.ui.theme.NoorRadius
 import site.nooreleman.app.ui.theme.NoorSpacing
 import site.nooreleman.app.ui.theme.arabicDigits
@@ -68,6 +71,11 @@ fun DownloadsScreen(
     var freeBytes by remember { mutableStateOf(0L) }
     val progress = remember { mutableStateMapOf<String, DownloadProgress>() }
 
+    var player by remember { mutableStateOf<SessionRecitationController?>(null) }
+    DisposableEffect(Unit) { onDispose { player?.release() } }
+    var working by remember { mutableStateOf<DownloadUnit?>(null) }
+    var refresh by remember { mutableStateOf(0) }
+    var notice by remember { mutableStateOf("") }
     LaunchedEffect(repositoryOverride) {
         val repo = repositoryOverride ?: withContext(Dispatchers.IO) { DownloadsRepository.open(context) }
         repository = repo
@@ -78,7 +86,7 @@ fun DownloadsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(NoorColors.Surface)
+            .background(NoorTheme.palette.Surface)
             .statusBarsPadding()
             .testTag("downloads-screen"),
     ) {
@@ -97,12 +105,12 @@ fun DownloadsScreen(
                     .testTag("downloads-back"),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("رجوع", style = MaterialTheme.typography.labelMedium, color = NoorColors.Emerald500)
+                Text("رجوع", style = MaterialTheme.typography.labelMedium, color = NoorTheme.palette.Emerald500)
             }
             Text(
                 text = "التحميلات",
                 style = MaterialTheme.typography.titleMedium,
-                color = NoorColors.Ink,
+                color = NoorTheme.palette.Ink,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -110,7 +118,7 @@ fun DownloadsScreen(
         Text(
             text = "المحمّل: ${megabytes(totalBytes)} · المتاح: ${megabytes(freeBytes)}",
             style = MaterialTheme.typography.labelSmall,
-            color = NoorColors.InkSoft,
+            color = NoorTheme.palette.InkSoft,
             modifier = Modifier
                 .padding(horizontal = NoorSpacing.md)
                 .testTag("downloads-storage"),
@@ -127,10 +135,10 @@ fun DownloadsScreen(
                 Text(
                     text = entry.label,
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (active) NoorColors.Surface else NoorColors.Ink,
+                    color = if (active) NoorTheme.palette.Surface else NoorTheme.palette.Ink,
                     modifier = Modifier
                         .background(
-                    if (active) NoorColors.Emerald500 else NoorColors.SurfaceMuted,
+                    if (active) NoorTheme.palette.Emerald500 else NoorTheme.palette.SurfaceMuted,
                     RoundedCornerShape(NoorRadius.chip),
                 )
                         .clickable { tab = entry }
@@ -143,7 +151,7 @@ fun DownloadsScreen(
         val repo = repository
         if (repo == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("بيجهّز…", style = MaterialTheme.typography.bodyMedium, color = NoorColors.InkSoft)
+                Text("بيجهّز…", style = MaterialTheme.typography.bodyMedium, color = NoorTheme.palette.InkSoft)
             }
             return@Column
         }
@@ -153,28 +161,63 @@ fun DownloadsScreen(
             DownloadsTab.Juz -> repo.juzNumbers.map { DownloadRow(it, "الجزء $it", DownloadUnit.Juz(it)) }
         }
 
+        player?.let { if (it.state.hasTrack) PlayerBar(it.state, null, it) }
+        if (notice.isNotBlank()) Text(notice, Modifier.padding(NoorSpacing.md))
+        var sizes by remember(tab) { mutableStateOf<Map<String,Pair<Long,Boolean>>>(emptyMap()) }
+        LaunchedEffect(repo,tab,refresh) {
+            sizes = withContext(Dispatchers.IO) {
+                rows.associate { it.unit.key to (repo.bytes(it.unit) to repo.isComplete(it.unit)) }
+            }
+            totalBytes = withContext(Dispatchers.IO) { repo.totalBytes() }
+            freeBytes = withContext(Dispatchers.IO) { repo.freeBytes() }
+        }
+        fun execute(unit: DownloadUnit, task: suspend () -> Unit) {
+            if (working != null) return
+            working = unit
+            notice = ""
+            scope.launch {
+                try { task() }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { notice = "تعذّرت العملية، حاول مرة أخرى." }
+                finally {
+                    working = null
+                    refresh++
+                }
+            }
+        }
         LazyColumn(modifier = Modifier.fillMaxSize().testTag("downloads-list")) {
-            items(rows, key = { it.unit.key }) { row ->
+            items(rows.filter { it.unit.key in sizes }, key = { it.unit.key }) { row ->
+                val info = sizes.getValue(row.unit.key)
                 DownloadRowView(
                     row = row,
                     progress = progress[row.unit.key],
-                    bytes = repo.bytes(row.unit),
-                    complete = repo.isComplete(row.unit),
-                    onDownload = {
-                        scope.launch {
-                            repo.download(row.unit) { update ->
-                                progress[row.unit.key] = update
+                    bytes = info.first,
+                    complete = info.second,
+                    locked = working != null,
+                    onCancel = { repo.cancel(row.unit) },
+                    onPlay = {
+                        execute(row.unit) {
+                            val tracks = withContext(Dispatchers.IO) { repo.offlineQueue(row.unit) }
+                            if (tracks.isEmpty()) notice = "التنزيل ناقص، استكمل التحميل أولًا."
+                            else {
+                                val controller = player ?: SessionRecitationController(context).also { player = it }
+                                controller.play(tracks, 0)
                             }
-                            totalBytes = withContext(Dispatchers.IO) { repo.totalBytes() }
-                            freeBytes = withContext(Dispatchers.IO) { repo.freeBytes() }
+                        }
+                    },
+                    onDownload = {
+                        execute(row.unit) {
+                            progress[row.unit.key] = withContext(Dispatchers.IO) {
+                                repo.download(row.unit) { update ->
+                                    scope.launch { progress[row.unit.key] = update }
+                                }
+                            }
                         }
                     },
                     onDelete = {
-                        scope.launch {
+                        execute(row.unit) {
                             withContext(Dispatchers.IO) { repo.delete(row.unit) }
                             progress.remove(row.unit.key)
-                            totalBytes = withContext(Dispatchers.IO) { repo.totalBytes() }
-                            freeBytes = withContext(Dispatchers.IO) { repo.freeBytes() }
                         }
                     },
                 )
@@ -191,6 +234,9 @@ private fun DownloadRowView(
     progress: DownloadProgress?,
     bytes: Long,
     complete: Boolean,
+    locked: Boolean,
+    onPlay: () -> Unit,
+    onCancel: () -> Unit,
     onDownload: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -204,7 +250,7 @@ private fun DownloadRowView(
         horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(row.label, style = MaterialTheme.typography.bodyMedium, color = NoorColors.Ink)
+            Text(row.label, style = MaterialTheme.typography.bodyMedium, color = NoorTheme.palette.Ink)
             Text(
                 text = when {
                     progress?.status == DownloadStatus.Failed && progress.error != null -> errorText(progress)
@@ -214,16 +260,19 @@ private fun DownloadRowView(
                     else -> megabytes(0)
                 },
                 style = MaterialTheme.typography.labelSmall,
-                color = if (progress?.status == DownloadStatus.Failed) NoorColors.Gold700 else NoorColors.InkSoft,
+                color = if (progress?.status == DownloadStatus.Failed) NoorTheme.palette.Gold700 else NoorTheme.palette.InkSoft,
                 modifier = Modifier.testTag("download-status-${row.unit.key}"),
             )
         }
         if (busy) {
-            Text("…", style = MaterialTheme.typography.labelMedium, color = NoorColors.InkSoft)
+            ActionButton("إيقاف", "download-cancel-${row.unit.key}", NoorTheme.palette.Ink, onCancel)
+        } else if (locked) {
+            Text("…", color = NoorTheme.palette.InkSoft)
         } else if (complete) {
-            ActionButton("حذف", "download-delete-${row.unit.key}", NoorColors.InkSoft, onDelete)
+            ActionButton("استمع", "download-play-${row.unit.key}", NoorTheme.palette.Emerald700, onPlay)
+            ActionButton("حذف", "download-delete-${row.unit.key}", NoorTheme.palette.InkSoft, onDelete)
         } else {
-            ActionButton("تحميل", "download-start-${row.unit.key}", NoorColors.Emerald500, onDownload)
+            ActionButton(if (bytes > 0) "استكمال" else "تحميل", "download-start-${row.unit.key}", NoorTheme.palette.Emerald500, onDownload)
         }
     }
 }
