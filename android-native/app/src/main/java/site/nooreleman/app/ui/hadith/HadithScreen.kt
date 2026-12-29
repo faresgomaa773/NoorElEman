@@ -1,10 +1,17 @@
 package site.nooreleman.app.ui.hadith
 
+import site.nooreleman.app.ui.daily.ReadButton
+import site.nooreleman.app.ui.daily.ReadingFilter
+import site.nooreleman.app.ui.daily.rememberWird
+import site.nooreleman.app.ui.daily.deviceDay
+import site.nooreleman.app.data.DailyGoal
+import site.nooreleman.app.data.ArabicText
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -54,8 +61,18 @@ import site.nooreleman.app.ui.theme.arabicDigits
 @Composable
 fun HadithScreen(onBack: () -> Unit = {}) {
     var category by rememberSaveable { mutableStateOf<String?>(null) }
-    val items = remember(category) {
-        category?.let { DuasHadithData.hadithsIn(it) } ?: DuasHadithData.hadiths
+    val store = rememberWird()
+    val day = deviceDay()
+    var read by remember(day) { mutableStateOf(store.readings(DailyGoal.Hadith, day)) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var unread by rememberSaveable { mutableStateOf(false) }
+    val items = remember(category, query, unread, read) {
+        val needle = ArabicText.normalize(query)
+        val source = category?.let { DuasHadithData.hadithsIn(it) } ?: DuasHadithData.hadiths
+        source.filter {
+            (!unread || it.id !in read) && (needle.isEmpty() ||
+                ArabicText.normalize(listOf(it.title, it.text, it.source, it.narrator, it.explanation).joinToString(" ")).contains(needle))
+        }
     }
 
     val context = LocalContext.current
@@ -73,35 +90,39 @@ fun HadithScreen(onBack: () -> Unit = {}) {
         ) {
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
-                    Text(
-                        text = "الحديث",
-                        style = MaterialTheme.typography.displayLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.testTag("hadith-title"),
-                    )
-                    Text(
-                        text = "${arabicDigits(items.size.toString())} من " +
-                            "${arabicDigits(DuasHadithData.hadiths.size.toString())} حديث",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("hadith-count"),
-                    )
-                    TextButton(
-                        onClick = { onBack() },
-                        modifier = Modifier
-                            .heightIn(min = MinTouchTarget)
-                            .testTag("hadith-back"),
-                    ) { Text("رجوع") }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                text = "الحديث",
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.testTag("hadith-title"),
+                            )
+                            Text(
+                                text = "${arabicDigits(items.size.toString())} من " +
+                                    "${arabicDigits(DuasHadithData.hadiths.size.toString())} حديث",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("hadith-count"),
+                            )
+                        }
+                        TextButton(
+                            onClick = { onBack() },
+                            modifier = Modifier
+                                .heightIn(min = MinTouchTarget)
+                                .testTag("hadith-back"),
+                        ) { Text("رجوع") }
+                    }
+                    ReadingFilter(query, { query = it }, unread) { unread = !unread }
+                    Text(arabicDigits("قرأت اليوم ${read.size}"), color = MaterialTheme.colorScheme.primary)
                 }
             }
 
             item(key = "chips") {
-                FlowRow(
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
                 ) {
-                    // داخل FlowRow إحنا مش في LazyListScope، فبنلف على التصنيفات
-                    // عادي بدل item/items.
                     HadithChip(
                         label = "الكل",
                         selected = category == null,
@@ -122,7 +143,7 @@ fun HadithScreen(onBack: () -> Unit = {}) {
             if (items.isEmpty()) {
                 item(key = "hadith-empty") {
                     Text(
-                        text = "لا توجد أحاديث متاحة",
+                        text = "لا توجد نتائج. جرّب تغيير البحث أو التصنيف.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth().padding(vertical = NoorSpacing.lg).testTag("hadith-empty"),
@@ -131,7 +152,11 @@ fun HadithScreen(onBack: () -> Unit = {}) {
             }
 
             items(items, key = { it.id }) { hadith ->
-                HadithCard(hadith, bookmarks)
+                HadithCard(hadith, bookmarks, hadith.id in read) {
+                    val today = java.time.LocalDate.now()
+                    store.toggle(DailyGoal.Hadith, hadith.id, today)
+                    read = store.readings(DailyGoal.Hadith, today)
+                }
             }
         }
     }
@@ -170,7 +195,7 @@ private fun HadithChip(
 }
 
 @Composable
-private fun HadithCard(hadith: HadithItem, bookmarks: Bookmarks) {
+private fun HadithCard(hadith: HadithItem, bookmarks: Bookmarks, read: Boolean, onRead: () -> Unit) {
     var expanded by rememberSaveable(hadith.id) { mutableStateOf(false) }
 
     Column(
@@ -264,5 +289,6 @@ private fun HadithCard(hadith: HadithItem, bookmarks: Bookmarks) {
                     .testTag("hadith-explanation-${hadith.id}"),
             )
         }
+        ReadButton(read, hadith.id, onRead)
     }
 }

@@ -1,5 +1,10 @@
 package site.nooreleman.app.ui.adhkar
 
+import site.nooreleman.app.ui.daily.deviceDay
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -64,7 +69,11 @@ fun AdhkarScreen(
     val items = remember(category) { AdhkarData.forCategory(category) }
     val context = LocalContext.current
     val bookmarks = remember(context) { Bookmarks.open(context) }
-    var completedCount by remember { mutableIntStateOf(items.count { progress.isComplete(it) }) }
+    val day = deviceDay()
+    val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    var revision by remember(day, category) { mutableIntStateOf(0) }
+    var completedCount by remember(day, category) { mutableIntStateOf(items.count { progress.isComplete(it) }) }
     val title = when (category) {
         AdhkarCategory.Morning -> "أذكار الصباح"
         AdhkarCategory.Evening -> "أذكار المساء"
@@ -72,6 +81,7 @@ fun AdhkarScreen(
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         LazyColumn(
+            state = list,
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("screen-adhkar")
@@ -86,7 +96,7 @@ fun AdhkarScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.displayLarge,
+                        style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.testTag("adhkar-title"),
                     )
@@ -95,6 +105,10 @@ fun AdhkarScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("adhkar-progress"),
+                    )
+                    LinearProgressIndicator(
+                        progress = { completedCount.toFloat() / items.size.coerceAtLeast(1) },
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -109,12 +123,21 @@ fun AdhkarScreen(
                         TextButton(
                             onClick = {
                                 progress.resetCategory(items)
+                                revision++
                                 completedCount = 0
                             },
                             modifier = Modifier
                                 .heightIn(min = MinTouchTarget)
                                 .testTag("adhkar-reset-all"),
                         ) { Text("تصفير الكل") }
+                        TextButton(
+                            enabled = completedCount < items.size,
+                            onClick = {
+                                val index = items.indexOfFirst { !progress.isComplete(it) }
+                                if (index >= 0) scope.launch { list.scrollToItem(index + 1) }
+                            },
+                            modifier = Modifier.heightIn(min = MinTouchTarget).testTag("adhkar-continue"),
+                        ) { Text("متابعة") }
                     }
                 }
             }
@@ -134,6 +157,8 @@ fun AdhkarScreen(
                 AdhkarCard(
                     item = item,
                     progress = progress,
+                    revision = revision,
+                    day = day,
                     bookmarks = bookmarks,
                     onChanged = {
                         completedCount = items.count { progress.isComplete(it) }
@@ -149,9 +174,11 @@ private fun AdhkarCard(
     item: AdhkarItem,
     progress: AdhkarProgress,
     bookmarks: Bookmarks,
+    revision: Int,
+    day: java.time.LocalDate,
     onChanged: () -> Unit,
 ) {
-    var count by remember(item.id) { mutableIntStateOf(progress.countOf(item.id)) }
+    var count by remember(item.id, revision, day) { mutableIntStateOf(progress.countOf(item.id)) }
     val complete = count >= item.repeatCount.coerceAtLeast(1)
 
     Column(
