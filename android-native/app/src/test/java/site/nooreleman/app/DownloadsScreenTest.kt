@@ -1,5 +1,6 @@
 package site.nooreleman.app
 
+import site.nooreleman.app.offline.DownloadUnit
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains

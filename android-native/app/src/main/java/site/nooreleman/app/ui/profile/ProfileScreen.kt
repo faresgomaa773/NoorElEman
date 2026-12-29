@@ -156,6 +156,7 @@ private fun SyncPanel(store: JournalStore, j: ReadingJournal, setBusy: (Boolean)
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (_: Exception) {
+                update(store.current())
                 message = "تعذّر التحقق من الملف. بياناتك المحلية محفوظة. راجع الاتصال والصلاحيات أو أنشئ نسخة جديدة."
             } finally { setBusy(false) }
         }
@@ -170,7 +171,11 @@ private fun SyncPanel(store: JournalStore, j: ReadingJournal, setBusy: (Boolean)
             }
         }
         withContext(Dispatchers.IO) {
-            if (merged != expected) file.write(merged)
+            if (merged != expected) {
+                store.checkpoint(merged)
+                if (expected != null) check(file.read() == expected)
+                file.write(merged)
+            }
         }
         val persistent = runCatching { context.contentResolver.takePersistableUriPermission(uri,3) }.isSuccess
         if (persistent) store.link(merged.id,uri)

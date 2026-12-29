@@ -81,6 +81,9 @@ internal class JournalStore(context: Context) {
     private val prefs = context.getSharedPreferences("reading-v1", Context.MODE_PRIVATE)
     fun find(id: String) = prefs.getString("record-$id", null)?.let { ReadingJournal.parse(it) }
     fun current() = prefs.getString("active", null)?.let(::find) ?: ReadingJournal().also { save(it) }
+    fun checkpoint(j: ReadingJournal) {
+        check(prefs.edit().putString("record-"+j.id, j.json()).commit())
+    }
     fun save(j: ReadingJournal) {
         prefs.edit().putString("record-"+j.id, j.json()).putString("active", j.id).apply()
     }
