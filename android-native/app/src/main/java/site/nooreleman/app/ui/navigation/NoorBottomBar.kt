@@ -92,16 +92,16 @@ private fun NoorTab(
         // مؤشر واحد للنشاط: حبّة خلف الأيقونة. مفيش شرطة ذهبية فوقها كمان.
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(width = 52.dp, height = 32.dp)
                 .clip(RoundedCornerShape(NoorRadius.chip))
-                .background(if (selected) NoorTheme.palette.Emerald50 else NoorTheme.palette.Surface)
+                .background(if (selected) NoorTheme.palette.HeroStart else NoorTheme.palette.Surface)
                 .then(if (selected) Modifier.testTag("nav-active-indicator") else Modifier),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = destination.icon,
                 contentDescription = destination.label,
-                tint = tint,
+                tint = if (selected) NoorTheme.palette.AccentOnEmerald else tint,
                 // ٢٢dp جوّه حبّة ٣٦dp: أيقونة مقروءة من غير ما تزنق الحبّة.
                 modifier = Modifier.size(NoorIconSize.lg),
             )

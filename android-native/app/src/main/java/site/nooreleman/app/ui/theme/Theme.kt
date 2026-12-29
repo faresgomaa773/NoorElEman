@@ -6,6 +6,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -96,14 +99,35 @@ fun NoorTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
+    val context = LocalContext.current.applicationContext
+    val prefs = remember(context) { context.getSharedPreferences("noor_appearance", 0) }
+    val choice = remember(prefs) {
+        val key = prefs.getString("palette", null)
+        mutableStateOf(Appearance.entries.firstOrNull { it.name == key } ?: Appearance.Emerald)
+    }
+    val palette = remember(choice.value, darkTheme) { choice.value.palette(darkTheme) }
+    val scheme = if (darkTheme) NoorDarkColorScheme else NoorColorScheme
     MaterialTheme(
-        colorScheme = if (darkTheme) NoorDarkColorScheme else NoorColorScheme,
+        colorScheme = scheme.copy(
+            primary = palette.Emerald500,
+            primaryContainer = palette.Emerald50,
+            onPrimaryContainer = palette.Emerald700,
+            background = palette.Background,
+            surface = palette.Surface,
+            surfaceVariant = palette.SurfaceMuted,
+            surfaceTint = palette.Emerald500,
+        ),
         typography = NoorTypography,
         shapes = NoorShapes,
     ) {
         CompositionLocalProvider(
             LocalLayoutDirection provides LayoutDirection.Rtl,
-            LocalNoorPalette provides if (darkTheme) NoorDarkColors else NoorColors,
+            LocalNoorPalette provides palette,
+            LocalAppearance provides choice.value,
+            LocalSelectAppearance provides { style ->
+                choice.value = style
+                prefs.edit().putString("palette", style.name).apply()
+            },
         ) {
             content()
         }
