@@ -1,7 +1,6 @@
 package site.nooreleman.app.ui.home
 
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.foundation.selection.selectable
@@ -318,10 +317,10 @@ internal fun HomeHeader(today: LocalDate, onSearch: () -> Unit = {}) {
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f).testTag("home-title"),
             )
-            IconButton(onClick = onSearch) {
+            Box(Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button, onClick = onSearch), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Search, "البحث في التطبيق", tint = NoorTheme.palette.Ink)
             }
-            IconButton(onClick = { choosing = true }, modifier = Modifier.testTag("appearance")) {
+            Box(Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).testTag("appearance").clickable(role = Role.Button) { choosing = true }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Palette, "مظهر التطبيق", tint = NoorTheme.palette.Emerald700)
             }
         }
