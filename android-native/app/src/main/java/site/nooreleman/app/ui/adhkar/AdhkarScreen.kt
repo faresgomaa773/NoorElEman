@@ -180,6 +180,12 @@ private fun AdhkarCard(
 ) {
     var count by remember(item.id, revision, day) { mutableIntStateOf(progress.countOf(item.id)) }
     val complete = count >= item.repeatCount.coerceAtLeast(1)
+    val edge by androidx.compose.animation.animateColorAsState(
+        if (complete) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        label = "dhikr completed")
+    val meter = androidx.compose.animation.core.animateFloatAsState(
+        (count.toFloat() / item.repeatCount.coerceAtLeast(1)).coerceIn(0f, 1f),
+        androidx.compose.animation.core.tween(220), label = "dhikr count")
 
     Column(
         modifier = Modifier
@@ -188,7 +194,7 @@ private fun AdhkarCard(
             .shadow(NoorElevation.soft, RoundedCornerShape(NoorRadius.card))
             .clip(RoundedCornerShape(NoorRadius.card))
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(NoorRadius.card))
+            .border(1.dp, edge, RoundedCornerShape(NoorRadius.card))
             .padding(NoorSpacing.lg)
             .testTag("adhkar-card-${item.id}"),
         verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
@@ -213,6 +219,10 @@ private fun AdhkarCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        if (item.repeatCount > 1) androidx.compose.material3.LinearProgressIndicator(
+            progress = { meter.value }, modifier = Modifier.fillMaxWidth(),
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

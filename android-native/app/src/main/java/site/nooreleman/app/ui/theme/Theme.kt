@@ -110,7 +110,13 @@ fun NoorTheme(
     MaterialTheme(
         colorScheme = scheme.copy(
             primary = palette.Emerald500,
-            primaryContainer = palette.Emerald50,
+            primaryContainer = if (darkTheme) palette.SurfaceMuted else palette.Emerald50,
+            secondaryContainer = palette.SurfaceMuted,
+            onSecondaryContainer = palette.Emerald700,
+            surfaceContainer = palette.Surface,
+            surfaceContainerLow = palette.Surface,
+            surfaceContainerHigh = palette.SurfaceMuted,
+            outlineVariant = palette.Border,
             onPrimaryContainer = palette.Emerald700,
             background = palette.Background,
             surface = palette.Surface,

@@ -499,3 +499,39 @@ body:has(.audio-player) { padding-bottom: calc(9rem + env(safe-area-inset-bottom
   main :is(button, a).h-11 { height: auto; min-height: 44px; }
   .daily-links { grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
 }
+
+/* A gilded edge and a quiet reading surface across article and utility routes. */
+.reading-banner, .prayer-panel {
+  box-shadow: inset 0 -1px hsl(var(--accent-on-emerald) / .42), 0 8px 24px hsl(var(--panel) / .09);
+}
+.reading-banner h1::after {
+  content: "";
+  display: block;
+  width: 4.5rem;
+  height: 3px;
+  margin: .45rem auto .2rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, hsl(var(--accent-on-emerald)), transparent);
+}
+main :where(.bg-gradient-card, .reading-tools, .daily-links > a) {
+  box-shadow: 0 3px 14px hsl(var(--ink) / .045);
+  border-color: hsl(var(--border) / .85);
+}
+main :where(input[type="search"], input[type="text"], textarea):focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(main, header) :where(button, a, [role="button"]) {
+    transition: scale var(--motion-fast) var(--ease-standard);
+  }
+  :where(main, header) :where(button:enabled, a, [role="button"]):active { scale: .975; }
+  .reading-banner h1::after { animation: noor-rule var(--motion-move) var(--ease-enter); }
+}
+@keyframes noor-rule { from { scale: .1 1; } to { scale: 1; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  main :where(a.bg-gradient-card, button.bg-gradient-card, .daily-links > a):hover {
+    box-shadow: 0 6px 18px hsl(var(--ink) / .1);
+    border-color: hsl(var(--primary) / .55);
+  }
+}

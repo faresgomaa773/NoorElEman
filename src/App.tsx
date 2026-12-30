@@ -1,3 +1,5 @@
+import { MotionConfig } from "framer-motion";
+import { RouteMotion } from "./components/RouteMotion";
 import { lazy, Suspense, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -72,8 +74,10 @@ const App = () => {
           <Toaster />
           
           <BrowserRouter>
+            <MotionConfig reducedMotion="user">
             <ScrollToTop />
             <Suspense fallback={<PageLoader />}>
+              <RouteMotion />
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/search" element={<Search />} />
@@ -130,6 +134,7 @@ const App = () => {
               </Routes>
             </Suspense>
             <MiniPlayer />
+            </MotionConfig>
           </BrowserRouter>
         </TooltipProvider>
       </QuranAudioProvider>

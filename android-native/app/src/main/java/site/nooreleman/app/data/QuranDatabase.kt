@@ -425,12 +425,14 @@ class QuranDatabase private constructor(private val db: SQLiteDatabase) : AutoCl
                     val temp = File.createTempFile(DB_NAME, ".tmp", target.parentFile)
                     try {
                         context.assets.open(ASSET_NAME).use { input ->
-                            temp.outputStream().use { output -> input.copyTo(output) }
+                            temp.outputStream().use { output ->
+                                check(input.copyTo(output) > 0L)
+                                output.fd.sync()
+                            }
                         }
-                        // renameTo ذرّي: يا إما الملف اتنقل كامل، يا إما حد تاني سبقنا.
-                        if (!temp.renameTo(target) && !target.exists()) {
-                            temp.copyTo(target, overwrite = true)
-                        }
+                        // Both files are in the same private directory. Never publish a partial copy.
+                        java.nio.file.Files.move(temp.toPath(), target.toPath(),
+                            java.nio.file.StandardCopyOption.ATOMIC_MOVE)
                     } finally {
                         if (temp.exists()) temp.delete()
                     }

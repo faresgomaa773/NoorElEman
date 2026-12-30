@@ -5,7 +5,7 @@
  * whoever deployed it.
  */
 
-const isHttpUrl = (value: string) => /^https?:\/\/[^\s/]+/i.test(value);
+import { isBrowserKey, isProjectOrigin } from "./public-config";
 
 /** Returns the reason the configuration is unusable, or null when it is fine. */
 export function supabaseConfigProblem(url?: string, key?: string): string | null {
@@ -16,16 +16,16 @@ export function supabaseConfigProblem(url?: string, key?: string): string | null
     return "VITE_SUPABASE_URL is missing. Accounts, points and the admin panel stay read-only.";
   }
 
-  if (!isHttpUrl(trimmedUrl)) {
+  if (!isProjectOrigin(trimmedUrl)) {
     return (
       `VITE_SUPABASE_URL must be the full project URL, for example ` +
-      `https://<project-ref>.supabase.co — received "${trimmedUrl}". ` +
+      `https://<project-ref>.supabase.co — received "${/^[a-z0-9]{20}$/.test(trimmedUrl) ? trimmedUrl : "[redacted]"}". ` +
       `Accounts, points and the admin panel stay read-only.`
     );
   }
 
-  if (!trimmedKey) {
-    return "VITE_SUPABASE_PUBLISHABLE_KEY is missing. Accounts, points and the admin panel stay read-only.";
+  if (!isBrowserKey(trimmedKey)) {
+    return "VITE_SUPABASE_PUBLISHABLE_KEY is missing or not a public client key. Accounts, points and the admin panel stay read-only.";
   }
 
   return null;

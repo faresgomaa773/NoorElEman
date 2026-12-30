@@ -79,8 +79,10 @@ internal fun PlayerBar(
                     .testTag("player-status"),
             )
             if (ayahCount > 0 && state.ayah != null && state.ayah in 1..ayahCount) {
+                val verseProgress = androidx.compose.animation.core.animateFloatAsState(
+                    state.ayah.toFloat() / ayahCount, androidx.compose.animation.core.tween(260), label = "verse")
                 LinearProgressIndicator(
-                    progress = { state.ayah.toFloat() / ayahCount },
+                    progress = { verseProgress.value },
                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("player-verse-progress"),
                     color = NoorTheme.palette.AccentOnEmerald,
                     trackColor = NoorTheme.palette.OnPanel.copy(alpha = 0.2f),

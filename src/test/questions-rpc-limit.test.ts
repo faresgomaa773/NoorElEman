@@ -12,7 +12,7 @@ const MIGRATIONS = path.resolve(__dirname, "../../supabase/migrations");
 const latest = readdirSync(MIGRATIONS)
   .filter((f) => f.endsWith(".sql"))
   .sort()
-  .filter((f) => readFileSync(path.join(MIGRATIONS, f), "utf8").includes("get_public_questions"))
+  .filter((f) => /create\s+(?:or\s+replace\s+)?function\s+public\.get_public_questions\s*\(/i.test(readFileSync(path.join(MIGRATIONS, f), "utf8")))
   .at(-1) as string;
 
 const sql = readFileSync(path.join(MIGRATIONS, latest), "utf8").replace(/--[^\n]*/g, "");
