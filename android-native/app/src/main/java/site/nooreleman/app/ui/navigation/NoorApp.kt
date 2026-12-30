@@ -2,8 +2,6 @@ package site.nooreleman.app.ui.navigation
 
 import site.nooreleman.app.ui.daily.DailyScreen
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.animation.*
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -79,10 +77,10 @@ fun NoorApp(modifier: Modifier = Modifier, openWird: Int = 0, onOpened: () -> Un
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            enterTransition = { fadeIn(tween(190)) + slideInHorizontally(tween(230)) { -it / 12 } },
-            exitTransition = { fadeOut(tween(140)) },
-            popEnterTransition = { fadeIn(tween(180)) + slideInHorizontally(tween(210)) { it / 12 } },
-            popExitTransition = { fadeOut(tween(130)) },
+            enterTransition = { arrive(false) },
+            exitTransition = { leave(false) },
+            popEnterTransition = { arrive(true) },
+            popExitTransition = { leave(true) },
             startDestination = NoorDestination.START.route,
             modifier = Modifier.padding(innerPadding),
         ) {

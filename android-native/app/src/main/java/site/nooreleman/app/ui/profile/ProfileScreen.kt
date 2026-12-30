@@ -6,6 +6,8 @@ import site.nooreleman.app.data.DocumentWorker
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,6 +29,7 @@ import site.nooreleman.app.ui.theme.*
 @Composable
 private fun Panel(title: String, body: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth().background(NoorTheme.palette.Surface, RoundedCornerShape(NoorRadius.card))
+        .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.card))
         .padding(NoorSpacing.lg), verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = NoorTheme.palette.Ink)
         body()
@@ -50,6 +53,8 @@ internal fun ProfileScreen(navigate: (String) -> Unit) {
     val week = (6 downTo 0).map { history[day - it] ?: 0 }
     val done = j.count()
     val next = j.next()
+    val progress = androidx.compose.animation.core.animateFloatAsState(done / 604f,
+        androidx.compose.animation.core.tween(400), label = "reading progress")
     var profiles by remember(j) { mutableStateOf(store.profiles()) }
     DisposableEffect(store) {
         val prefs = context.getSharedPreferences("reading-v1",0)
@@ -86,7 +91,7 @@ internal fun ProfileScreen(navigate: (String) -> Unit) {
         }
         Panel("ختمتي") {
             Text(arabicDigits("$done من 604 صفحة  ·  "+(done * 100 / 604)+"٪"))
-            LinearProgressIndicator(progress = { done / 604f }, modifier = Modifier.fillMaxWidth())
+            LinearProgressIndicator(progress = { progress.value }, modifier = Modifier.fillMaxWidth())
             when {
                 next == null -> Text("أتممت الختمة، تقبّل الله منك")
                 j.duration == 0 -> Text("اختر مدة الختمة لتوزيع الصفحات على أيامها.")

@@ -1,3 +1,4 @@
+import { isBrowserKey } from "./src/integrations/supabase/public-config";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
@@ -17,6 +18,19 @@ export default defineConfig({
     allowedHosts: ["localhost", "127.0.0.1"],
   },
   plugins: [
+    {
+      name: "noor-public-environment",
+      configResolved({ env }) {
+        for (const [name, value] of Object.entries(env)) {
+          if (!name.startsWith("VITE_") || !value) continue;
+          const key = String(value).trim();
+          if (key.startsWith("sb_secret_") || /SUPABASE.*(SECRET|SERVICE_ROLE)/i.test(name) ||
+              (name === "VITE_SUPABASE_PUBLISHABLE_KEY" && !isBrowserKey(key))) {
+            throw new Error("Unsafe public Supabase configuration. Use a publishable or legacy anon key.");
+          }
+        }
+      },
+    },
     react(),
     // Generates metric-matched fallback @font-face rules so Arabic text does not
     // jump when the webfont swaps in.

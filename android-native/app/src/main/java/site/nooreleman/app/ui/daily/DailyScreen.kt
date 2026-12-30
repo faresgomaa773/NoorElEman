@@ -69,6 +69,8 @@ internal fun DailyCard(open: (() -> Unit)? = null) {
     val palette = NoorTheme.palette
     val n = summary.completed.size
     val total = DailyGoal.entries.size
+    val meter = androidx.compose.animation.core.animateFloatAsState(
+        n.toFloat() / total, androidx.compose.animation.core.tween(400), label = "daily progress")
     Column(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(NoorRadius.card))
             .background(Brush.linearGradient(listOf(palette.HeroStart, palette.HeroEnd)))
@@ -78,7 +80,7 @@ internal fun DailyCard(open: (() -> Unit)? = null) {
     ) {
         Text(if (summary.complete) "اكتمل ورد اليوم ✓" else "ورد اليوم",
             style = MaterialTheme.typography.titleMedium, color = palette.OnPanel)
-        LinearProgressIndicator(progress = { n.toFloat() / total }, modifier = Modifier.fillMaxWidth(),
+        LinearProgressIndicator(progress = { meter.value }, modifier = Modifier.fillMaxWidth(),
             color = palette.AccentOnEmerald, trackColor = palette.OnPanel.copy(alpha = 0.18f))
         Text(arabicDigits("$n من $total  ·  أيام متتالية ${summary.streak}"),
             color = palette.OnPanel, style = MaterialTheme.typography.bodyMedium)
@@ -104,6 +106,8 @@ internal fun DailyScreen(onBack: () -> Unit, navigate: (String) -> Unit) {
         Text("يبدأ يوم جديد عند منتصف الليل بتوقيت جهازك.", style = MaterialTheme.typography.bodySmall)
         DailyGoal.entries.forEach { goal ->
             val complete = goal in summary.completed
+            val background by androidx.compose.animation.animateColorAsState(
+                if (complete) palette.Emerald50 else palette.Surface, label = "goal background")
             val detail = when (goal) {
                 DailyGoal.Morning, DailyGoal.Evening -> {
                     val category = if (goal == DailyGoal.Morning) AdhkarCategory.Morning else AdhkarCategory.Evening
@@ -115,7 +119,7 @@ internal fun DailyScreen(onBack: () -> Unit, navigate: (String) -> Unit) {
             }
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(NoorRadius.button))
-                    .background(if (complete) palette.Emerald50 else palette.Surface)
+                    .background(background)
                     .clickable(role = Role.Button) { navigate(goal.route) }.heightIn(min = MinTouchTarget)
                     .padding(NoorSpacing.md).testTag("goal-${goal.name}"),
                 verticalAlignment = Alignment.CenterVertically,

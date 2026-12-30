@@ -21,3 +21,19 @@ describe("supabase configuration", () => {
     expect(supabaseConfigProblem(PROJECT_URL, "   ")).toContain("VITE_SUPABASE_PUBLISHABLE_KEY");
   });
 });
+
+it("allows local development and legacy public tokens only", () => {
+  const token = (role: string) => "header." + btoa(JSON.stringify({ role })).replace(/=+$/, "") + ".signature";
+  expect(supabaseConfigProblem("http://127.0.0.1:54321", token("anon"))).toBeNull();
+  for (const key of [token("service_role"), "sb_secret_example", "malformed"]) {
+    expect(supabaseConfigProblem(PROJECT_URL, key)).toContain("PUBLISHABLE_KEY");
+  }
+});
+
+it("rejects remote HTTP, URL credentials and query strings without logging them", () => {
+  for (const url of ["http://abcdefghijklmnopqrst.supabase.co", "https://name:private@abcdefghijklmnopqrst.supabase.co", PROJECT_URL + "?key=private"]) {
+    const issue = supabaseConfigProblem(url, KEY);
+    expect(issue).toContain("VITE_SUPABASE_URL");
+    expect(issue).not.toContain("private");
+  }
+});

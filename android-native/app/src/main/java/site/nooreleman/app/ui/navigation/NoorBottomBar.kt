@@ -1,5 +1,10 @@
 package site.nooreleman.app.ui.navigation
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -78,7 +83,11 @@ private fun NoorTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val tint = if (selected) NoorTheme.palette.Emerald500 else NoorTheme.palette.InkMuted
+    val palette = NoorTheme.palette
+    val tint = if (selected) palette.Emerald700 else palette.InkMuted
+    val emphasis = animateFloatAsState(if (selected) 1f else 0f, tween(220), label = "tab lift")
+    val fill = animateColorAsState(if (selected) palette.HeroStart else palette.Surface, tween(180), label = "tab fill")
+    val icon = animateColorAsState(if (selected) palette.AccentOnEmerald else tint, tween(180), label = "tab icon")
 
     Column(
         modifier = modifier
@@ -94,21 +103,27 @@ private fun NoorTab(
             modifier = Modifier
                 .size(width = 52.dp, height = 32.dp)
                 .clip(RoundedCornerShape(NoorRadius.chip))
-                .background(if (selected) NoorTheme.palette.HeroStart else NoorTheme.palette.Surface)
+                .background(fill.value)
                 .then(if (selected) Modifier.testTag("nav-active-indicator") else Modifier),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = destination.icon,
                 contentDescription = destination.label,
-                tint = if (selected) NoorTheme.palette.AccentOnEmerald else tint,
+                tint = icon.value,
                 // ٢٢dp جوّه حبّة ٣٦dp: أيقونة مقروءة من غير ما تزنق الحبّة.
-                modifier = Modifier.size(NoorIconSize.lg),
+                modifier = Modifier.size(NoorIconSize.lg).graphicsLayer {
+                    val amount = emphasis.value
+                    scaleX = 0.92f + 0.12f * amount
+                    scaleY = scaleX
+                    translationY = -amount * density
+                },
             )
         }
         Text(
             text = destination.label,
             style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             color = tint,
         )
     }

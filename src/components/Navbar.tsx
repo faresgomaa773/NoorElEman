@@ -2,12 +2,12 @@ import { Link, useLocation } from "react-router-dom";
 import { Search, Moon, Sun, BookOpen, Sparkles, Trophy, BookMarked, ScrollText, LogIn, LogOut, Shield, Menu, X, User, CircleDot, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { lazy, Suspense, useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { SmartLink } from "@/components/SmartLink";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-const MobileNavDrawer = lazy(() => import("./MobileNavDrawer").then(m => ({ default: m.MobileNavDrawer })));
+import { MobileNavDrawer } from "./MobileNavDrawer";
 
 const navItems = [
   { to: "/", label: "الرئيسية", icon: Sparkles },
@@ -120,7 +120,7 @@ export function Navbar() {
         </div>
       </div>
 
-      {menuReady && <Suspense fallback={null}>
+      {menuReady && (
         <MobileNavDrawer
           open={open}
           onClose={close}
@@ -177,7 +177,7 @@ export function Navbar() {
             </div>
           </nav>
         </MobileNavDrawer>
-      </Suspense>}
+      )}
     </header>
   );
 }

@@ -329,11 +329,8 @@ function createRemoteClient(): SupabaseClient<Database> | null {
         autoRefreshToken: true,
       },
     });
-  } catch (error) {
-    console.error(
-      "[supabase] createClient failed, so the site is running read-only from the bundle.",
-      error
-    );
+  } catch {
+    console.error("[supabase] Client unavailable. Using bundled content.");
     return null;
   }
 }
