@@ -390,6 +390,7 @@ const Quiz = () => {
                         whileTap={{ scale: revealed ? 1 : 0.98 }}
                         onClick={() => handleSelect(opt.key)}
                         aria-pressed={isSelected}
+                        aria-label={`${opt.key.toUpperCase()} ${opt.label}`}
                         disabled={authLoading || revealed || submitting}
                         className={`w-full text-right border-2 rounded-xl p-4 transition-smooth flex items-center justify-between gap-3 ${cls}`}
                       >
