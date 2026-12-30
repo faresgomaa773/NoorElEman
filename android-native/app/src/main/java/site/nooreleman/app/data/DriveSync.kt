@@ -25,12 +25,23 @@ internal class DriveSync(private val context: Context) {
     val email get() = prefs.getString("email",null)
     private val store = JournalStore(context)
 
-    fun disconnect() {
+    companion object { private val linkLock = Any() }
+
+    fun updateLink(account: String, device: String, status: String, restoredId: String? = null) {
+        synchronized(linkLock) {
+            if (email != account || prefs.getString("device",null) != device) return
+            val edit = prefs.edit().putString("status",status)
+            if (restoredId != null) edit.putString("id",restoredId)
+            edit.apply()
+        }
+    }
+
+    fun disconnect() = synchronized(linkLock) {
         prefs.edit().clear().apply()
         WorkManager.getInstance(context).cancelUniqueWork("reading-sync")
     }
 
-    fun connect(account: String, id: String) {
+    fun connect(account: String, id: String) = synchronized(linkLock) {
         prefs.edit().clear().putString("email",account).putString("id",id)
             .putString("device",UUID.randomUUID().toString()).apply()
         val network = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
@@ -95,7 +106,7 @@ internal class DriveSync(private val context: Context) {
             val restored = store.find(source.id)?.merge(source) ?: source
             store.checkpoint(restored)
             check(active())
-            prefs.edit().putString("id",source.id).putString("status","تم استرجاع "+restored.name+"، اختره من تبديل ملف القراءة").apply()
+            updateLink(account,device,"تم استرجاع "+restored.name+"، اختره من تبديل ملف القراءة",source.id)
             return
         }
         val local = requireNotNull(store.find(id))
@@ -113,7 +124,7 @@ internal class DriveSync(private val context: Context) {
         check(active())
         val latest = requireNotNull(store.find(id))
         if (latest != latest.merge(merged)) store.checkpoint(latest.merge(merged))
-        if (active()) prefs.edit().putString("status","آخر مزامنة · "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date())).apply()
+        updateLink(account,device,"آخر مزامنة · "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date()))
     }
 }
 
@@ -125,7 +136,7 @@ class ReadingWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         try {
             val auth = Tasks.await(Identity.getAuthorizationClient(applicationContext).authorize(driveRequest(account)),45,TimeUnit.SECONDS)
             if (auth.hasResolution()) {
-                drive.prefs.edit().putString("status","أعد ربط Google لتجديد الإذن").apply()
+                drive.updateLink(account,device,"أعد ربط Google لتجديد الإذن")
                 Result.success()
             } else {
                 drive.sync(account,requireNotNull(auth.accessToken),device)
@@ -133,7 +144,7 @@ class ReadingWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             }
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (_: Exception) {
-            if (drive.email == account) drive.prefs.edit().putString("status","تعذّرت المزامنة، سنعيد المحاولة").apply()
+            drive.updateLink(account,device,"تعذّرت المزامنة، سنعيد المحاولة")
             Result.retry()
         }
     }

@@ -28,6 +28,8 @@ concurrency:
 jobs:
   debug-apk:
     runs-on: ubuntu-latest
+    env:
+      NOOR_GOOGLE_WEB_ID: ${{ vars.NOOR_GOOGLE_WEB_ID }}
     timeout-minutes: 40
 
     steps:

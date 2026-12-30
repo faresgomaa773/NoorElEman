@@ -1,0 +1,16 @@
+set local lock_timeout = '3s';
+alter policy "Admins can insert azkar" on public.azkar with check ((select public.has_role((select auth.uid()),'admin'::public.app_role)));
+alter policy "Admins can update azkar" on public.azkar using ((select public.has_role((select auth.uid()),'admin'::public.app_role)));
+alter policy "Admins can delete azkar" on public.azkar using ((select public.has_role((select auth.uid()),'admin'::public.app_role)));
+alter policy "Admins can insert duas" on public.duas with check ((select public.has_role((select auth.uid()),'admin'::public.app_role)));
+alter policy "Admins can update duas" on public.duas using ((select public.has_role((select auth.uid()),'admin'::public.app_role)));
+alter policy "Admins can delete duas" on public.duas using ((select public.has_role((select auth.uid()),'admin'::public.app_role)));
+alter policy "Admins can insert questions" on public.questions with check ((select public.has_role((select auth.uid()),'admin'::public.app_role)));
+alter policy "Admins can update questions" on public.questions using ((select public.has_role((select auth.uid()),'admin'::public.app_role)));
+alter policy "Admins can delete questions" on public.questions using ((select public.has_role((select auth.uid()),'admin'::public.app_role)));
+revoke all privileges on table public.profiles,public.user_roles,public.quiz_attempts from anon;
+revoke insert,update,delete,truncate,references,trigger on table public.quiz_attempts from authenticated;
+revoke truncate,references,trigger on table public.user_roles,public.profiles,public.questions,public.azkar,public.duas from authenticated,anon;
+revoke insert,update,delete on table public.azkar,public.duas,public.questions from anon;
+alter function public.has_role(uuid, public.app_role) security invoker;
+notify pgrst,'reload schema';

@@ -24,6 +24,8 @@ internal fun GooglePanel(j: ReadingJournal) {
     val client = androidx.compose.ui.res.stringResource(R.string.google_web_id)
     val drive = remember { DriveSync(context.applicationContext) }
     val scope = rememberCoroutineScope()
+    val currentProfile by rememberUpdatedState(j.id)
+    var signingIn by remember { mutableStateOf(false) }
     var pending by rememberSaveable { mutableStateOf("") }
     var profile by rememberSaveable { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
@@ -61,6 +63,7 @@ internal fun GooglePanel(j: ReadingJournal) {
     } else {
         Text("بالربط تسمح بمزامنة الاسم والختمة وسجل القراءة تلقائيًا مع مجلد التطبيق الخاص في Google Drive. لو فيه ملف سابق هنسترجعه بشكل منفصل.")
         OutlinedButton({
+            signingIn = true
             profile = j.id
             scope.launch {
                 try {
@@ -68,8 +71,10 @@ internal fun GooglePanel(j: ReadingJournal) {
                     val option = GetSignInWithGoogleOption.Builder(client).build()
                     val credential = CredentialManager.create(context).getCredential(context,
                         GetCredentialRequest.Builder().addCredentialOption(option).build()).credential as CustomCredential
+                    check(currentProfile == profile)
                     pending = GoogleIdTokenCredential.createFrom(credential.data).id
                     val result = Identity.getAuthorizationClient(context).authorize(driveRequest(pending)).await()
+                    check(currentProfile == profile)
                     if (result.hasResolution()) {
                         resolution.launch(IntentSenderRequest.Builder(requireNotNull(result.pendingIntent)).build())
                     } else {
@@ -78,8 +83,9 @@ internal fun GooglePanel(j: ReadingJournal) {
                         pending = ""
                     }
                 } catch (_: Exception) { pending = ""; message = "لم يكتمل الدخول. تحقق من حساب Google وإذن Drive." }
+                finally { signingIn = false }
             }
-        },enabled = pending.isEmpty()) { Text("تسجيل الدخول باستخدام Google") }
+        },enabled = !signingIn && pending.isEmpty()) { Text("تسجيل الدخول باستخدام Google") }
     }
     if (message.isNotEmpty()) Text(message)
 }
