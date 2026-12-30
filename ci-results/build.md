@@ -1,8 +1,8 @@
 # نتيجة جوب build
 
-- الكوميت: ccfbf1061de877df0f27d0f74426e9fabfad8295
+- الكوميت: e271956999dc4dea0435b055f4e3010d6a74ee82
 - الفرع: feature/noor-connected
-- وقت التشغيل: 2026-12-30 04:39 UTC
+- وقت التشغيل: 2026-12-30 04:45 UTC
 
 ## أحجام الـAPK
 - android-native/app/build/outputs/apk/debug/app-debug.apk: 31330573 بايت
@@ -176,11 +176,11 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/ja
 > Task :app:compressDebugUnitTestJavaRes FROM-CACHE
 > Task :app:extractDebugUnitTestJavaRes
 > Task :app:generateDebugUnitTestConfig
-> Task :app:lintVitalAnalyzeRelease
 > Task :app:minifyReleaseWithR8
+> Task :app:lintVitalAnalyzeRelease
 > Task :app:testDebugUnitTest
 
-12-30 04:37:05.699  2531  2821 I HWUI    : Using FreeType backend (prop=Auto)
+12-30 04:43:29.886  2490  2781 I HWUI    : Using FreeType backend (prop=Auto)
 
 > Task :app:mergeReleaseComposeMapping
 > Task :app:lintVitalReportRelease
@@ -191,11 +191,11 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/ja
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798605246707.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798605606993.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 4m 3s
+BUILD SUCCESSFUL in 4m 26s
 98 actionable tasks: 78 executed, 20 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
 ```
