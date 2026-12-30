@@ -30,7 +30,7 @@ class HomeQuickActionsTest {
     // المسارات اللي الـNavHost بيعرّفها فعلًا (NoorApp.kt)
     private val navHostRoutes = setOf(
         "adhkar/morning", "adhkar/evening", "quran", "tasbih", "search",
-        "duas", "hadith", "bookmarks", "prayer", "qibla", "downloads", "notifications", "licenses",
+        "duas", "hadith", "bookmarks", "prayer", "qibla", "downloads", "notifications", "licenses", "settings", "quiz",
     )
 
     private val tiles = listOf(
@@ -44,6 +44,8 @@ class HomeQuickActionsTest {
         "home-pill-hadith",
         "home-pill-bookmarks",
         "home-pill-prayer",
+        "home-pill-quiz",
+        "home-pill-settings",
     )
 
     @Test
@@ -78,7 +80,7 @@ class HomeQuickActionsTest {
     fun gridClosesWithoutAnOrphanCard() {
         rule.setContent { HomeScreen(city = PrayerCities.all.first(), onNavigate = {}) }
         rule.waitForIdle()
-        // ١٠ أقسام = ٥ صفوف × ٢، مفيش كارت لوحده في آخر صف
+        // ١٢ قسمًا = ٦ صفوف × ٢، مفيش كارت لوحده في آخر صف
         assertEquals(0, tiles.size % 2)
         rule.onNodeWithTag("home-pill-prayer").assertExists()
         rule.onNodeWithTag("home-closing").assertExists()

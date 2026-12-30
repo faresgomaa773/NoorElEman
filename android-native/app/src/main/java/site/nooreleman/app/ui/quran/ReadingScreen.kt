@@ -125,7 +125,7 @@ fun ReadingScreen(
         mutableStateOf(false)
     }
     val showingMushaf = mushafStartAyah > 0
-    val closeMushaf: () -> Unit = { mushafStartAyah = 0 }
+    val closeMushaf: () -> Unit = { if (startPage != null) onBack() else mushafStartAyah = 0 }
     BackHandler(enabled = showingMushaf, onBack = closeMushaf)
 
     LaunchedEffect(surahNumber) {

@@ -56,6 +56,33 @@ internal fun SettingsScreen(back: () -> Unit, open: (String) -> Unit) {
             Text("المس الورقة لإظهار الأدوات أو إخفائها. اسحب لتقليب الصفحات، واضغط رقم الصفحة للانتقال.",style = MaterialTheme.typography.bodyMedium)
             Button({ open("mushaf-index") },Modifier.fillMaxWidth()) { Text("فتح فهرس المصحف") }
         }
+        Panel("ويدجت الشاشة الرئيسية") {
+            val context = LocalContext.current
+            val manager = remember(context) { android.appwidget.AppWidgetManager.getInstance(context) }
+            val widgets = listOf("الصلاة القادمة" to site.nooreleman.app.PrayerWidget::class.java,
+                "تقدّم الورد" to site.nooreleman.app.WirdWidget::class.java)
+            Text("اختر البطاقة ثم أكّد إضافتها من شاشة هاتفك.",style = MaterialTheme.typography.bodyMedium)
+            widgets.forEach { (title, type) ->
+                OutlinedButton({
+                    val requested = runCatching {
+                        manager.isRequestPinAppWidgetSupported && manager.requestPinAppWidget(
+                            android.content.ComponentName(context,type),null,null)
+                    }.getOrDefault(false)
+                    if (!requested) android.widget.Toast.makeText(context,
+                        "اضغط مطولًا على شاشة الهاتف واختر الأدوات ثم نور الإيمان",android.widget.Toast.LENGTH_LONG).show()
+                },Modifier.fillMaxWidth()) { Text(title) }
+            }
+        }
+        Panel("الخصوصية والصلاحيات") {
+            Text("يُحفظ سجل القراءة على الجهاز. عند ربط Google تُزامن بيانات ملف القراءة في مجلد التطبيق على Drive. يمكنك فصل الحساب من حسابي.")
+            val context = LocalContext.current
+            OutlinedButton({
+                val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.fromParts("package",context.packageName,null))
+                if (intent.resolveActivity(context.packageManager) != null) context.startActivity(intent)
+                else android.widget.Toast.makeText(context,"افتح إعدادات الهاتف ثم التطبيقات ثم نور الإيمان",android.widget.Toast.LENGTH_LONG).show()
+            },Modifier.fillMaxWidth()) { Text("إدارة أذونات التطبيق") }
+        }
         Panel("الخدمات") {
             listOf("الصلاة والموقع" to "prayer","الإشعارات" to "notifications",
                 "الورد اليومي" to "wird","التنزيلات" to "downloads","المصادر والتراخيص" to "licenses").forEach { (label,route) ->

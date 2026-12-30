@@ -191,6 +191,9 @@ fun NoorApp(modifier: Modifier = Modifier, openWird: Int = 0, onOpened: () -> Un
             composable(NoorDestination.Profile.route) {
                 ProfileScreen { route -> navController.navigate(route) }
             }
+            composable("quiz") {
+                site.nooreleman.app.ui.quran.QuizScreen { navController.popBackStack() }
+            }
             composable("settings") {
                 site.nooreleman.app.ui.profile.SettingsScreen({ navController.popBackStack() }) {
                     navController.navigate(it) { launchSingleTop = true }

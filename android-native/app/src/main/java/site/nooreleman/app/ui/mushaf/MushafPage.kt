@@ -91,6 +91,7 @@ fun MushafPage(
      * التكبير بيوسّع الصفحة وتتسحب أفقيًا — ما بيقصّش كلمة.
      */
     userFontScale: Float = 1f,
+    fitSheet: Boolean = false,
     /**
      * اسم أي سورة برقمها — للصفحات اللي فيها أكتر من سورة (٥٤ صفحة).
      * الافتراضي بيرجع اسم شريط الصفحة، فالسلوك القديم ما بيتغيّرش.
@@ -144,9 +145,12 @@ fun MushafPage(
             }
         }
         val fittedSp = MushafTypography.pageSizeFor(widestLineEm, textWidthDp)
-        val fontSizeSp = fittedSp * userFontScale.coerceAtLeast(1f)
+        val rowBudget = kotlin.math.floor(viewport.text.height / rowCount) / density
+        val fontSizeSp = if (fitSheet) minOf(fittedSp, (rowBudget - 1f) / metrics.lineBoxEm)
+            else fittedSp * userFontScale.coerceAtLeast(1f)
         // التباعد = ارتفاع النص ÷ عدد السطور، بنسبة محصورة بين 1.6 و4.5 من حجم الخط.
         val rowHeightDp = MushafTypography.rowHeightFor(textHeightDp, rowCount, fontSizeSp)
+            .coerceAtMost(if (fitSheet) rowBudget else Float.MAX_VALUE)
         val renderedSizeDp = with(densityObject) { fontSizeSp.sp.toDp().value }
         // عرض الورقة من أوسع سطر **في الصفحة دي**، مش من أوسع سطر في المصحف:
         // صفحة ١ بخط ٢٨sp سطورها بتدخل، فمفيش تمرير أفقي ولا رسالة سحب.
@@ -160,7 +164,9 @@ fun MushafPage(
             ).size.width / density + 2f
         }
         val paperWidth = viewportWidth + (pageWidestDp - textWidthDp).coerceAtLeast(0f)
-        val paperHeight = viewportHeight + (kotlin.math.ceil(rowHeightDp * density) * rowCount / density - textHeightDp).coerceAtLeast(0f).let { if (userFontScale > 1f) it else 0f }
+        val paperHeight = if (userFontScale > 1f) {
+            viewportHeight + (kotlin.math.ceil(rowHeightDp * density) * rowCount / density - textHeightDp).coerceAtLeast(0f)
+        } else viewportHeight
         val geometry = geometry(paperWidth, paperHeight)
         val scrollsHorizontally = paperWidth > viewportWidth + 0.5f
 

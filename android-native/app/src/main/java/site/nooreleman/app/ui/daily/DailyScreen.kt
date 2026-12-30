@@ -143,8 +143,14 @@ internal fun DailyScreen(onBack: () -> Unit, navigate: (String) -> Unit) {
         val best = summary.best
         Text(arabicDigits("أيام مكتملة ${summary.days.size}   ·   أطول سلسلة $best"))
         for ((target, title) in listOf(1 to "أول ورد مكتمل", 3 to "ثلاثة أيام متتالية", 7 to "أسبوع متواصل")) {
-            Text(if (best >= target) "✓  $title" else "$title  ·  " + arabicDigits("$best من $target"),
-                color = if (best >= target) palette.Emerald700 else palette.InkMuted)
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(NoorRadius.card))
+                .background(if (best >= target) palette.Emerald50 else palette.Surface).padding(NoorSpacing.md),
+                verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
+                Text(if (best >= target) "✓  $title" else "$title  ·  " + arabicDigits("$best من $target"),
+                    color = if (best >= target) palette.Emerald700 else palette.InkMuted)
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { (best.toFloat()/target).coerceIn(0f,1f) },modifier = Modifier.fillMaxWidth())
+            }
         }
         ReminderPanel(store)
     }

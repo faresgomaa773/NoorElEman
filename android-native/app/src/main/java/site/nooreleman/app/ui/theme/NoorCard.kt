@@ -40,14 +40,15 @@ fun NoorCard(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val millis = if (LocalReaderOptions.current?.motion == false) 0 else NoorMotion.durationMillis
     val scale by animateFloatAsState(
         targetValue = if (pressed) PRESSED_SCALE else 1f,
-        animationSpec = tween(durationMillis = NoorMotion.durationMillis, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = millis, easing = FastOutSlowInEasing),
         label = "card-press-scale",
     )
     val shadow by animateFloatAsState(
         targetValue = (if (pressed) pressedElevation else elevation).value,
-        animationSpec = tween(durationMillis = NoorMotion.durationMillis, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = millis, easing = FastOutSlowInEasing),
         label = "card-press-elevation",
     )
 

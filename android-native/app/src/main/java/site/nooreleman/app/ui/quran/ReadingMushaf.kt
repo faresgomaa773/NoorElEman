@@ -167,8 +167,9 @@ internal fun ReaderMushaf(
                 horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                RoundButton(tag = "mushaf-close", label = "عرض الآيات", onClick = onClose) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "عرض الآيات", modifier = Modifier.size(NoorIconSize.sm))
+                val closeLabel = if (startPage == null) "عرض الآيات" else "رجوع"
+                RoundButton(tag = "mushaf-close", label = closeLabel, onClick = onClose) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = closeLabel, modifier = Modifier.size(NoorIconSize.sm))
                 }
                 RoundButton(
                     tag = "mushaf-previous", label = "الصفحة السابقة",
@@ -213,7 +214,7 @@ internal fun ReaderMushaf(
                     modifier = Modifier.testTag("mark-page"),
                 ) { Text(if (read) "تمّت القراءة" else "قرأت الصفحة") }
                 Text(
-                    text = arabicDigits(ReadingPreferences.label(fontScale)),
+                    text = arabicDigits(ReadingPreferences.label(if (fit) 1f else fontScale)),
                     modifier = Modifier.testTag("reading-font-value"),
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
@@ -273,6 +274,7 @@ internal fun ReaderMushaf(
                     },
                     onAyahTap = null,
                     modifier = Modifier.fillMaxSize(),
+                    fitSheet = fit,
                     userFontScale = if (fit) 1f else fontScale,
                     surahNameOf = { number ->
                         page.names[number] ?: page.surahName

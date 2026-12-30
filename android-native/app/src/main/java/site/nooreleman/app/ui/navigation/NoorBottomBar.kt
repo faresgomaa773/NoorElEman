@@ -85,9 +85,10 @@ private fun NoorTab(
 ) {
     val palette = NoorTheme.palette
     val tint = if (selected) palette.Emerald700 else palette.InkMuted
-    val emphasis = animateFloatAsState(if (selected) 1f else 0f, tween(220), label = "tab lift")
-    val fill = animateColorAsState(if (selected) palette.HeroStart else palette.Surface, tween(180), label = "tab fill")
-    val icon = animateColorAsState(if (selected) palette.AccentOnEmerald else tint, tween(180), label = "tab icon")
+    val motion = site.nooreleman.app.ui.theme.LocalReaderOptions.current?.motion != false
+    val emphasis = animateFloatAsState(if (selected) 1f else 0f, tween(if (motion) 220 else 0), label = "tab lift")
+    val fill = animateColorAsState(if (selected) palette.HeroStart else palette.Surface, tween(if (motion) 180 else 0), label = "tab fill")
+    val icon = animateColorAsState(if (selected) palette.AccentOnEmerald else tint, tween(if (motion) 180 else 0), label = "tab icon")
 
     Column(
         modifier = modifier

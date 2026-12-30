@@ -50,6 +50,9 @@ class MushafPixelClippingTest {
     @Test @Config(qualifiers = "ar-rSA-ldrtl-w412dp-h780dp-xxhdpi")
     fun inkStaysInsideTheFrameAt412Dp() = checkPages(412)
 
+    @Test @Config(qualifiers = "ar-rSA-ldrtl-w390dp-h710dp-xxhdpi")
+    fun fullPageReaderSheet() = checkPages(390, fitSheet = true)
+
     @Test @Config(qualifiers = "ar-rSA-ldrtl-w360dp-h780dp-xxhdpi")
     fun zoomPansFrameAndWordsTogether() = checkPages(width = 360, zoom = 1.15f)
 
@@ -91,7 +94,7 @@ class MushafPixelClippingTest {
         return count
     }
 
-    private fun checkPages(width: Int, zoom: Float = 1f) {
+    private fun checkPages(width: Int, zoom: Float = 1f, fitSheet: Boolean = false) {
         val shard = System.getenv("MUSHAF_RENDER_SHARD")?.toInt()
         require(shard == null || shard in 0..7)
         val range = if (shard == null || zoom != 1f) 100..100 else shard * 76 + 1..minOf(shard * 76 + 76, 604)
@@ -99,7 +102,7 @@ class MushafPixelClippingTest {
             var shown by mutableStateOf(Page(range.first, db.pageWords(range.first)))
             rule.setContent {
                 val p = shown
-                MushafPage(p.number, "", 1, null, p.words, null, MushafPalette.Light, null, userFontScale = zoom)
+                MushafPage(p.number, "", 1, null, p.words, null, MushafPalette.Light, null, userFontScale = zoom, fitSheet = fitSheet)
             }
             var checkedLines = 0
             val failures = mutableListOf<String>()
