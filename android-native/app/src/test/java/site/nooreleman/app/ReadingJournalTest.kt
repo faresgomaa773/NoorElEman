@@ -19,6 +19,15 @@ class ReadingJournalTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val day = 21000L
 
+    @Test fun staleScreenDoesNotEraseBackgroundMarks() {
+        val store = JournalStore(rule.activity)
+        val j = store.current()
+        store.checkpoint(j.mark(12,day))
+        store.save(j.mark(13,day))
+        assertTrue(store.current().done(12))
+        assertTrue(store.current().done(13))
+    }
+
     @Test fun targetsAndRestart() {
         val plan = ReadingJournal().begin(30,day)
         assertEquals(21,plan.remainingToday(day))

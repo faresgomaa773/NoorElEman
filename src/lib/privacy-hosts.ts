@@ -22,6 +22,11 @@ export interface PrivacyHost {
 
 export const PRIVACY_HOSTS: PrivacyHost[] = [
   {
+    host: "www.googleapis.com",
+    purpose: "مزامنة ملف القراءة مع مجلد التطبيق في Google Drive بعد اختيار الربط على أندرويد",
+    kind: "backend",
+  },
+  {
     host: "cdn.islamic.network",
     purpose: "ملفات تلاوة القرآن (المصدر الأساسي للصوت في الموقع والتطبيق)",
     kind: "audio",

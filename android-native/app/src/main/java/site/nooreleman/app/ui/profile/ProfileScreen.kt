@@ -2,6 +2,7 @@ package site.nooreleman.app.ui.profile
 
 import android.content.Intent
 import android.net.Uri
+import site.nooreleman.app.data.DocumentWorker
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -157,6 +158,7 @@ private fun SyncPanel(store: JournalStore, j: ReadingJournal, setBusy: (Boolean)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var link by remember { mutableStateOf(store.linked(j.id)) }
+    var automatic by remember(link) { mutableStateOf(DocumentWorker.enabled(context,j.id,link)) }
     var preview by remember { mutableStateOf<Pair<Uri,ReadingJournal>?>(null) }
     var message by remember { mutableStateOf("") }
     fun runFile(task: suspend () -> Unit) {
@@ -182,14 +184,17 @@ private fun SyncPanel(store: JournalStore, j: ReadingJournal, setBusy: (Boolean)
             }
         }
         withContext(Dispatchers.IO) {
-            if (merged != expected) {
+            synchronized(DocumentWorker.documentLock) { if (merged != expected) {
                 store.checkpoint(merged)
                 if (expected != null) check(file.read() == expected)
                 file.write(merged)
-            }
+            } }
         }
         val persistent = runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }.isSuccess
-        if (persistent) store.link(merged.id,uri)
+        if (persistent) {
+            if (store.linked(merged.id) != uri) DocumentWorker.set(context,merged.id,null)
+            store.link(merged.id,uri)
+        }
         link = store.linked(merged.id)
         message = if (persistent) "تمت المزامنة مع الملف." else "تم نقل البيانات. اختر الملف مجددًا للمزامنة."
         update(merged)
@@ -201,16 +206,26 @@ private fun SyncPanel(store: JournalStore, j: ReadingJournal, setBusy: (Boolean)
         if (it != null) sync(it,null)
     }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) inspect(it) }
-    Panel("المزامنة اليدوية") {
-        Text("اختر ملفًا في مجلد خاص على Drive أو مزوّد سحابي آخر. المزامنة يدوية، والملف المحلي يبقى على الجهاز.")
+    Panel("مزامنة بملف") {
+        Text("اختر ملفًا في مجلد خاص على Drive أو مزوّد سحابي آخر. يمكن تشغيل المزامنة بعد الربط. الملف المحلي يبقى على الجهاز.")
         Text("ملف غير مشفّر يشمل الاسم والختمة وسجل الصفحات وآخر موضع. زامن جهازًا واحدًا كل مرة.",
             style = MaterialTheme.typography.bodySmall)
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (message.isNotEmpty()) Text(message)
         if (link != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("مزامنة تلقائية عند الاتصال كل ٣٠ دقيقة تقريبًا", Modifier.weight(1f))
+                Switch(checked = automatic, enabled = !busy, onCheckedChange = {
+                    DocumentWorker.set(context,j.id,if (it) link else null)
+                    automatic = it
+                })
+            }
+            if (automatic) Text(context.getSharedPreferences("document-auto",0).getString("last-"+j.id,null)
+                ?: "بانتظار المزامنة", style = MaterialTheme.typography.bodySmall)
             Button({ link?.let { inspect(it) } },enabled = !busy) { Text("مزامنة الآن") }
             TextButton({
                 link?.let { runCatching { context.contentResolver.releasePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } }
+                DocumentWorker.set(context,j.id,null)
                 store.link(j.id,null)
                 link = null
                 message = "تم فصل الملف مع الاحتفاظ بالبيانات."

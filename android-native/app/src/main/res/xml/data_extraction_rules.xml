@@ -12,6 +12,7 @@
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="google-link.xml" />
+        <exclude domain="sharedpref" path="document-auto.xml" />
         <include domain="sharedpref" path="." />
         <include domain="file" path="quran-audio" />
     </device-transfer>
