@@ -160,7 +160,7 @@ fun MushafPage(
             ).size.width / density + 2f
         }
         val paperWidth = viewportWidth + (pageWidestDp - textWidthDp).coerceAtLeast(0f)
-        val paperHeight = viewportHeight
+        val paperHeight = viewportHeight + (kotlin.math.ceil(rowHeightDp * density) * rowCount / density - textHeightDp).coerceAtLeast(0f).let { if (userFontScale > 1f) it else 0f }
         val geometry = geometry(paperWidth, paperHeight)
         val scrollsHorizontally = paperWidth > viewportWidth + 0.5f
 

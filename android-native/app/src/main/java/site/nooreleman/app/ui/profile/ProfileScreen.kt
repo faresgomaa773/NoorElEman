@@ -27,7 +27,7 @@ import site.nooreleman.app.ui.daily.deviceDay
 import site.nooreleman.app.ui.theme.*
 
 @Composable
-private fun Panel(title: String, body: @Composable ColumnScope.() -> Unit) {
+internal fun Panel(title: String, body: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth().background(NoorTheme.palette.Surface, RoundedCornerShape(NoorRadius.card))
         .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.card))
         .padding(NoorSpacing.lg), verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
@@ -70,7 +70,10 @@ internal fun ProfileScreen(navigate: (String) -> Unit) {
     Column(Modifier.fillMaxSize().background(colors.Background).statusBarsPadding().testTag("screen-profile")
         .verticalScroll(rememberScrollState()).padding(NoorSpacing.screen),
         verticalArrangement = Arrangement.spacedBy(NoorSpacing.md)) {
-        Text("حسابي", style = MaterialTheme.typography.headlineSmall, color = colors.Ink)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("حسابي", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, color = colors.Ink)
+            FilledTonalButton({ navigate("settings") },Modifier.testTag("open-settings")) { Text("الإعدادات") }
+        }
         Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(colors.HeroStart, colors.HeroEnd)),
             RoundedCornerShape(NoorRadius.banner)).padding(NoorSpacing.xl)) {
             Text("ملف القراءة  ·  " + j.id.take(6), color = colors.AccentOnEmerald)

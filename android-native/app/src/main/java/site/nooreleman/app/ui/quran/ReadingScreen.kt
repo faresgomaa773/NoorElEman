@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -120,6 +121,9 @@ fun ReadingScreen(
     var mushafStartAyah by rememberSaveable(surahNumber) {
         mutableIntStateOf(if (startPage != null) 1 else 0)
     }
+    var focus by rememberSaveable(surahNumber, startPage) {
+        mutableStateOf(false)
+    }
     val showingMushaf = mushafStartAyah > 0
     val closeMushaf: () -> Unit = { mushafStartAyah = 0 }
     BackHandler(enabled = showingMushaf, onBack = closeMushaf)
@@ -142,6 +146,7 @@ fun ReadingScreen(
                         ayah = mushafStartAyah,
                         startPage = startPage,
                         fontScale = ReadingPreferences.FONT_STEPS[fontStep],
+                        onFocus = { focus = it },
                         onClose = closeMushaf,
                         onLargerFont = { fontStep = preferences.largerFont() },
                         onSmallerFont = { fontStep = preferences.smallerFont() },
@@ -232,7 +237,7 @@ fun ReadingScreen(
                 }
             }
 
-            if (playerState.hasTrack) {
+            if (playerState.hasTrack && !(showingMushaf && focus)) {
                 PlayerBar(
                     state = playerState,
                     surahName = (surah as? LoadState.Ready)?.value?.name?.takeIf { playerState.surah == surahNumber },

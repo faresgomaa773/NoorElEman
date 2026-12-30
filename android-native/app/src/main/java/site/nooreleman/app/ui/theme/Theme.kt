@@ -105,12 +105,14 @@ fun NoorTheme(
         val key = prefs.getString("palette", null)
         mutableStateOf(Appearance.entries.firstOrNull { it.name == key } ?: Appearance.Emerald)
     }
-    val palette = remember(choice.value, darkTheme) { choice.value.palette(darkTheme) }
-    val scheme = if (darkTheme) NoorDarkColorScheme else NoorColorScheme
+    val options = remember(prefs) { ReaderOptions(prefs) }
+    val night = when (options.light) { 1 -> false; 2 -> true; else -> darkTheme }
+    val palette = remember(choice.value, night) { choice.value.palette(night) }
+    val scheme = if (night) NoorDarkColorScheme else NoorColorScheme
     MaterialTheme(
         colorScheme = scheme.copy(
             primary = palette.Emerald500,
-            primaryContainer = if (darkTheme) palette.SurfaceMuted else palette.Emerald50,
+            primaryContainer = if (night) palette.SurfaceMuted else palette.Emerald50,
             secondaryContainer = palette.SurfaceMuted,
             onSecondaryContainer = palette.Emerald700,
             surfaceContainer = palette.Surface,
@@ -130,6 +132,7 @@ fun NoorTheme(
             LocalLayoutDirection provides LayoutDirection.Rtl,
             LocalNoorPalette provides palette,
             LocalAppearance provides choice.value,
+            LocalReaderOptions provides options,
             LocalSelectAppearance provides { style ->
                 choice.value = style
                 prefs.edit().putString("palette", style.name).apply()
