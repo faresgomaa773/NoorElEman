@@ -33,6 +33,16 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.NoorElEman">
 
+        <receiver android:name=".PrayerWidget" android:label="الصلاة القادمة" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/noor_widget"/>
+        </receiver>
+
+        <receiver android:name=".WirdWidget" android:label="وردي اليومي" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/noor_widget"/>
+        </receiver>
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

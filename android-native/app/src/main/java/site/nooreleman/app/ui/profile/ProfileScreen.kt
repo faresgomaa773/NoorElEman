@@ -49,7 +49,16 @@ internal fun ProfileScreen(navigate: (String) -> Unit) {
     val week = (6 downTo 0).map { history[day - it] ?: 0 }
     val done = j.count()
     val next = j.next()
-    val profiles = remember(j) { store.profiles() }
+    var profiles by remember(j) { mutableStateOf(store.profiles()) }
+    DisposableEffect(store) {
+        val prefs = context.getSharedPreferences("reading-v1",0)
+        val observer = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _,_ ->
+            profiles = store.profiles()
+            j = store.current()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(observer)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(observer) }
+    }
     var busy by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(colors.Background).statusBarsPadding().testTag("screen-profile")
@@ -115,6 +124,7 @@ internal fun ProfileScreen(navigate: (String) -> Unit) {
             }
             Text("اضغط «قرأت الصفحة» في المصحف لتسجيلها مرة واحدة في كل ختمة.", style = MaterialTheme.typography.bodySmall)
         }
+        Panel("حساب Google") { GooglePanel(j) }
         key(j.id) { SyncPanel(store,j,{ busy = it },busy,::update) }
         Panel("على هذا الجهاز") {
             Text("الورد والتنزيلات مشتركة بين ملفات القراءة على الجهاز.", style = MaterialTheme.typography.bodySmall)
@@ -191,7 +201,7 @@ private fun SyncPanel(store: JournalStore, j: ReadingJournal, setBusy: (Boolean)
         if (it != null) sync(it,null)
     }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) inspect(it) }
-    Panel("مزامنة القراءة") {
+    Panel("المزامنة اليدوية") {
         Text("اختر ملفًا في مجلد خاص على Drive أو مزوّد سحابي آخر. المزامنة يدوية، والملف المحلي يبقى على الجهاز.")
         Text("ملف غير مشفّر يشمل الاسم والختمة وسجل الصفحات وآخر موضع. زامن جهازًا واحدًا كل مرة.",
             style = MaterialTheme.typography.bodySmall)
