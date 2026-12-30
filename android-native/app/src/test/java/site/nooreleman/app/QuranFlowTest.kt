@@ -91,6 +91,22 @@ class QuranFlowTest {
     }
 
     @Test
+    fun pageFocusRestoresToolsWithoutLosingThePage() {
+        openQuran()
+        rule.onNodeWithTag("surah-1").performClick()
+        awaitTag("reading-open-mushaf")
+        rule.onNodeWithTag("reading-open-mushaf").performClick()
+        awaitTag("mushaf-page-number-1")
+        rule.onNodeWithTag("mushaf-swipe").performClick()
+        rule.onNodeWithTag("mushaf-toolbar").assertDoesNotExist()
+        rule.onNodeWithTag("mushaf-page-number-1").assertIsDisplayed()
+        rule.onNodeWithTag("mushaf-swipe").performClick()
+        rule.onNodeWithTag("mushaf-toolbar").assertIsDisplayed()
+        rule.onNodeWithTag("mushaf-next").performClick()
+        awaitTag("mushaf-page-number-2")
+    }
+
+    @Test
     fun quranTabOpensTheSurahIndex() {
         openQuran()
         rule.onNodeWithTag("screen-quran").assertIsDisplayed()

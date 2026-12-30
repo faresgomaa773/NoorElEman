@@ -1,5 +1,8 @@
 package site.nooreleman.app.ui.quran
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Color
+import site.nooreleman.app.ui.theme.LocalReaderOptions
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
@@ -15,7 +18,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,7 +86,13 @@ internal fun ReaderMushaf(
     onLargerFont: () -> Unit,
     onSmallerFont: () -> Unit,
     modifier: Modifier = Modifier,
+    onFocus: (Boolean) -> Unit = {},
 ) {
+    val options = LocalReaderOptions.current
+    var focused by rememberSaveable { mutableStateOf(options?.focus == true) }
+    var fit by rememberSaveable { mutableStateOf(true) }
+    LaunchedEffect(focused) { onFocus(focused) }
+    androidx.activity.compose.BackHandler(enabled = focused) { focused = false }
     val context = LocalContext.current
     var selectedPage by rememberSaveable(surahNumber, ayah, startPage) {
         mutableIntStateOf(startPage?.takeIf { it in 1..MUSHAF_PAGE_COUNT } ?: 0)
@@ -150,14 +161,15 @@ internal fun ReaderMushaf(
     Column(modifier.fillMaxWidth().navigationBarsPadding().testTag("screen-mushaf-reader")) {
         // The app can be hosted by an LTR activity. The toolbar still starts on
         // the right and the auto-mirrored Android icon must point right.
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        if (!focused || currentPage == null) CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = NoorSpacing.sm).testTag("mushaf-toolbar"),
                 horizontalArrangement = Arrangement.spacedBy(NoorSpacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                RoundButton(tag = "mushaf-close", label = "عرض الآيات", onClick = onClose) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "عرض الآيات", modifier = Modifier.size(NoorIconSize.sm))
+                val closeLabel = if (startPage == null) "عرض الآيات" else "رجوع"
+                RoundButton(tag = "mushaf-close", label = closeLabel, onClick = onClose) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = closeLabel, modifier = Modifier.size(NoorIconSize.sm))
                 }
                 RoundButton(
                     tag = "mushaf-previous", label = "الصفحة السابقة",
@@ -199,18 +211,21 @@ internal fun ReaderMushaf(
                     modifier = Modifier.testTag("mark-page"),
                 ) { Text(if (read) "تمّت القراءة" else "قرأت الصفحة") }
                 Text(
-                    text = arabicDigits(ReadingPreferences.label(fontScale)),
+                    text = arabicDigits(ReadingPreferences.label(if (fit) 1f else fontScale)),
                     modifier = Modifier.testTag("reading-font-value"),
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                 )
                 // أيقونات vector مش حروف نص: «أ-» و«أ+» بتتلخبط في RTL وبتتحول
                 // لـ«+f» و«→|» (نفس العيب اللي اتصلح في شريط قايمة الآيات).
-                RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = onSmallerFont) {
+                RoundButton(tag = "reading-font-down", label = "تصغير الخط", onClick = { fit = false; onSmallerFont() }) {
                     Icon(NoorIcons.TextSmaller, contentDescription = "تصغير الخط", modifier = Modifier.size(NoorIconSize.sm))
                 }
-                RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = onLargerFont) {
+                RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = { fit = false; onLargerFont() }) {
                     Icon(NoorIcons.TextLarger, contentDescription = "تكبير الخط", modifier = Modifier.size(NoorIconSize.sm))
+                }
+                TextButton({ fit = true; focused = true }, Modifier.testTag("whole-page")) {
+                    Text("صفحة كاملة")
                 }
             }
         }
@@ -222,7 +237,11 @@ internal fun ReaderMushaf(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .testTag("mushaf-swipe")
+                        .fillMaxWidth().testTag("mushaf-swipe")
+                        .semantics {
+                            onClick(if (focused) "إظهار الأدوات" else "إخفاء الأدوات") { focused = !focused; true }
+                        }
+                        .pointerInput(Unit) { detectTapGestures { focused = !focused } }
                         .pointerInput(page.page) {
                             var travelled = 0f
                             val threshold = 48.dp.toPx()
@@ -240,6 +259,7 @@ internal fun ReaderMushaf(
                             )
                         },
                 ) {
+                val sheet: @Composable () -> Unit = {
                 MushafPage(
                     page = page.page,
                     surahName = page.surahName,
@@ -247,14 +267,21 @@ internal fun ReaderMushaf(
                     hizbNumber = null,
                     words = page.words,
                     playingAyah = null,
-                    palette = if (isSystemInDarkTheme()) MushafPalette.Dark else MushafPalette.Light,
+                    palette = when {
+                        MaterialTheme.colorScheme.background.luminance() < 0.4f -> MushafPalette.Dark
+                        options?.cream == true -> MushafPalette.Light.copy(canvas = MushafPalette.Light.band, page = MushafPalette.Light.band)
+                        else -> MushafPalette.Light
+                    },
                     onAyahTap = null,
                     modifier = Modifier.fillMaxSize(),
-                    userFontScale = fontScale,
+                    fitSheet = fit,
+                    userFontScale = if (fit) 1f else fontScale,
                     surahNameOf = { number ->
                         page.names[number] ?: page.surahName
                     },
                 )
+                }
+                if (fit) WholePage(sheet) else sheet()
                 }
             }
         }

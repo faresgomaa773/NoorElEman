@@ -57,11 +57,13 @@ fun NoorApp(modifier: Modifier = Modifier, openWird: Int = 0, onOpened: () -> Un
             onOpened()
         }
     }
+    val motion = site.nooreleman.app.ui.theme.LocalReaderOptions.current?.motion != false
+    val routeName = backStackEntry?.destination?.route.orEmpty()
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
-            NoorBottomBar(
+            if (!routeName.startsWith("mushaf/") && !routeName.startsWith("quran/")) NoorBottomBar(
                 current = current,
                 onSelect = { destination ->
                     if (destination != current) {
@@ -77,10 +79,10 @@ fun NoorApp(modifier: Modifier = Modifier, openWird: Int = 0, onOpened: () -> Un
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            enterTransition = { arrive(false) },
-            exitTransition = { leave(false) },
-            popEnterTransition = { arrive(true) },
-            popExitTransition = { leave(true) },
+            enterTransition = { if (motion) arrive(false) else androidx.compose.animation.EnterTransition.None },
+            exitTransition = { if (motion) leave(false) else androidx.compose.animation.ExitTransition.None },
+            popEnterTransition = { if (motion) arrive(true) else androidx.compose.animation.EnterTransition.None },
+            popExitTransition = { if (motion) leave(true) else androidx.compose.animation.ExitTransition.None },
             startDestination = NoorDestination.START.route,
             modifier = Modifier.padding(innerPadding),
         ) {
@@ -188,6 +190,14 @@ fun NoorApp(modifier: Modifier = Modifier, openWird: Int = 0, onOpened: () -> Un
             }
             composable(NoorDestination.Profile.route) {
                 ProfileScreen { route -> navController.navigate(route) }
+            }
+            composable("quiz") {
+                site.nooreleman.app.ui.quran.QuizScreen { navController.popBackStack() }
+            }
+            composable("settings") {
+                site.nooreleman.app.ui.profile.SettingsScreen({ navController.popBackStack() }) {
+                    navController.navigate(it) { launchSingleTop = true }
+                }
             }
             composable("licenses") { LicensesScreen() }
         }

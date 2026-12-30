@@ -181,6 +181,14 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+            if (site.nooreleman.app.ui.theme.LocalReaderOptions.current != null) {
+                val lastPage = remember(context) { site.nooreleman.app.data.JournalStore(context).current().page }
+                QuickActionTile(
+                    action = QuickAction(arabicDigits("المصحف كاملاً · صفحة $lastPage"), "whole-page", Icons.Filled.AutoStories),
+                    onClick = { onNavigate("mushaf/$lastPage") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             QuickPills(onNavigate, daily = true)
             QuranVerseCard(verse = verse, loading = verseLoading)
             QuickPills(onNavigate, daily = false)
@@ -551,6 +559,8 @@ private fun QuickPills(onNavigate: (String) -> Unit, daily: Boolean) {
         QuickAction("القبلة", "qibla", Icons.Filled.LocationOn),
         QuickAction("الأدعية", "duas", Icons.Filled.AutoStories),
         QuickAction("الأحاديث", "hadith", Icons.Filled.MenuBook),
+        QuickAction("مسابقة السور", "quiz", Icons.Filled.Star),
+        QuickAction("الإعدادات", "settings", Icons.Filled.Palette),
         QuickAction("المفضلة", "bookmarks", Icons.Filled.Favorite),
         QuickAction("مواقيت الصلاة", "prayer", Icons.Filled.Schedule),
     )

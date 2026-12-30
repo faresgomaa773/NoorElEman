@@ -36,6 +36,7 @@ enum class NoorDestination(
             "mushaf/" to NoorDestination.Quran,
             "quran/" to NoorDestination.Quran,
             "downloads" to NoorDestination.Quran,
+            "settings" to NoorDestination.Profile,
             "adhkar/" to NoorDestination.Adhkar,
         )
 
