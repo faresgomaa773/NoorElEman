@@ -16,7 +16,7 @@ import site.nooreleman.app.ui.theme.*
 
 @Composable
 private fun Preference(title: String, value: Boolean, change: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = MinTouchTarget), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f))
         Switch(checked = value, onCheckedChange = change)
     }
@@ -28,16 +28,16 @@ internal fun SettingsScreen(back: () -> Unit, open: (String) -> Unit) {
     val selected = LocalAppearance.current
     val choose = LocalSelectAppearance.current
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
-        .padding(16.dp).testTag("settings"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        .padding(NoorSpacing.lg).testTag("settings"), verticalArrangement = Arrangement.spacedBy(NoorSpacing.md)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("الإعدادات", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
             TextButton(onClick = back) { Text("رجوع") }
         }
         Panel("الهوية والألوان") {
             Appearance.entries.forEach { style ->
-                Surface(onClick = { choose(style) }, shape = RoundedCornerShape(16.dp)) {
+                Surface(onClick = { choose(style) }, shape = RoundedCornerShape(NoorSpacing.lg)) {
                     Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(style.end,style.start)))
-                        .padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        .padding(NoorSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
                         Text(style.title,Modifier.weight(1f),color = Color.White)
                         if (style == selected) Text("✓  الحالي",color = Color.White)
                     }

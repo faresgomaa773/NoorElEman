@@ -26,8 +26,8 @@ internal fun QuizScreen(back: () -> Unit) {
     var answer by rememberSaveable(seed,index) { mutableIntStateOf(-1) }
     val data = rememberLoaded(seed) { QuranData.surahs(context) }
     val palette = NoorTheme.palette
-    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(NoorSpacing.screen),
+        verticalArrangement = Arrangement.spacedBy(NoorSpacing.md)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("مسابقة السور",Modifier.weight(1f),style = MaterialTheme.typography.headlineSmall)
             TextButton(onClick = back) { Text("رجوع") }
@@ -48,7 +48,7 @@ internal fun QuizScreen(back: () -> Unit) {
                             .shuffled(rng).take(3) + question.ayahCount).shuffled(rng)
                     }
                     Column(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(palette.HeroEnd,palette.HeroStart)),
-                        RoundedCornerShape(24.dp)).padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        RoundedCornerShape(NoorRadius.card)).padding(NoorSpacing.xl), verticalArrangement = Arrangement.spacedBy(NoorSpacing.md)) {
                         Text(arabicDigits("السؤال ${index+1} من ${deck.size}"), color = palette.AccentOnEmerald)
                         LinearProgressIndicator(progress = { (index+1f)/deck.size },modifier = Modifier.fillMaxWidth(),color = palette.AccentOnEmerald)
                         Text("كم عدد آيات ${question.name}؟",color = palette.OnPanel,style = MaterialTheme.typography.titleLarge)
@@ -59,7 +59,7 @@ internal fun QuizScreen(back: () -> Unit) {
                                 answer = value
                                 if (value == question.ayahCount) correct++
                             }
-                        }, Modifier.fillMaxWidth().heightIn(min = 54.dp), enabled = answer == -1) {
+                        }, Modifier.fillMaxWidth().heightIn(min = MinTouchTarget), enabled = answer == -1) {
                             Text(arabicDigits(value.toString()) + when {
                                 answer == -1 -> ""
                                 value == question.ayahCount -> "  ✓"

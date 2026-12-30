@@ -559,10 +559,10 @@ private fun QuickPills(onNavigate: (String) -> Unit, daily: Boolean) {
         QuickAction("القبلة", "qibla", Icons.Filled.LocationOn),
         QuickAction("الأدعية", "duas", Icons.Filled.AutoStories),
         QuickAction("الأحاديث", "hadith", Icons.Filled.MenuBook),
-        QuickAction("المفضلة", "bookmarks", Icons.Filled.Favorite),
-        QuickAction("مواقيت الصلاة", "prayer", Icons.Filled.Schedule),
         QuickAction("مسابقة السور", "quiz", Icons.Filled.Star),
         QuickAction("الإعدادات", "settings", Icons.Filled.Palette),
+        QuickAction("المفضلة", "bookmarks", Icons.Filled.Favorite),
+        QuickAction("مواقيت الصلاة", "prayer", Icons.Filled.Schedule),
     )
     val visible = if (daily) actions.take(4) else actions.drop(4)
     Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {

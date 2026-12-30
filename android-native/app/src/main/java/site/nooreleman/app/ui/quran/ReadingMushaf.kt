@@ -199,9 +199,6 @@ internal fun ReaderMushaf(
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                 )
-                TextButton({ fit = true; focused = true }, Modifier.testTag("whole-page")) {
-                    Text("صفحة كاملة")
-                }
                 val read = currentPage != null && record.done(currentPage)
                 TextButton(
                     onClick = {
@@ -226,6 +223,9 @@ internal fun ReaderMushaf(
                 }
                 RoundButton(tag = "reading-font-up", label = "تكبير الخط", onClick = { fit = false; onLargerFont() }) {
                     Icon(NoorIcons.TextLarger, contentDescription = "تكبير الخط", modifier = Modifier.size(NoorIconSize.sm))
+                }
+                TextButton({ fit = true; focused = true }, Modifier.testTag("whole-page")) {
+                    Text("صفحة كاملة")
                 }
             }
         }
@@ -269,7 +269,7 @@ internal fun ReaderMushaf(
                     playingAyah = null,
                     palette = when {
                         MaterialTheme.colorScheme.background.luminance() < 0.4f -> MushafPalette.Dark
-                        options?.cream == true -> MushafPalette.Light.copy(canvas = Color(0xFFFFF8E9), page = Color(0xFFFFF8E9))
+                        options?.cream == true -> MushafPalette.Light.copy(canvas = MushafPalette.Light.band, page = MushafPalette.Light.band)
                         else -> MushafPalette.Light
                     },
                     onAyahTap = null,
