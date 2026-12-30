@@ -16,8 +16,8 @@ android {
         applicationId = "site.nooreleman.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 9
-        versionName = "0.9.0"
+        versionCode = 10
+        versionName = "0.10.0"
         resValue("string", "google_web_id", googleClient.ifEmpty { "disabled" })
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

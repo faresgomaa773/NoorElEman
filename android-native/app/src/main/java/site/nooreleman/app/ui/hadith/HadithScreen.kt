@@ -1,5 +1,7 @@
 package site.nooreleman.app.ui.hadith
 
+import site.nooreleman.app.ui.theme.SectionBanner
+
 import site.nooreleman.app.ui.daily.ReadButton
 import site.nooreleman.app.ui.daily.ReadingFilter
 import site.nooreleman.app.ui.daily.rememberWird
@@ -90,29 +92,9 @@ fun HadithScreen(onBack: () -> Unit = {}) {
         ) {
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = "الحديث",
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier.testTag("hadith-title"),
-                            )
-                            Text(
-                                text = "${arabicDigits(items.size.toString())} من " +
-                                    "${arabicDigits(DuasHadithData.hadiths.size.toString())} حديث",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.testTag("hadith-count"),
-                            )
-                        }
-                        TextButton(
-                            onClick = { onBack() },
-                            modifier = Modifier
-                                .heightIn(min = MinTouchTarget)
-                                .testTag("hadith-back"),
-                        ) { Text("رجوع") }
-                    }
+                    SectionBanner("الحديث", "hadith", { onBack() },
+                        arabicDigits("${items.size} من ${DuasHadithData.hadiths.size} حديث"),
+                        fraction = read.size.toFloat() / DuasHadithData.hadiths.size.coerceAtLeast(1))
                     ReadingFilter(query, { query = it }, unread) { unread = !unread }
                     Text(arabicDigits("قرأت اليوم ${read.size}"), color = MaterialTheme.colorScheme.primary)
                 }

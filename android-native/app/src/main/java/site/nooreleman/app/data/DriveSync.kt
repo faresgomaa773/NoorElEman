@@ -8,6 +8,8 @@ import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Tasks
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.URL
@@ -15,9 +17,30 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.HttpsURLConnection
 
+private val transfer = Mutex()
+internal const val DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata"
+
+internal fun chooseDriveAccount() = AuthorizationRequest.builder()
+    .setRequestedScopes(listOf(Scope(DRIVE_SCOPE), Scope("openid"), Scope("https://www.googleapis.com/auth/userinfo.email")))
+    .build()
+
+internal suspend fun verifiedDriveEmail(token: String): String = withContext(Dispatchers.IO) {
+    val connection = URL("https://openidconnect.googleapis.com/v1/userinfo").openConnection() as HttpsURLConnection
+    try {
+        connection.instanceFollowRedirects = false
+        connection.connectTimeout = 15000
+        connection.readTimeout = 15000
+        connection.setRequestProperty("Authorization","Bearer $token")
+        check(connection.responseCode == 200)
+        val info = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+        check(info.getBoolean("email_verified"))
+        info.getString("email").also { require(it.isNotBlank()) }
+    } finally { connection.disconnect() }
+}
+
 internal fun driveRequest(email: String) = AuthorizationRequest.builder()
     .setAccount(Account(email,"com.google"))
-    .setRequestedScopes(listOf(Scope("https://www.googleapis.com/auth/drive.appdata")))
+    .setRequestedScopes(listOf(Scope(DRIVE_SCOPE)))
     .build()
 
 internal class DriveSync(private val context: Context) {
@@ -38,16 +61,31 @@ internal class DriveSync(private val context: Context) {
 
     fun disconnect() = synchronized(linkLock) {
         prefs.edit().clear().apply()
+        WorkManager.getInstance(context).cancelUniqueWork("reading-sync-now")
         WorkManager.getInstance(context).cancelUniqueWork("reading-sync")
     }
 
+    fun requestSync() = synchronized(linkLock) {
+        val device = prefs.getString("device",null) ?: return@synchronized
+        val account = email ?: return@synchronized
+        val network = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        updateLink(account,device,"المزامنة في الانتظار حتى يتوفر الاتصال")
+        WorkManager.getInstance(context).enqueueUniqueWork("reading-sync-now", ExistingWorkPolicy.KEEP,
+            OneTimeWorkRequestBuilder<ReadingWorker>().setConstraints(network)
+                .setInputData(workDataOf("device" to device)).build())
+        Unit
+    }
+
     fun connect(account: String, id: String) = synchronized(linkLock) {
+        require(account.isNotBlank() && store.find(id) != null)
         prefs.edit().clear().putString("email",account).putString("id",id)
             .putString("device",UUID.randomUUID().toString()).apply()
         val network = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork("reading-sync",
             ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
-            PeriodicWorkRequestBuilder<ReadingWorker>(30,TimeUnit.MINUTES).setConstraints(network).build())
+            PeriodicWorkRequestBuilder<ReadingWorker>(30,TimeUnit.MINUTES).setConstraints(network)
+                .setInitialDelay(30,TimeUnit.MINUTES).build())
+        requestSync()
     }
 
     // One snapshot per installation. A simultaneous writer cannot replace a different device's snapshot.
@@ -130,12 +168,19 @@ internal class DriveSync(private val context: Context) {
 
 class ReadingWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context,params) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        transfer.withLock { runTransfer() }
+    }
+
+    private fun runTransfer(): Result {
         val drive = DriveSync(applicationContext)
-        val account = drive.email ?: return@withContext Result.success()
-        val device = drive.prefs.getString("device",null) ?: return@withContext Result.success()
-        try {
+        val account = drive.email ?: return Result.success()
+        val device = drive.prefs.getString("device",null) ?: return Result.success()
+        val requested = inputData.getString("device")
+        if (requested != null && requested != device) return Result.success()
+        drive.updateLink(account,device,"جارٍ مزامنة ملف القراءة…")
+        return try {
             val auth = Tasks.await(Identity.getAuthorizationClient(applicationContext).authorize(driveRequest(account)),45,TimeUnit.SECONDS)
-            if (auth.hasResolution()) {
+            if (auth.hasResolution() || DRIVE_SCOPE !in auth.grantedScopes) {
                 drive.updateLink(account,device,"أعد ربط Google لتجديد الإذن")
                 Result.success()
             } else {

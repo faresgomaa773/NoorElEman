@@ -1,5 +1,7 @@
 package site.nooreleman.app.ui.qibla
 
+import site.nooreleman.app.ui.theme.SectionBanner
+
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.widthIn
@@ -150,22 +152,7 @@ fun QiblaScreen(
             .testTag("screen-qibla"),
         verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = "اتجاه القبلة",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            TextButton(
-                onClick = onBack,
-                modifier = Modifier.heightIn(min = MinTouchTarget).testTag("qibla-back"),
-            ) { Text("رجوع") }
-        }
+        SectionBanner("اتجاه القبلة", "qibla", onBack)
 
         Column(
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(NoorRadius.card))

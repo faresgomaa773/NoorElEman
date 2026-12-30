@@ -101,10 +101,12 @@ fun SurahIndexScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(NoorRadius.card))
+                    .background(NoorTheme.palette.SurfaceMuted).padding(horizontal = NoorSpacing.sm),
+                    verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "القرآن الكريم",
-                        style = MaterialTheme.typography.displayLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         color = NoorTheme.palette.Ink,
                         modifier = Modifier.weight(1f),
                     )

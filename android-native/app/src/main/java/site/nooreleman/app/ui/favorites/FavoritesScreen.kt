@@ -1,6 +1,12 @@
 package site.nooreleman.app.ui.favorites
 
+import site.nooreleman.app.ui.theme.SectionBanner
+
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +54,7 @@ import site.nooreleman.app.ui.theme.arabicDigits
  */
 @Composable
 fun FavoritesScreen(onBack: () -> Unit = {}) {
+    var filter by remember { mutableStateOf<BookmarkType?>(null) }
     val context = LocalContext.current
     val bookmarks = remember(context) { Bookmarks.open(context) }
     var version by remember { mutableIntStateOf(0) }
@@ -67,28 +74,8 @@ fun FavoritesScreen(onBack: () -> Unit = {}) {
         ) {
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
-                    Text(
-                        text = "المفضلة",
-                        style = MaterialTheme.typography.displayLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.testTag("favorites-title"),
-                    )
-                    val count = when (state) {
-                        is LoadState.Ready -> state.value.size
-                        else -> 0
-                    }
-                    Text(
-                        text = "${arabicDigits(count.toString())} عنصر محفوظ",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("favorites-count"),
-                    )
-                    TextButton(
-                        onClick = { onBack() },
-                        modifier = Modifier
-                            .heightIn(min = MinTouchTarget)
-                            .testTag("favorites-back"),
-                    ) { Text("رجوع") }
+                    val count = (state as? LoadState.Ready)?.value?.size ?: 0
+                    SectionBanner("المفضلة","favorites",{ onBack() },arabicDigits("$count عنصر محفوظ"))
                 }
             }
 
@@ -125,7 +112,17 @@ fun FavoritesScreen(onBack: () -> Unit = {}) {
                         item(key = "list-anchor") {
                             Box(modifier = Modifier.testTag("favorites-list"))
                         }
-                        items(state.value, key = { it.id }) { row ->
+                        val types = state.value.map { it.type }.distinct()
+                        val active = filter?.takeIf { it in types && types.size > 1 }
+                        if (types.size > 1) item(key = "filters") {
+                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
+                                FilterChip(active == null, { filter = null }, { Text("الكل") })
+                                types.forEach { type ->
+                                    FilterChip(active == type, { filter = type }, { Text(typeLabel(type)) })
+                                }
+                            }
+                        }
+                        items(state.value.filter { active == null || it.type == active }, key = { it.id }) { row ->
                             FavoriteCard(
                                 row = row,
                                 onRemove = {

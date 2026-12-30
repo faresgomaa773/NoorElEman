@@ -19,6 +19,21 @@ class ReadingJournalTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val day = 21000L
 
+    @Test fun oldDriveWorkCannotRebindAChangedAccount() {
+        val drive = DriveSync(rule.activity)
+        drive.prefs.edit().clear().putString("email","reader@example.invalid")
+            .putString("device","current").putString("id","original").apply()
+        drive.updateLink("reader@example.invalid","old","outdated","different")
+        drive.updateLink("other@example.invalid","current","outdated","different")
+        assertEquals("original", drive.prefs.getString("id",null))
+        assertFalse(drive.prefs.contains("status"))
+        drive.updateLink("reader@example.invalid","current","ready")
+        assertEquals("ready",drive.prefs.getString("status",null))
+        drive.prefs.edit().clear().apply()
+        drive.updateLink("reader@example.invalid","current","late","different")
+        assertTrue(drive.prefs.all.isEmpty())
+    }
+
     @Test fun staleScreenDoesNotEraseBackgroundMarks() {
         val store = JournalStore(rule.activity)
         val j = store.current()
