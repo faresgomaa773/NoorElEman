@@ -1,0 +1,7 @@
+الملف: apk/nooreleman-main-195f062.apk
+الكوميت: 195f062fc4df150d82b05c6379b3469580a8c7d0
+الحجم: 7208053 بايت
+sha256: 6bbd713b60eb6d74d280a97397b1b1b822e57602927e66c2ef391d7a7faf7d13
+شهادة التوقيع sha256: 05a4553f76d1cc990bf1f8c19ed6598394d82a38b081f0753289b3718279592b
+النسخة: 0.9.0 (versionCode 9)
+الـworkflow: https://github.com/faresgomaa773/NoorElEman/actions/runs/52752762103
