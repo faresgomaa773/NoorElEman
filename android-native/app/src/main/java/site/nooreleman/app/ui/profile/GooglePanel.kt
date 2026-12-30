@@ -21,7 +21,7 @@ import site.nooreleman.app.data.*
 @Composable
 internal fun GooglePanel(j: ReadingJournal) {
     val context = LocalContext.current
-    val client = context.getString(R.string.google_web_id)
+    val client = androidx.compose.ui.res.stringResource(R.string.google_web_id)
     val drive = remember { DriveSync(context.applicationContext) }
     val scope = rememberCoroutineScope()
     var pending by rememberSaveable { mutableStateOf("") }
