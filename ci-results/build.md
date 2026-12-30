@@ -1,18 +1,18 @@
 # نتيجة جوب build
 
-- الكوميت: 216cfce2957ebeda1b6854f84e5a38950ab5bec5
+- الكوميت: 5e57d43b84e5cdfc8cabf6f79ba986998d21242f
 - الفرع: feature/whole-mushaf
-- وقت التشغيل: 2026-12-30 12:37 UTC
+- وقت التشغيل: 2026-12-30 12:44 UTC
 
 ## أحجام الـAPK
-- android-native/app/build/outputs/apk/debug/app-debug.apk: 31363341 بايت
+- android-native/app/build/outputs/apk/debug/app-debug.apk: 31379725 بايت
 
 ## اختبارات الوحدة
 
 ## lint
 ```
 
-0 errors, 78 warnings, 6 hints
+0 errors, 79 warnings, 6 hints
 ```
 
 ### الأخطاء
@@ -27,6 +27,7 @@
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/androidTest/java/site/nooreleman/app/StoreScreenshotHoldTest.kt:121: Warning: The result of onNodeWithTag is not used [CheckResult]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/notifications/NotificationSettingsScreen.kt:154: Warning: Field requires API level 31 (current min is 26): android.provider.Settings#ACTION_REQUEST_SCHEDULE_EXACT_ALARM [InlinedApi]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/profile/GooglePanel.kt:72: Warning: Call to CredentialManager.getCredential without use of NoCredentialException [CredentialManagerMisuse]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/profile/SettingsScreen.kt:83: Warning: Consider adding a <queries> declaration to your manifest when calling this method; see https://g.co/dev/packagevisibility for details [QueryPermissionsNeeded]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/AndroidManifest.xml:49: Warning: Redundant label can be removed [RedundantLabel]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/build.gradle.kts:88: Warning: A newer version of androidx.credentials:credentials than 1.5.0 is available: 1.6.0 [GradleDependency]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/build.gradle.kts:90: Warning: A newer version of androidx.credentials:credentials-play-services-auth than 1.5.0 is available: 1.6.0 [GradleDependency]
@@ -39,7 +40,7 @@
 /home/runner/work/NoorElEman/NoorElEman/android-native/gradle/libs.versions.toml:11: Warning: A newer version of androidx.test:core than 1.6.1 is available: 1.7.0 [GradleDependency]
 /home/runner/work/NoorElEman/NoorElEman/android-native/gradle/libs.versions.toml:12: Warning: A newer version of androidx.test.ext:junit than 1.2.1 is available: 1.3.0 [GradleDependency]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/build.gradle.kts:89: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-play-services than 1.9.0 is available: 1.11.0 [NewerVersionAvailable]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/home/HomeScreen.kt:402: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/home/HomeScreen.kt:410: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/notifications/NotificationSettingsCard.kt:75: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/notifications/AlarmReceiver.kt:43: Warning: Unnecessary; SDK_INT is never < 26 [ObsoleteSdkInt]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
@@ -49,20 +50,24 @@
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/AdhkarProgress.kt:30: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/AdhkarProgress.kt:35: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/Bookmarks.kt:156: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/daily/DailyScreen.kt:162: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/daily/DailyScreen.kt:201: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/daily/DailyScreen.kt:168: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/ui/daily/DailyScreen.kt:207: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/DailyWird.kt:46: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/DailyWird.kt:55: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/DocumentWorker.kt:28: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/DocumentWorker.kt:31: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/DocumentWorker.kt:43: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
 /home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/DriveSync.kt:33: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
-/home/runner/work/NoorElEman/NoorElEman/android-native/app/src/main/java/site/nooreleman/app/data/DriveSync.kt:40: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
 
 ## أخطاء الترجمة
 
 ## آخر 40 سطر من اللوج
 ```
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/MushafTextRenderTest.kt:30:26 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/MushafTruncationTest.kt:59:16 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/MushafTruncationTest.kt:233:71 Unused return value of 'invoke'.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/MushafTruncationTest.kt:254:71 Unused return value of 'invoke'.
+w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/MushafTruncationTest.kt:301:74 Unused return value of 'invoke'.
 w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/NoorAppNavigationTest.kt:29:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
 w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/NoorBottomBarTest.kt:37:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
 w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/java/site/nooreleman/app/NotificationSettingsRenderTest.kt:41:16 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
@@ -97,10 +102,5 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/test/ja
 DesignTokenGateTest > screensUseDesignTokensAndNoNewHandWrittenValues FAILED
     java.lang.AssertionError at DesignTokenGateTest.kt:132
 
-12-30 12:36:15.080  2747  3260 I HWUI    : Using FreeType backend (prop=Auto)
-
-> Task :app:testDebugUnitTest
-
-QuranFlowTest > readingOpensMushafChangesPagesAndSharesTheFontControl FAILED
-    java.lang.AssertionError at QuranFlowTest.kt:84
+12-30 12:43:27.031  2599  3042 I HWUI    : Using FreeType backend (prop=Auto)
 ```
