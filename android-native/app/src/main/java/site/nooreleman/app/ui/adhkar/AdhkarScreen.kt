@@ -1,5 +1,7 @@
 package site.nooreleman.app.ui.adhkar
 
+import site.nooreleman.app.ui.theme.SectionBanner
+
 import site.nooreleman.app.ui.daily.deviceDay
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -94,22 +96,8 @@ fun AdhkarScreen(
         ) {
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.testTag("adhkar-title"),
-                    )
-                    Text(
-                        text = "خلصت ${arabicDigits(completedCount.toString())} من ${arabicDigits(items.size.toString())}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("adhkar-progress"),
-                    )
-                    LinearProgressIndicator(
-                        progress = { completedCount.toFloat() / items.size.coerceAtLeast(1) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    SectionBanner(title, "adhkar", detail = arabicDigits("خلصت $completedCount من ${items.size}"),
+                        detailTag = "adhkar-progress", fraction = completedCount.toFloat() / items.size.coerceAtLeast(1))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),

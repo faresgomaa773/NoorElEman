@@ -1,5 +1,7 @@
 package site.nooreleman.app.ui.tasbih
 
+import site.nooreleman.app.ui.theme.SectionBanner
+
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
@@ -42,17 +44,7 @@ fun TasbihScreen(
                 .padding(horizontal = NoorSpacing.screen),
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
         ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("السبحة", style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.testTag("tasbih-title"))
-                TextButton(onClick = onBack, modifier = Modifier.heightIn(min = MinTouchTarget).testTag("tasbih-back")) {
-                    Text("رجوع")
-                }
-            }
+            SectionBanner("السبحة", "tasbih", onBack)
             TasbihCounterCard(
                 counter = counter,
                 modifier = Modifier

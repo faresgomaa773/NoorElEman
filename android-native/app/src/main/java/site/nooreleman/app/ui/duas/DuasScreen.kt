@@ -1,5 +1,7 @@
 package site.nooreleman.app.ui.duas
 
+import site.nooreleman.app.ui.theme.SectionBanner
+
 import site.nooreleman.app.ui.daily.ReadButton
 import site.nooreleman.app.ui.daily.ReadingFilter
 import site.nooreleman.app.ui.daily.rememberWird
@@ -90,29 +92,9 @@ fun DuasScreen(onBack: () -> Unit = {}) {
         ) {
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = "الأدعية",
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier.testTag("duas-title"),
-                            )
-                            Text(
-                                text = "${arabicDigits(items.size.toString())} من " +
-                                    "${arabicDigits(DuasHadithData.duas.size.toString())} دعاء",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.testTag("duas-count"),
-                            )
-                        }
-                        TextButton(
-                            onClick = { onBack() },
-                            modifier = Modifier
-                                .heightIn(min = MinTouchTarget)
-                                .testTag("duas-back"),
-                        ) { Text("رجوع") }
-                    }
+                    SectionBanner("الأدعية", "duas", { onBack() },
+                        arabicDigits("${items.size} من ${DuasHadithData.duas.size} دعاء"),
+                        fraction = read.size.toFloat() / DuasHadithData.duas.size.coerceAtLeast(1))
                     ReadingFilter(query, { query = it }, unread) { unread = !unread }
                     Text(arabicDigits("قرأت اليوم ${read.size}"), color = MaterialTheme.colorScheme.primary)
                 }

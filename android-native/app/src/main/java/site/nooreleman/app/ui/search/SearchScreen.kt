@@ -1,5 +1,7 @@
 package site.nooreleman.app.ui.search
 
+import site.nooreleman.app.ui.theme.SectionBanner
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -140,12 +142,7 @@ fun SearchScreen(
         ) {
             item(key = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm)) {
-                    Text(
-                        text = "البحث",
-                        style = MaterialTheme.typography.displayLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.testTag("search-title"),
-                    )
+                    SectionBanner("البحث", "search", { onBack() })
                     OutlinedTextField(
                         value = query,
                         onValueChange = { typed ->
@@ -155,6 +152,9 @@ fun SearchScreen(
                             }
                         },
                         singleLine = true,
+                        trailingIcon = {
+                            if (query.isNotEmpty()) TextButton({ query = ""; ayahLimit = SearchLoader.PAGE }) { Text("مسح") }
+                        },
                         label = { Text("دوّر في القرآن والأذكار والأدعية والأحاديث") },
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Text,
@@ -164,12 +164,6 @@ fun SearchScreen(
                             .fillMaxWidth()
                             .testTag("search-field"),
                     )
-                    TextButton(
-                        onClick = { onBack() },
-                        modifier = Modifier
-                            .heightIn(min = MinTouchTarget)
-                            .testTag("search-back"),
-                    ) { Text("رجوع") }
                 }
             }
 

@@ -1,5 +1,8 @@
 package site.nooreleman.app.ui.notifications
 
+import site.nooreleman.app.ui.theme.SectionBanner
+import androidx.compose.foundation.layout.statusBarsPadding
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -55,27 +58,12 @@ fun NotificationSettingsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
+            .statusBarsPadding().verticalScroll(rememberScrollState())
             .padding(NoorSpacing.screen)
             .testTag("screen-notifications"),
         verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = "إشعارات الصلاة",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            TextButton(
-                onClick = onBack,
-                modifier = Modifier.heightIn(min = MinTouchTarget).testTag("notif-back"),
-            ) { Text("رجوع") }
-        }
+        SectionBanner("إشعارات الصلاة", "notif", onBack)
 
         NotificationSettingsCard(
             state = state,

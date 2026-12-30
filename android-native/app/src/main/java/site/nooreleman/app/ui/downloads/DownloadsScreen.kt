@@ -1,5 +1,7 @@
 package site.nooreleman.app.ui.downloads
 
+import site.nooreleman.app.ui.theme.SectionBanner
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -90,31 +92,9 @@ fun DownloadsScreen(
             .statusBarsPadding()
             .testTag("downloads-screen"),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
-        ) {
-            Box(
-                modifier = Modifier
-                    .heightIn(min = MinTouchTarget)
-                    .clickable(onClick = onBack)
-                    .padding(horizontal = NoorSpacing.sm)
-                    .testTag("downloads-back"),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("رجوع", style = MaterialTheme.typography.labelMedium, color = NoorTheme.palette.Emerald500)
-            }
-            Text(
-                text = "التحميلات",
-                style = MaterialTheme.typography.titleMedium,
-                color = NoorTheme.palette.Ink,
-                modifier = Modifier.weight(1f),
-            )
+        Box(Modifier.padding(horizontal = NoorSpacing.md, vertical = NoorSpacing.sm)) {
+            SectionBanner("التحميلات", "downloads", onBack)
         }
-
         Text(
             text = "المحمّل: ${megabytes(totalBytes)} · المتاح: ${megabytes(freeBytes)}",
             style = MaterialTheme.typography.labelSmall,

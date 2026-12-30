@@ -1,6 +1,10 @@
 package site.nooreleman.app.ui.profile
 
 import android.app.Activity
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.google.android.gms.auth.api.identity.AuthorizationResult
 import android.content.SharedPreferences
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -39,53 +43,92 @@ internal fun GooglePanel(j: ReadingJournal) {
         drive.prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose { drive.prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
-    val resolution = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
-        try {
-            check(it.resultCode == Activity.RESULT_OK && pending.isNotEmpty() && profile == j.id)
-            val result = Identity.getAuthorizationClient(context).getAuthorizationResultFromIntent(it.data)
-            check(result.accessToken != null)
-            drive.connect(pending,profile)
-        } catch (_: Exception) { message = "لم يتم ربط الحساب." }
-        pending = ""
+    val direct = client == "disabled"
+
+    suspend fun finish(result: AuthorizationResult) {
+        check(DRIVE_SCOPE in result.grantedScopes)
+        val token = requireNotNull(result.accessToken)
+        val address = if (direct) verifiedDriveEmail(token) else pending
+        check(currentProfile == profile && drive.email == null && address.isNotBlank())
+        drive.connect(address, profile)
+        message = ""
+    }
+
+    fun attempt(action: suspend () -> Unit) {
+        signingIn = true
+        message = ""
+        scope.launch {
+            try {
+                action()
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (failure: Exception) {
+                pending = ""
+                message = if ((failure as? com.google.android.gms.common.api.ApiException)?.statusCode == 10)
+                    "يتطلب الربط تسجيل حزمة التطبيق وشهادة التوقيع في Google Cloud."
+                else "لم يكتمل الربط. تحقق من اتصالك وإذن Google Drive ثم أعد المحاولة."
+            } finally { signingIn = false }
+        }
+    }
+
+    val resolution = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { response ->
+        if (response.resultCode != Activity.RESULT_OK) {
+            pending = ""
+            message = "أُلغي الربط. ملفك المحلي لم يتغير."
+        } else attempt {
+            check(pending.isNotEmpty() && currentProfile == profile)
+            finish(Identity.getAuthorizationClient(context).getAuthorizationResultFromIntent(response.data))
+            pending = ""
+        }
     }
     if (account != null) {
-        Text(account.orEmpty())
-        Text(status ?: "بانتظار الاتصال للمزامنة")
-        Text("ملف المزامنة · "+drive.prefs.getString("id","").orEmpty().take(6))
+        Text(account.orEmpty(), style = MaterialTheme.typography.titleMedium)
+        Text(status ?: "بانتظار الاتصال للمزامنة", color = MaterialTheme.colorScheme.primary)
+        val linked = drive.prefs.getString("id",null)
+        Text(if (linked == j.id) "تتم مزامنة هذا الملف تلقائيًا كل نصف ساعة تقريبًا"
+            else "المزامنة مرتبطة بملف آخر على الجهاز. اختر الملف المرتبط من حسابي.")
+        val busy = status?.startsWith("جارٍ") == true
+        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        OutlinedButton({ drive.requestSync() }, Modifier.fillMaxWidth().testTag("sync-now"),
+            enabled = !busy && linked == j.id) { Text("مزامنة الآن") }
         TextButton({
             drive.disconnect()
             account = null
             scope.launch { runCatching { CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest()) } }
             message = "تم فصل الجهاز. النسخة السحابية باقية في Drive."
         }) { Text("تسجيل الخروج وإيقاف المزامنة") }
-    } else if (client == "disabled") {
-        Text("دخول Google غير مفعّل في نسخة التجربة. يمكنك استخدام خيار المزامنة بملف أدناه.")
     } else {
-        Text("بالربط تسمح بمزامنة الاسم والختمة وسجل القراءة تلقائيًا مع مجلد التطبيق الخاص في Google Drive. لو فيه ملف سابق هنسترجعه بشكل منفصل.")
-        OutlinedButton({
-            signingIn = true
+        Text("اختر حساب Google لمزامنة الاسم والختمة وسجل القراءة في مجلد التطبيق الخاص على Drive. نستخدم بريدك لتحديد الحساب، ونستعيد الملف السابق بشكل منفصل.")
+        Button({
             profile = j.id
-            scope.launch {
-                try {
-                    message = ""
+            attempt {
+                val request = if (direct) {
+                    pending = "drive"
+                    chooseDriveAccount()
+                } else {
                     val option = GetSignInWithGoogleOption.Builder(client).build()
                     val credential = CredentialManager.create(context).getCredential(context,
                         GetCredentialRequest.Builder().addCredentialOption(option).build()).credential as CustomCredential
-                    check(currentProfile == profile)
                     pending = GoogleIdTokenCredential.createFrom(credential.data).id
-                    val result = Identity.getAuthorizationClient(context).authorize(driveRequest(pending)).await()
-                    check(currentProfile == profile)
-                    if (result.hasResolution()) {
-                        resolution.launch(IntentSenderRequest.Builder(requireNotNull(result.pendingIntent)).build())
-                    } else {
-                        check(result.accessToken != null && j.id == profile)
-                        drive.connect(pending,profile)
-                        pending = ""
-                    }
-                } catch (_: Exception) { pending = ""; message = "لم يكتمل الدخول. تحقق من حساب Google وإذن Drive." }
-                finally { signingIn = false }
+                    driveRequest(pending)
+                }
+                check(currentProfile == profile)
+                val result = Identity.getAuthorizationClient(context).authorize(request).await()
+                check(currentProfile == profile)
+                if (result.hasResolution()) {
+                    resolution.launch(IntentSenderRequest.Builder(requireNotNull(result.pendingIntent)).build())
+                } else {
+                    finish(result)
+                    pending = ""
+                }
             }
-        },enabled = !signingIn && pending.isEmpty()) { Text("تسجيل الدخول باستخدام Google") }
+        },Modifier.fillMaxWidth().testTag("google-connect"), enabled = !signingIn && pending.isEmpty()) {
+            Text(when {
+                signingIn -> "جارٍ الاتصال…"
+                direct -> "ربط حساب Google Drive"
+                else -> "تسجيل الدخول باستخدام Google"
+            })
+        }
     }
     if (message.isNotEmpty()) Text(message)
 }
