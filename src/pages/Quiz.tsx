@@ -356,9 +356,9 @@ const Quiz = () => {
             <AnimatePresence mode="wait">
               <motion.div
                 key={current.id}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
                 className="bg-gradient-card border border-border rounded-2xl p-6 md:p-8 shadow-medium"
               >
                 <h2 className="font-display text-xl md:text-2xl font-bold mb-6 leading-relaxed text-foreground">

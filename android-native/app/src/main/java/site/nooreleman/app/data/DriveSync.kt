@@ -1,0 +1,140 @@
+package site.nooreleman.app.data
+
+import android.accounts.Account
+import android.content.Context
+import androidx.work.*
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
+import com.google.android.gms.tasks.Tasks
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.URL
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+import javax.net.ssl.HttpsURLConnection
+
+internal fun driveRequest(email: String) = AuthorizationRequest.builder()
+    .setAccount(Account(email,"com.google"))
+    .setRequestedScopes(listOf(Scope("https://www.googleapis.com/auth/drive.appdata")))
+    .build()
+
+internal class DriveSync(private val context: Context) {
+    val prefs = context.getSharedPreferences("google-link",Context.MODE_PRIVATE)
+    val email get() = prefs.getString("email",null)
+    private val store = JournalStore(context)
+
+    fun disconnect() {
+        prefs.edit().clear().apply()
+        WorkManager.getInstance(context).cancelUniqueWork("reading-sync")
+    }
+
+    fun connect(account: String, id: String) {
+        prefs.edit().clear().putString("email",account).putString("id",id)
+            .putString("device",UUID.randomUUID().toString()).apply()
+        val network = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork("reading-sync",
+            ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
+            PeriodicWorkRequestBuilder<ReadingWorker>(30,TimeUnit.MINUTES).setConstraints(network).build())
+    }
+
+    // One snapshot per installation. A simultaneous writer cannot replace a different device's snapshot.
+    fun sync(account: String, token: String, device: String) {
+        fun active() = email == account && prefs.getString("device",null) == device
+        fun request(path: String, body: String? = null, mime: String = "application/json"): String {
+            check(active())
+            val c = URL("https://www.googleapis.com/"+path).openConnection() as HttpsURLConnection
+            try {
+                c.instanceFollowRedirects = false
+                c.connectTimeout = 15000
+                c.readTimeout = 30000
+                c.setRequestProperty("Authorization","Bearer $token")
+                if (body != null) {
+                    c.requestMethod = "POST"
+                    if (path.contains("/files/")) c.setRequestProperty("X-HTTP-Method-Override","PATCH")
+                    c.doOutput = true
+                    c.setRequestProperty("Content-Type",mime)
+                    c.outputStream.use { it.write(body.toByteArray()) }
+                }
+                check(c.responseCode in 200..299)
+                return c.inputStream.bufferedReader().use { reader ->
+                    val result = StringBuilder()
+                    val buf = CharArray(8192)
+                    while (true) {
+                        val n = reader.read(buf)
+                        if (n < 0) break
+                        require(result.length + n <= 4194304)
+                        result.append(buf,0,n)
+                    }
+                    result.toString()
+                }
+            } finally { c.disconnect() }
+        }
+        val id = requireNotNull(prefs.getString("id",null))
+        val name = "noor-$device.json"
+        val index = JSONObject(request("drive/v3/files?spaces=appDataFolder&q=trashed%3Dfalse&pageSize=1000&fields=nextPageToken,files(id,name)"))
+        check(!index.has("nextPageToken"))
+        val files = index.getJSONArray("files")
+        var own: String? = null
+        var previous: ReadingJournal? = null
+        var remote: ReadingJournal? = null
+        for (i in 0 until files.length()) {
+            val f = files.getJSONObject(i)
+            if (!f.getString("name").matches(Regex("noor-[a-f0-9-]{36}\\.json"))) continue
+            val file = f.getString("id")
+            require(file.matches(Regex("[A-Za-z0-9_-]+")))
+            val data = ReadingJournal.parse(request("drive/v3/files/$file?alt=media"))
+            if (f.getString("name") == name) { own = file; previous = data }
+            remote = remote?.merge(data) ?: data
+        }
+        check(active())
+        val source = remote
+        if (source != null && source.id != id) {
+            // New device: keep its original profile, store the cloud profile separately.
+            val restored = store.find(source.id)?.merge(source) ?: source
+            store.checkpoint(restored)
+            check(active())
+            prefs.edit().putString("id",source.id).putString("status","تم استرجاع "+restored.name+"، اختره من تبديل ملف القراءة").apply()
+            return
+        }
+        val local = requireNotNull(store.find(id))
+        val merged = source?.let { local.merge(it) } ?: local
+        if (merged != previous) {
+            val raw = merged.json()
+            require(raw.length <= 4194304)
+            if (own == null) {
+                val boundary = UUID.randomUUID().toString()
+                val meta = JSONObject().put("name",name).put("parents",org.json.JSONArray().put("appDataFolder"))
+                val body = "--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$meta\r\n--$boundary\r\nContent-Type: application/json\r\n\r\n$raw\r\n--$boundary--\r\n"
+                request("upload/drive/v3/files?uploadType=multipart",body,"multipart/related; boundary=$boundary")
+            } else request("upload/drive/v3/files/$own?uploadType=media",raw)
+        }
+        check(active())
+        val latest = requireNotNull(store.find(id))
+        if (latest != latest.merge(merged)) store.checkpoint(latest.merge(merged))
+        if (active()) prefs.edit().putString("status","آخر مزامنة · "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date())).apply()
+    }
+}
+
+class ReadingWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context,params) {
+    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        val drive = DriveSync(applicationContext)
+        val account = drive.email ?: return@withContext Result.success()
+        val device = drive.prefs.getString("device",null) ?: return@withContext Result.success()
+        try {
+            val auth = Tasks.await(Identity.getAuthorizationClient(applicationContext).authorize(driveRequest(account)),45,TimeUnit.SECONDS)
+            if (auth.hasResolution()) {
+                drive.prefs.edit().putString("status","أعد ربط Google لتجديد الإذن").apply()
+                Result.success()
+            } else {
+                drive.sync(account,requireNotNull(auth.accessToken),device)
+                Result.success()
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) {
+            if (drive.email == account) drive.prefs.edit().putString("status","تعذّرت المزامنة، سنعيد المحاولة").apply()
+            Result.retry()
+        }
+    }
+}

@@ -32,6 +32,7 @@ class QuranPlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .build()
 
+        SleepTimer.attach { player.pause() }
         val openApp = PendingIntent.getActivity(
             this,
             0,
@@ -69,6 +70,7 @@ class QuranPlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        SleepTimer.detach()
         session?.run {
             player.release()
             release()

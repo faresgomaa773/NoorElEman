@@ -14,10 +14,18 @@ class MainActivity : ComponentActivity() {
     private val dailyRequest = mutableIntStateOf(0)
 
     private fun handleReminder(intent: Intent?) {
-        if (intent?.action == WirdReminders.OPEN) {
-            dailyRequest.intValue++
+        if (intent?.action == PrayerWidget.OPEN) {
+            dailyRequest.intValue = -1
+            intent.action = null
+        } else if (intent?.action == WirdReminders.OPEN) {
+            dailyRequest.intValue = 1
             intent.action = null
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        NoorWidget.refresh(this)
     }
 
     override fun onNewIntent(intent: Intent) {

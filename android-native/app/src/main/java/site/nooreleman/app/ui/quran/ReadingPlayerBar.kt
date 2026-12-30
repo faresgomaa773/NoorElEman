@@ -133,6 +133,7 @@ internal fun PlayerBar(
                         )
                     }
                 }
+                SleepControl()
             }
         }
     }

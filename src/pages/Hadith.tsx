@@ -584,12 +584,13 @@ const Hadith = () => {
                     return (
                       <button
                         key={b.id}
+                        aria-pressed={isCurrent}
                         type="button"
                         onClick={() => handleSelectBook(b)}
                         className={cn(
                           "min-h-11 rounded-xl px-4 py-2 text-label font-medium transition-smooth whitespace-nowrap",
                           isCurrent
-                            ? "bg-primary text-primary-foreground shadow-soft"
+                            ? "bg-primary text-primary-foreground shadow-soft dark:bg-panel dark:text-panel-foreground dark:ring-2 dark:ring-inset dark:ring-primary"
                             : nightMode
                               ? "bg-[#15241F] text-[#EAE3D2] border border-[#263B33] hover:bg-[#1E332C]"
                               : "bg-muted text-foreground hover:bg-muted/70"

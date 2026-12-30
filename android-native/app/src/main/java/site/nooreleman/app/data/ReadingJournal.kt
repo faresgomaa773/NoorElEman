@@ -79,13 +79,15 @@ internal data class ReadingJournal(
 
 internal class JournalStore(context: Context) {
     private val prefs = context.getSharedPreferences("reading-v1", Context.MODE_PRIVATE)
+    private companion object { val lock = Any() }
+    private fun combine(j: ReadingJournal) = find(j.id)?.merge(j) ?: j
     fun find(id: String) = prefs.getString("record-$id", null)?.let { ReadingJournal.parse(it) }
     fun current() = prefs.getString("active", null)?.let(::find) ?: ReadingJournal().also { save(it) }
-    fun checkpoint(j: ReadingJournal) {
-        check(prefs.edit().putString("record-"+j.id, j.json()).commit())
+    fun checkpoint(j: ReadingJournal) = synchronized(lock) {
+        check(prefs.edit().putString("record-"+j.id, combine(j).json()).commit())
     }
-    fun save(j: ReadingJournal) {
-        prefs.edit().putString("record-"+j.id, j.json()).putString("active", j.id).apply()
+    fun save(j: ReadingJournal) = synchronized(lock) {
+        prefs.edit().putString("record-"+j.id, combine(j).json()).putString("active", j.id).apply()
     }
     fun profiles() = prefs.all.keys.filter { it.startsWith("record-") }.mapNotNull { find(it.removePrefix("record-")) }
     fun link(id: String, uri: Uri?) = prefs.edit().putString("link-$id", uri?.toString()).apply()
