@@ -1,10 +1,10 @@
 name: Signed APK cold start
 on:
   pull_request:
-    paths: ['.github/workflows/launch-release.yml']
+    paths: ['android-native/**', '.github/workflows/android-debug-apk.yml']
 permissions:
-  contents: read
   actions: read
+  contents: read
 jobs:
   launch:
     strategy:
@@ -12,15 +12,32 @@ jobs:
       matrix:
         api: [28, 34]
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
+      - name: Wait for signed release from this PR revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          for attempt in {1..60}; do
+            run=$(gh api "repos/$REPO/actions/workflows/android-debug-apk.yml/runs?head_sha=$REVISION&event=pull_request" --jq '.workflow_runs[0].id // empty')
+            if [ -n "$run" ] && gh run download "$run" --repo "$REPO" --name nooreleman-release-apk; then break; fi
+            sleep 15
+          done
+          test -s app-release.apk
+          sha256sum app-release.apk
       - uses: actions/download-artifact@v4
+        if: github.event.pull_request.number == 181
         with:
+          path: previous
           github-token: ${{ github.token }}
           run-id: 52763360857
           name: nooreleman-release-apk
       - name: Check exact distributed file
-        run: echo '7fd90b8ad53387a2e80d0ad88f0f589769c4cc7c04b430ba365c00faf7478e86  app-release.apk' | sha256sum -c
+        if: github.event.pull_request.number == 181
+        run: echo '7fd90b8ad53387a2e80d0ad88f0f589769c4cc7c04b430ba365c00faf7478e86  previous/app-release.apk' | sha256sum -c
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -30,20 +47,23 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
-          arch: x86_64
+          arch: ${{ matrix.api == 28 && 'x86' || 'x86_64' }}
           target: google_apis
           script: |
+            if [ -f previous/app-release.apk ]; then adb install previous/app-release.apk && adb install -r app-release.apk && adb shell am start -W -n site.nooreleman.app/.MainActivity && sleep 12 && adb logcat -d -b crash && adb shell pidof site.nooreleman.app && adb uninstall site.nooreleman.app; fi
             adb install app-release.apk
             adb logcat -c
             adb shell am start -W -n site.nooreleman.app/.MainActivity
             sleep 12
             adb logcat -d -b crash
             adb shell pidof site.nooreleman.app
+            adb shell dumpsys activity activities | grep -E "(ResumedActivity|topResumedActivity|mFocusedActivity).*site.nooreleman.app"
             adb shell am force-stop site.nooreleman.app
             adb shell am start -W -n site.nooreleman.app/.MainActivity
             sleep 8
             adb logcat -d -b crash
             adb shell pidof site.nooreleman.app
+            adb shell dumpsys activity activities | grep -E "(ResumedActivity|topResumedActivity|mFocusedActivity).*site.nooreleman.app"
             adb shell uiautomator dump /sdcard/noor.xml
             adb shell cat /sdcard/noor.xml | grep -q 'القرآن'
             adb exec-out screencap -p > home.png
