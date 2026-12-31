@@ -69,9 +69,10 @@ try {
   await page.type("dialog input","٦٠٥");
   await page.keyboard.press("Enter");
   await page.waitForSelector(".folio-problem");
-  await page.click("dialog input",{clickCount:3});
+  await page.$eval("dialog input",el=>{ el.focus(); el.select(); });
   await page.keyboard.press("Backspace");
   await page.type("dialog input","٦٠٤");
+  assert.equal(await page.$eval("dialog input",el=>el.value),"٦٠٤");
   await page.keyboard.press("Enter");
   await verify(604);
   assert.equal(await page.$$eval(".folio-title",nodes=>nodes.length),3);

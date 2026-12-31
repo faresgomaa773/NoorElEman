@@ -94,3 +94,11 @@ html:has(.paper-reader[open]) { overflow:hidden; }
   .folio-page { animation:paper-arrive 210ms ease-out both; }
   @keyframes paper-arrive { from { translate:var(--turn); opacity:.66; } }
 }
+/* A global duration override can accidentally animate a resize even with
+   reduced motion enabled. Keep the paper tied to the viewport immediately. */
+@media (prefers-reduced-motion: reduce) {
+  .paper-reader, .paper-reader *, .paper-reader ::before, .paper-reader ::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
