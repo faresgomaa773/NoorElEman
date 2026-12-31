@@ -1,8 +1,11 @@
+import { ReadingGuide } from "@/components/ReadingGuide";
 import { readCachedContent, writeCachedContent } from "@/lib/content-cache";
+import { SURAH_META } from "../../scripts/surahs.mjs";
+import { savedPage } from "@/lib/last-sheet";
+import { PaperReader } from "@/components/quran/PaperReader";
 import { SEO } from "@/components/SEO";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import {
-  POPULAR_SURAHS,
   getSurahSlug,
   parseSurahNumberFromSlug,
 } from "@/lib/site";
@@ -78,7 +81,7 @@ const RECITERS = [
   { id: "ar.hanirifai", name: "هاني الرفاعي" },
 ];
 
-const INITIAL_SURAHS: Surah[] = POPULAR_SURAHS.map((s) => ({
+const INITIAL_SURAHS: Surah[] = SURAH_META.map((s) => ({
   number: s.number,
   name: `سُورَةُ ${s.name}`,
   englishName: s.englishName,
@@ -90,7 +93,20 @@ const INITIAL_SURAHS: Surah[] = POPULAR_SURAHS.map((s) => ({
 const Quran = () => {
   const { surahSlug } = useParams<{ surahSlug?: string }>();
   const navigate = useNavigate();
-  const { hash } = useLocation();
+  const { hash, search, pathname } = useLocation();
+  const pageParam = Number(new URLSearchParams(search).get("page"));
+  const direct = Number.isInteger(pageParam) && pageParam >= 1 && pageParam <= 604;
+  const [reader, setReader] = useState(false);
+  const [resumePage, setResumePage] = useState(savedPage);
+  const closeReader = () => {
+    setResumePage(savedPage());
+    setReader(false);
+    if (direct) {
+      const query = new URLSearchParams(search);
+      query.delete("page");
+      navigate({pathname, search:query.toString(), hash}, {replace:true});
+    }
+  };
   const requestedSurahNumber = parseSurahNumberFromSlug(surahSlug);
 
   const [selected, setSelected] = useState<Surah | null>(() => {
@@ -124,42 +140,9 @@ const Quran = () => {
     resetSettings,
   } = useReadingSettings();
 
-  const { data: surahs = INITIAL_SURAHS, isPending: loading, isError: surahsError, refetch: retrySurahs } = useQuery<Surah[]>({
-    queryKey: ["quran", "surahs"],
-    staleTime: 24 * 60 * 60 * 1000,
-    placeholderData: () => INITIAL_SURAHS,
-    networkMode: "always",
-    queryFn: async ({ signal }) => {
-      const key = "quran-surah-index-v1";
-      const cached = await readCachedContent<Surah[]>(key);
-      if (cached) return cached;
-      const res = await fetch("https://api.alquran.cloud/v1/surah", { signal });
-      if (!res.ok) throw new Error("Could not load surahs");
-      const json = await res.json();
-      if (json.code !== 200 || !Array.isArray(json.data)) throw new Error("Invalid surah response");
-      await writeCachedContent(key, json.data);
-      return json.data;
-    },
-  });
-
+  const surahs = INITIAL_SURAHS;
   useEffect(() => {
-    if (!requestedSurahNumber) {
-      setSelected(null);
-      return;
-    }
-    const found = surahs.find((s) => s.number === requestedSurahNumber);
-    if (found) {
-      setSelected(found);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requestedSurahNumber]);
-
-  useEffect(() => {
-    if (!requestedSurahNumber) return;
-    const found = surahs.find((s) => s.number === requestedSurahNumber);
-    if (found) {
-      setSelected(found);
-    }
+    setSelected(surahs.find(s => s.number === requestedSurahNumber) ?? null);
   }, [requestedSurahNumber, surahs]);
 
   // If audio automatically advances to the next surah while the user has a surah open,
@@ -207,24 +190,15 @@ const Quran = () => {
     networkMode: "always",
     queryFn: async ({ signal }) => {
       if (!selected) return [];
-      const key = `quran-uthmani-academy:${selected.number}`;
+      const key = `quran-print-v1:${selected.number}`;
       const cached = await readCachedContent<Ayah[]>(key);
       if (cached) return cached;
-      const res = await fetch(
-        `https://api.alquran.cloud/v1/surah/${selected.number}/quran-uthmani-quran-academy`,
-        { signal }
-      );
+      const res = await fetch(`/mushaf/surah-${selected.number}.json`, {signal});
       if (!res.ok) throw new Error("Could not load ayahs");
-      const json = await res.json();
-      const text: Ayah[] | undefined = json.data?.ayahs;
-      if (json.code !== 200 || !Array.isArray(text)) {
-        throw new Error("Invalid ayah response");
+      const verses: Ayah[] = await res.json();
+      if (!Array.isArray(verses) || verses.length !== selected.numberOfAyahs) {
+        throw new Error("Incomplete ayah response");
       }
-      const verses = text.map((a) => ({
-        numberInSurah: a.numberInSurah,
-        number: a.number,
-        text: a.text,
-      }));
       await writeCachedContent(key, verses);
       return verses;
     },
@@ -471,8 +445,14 @@ const Quran = () => {
               ? `${surahTypeAr} • ${selected.numberOfAyahs} آية • مصحف التلاوة برواية حفص عن عاصم`
               : "مصحف التلاوة برواية حفص عن عاصم"}
           </p>
+          <button className="paper-open" onClick={() => setReader(true)} aria-haspopup="dialog">
+            <BookOpen size={20} aria-hidden />
+            {selected ? "افتح السورة في المصحف" : "المصحف كاملًا · صفحة " + toArabicNumerals(resumePage)}
+          </button>
         </div>
       </section>
+      {(reader || direct) && <PaperReader initialPage={direct ? pageParam : resumePage}
+        surah={direct ? undefined : selected?.number} onClose={closeReader} night={nightMode} />}
 
       <section className="container py-4">
         <div className="max-w-4xl mx-auto">
@@ -928,15 +908,6 @@ const Quran = () => {
             </div>
           </div>
 
-        ) : loading && surahs.length === 0 ? (
-          <div className="flex justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        ) : surahsError && surahs.length === 0 ? (
-          <div className="text-center py-12" role="alert">
-            <p className="text-destructive mb-4">تعذّر تحميل قائمة السور.</p>
-            <Button variant="outline" onClick={() => retrySurahs()}>إعادة المحاولة</Button>
-          </div>
         ) : (
           <div
             className={cn(
@@ -1057,6 +1028,7 @@ const Quran = () => {
           </div>
         )}
       </section>
+      {selected?.number === 1 && <ReadingGuide path="/quran/1-al-fatiha" />}
       <AnimatePresence>
         {shareAyah && selected && (
           <motion.div

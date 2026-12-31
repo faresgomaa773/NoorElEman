@@ -1,3 +1,4 @@
+import { getSurahSlug } from "@/lib/site";
 import { NIGHT_MODE_STYLES } from "@/hooks/useReadingSettings";
 import { toArabicNumerals } from "@/lib/quranAndQuizUtils";
 import { cn } from "@/lib/utils";
@@ -17,9 +18,13 @@ export interface SurahCardProps {
 
 export function SurahCard({ surah, nightMode, activeTheme, onOpen }: SurahCardProps) {
   return (
-              <button
-                                type="button"
-                onClick={onOpen}
+              <a
+                href={`/quran/${getSurahSlug(surah.number,surah.englishName)}`}
+                onClick={event => {
+                  if (event.metaKey || event.shiftKey || event.altKey || event.ctrlKey || event.button !== 0) return;
+                  event.preventDefault();
+                  onOpen();
+                }}
                 className={cn(
                   "group relative flex items-center gap-4 border-2 rounded-xl p-4 text-right transition-smooth overflow-hidden",
                   nightMode
@@ -87,6 +92,6 @@ export function SurahCard({ surah, nightMode, activeTheme, onOpen }: SurahCardPr
                     {toArabicNumerals(surah.numberOfAyahs)} آية • {surah.revelationType === "Meccan" ? "مكية" : "مدنية"}
                   </p>
                 </div>
-              </button>
+              </a>
   );
 }

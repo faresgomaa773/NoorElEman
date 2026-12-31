@@ -22,6 +22,11 @@ export interface PrivacyHost {
 
 export const PRIVACY_HOSTS: PrivacyHost[] = [
   {
+    host: "openidconnect.googleapis.com",
+    purpose: "التحقق من هوية حساب Google عند ربط مزامنة القراءة في تطبيق أندرويد",
+    kind: "backend",
+  },
+  {
     host: "www.googleapis.com",
     purpose: "مزامنة ملف القراءة مع مجلد التطبيق في Google Drive بعد اختيار الربط على أندرويد",
     kind: "backend",

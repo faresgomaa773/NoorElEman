@@ -1,3 +1,4 @@
+import { ReadingGuide } from "@/components/ReadingGuide";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Layout } from "@/components/Layout";
@@ -140,8 +141,13 @@ export default function SearchPage() {
 
   return <Layout>
     <SEO />
-    <div className="container max-w-3xl space-y-6 py-10" dir="rtl">
-      <h1 className="font-display text-3xl font-bold">البحث في نور الإيمان</h1>
+    <section className="reading-banner relative overflow-hidden text-panel-foreground">
+      <div className="container relative text-center">
+        <h1 className="font-display text-3xl font-bold">البحث في نور الإيمان</h1>
+        <p>ابحث في القرآن والأذكار والأدعية والأحاديث</p>
+      </div>
+    </section>
+    <div className="container max-w-3xl space-y-6 py-6" dir="rtl">
       <form role="search" onSubmit={submit} className="space-y-2">
         <label htmlFor="site-search" className="block text-sm font-medium">كلمات البحث</label>
         <div className="flex gap-2">
@@ -151,6 +157,7 @@ export default function SearchPage() {
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">البحث المحلي يشمل الأذكار والأدعية والأحاديث المختارة وأسماء السور. للبحث في نص الآيات، تُرسل عبارة البحث إلى خدمة AlQuran Cloud.</p>
       </form>
+      {!valid && <ReadingGuide path="/search" />}
       {valid && results.filter(({ items }) => items.length).map(({ name, items }) => <section key={name} className="space-y-3">
         <h2 className="text-lg font-bold">{name}</h2><ResultList items={items} />
       </section>)}

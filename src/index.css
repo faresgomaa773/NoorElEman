@@ -535,3 +535,73 @@ main :where(input[type="search"], input[type="text"], textarea):focus-visible {
     border-color: hsl(var(--primary) / .55);
   }
 }
+
+/* The same finite dawn motif is shared by the daily dashboard and section headers. */
+.prayer-panel,.reading-banner,.ornament {
+  isolation:isolate; position:relative;
+  background:radial-gradient(ellipse at 12% 54%,#317265,transparent 51%),
+    linear-gradient(116deg,#0e493e,#072f29 81%);
+  color:#fff9e9;
+}
+.prayer-panel { overflow:hidden; border:1px solid #8eac914d; }
+.prayer-panel::before,.reading-banner::before,.ornament::before {
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
+  background: url('/noor-horizon.svg') left bottom / auto 100% no-repeat;
+  mask-image:linear-gradient(90deg,#000 13%,transparent 57%);
+  opacity:.83;
+}
+.prayer-panel::after,.reading-banner::after {
+  content:""; position:absolute; left:16%; top:22%; pointer-events:none; z-index:-1;
+  width:clamp(26px,3.7vw,54px); aspect-ratio:1; border-radius:50%;
+  box-shadow:-8px 6px 0 1px #f8db91; rotate:-30deg;
+  filter:drop-shadow(0 0 10px #f2ce7666);
+}
+.reading-banner::before { opacity:.62; mask-image:linear-gradient(90deg,#000,transparent 37%); }
+.reading-banner::after { width:25px; left:min(13%,90px); }
+.ornament::before { opacity:.27; }
+.prayer-panel > .my-4 { margin-block:1.6rem; }
+.prayer-panel > .my-4 strong { font-size:clamp(2rem,3.3vw,2.8rem); line-height:1.35; }
+.prayer-panel > .my-4 .h-1 { height:5px; margin-top:1.25rem; }
+.prayer-panel > .my-4 .h-1 > div { background:linear-gradient(90deg,#bf9449,#ffe4a0); }
+.prayer-panel > :last-child { position:relative; }
+.prayer-panel + .paper-link {
+  display:flex; align-items:center; gap:.65rem; margin-top:1rem; padding:1rem 1.1rem;
+  background:linear-gradient(105deg,#f7ebd2,#fffaf0 85%); color:#183f33; border-radius:1.25rem;
+  border:1px solid #dcc493; box-shadow:0 4px 20px #6b491508; font-weight:800; line-height:1.6;
+}
+.paper-link > svg:first-child,.daily-links svg {
+  background:#0e4a3b; color:#ffe5a3; border-radius:14px; width:46px; height:46px;
+  padding:11px; flex:none;
+}
+.paper-link small { display:block; color:#6c562a; font-weight:600; }
+.paper-link span + span { margin-inline-start:auto; font-size:.9rem; color:#705320; }
+.daily-links { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.daily-links svg { color:hsl(var(--primary)); background:hsl(var(--primary)/.075); width:36px; height:36px; padding:8px; border-radius:12px; }
+.daily-links > a:nth-child(2n) svg { color:#735218; background:#fbefd2; }
+@media(max-width:600px) {
+  .prayer-panel::before { background-size:auto 78%; background-position:-26px 60%; opacity:.58; }
+  .prayer-panel::after { top:27%; left:17%; }
+  .reading-banner::before { opacity:.38; }
+  .reading-banner::after { opacity:.7; left:10%; top:28%; width:18px; }
+  .prayer-panel + .paper-link { padding: .85rem; gap:.5rem; }
+  .daily-links a { padding-inline:.65rem; font-size:.94rem; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .prayer-panel::after,.reading-banner::after { animation:moon-rise .85s cubic-bezier(.2,.75,.2,1) both; }
+  .prayer-panel::before,.reading-banner::before { animation:horizon-rise .72s cubic-bezier(.2,.75,.2,1) both; }
+  .daily-links > a,.paper-link,.paper-open, .daily-links svg,.paper-link svg {
+    transition:translate .22s ease,box-shadow .22s ease,background .22s ease;
+  }
+  @media(hover:hover) {
+    .daily-links > a:hover,.paper-link:hover,.paper-open:hover { translate:0 -3px; box-shadow:0 8px 18px #0b4a3618; }
+    .daily-links > a:hover svg,.paper-link:hover svg:last-child { translate:-3px 0; }
+  }
+}
+@keyframes moon-rise { from { opacity:0; translate:-9px 16px; } }
+@keyframes horizon-rise { from { opacity:0; translate:0 12px; } }
+
+@media(min-width:1024px) {
+  main .grid:has(>section[aria-label="مواقيت الصلاة"]) { align-items:stretch; }
+  section[aria-label="مواقيت الصلاة"] + .grid { grid-template-rows:1fr auto; }
+  section[aria-label="مواقيت الصلاة"] + .grid .daily-links > a { min-height:5.4rem; }
+}

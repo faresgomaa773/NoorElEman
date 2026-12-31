@@ -172,6 +172,7 @@ export function privacyContent() {
   // نفس قائمة المضيفين اللي في src/lib/privacy-hosts.ts — الاختبار
   // src/test/privacy-hosts.test.ts بيفشل لو اتنين منهم اختلفوا.
   const hosts = [
+    ["openidconnect.googleapis.com", "التحقق من هوية حساب Google عند ربط مزامنة القراءة على أندرويد"],
     ["www.googleapis.com", "مزامنة القراءة الاختيارية على Google Drive"],
     ["api.alquran.cloud", "نص القرآن الكريم والبحث فيه"],
     ["cdn.jsdelivr.net", "نص كتب الحديث (hadith-api المستضافة على jsDelivr)"],

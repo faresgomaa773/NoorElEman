@@ -1,3 +1,4 @@
+import { ReadingGuide } from "@/components/ReadingGuide";
 import { SEO } from "@/components/SEO";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { useEffect, useState } from "react";
@@ -195,6 +196,7 @@ const Tasbih = () => {
             </ul>
           </Card>
         )}
+        <ReadingGuide path="/tasbih" />
       </section>
     </Layout>
   );

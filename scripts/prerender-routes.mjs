@@ -1,7 +1,8 @@
+import { guides } from "../src/lib/reading-guides.mjs";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { SURAH_META } from "./surahs.mjs";
-import { loadQuranText } from "./fetch-quran-text.mjs";
+import { loadQuranText } from "./mushaf-data.mjs";
 import {
   loadSiteContent,
   azkarContent,
@@ -758,13 +759,15 @@ writeSitemapsToDir(PUBLIC_DIR);
 if (existsSync(BASE_HTML_PATH)) {
   writeSitemapsToDir(DIST_DIR);
 
-  const quranText = await loadQuranText();
-  if (quranText) {
-    for (const route of QURAN_DEEP_ROUTES) {
-      const number = Number(route.path.split("/")[2]?.split("-")[0]);
-      const surah = quranText.surahs.find((item) => item.number === number);
-      if (surah) route.verses = surah.ayahs;
-    }
+  const { surahs } = loadQuranText(join(DIST_DIR,"mushaf"));
+  const directory = (label, items) =>
+    `<nav aria-label="${label}">${items.filter(Boolean).map(r =>
+      `<a href="${r.path}">${escapeHtml(r.heading)}</a>`).join(" · ")}</nav>`;
+  for (const [index, route] of QURAN_DEEP_ROUTES.entries()) {
+    route.verses = surahs[index].ayahs;
+    route.contentHtml = directory("تصفّح السور", [
+      QURAN_DEEP_ROUTES[index-1], {path:"/quran",heading:"فهرس السور"}, QURAN_DEEP_ROUTES[index+1]
+    ]);
   }
 
   // المحتوى الحقيقي للصفحات: من نفس مصادر البيانات اللي الصفحات بتقرا منها.
@@ -773,8 +776,8 @@ if (existsSync(BASE_HTML_PATH)) {
     "/": prayerTimesContent(),
     "/morning": azkarContent("morning", "أذكار الصباح"),
     "/evening": azkarContent("evening", "أذكار المساء"),
-    "/duas": duasContent(),
-    "/hadith": hadithBooksContent(),
+    "/duas": directory("أبواب الدعاء", DUA_DEEP_ROUTES) + duasContent(),
+    "/hadith": directory("كتب الحديث", HADITH_DEEP_ROUTES) + hadithBooksContent(),
     "/quran": quranIndexContent(),
     "/search": searchContent(),
     "/tasbih": tasbihContent(),
@@ -804,6 +807,9 @@ if (existsSync(BASE_HTML_PATH)) {
   ];
 
   for (const route of allIndexableSubroutes) {
+    const guide = guides[route.path];
+    if (guide) route.contentHtml = (route.contentHtml || "") +
+      `<details><summary>${escapeHtml(guide.title)}</summary><p>${escapeHtml(guide.body)}</p></details>`;
     const outPath = join(DIST_DIR, route.path.slice(1), "index.html");
     mkdirSync(dirname(outPath), { recursive: true });
     writeFileSync(outPath, buildRouteHtml(baseHtml, route, true), "utf8");
@@ -814,7 +820,7 @@ if (existsSync(BASE_HTML_PATH)) {
     const homeHtml = readFileSync(BASE_HTML_PATH, "utf8");
     const withContent = homeHtml.replace(
       /<p id="seo-route-description">.*?<\/p>/s,
-      (match) => `${match}\n${prayerTimesContent()}`
+      (match) => `${match}\n${directory("سور للقراءة", [0,1,17,35,66,111,112,113].map(i=>QURAN_DEEP_ROUTES[i]))}\n${prayerTimesContent()}`
     );
     writeFileSync(BASE_HTML_PATH, withContent, "utf8");
   }
