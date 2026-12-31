@@ -128,7 +128,7 @@ fun MushafPage(
         // حجم الخط بيتحدد من أوسع سطر في **الصفحة دي** مش من أوسع سطر في المصحف:
         // صفحة الفاتحة سطورها قصيرة فبتاخد خط أكبر، وصفحة ٥٠ بتاخد خط أصغر.
         val reference = 20f
-        val referenceStyle = remember { MushafTypography.wordStyle(reference) }
+        val referenceStyle = remember { MushafTypography.lineStyle(reference) }
         val widestRowText = remember(rows) {
             rows.filterIsInstance<MushafRow.Words>()
                 .maxByOrNull { row ->
@@ -147,7 +147,14 @@ fun MushafPage(
         }
         val fittedSp = MushafTypography.pageSizeFor(widestLineEm, textWidthDp)
         val rowBudget = kotlin.math.floor(viewport.text.height / rowCount) / density
-        val fontSizeSp = if (fitSheet) minOf(fittedSp, (rowBudget - 1f) / metrics.lineBoxEm)
+        // Measure the complete run using the actual body face and system density.
+        // Fold a long line into the sheet by sizing the text, never by omitting words.
+        val lineBox = remember(widestRowText, measurer) {
+            measurer.measure(widestRowText, referenceStyle, maxLines = 1).size.height / density / reference
+        }
+        val widthLimit = (textWidthDp - metrics.widthRoundingReserve.value) / widestLineEm.coerceAtLeast(1f)
+        val fontSizeSp = if (fitSheet) minOf(fittedSp, widthLimit, (rowBudget - 1f) / lineBox.coerceAtLeast(1f))
+            .coerceAtLeast(1f)
             else fittedSp * userFontScale.coerceAtLeast(1f)
         // التباعد = ارتفاع النص ÷ عدد السطور، بنسبة محصورة بين 1.6 و4.5 من حجم الخط.
         val rowHeightDp = MushafTypography.rowHeightFor(textHeightDp, rowCount, fontSizeSp)
@@ -160,7 +167,7 @@ fun MushafPage(
         } else {
             measurer.measure(
                 widestRowText,
-                MushafTypography.wordStyle(renderedSizeDp),
+                MushafTypography.lineStyle(renderedSizeDp),
                 maxLines = 1,
             ).size.width / density + 2f
         }
@@ -370,7 +377,7 @@ private fun buildJustifiedLine(
 ): MushafLineText.BuiltLine {
     val plain = MushafLineText.build(words, IntArray(words.size))
     if (centred || words.size < 2) return plain
-    val style = MushafTypography.wordStyle(fontSizeSp)
+    val style = MushafTypography.lineStyle(fontSizeSp)
     fun widthDp(text: String): Float = measurer.measure(text, style, maxLines = 1).size.width / density
     val kashidaWidth = widthDp(MushafKashida.TATWEEL.toString())
     if (kashidaWidth <= 0f) return plain
@@ -462,7 +469,7 @@ private fun LineText(
     }
     Text(
         text = annotated,
-        style = MushafTypography.wordStyle(fontSizeSp),
+        style = MushafTypography.lineStyle(fontSizeSp),
         color = palette.ink,
         maxLines = 1,
         softWrap = false,

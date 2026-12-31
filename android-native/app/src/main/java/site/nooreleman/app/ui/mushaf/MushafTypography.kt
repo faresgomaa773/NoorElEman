@@ -42,6 +42,10 @@ object MushafTypography {
         letterSpacing = 0.sp,
     )
 
+    // Keep the Hafs display face for headings. Amiri shapes U+06DD and its digits
+    // into one rosette and supports the combining signs used in the stored verses.
+    fun lineStyle(sizeSp: Float) = wordStyle(sizeSp).copy(fontFamily = site.nooreleman.app.ui.theme.Amiri)
+
     /**
      * مقاس خط واحد لكل صفحات المصحف على عرض نص معيّن.
      *

@@ -109,7 +109,7 @@ fun ReadingScreen(
     var fontStep by remember(surahNumber) { mutableIntStateOf(preferences.fontStep) }
     var lineStep by remember(surahNumber) { mutableIntStateOf(preferences.lineStep) }
     val ayahStyle = MushafTextStyle.scaled(ReadingPreferences.FONT_STEPS[fontStep])
-        .copy(lineHeight = MushafTextStyle.lineHeight * ReadingPreferences.LINE_STEPS[lineStep])
+        .copy(fontFamily = site.nooreleman.app.ui.theme.Amiri, lineHeight = MushafTextStyle.lineHeight * ReadingPreferences.LINE_STEPS[lineStep])
 
     // الموضع اللي وقف عنده، بيتقرأ مرة واحدة عند الفتح.
     val startIndex = remember(surahNumber, startAyah) {
