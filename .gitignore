@@ -27,3 +27,6 @@ scripts/cache/
 # لقطات رندر المواقيت: بتتولد في جوب البناء كل مرة، مش بتتكوميت.
 ci-results/prayer-screen.png
 ci-results/prayer-screen-city.png
+
+# Generated from the bundled reader for Vite dev only
+/public/mushaf/

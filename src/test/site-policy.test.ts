@@ -17,11 +17,7 @@ import {
 import { allowsBackgroundPrefetch } from "../lib/prefetch-policy";
 import { SURAH_META } from "../../scripts/surahs.mjs";
 
-// The sitemap lists every surah, while SITEMAP_PATHS only knows the popular ones.
-const EXPECTED_SITEMAP_URLS = [
-  ...SITEMAP_PATHS.filter((path) => !/^\/quran\/\d/.test(path)),
-  ...SURAH_META.map((surah) => `/quran/${surah.slug}`),
-].map((path) => getCanonicalUrl(path)).sort();
+const EXPECTED_SITEMAP_URLS = SITEMAP_PATHS.map((path) => getCanonicalUrl(path)).sort();
 
 describe("Public discovery & Google Search Console indexing policy", () => {
   it("lists all indexable public routes and deep categories in sitemap.xml on the canonical origin", () => {
@@ -82,8 +78,11 @@ describe("Public discovery & Google Search Console indexing policy", () => {
     expect(parseSurahNumberFromSlug("999-invalid")).toBeNull();
 
     expect(isIndexablePath("/quran/18-al-kahf")).toBe(true);
-    expect(isIndexablePath("/quran/114-an-nas")).toBe(true);
+    expect(isIndexablePath("/quran/114-an-naas")).toBe(true);
+    expect(isIndexablePath("/quran/114-an-nas")).toBe(false);
     expect(isIndexablePath("/quran/999-unknown")).toBe(false);
+    expect(isIndexablePath("/quran/1-wrong-slug")).toBe(false);
+    expect(SITEMAP_PATHS.filter(p => p.startsWith("/quran/"))).toEqual(SURAH_META.map(s => "/quran/" + s.slug));
 
     expect(getDuaCategorySlug("أدعية الفرج والرزق")).toBe("relief-and-rizq");
     expect(getDuaCategorySlug("أدعية اليوم والعبادات")).toBe("daily-worship-duas");
@@ -133,10 +132,10 @@ describe("Public discovery & Google Search Console indexing policy", () => {
     expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
     expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
     expect(robots.match(/^Sitemap: /gm)?.length ?? 0).toBe(1);
-    expect(robots).toContain("Disallow: /admin");
-    expect(robots).toContain("Disallow: /auth");
-    expect(robots).toContain("Disallow: /profile");
-    expect(robots).toContain("Disallow: /favorites");
+    expect(robots).not.toContain("Disallow: /admin");
+    expect(robots).not.toContain("Disallow: /auth");
+    expect(robots).not.toContain("Disallow: /profile");
+    expect(robots).not.toContain("Disallow: /favorites");
     expect(robots).not.toContain("Host:");
 
     expect(indexHtml).toContain(`href="${SITE_URL}/"`);
@@ -144,7 +143,15 @@ describe("Public discovery & Google Search Console indexing policy", () => {
     expect(indexHtml).toContain("نور الايمان");
     expect(indexHtml).toContain('<div id="root">');
     expect(indexHtml).toContain('<p id="seo-route-description">');
-    expect(vercelJson).toContain('"/index.html"');
+    const { ignoreCommand } = JSON.parse(vercelJson);
+    // https://openapi.vercel.sh/vercel.json caps ignoreCommand at 256 characters.
+    expect(ignoreCommand.length).toBeLessThanOrEqual(256);
+    expect(ignoreCommand).toContain("android-native/app/src/main/assets");
+    expect(ignoreCommand).toContain("android-native/app/src/main/res/font");
+    expect(vercelJson).not.toContain('"/index.html"');
+    expect(JSON.parse(vercelJson).redirects).toContainEqual({
+      source: "/quran/114-an-nas", destination:"/quran/114-an-naas", permanent:true
+    });
 
     // Never send X-Robots-Tag: noindex on XML sitemaps
     expect(vercelJson).not.toContain('"X-Robots-Tag"');
@@ -227,7 +234,7 @@ describe("Security hardening & RBAC policy", () => {
     const sources = (vercelJson.rewrites ?? []).map((rewrite) => rewrite.source);
     // No catch-all rewrite: unmatched paths must fall through to 404.html.
     expect(sources).not.toContain("/(.*)");
-    expect(sources.every((source) => source.includes(":categorySlug"))).toBe(true);
+    expect(sources.some((source) => source.includes(":categorySlug"))).toBe(false);
   });
 });
 
@@ -414,13 +421,9 @@ describe("Prerendered surah text", () => {
     expect(script).toContain('id="prerendered-surah"');
     expect(script).toContain("escapeHtml");
 
-    const fetchScript = readFileSync("scripts/fetch-quran-text.mjs", "utf8");
-    expect(fetchScript).toContain("api.alquran.cloud");
-    // A build without the API must still succeed.
-    expect(fetchScript).toContain("prerendering titles only");
-
-    const gitignore = readFileSync(".gitignore", "utf8");
-    expect(gitignore).toContain("scripts/cache/");
+    const data = readFileSync("scripts/mushaf-data.mjs", "utf8");
+    expect(data).toContain("assets/quran.db");
+    expect(data).not.toContain("fetch(");
   });
 });
 

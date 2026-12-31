@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 410 330" fill="none">
+ <defs>
+  <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+   <stop stop-color="#a6c8a0"/><stop offset=".23" stop-color="#579584"/><stop offset=".72" stop-color="#176652"/><stop offset="1" stop-color="#064336"/>
+  </linearGradient>
+  <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#579783"/><stop offset="1" stop-color="#103831"/></linearGradient>
+  <linearGradient id="brass"><stop stop-color="#fce2a2"/><stop offset="1" stop-color="#b9944e"/></linearGradient>
+  <g id="pin" stroke="#f1c579" stroke-width="1.4">
+   <path d="M0 2V-20m-4-5q1 7 8 3a5 5 0 0 1-8-3" fill="#e8bc6d"/>
+   <circle cy="-4" r="3" fill="#e6be76"/><circle cy="-11" r="1"/>
+  </g>
+  <g id="cupola">
+   <use xlink:href="#pin"/>
+   <path d="M-53 58Q-61 32-29 18Q-8 10 0 0q8 10 29 18Q61 32 53 58Z" fill="url(#shell)" stroke="#d0af68"/>
+   <path d="M-43 58C-50 25-12 20 0 0M-25 58Q-27 28 0 0M0 0v58m0-58q28 28 25 58M43 58C50 25 12 20 0 0" stroke="#edd394" opacity=".52"/>
+   <path d="M-54 58H54v44H-54z" fill="url(#fade)"/>
+   <path d="M-57 58H57M-57 63H57" stroke="#e1bd78" stroke-width="2"/>
+   <path id="window" d="M-4 87V75q0-3 4-6 4 3 4 6v12" fill="#ffe7a2" opacity=".62"/>
+   <use xlink:href="#window" x="-18"/><use xlink:href="#window" x="-36"/><use xlink:href="#window" x="18"/><use xlink:href="#window" x="36"/>
+  </g>
+  <g id="tower">
+   <use xlink:href="#pin" transform="scale(.62)"/>
+   <path d="M-7 26 0 0 7 26v44l4 8v102h-22V78l4-8z" fill="url(#shell)" stroke="#bdab73"/>
+   <path d="M-13 60h26L8 70H-8zM-10 25h20l-4 5H-6zM-15 110h30l-4 6h-22Z" fill="url(#brass)"/>
+   <path d="M0 38v13m0 32v14" stroke="#ffd892" stroke-width="3"/>
+  </g>
+  <path id="spark" d="M0-4Q0 0 4 0 0 0 0 4 0 0-4 0 0 0 0-4Z" fill="#ffeab1"/>
+ </defs>
+ <g opacity=".35" stroke="#dfbe7d" stroke-width=".7">
+   <path d="M-70 237Q-12 73 130 34T340-66M-70 245Q-12 81 130 42T340-58"/>
+   <circle cx="159" cy="28" r="4" fill="#ffdb87"/>
+   <circle cx="62" cy="68" r="3" fill="#ffdb87"/>
+ </g>
+ <use xlink:href="#spark" x="182" y="82"/><use xlink:href="#spark" x="122" y="65"/><use xlink:href="#spark" x="253" y="37"/><use xlink:href="#spark" x="76" y="121"/>
+ <use xlink:href="#spark" x="215" y="118"/><use xlink:href="#spark" x="17" y="177"/><use xlink:href="#spark" x="308" y="162"/>
+ <g fill="#ffdd91" opacity=".8">
+  <circle cx="154" cy="132" r="1.4"/><circle cx="218" cy="68" r="1"/><circle cx="240" cy="95" r="1.4"/><circle cx="279" cy="77" r="1"/>
+  <circle cx="92" cy="83" r="1"/><circle cx="182" cy="53" r="1.3"/><circle cx="99" cy="151" r="1.1"/><circle cx="23" cy="82" r="1.4"/>
+ </g>
+ <g opacity=".42">
+  <path d="M0 213q116-57 230 4t176-41v154H0" fill="#75a98b"/>
+  <use xlink:href="#tower" transform="translate(13 156) scale(.7)"/>
+  <use xlink:href="#tower" transform="translate(259 137) scale(.8)"/>
+  <use xlink:href="#cupola" transform="translate(313 188) scale(.75)"/>
+ </g>
+ <use xlink:href="#tower" transform="translate(48 93)"/>
+ <use xlink:href="#tower" transform="translate(220 146) scale(.78)"/>
+ <use xlink:href="#cupola" transform="translate(127 174) scale(1.36)"/>
+ <use xlink:href="#cupola" transform="translate(28 218) scale(.75)"/>
+ <use xlink:href="#cupola" transform="translate(222 231) scale(.64)"/>
+ <path d="M0 272H270v65H0z" fill="#094539"/>
+ <path d="M0 271H270" stroke="#d5ac64" stroke-width="2"/>
+</svg>

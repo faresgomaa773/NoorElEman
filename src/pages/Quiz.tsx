@@ -1,3 +1,4 @@
+import { ReadingGuide } from "@/components/ReadingGuide";
 import { SEO } from "@/components/SEO";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import {
@@ -498,6 +499,7 @@ const Quiz = () => {
             </AnimatePresence>
           </div>
         ) : null}
+        <ReadingGuide path="/quiz" />
       </section>
     </Layout>
   );

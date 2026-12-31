@@ -1,0 +1,104 @@
+/* KFGQPC Hafs 2.2, unmodified. Distribution terms at /mushaf/license.txt. */
+@font-face {
+  font-family: NoorHafs;
+  src: url("/mushaf/hafs.ttf") format("truetype");
+  font-display: swap;
+}
+html:has(.paper-reader[open]) { overflow:hidden; }
+.paper-open {
+  display: inline-flex; align-items:center; gap: .6rem; margin-top:.8rem;
+  background: linear-gradient(120deg,#f0cc80,#fff0c6);
+  color:#113930; font-weight:800; min-height:46px; padding:.5rem 1.3rem;
+  border:1px solid #ffebaf; border-radius:999px;
+}
+.paper-reader {
+  --page:#fff9e9; --ink:#18251e; --rule:#a77d32; --wash:#f1e5c5; --seal:#126052;
+  max-width:none; max-height:none; width:100%; height:100dvh; margin:0; padding:0;
+  border:0; color:#f9f0db; background:radial-gradient(ellipse,#29584c,#05281f 85%);
+  padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom);
+  overflow:hidden; overscroll-behavior:contain;
+}
+.paper-reader[open] { display:flex; flex-direction:column; }
+.paper-reader[data-dark=true] {
+  --page:#132922; --ink:#f7efdb; --rule:#bb9955; --wash:#263e32; --seal:#f4d591;
+}
+.folio-toolbar,.folio-pager {
+  width:min(100%,38rem); margin-inline:auto; display:flex; align-items:center;
+  flex:none; gap:4px; min-height:52px; padding: 0 8px;
+}
+.folio-toolbar strong { margin-inline-end:auto; font-size:1rem; }
+.paper-reader button {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:44px; min-height:44px; border-radius:16px; color:inherit;
+}
+.paper-reader button:disabled { opacity:.4; }
+.paper-reader button:enabled:hover, .folio-number { background:#ffffff14; }
+.folio-pager { justify-content:space-evenly; }
+.folio-number { padding-inline:1.3em; color:#ffe4a2!important; font-weight:700; }
+.folio-pager form { display:flex; gap:6px; align-items:center; }
+.folio-pager input { background:var(--page); color:var(--ink); width:6rem; text-align:center; min-height:44px; border-radius:12px; }
+.folio-stage {
+  flex:1; min-height:0; display:flex; overflow:auto; container-type:size; direction:rtl;
+}
+.folio-page {
+  margin:auto; flex:none; width:min(100cqw,59cqh,680px); aspect-ratio:59/100;
+  container-type:inline-size; background:var(--page); color:var(--ink);
+  display:flex; flex-direction:column; align-items:center;
+  box-shadow:0 14px 42px #00130c52; cursor:pointer; overflow:hidden; border-radius:4px;
+  font-synthesis:none; text-size-adjust:100%; -webkit-text-size-adjust:100%;
+}
+.paper-reader[data-zoom=true] .folio-page { width:max(152cqw,580px); }
+.folio-page > header,.folio-page > footer {
+  display:flex; align-items:center; background:none; color:var(--seal);
+  font-size:3.5cqw; font-weight:700; width:88%; flex:1; justify-content:space-between;
+}
+.folio-page > footer { justify-content:center; gap:3cqw; font-size:4cqw; }
+.folio-page > footer::before,.folio-page > footer::after { content:""; width:7cqw; border-top:1px solid var(--rule); }
+.folio-frame {
+  position:relative; width:95%; height:89%; display:flex; padding-inline:2.3cqw;
+  border:.74cqw double var(--rule); outline:.25cqw solid var(--seal); outline-offset:.55cqw;
+  background:linear-gradient(90deg,var(--wash),transparent 3%,transparent 97%,var(--wash));
+}
+.folio-rows { display:grid; width:100%; min-width:0; grid-auto-rows:1fr; padding-block:1.2cqw; }
+.folio-verse, .folio-title {
+  display:flex; min-width:0; justify-content:center; align-items:center; white-space:nowrap;
+  font:400 5.47cqw/1 Amiri,serif; letter-spacing:normal; margin:0; padding:0;
+}
+.folio-verse > span { display:block; flex:none; transform-origin:center; transition:none !important; }
+.folio-title {
+  font-family:NoorHafs,serif; font-size:5.5cqw; gap:3cqw; color:var(--seal); background:var(--wash);
+  border-block:.32cqw solid var(--rule); margin-block:.6cqw;
+  border-radius:4cqw; justify-content:space-evenly;
+}
+.folio-title i,.folio-title i::before {
+  display:grid; place-items:center; width:4.2cqw; aspect-ratio:1;
+  outline:.35cqw solid var(--rule); background:radial-gradient(circle,var(--seal) 26%,transparent 29%);
+}
+.folio-title i::before { content:""; transform:rotate(45deg); }
+.folio-page[data-opening=true] .folio-rows {
+  width:96%; margin:auto; height:69%;
+  background:linear-gradient(var(--wash),transparent 14%,transparent 85%,var(--wash));
+  border-block:.7cqw double var(--rule);
+}
+.folio-page[data-opening=true] .folio-verse { font-size:6.22cqw; }
+.folio-page[data-opening=true] .folio-frame::after,.folio-page[data-opening=true] .folio-frame::before {
+  content:""; position:absolute; left:0; right:0; height:14%;
+  background:url('/illuminated.svg') center / contain no-repeat;
+}
+.folio-page[data-opening=true] .folio-frame::after { bottom:0; transform:rotate(180deg); }
+.folio-problem { text-align:center; color:#ffecb8; margin:0; font-size:.875rem; }
+.folio-restore:not(:focus-visible) { position:absolute; width:1px; height:1px; clip-path:inset(100%); }
+@media (prefers-reduced-motion:no-preference) {
+  .paper-reader[data-back=false] { --turn: 4%; }
+  .paper-reader[data-back=true] { --turn: -4%; }
+  .folio-page { animation:paper-arrive 210ms ease-out both; }
+  @keyframes paper-arrive { from { translate:var(--turn); opacity:.66; } }
+}
+/* A global duration override can accidentally animate a resize even with
+   reduced motion enabled. Keep the paper tied to the viewport immediately. */
+@media (prefers-reduced-motion: reduce) {
+  .paper-reader, .paper-reader *, .paper-reader ::before, .paper-reader ::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

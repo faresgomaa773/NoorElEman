@@ -60,6 +60,15 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/mushaf/"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "noor-mushaf-v1",
+              expiration: { maxEntries: 730, maxAgeSeconds: 60 * 60 * 24 * 90 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
             urlPattern: ({ request }) => request.mode === "navigate",
             handler: "NetworkFirst",
             options: {
@@ -88,6 +97,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.endsWith("/scripts/surahs.mjs")) return "surah-index";
           if (id.includes("/node_modules/@supabase/")) return "supabase";
           if (/\/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom)\//.test(id)) return "react";
         },

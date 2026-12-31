@@ -1,24 +1,12 @@
 # robots.txt — نور الإيمان (https://nooreleman.site)
 User-agent: *
 Allow: /
-Disallow: /admin
-Disallow: /auth
-Disallow: /profile
-Disallow: /favorites
 
 User-agent: Googlebot
 Allow: /
-Disallow: /admin
-Disallow: /auth
-Disallow: /profile
-Disallow: /favorites
 
 User-agent: Bingbot
 Allow: /
-Disallow: /admin
-Disallow: /auth
-Disallow: /profile
-Disallow: /favorites
 
 User-agent: Twitterbot
 Allow: /

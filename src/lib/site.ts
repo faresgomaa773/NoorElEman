@@ -1,3 +1,4 @@
+import { SURAH_META } from "../../scripts/surahs.mjs";
 export const SITE_URL = "https://nooreleman.site";
 
 export const SITE_ALTERNATE_NAMES = [
@@ -284,7 +285,7 @@ export function createSurahSlug(surahNumber: number, englishName?: string): stri
  * the API's English name, which is what scripts/surahs.mjs pins at build time.
  */
 export function getSurahSlug(number: number, englishName?: string): string {
-  const fixed = POPULAR_SURAHS.find((surah) => surah.number === number);
+  const fixed = SURAH_META[number-1];
   return fixed ? fixed.slug : createSurahSlug(number, englishName);
 }
 
@@ -340,7 +341,7 @@ export const ROUTE_SEO_META: Record<string, RouteSeoMeta> = {
     path: "/",
     title: "نور الإيمان | أذكار الصباح والمساء والأدعية والقرآن الكريم",
     description:
-      "موقع ومنصة نور الإيمان (نور الايمان) الإسلامية المتكاملة: أذكار الصباح والمساء مكتوبة من حصن المسلم، الأدعية المأثورة، كتب الحديث الشريف، القرآن الكريم بالرسم العثماني مع التلاوة، مواقيت الصلاة، والسبحة الإلكترونية.",
+      "اقرأ القرآن الكريم واستمع لتلاوته، وتابع وردك اليومي على نور الإيمان. تصفّح أذكار الصباح والمساء والأدعية والأحاديث واعرف مواقيت الصلاة في مدينتك.",
     keywords:
       "نور الإيمان, نور الايمان, موقع نور الإيمان, منصة نور الإيمان, nooreleman, أذكار الصباح, أذكار المساء, اذكار الصباح مكتوبة, أدعية مأثورة, الأحاديث النبوية, القرآن الكريم, مواقيت الصلاة, حصن المسلم, السبحة الإلكترونية, اختبارات دينية",
     heading: "نور الإيمان — أذكار وأدعية والقرآن الكريم",
@@ -578,8 +579,8 @@ export const SITEMAP_ENTRIES: SitemapEntry[] = [
     })
   ),
 
-  // 4. Featured Quran Surahs (8 routes)
-  ...POPULAR_SURAHS.map(
+  // 4. All canonical Quran chapters
+  ...SURAH_META.map(
     (surah): SitemapEntry => ({
       path: `/quran/${surah.slug}`,
       section: "quran",
@@ -609,10 +610,10 @@ export function isIndexablePath(path: string): boolean {
   if (normalized === "/search" && new URLSearchParams(path.split("#")[0].split("?")[1]).has("q")) return false;
   if (PUBLIC_PATHS.includes(normalized)) return true;
 
-  // Descriptive Surah URLs: /quran/1-al-fatiha .. /quran/114-an-nas
+  // Descriptive Surah URLs: /quran/1-al-fatiha .. /quran/114-an-naas
   if (normalized.startsWith("/quran/")) {
     const slug = normalized.slice("/quran/".length);
-    return parseSurahNumberFromSlug(slug) !== null;
+    return SURAH_META.some((item) => item.slug === slug);
   }
 
   // Descriptive Dua Category URLs: /duas/quranic-duas, etc.

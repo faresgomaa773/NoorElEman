@@ -19,7 +19,7 @@ const MIN_BODY_CHARS = 400;
 
 function readHtml(routePath) {
   if (REMOTE) {
-    return fetch(`${REMOTE}${routePath}`).then(async (res) => ({
+    return fetch(`${REMOTE}${routePath}`, {redirect:"manual"}).then(async (res) => ({
       status: res.status,
       html: await res.text(),
     }));
@@ -29,16 +29,12 @@ function readHtml(routePath) {
   return Promise.resolve({ status: 200, html: readFileSync(file, "utf8") });
 }
 
-function routesFromSitemap() {
-  const candidates = REMOTE ? null : join(DIST, "sitemap.xml");
-  if (REMOTE || !existsSync(candidates)) {
-    // من غير sitemap محلي: بنقرا من الموقع نفسه.
-    return null;
-  }
-  const xml = readFileSync(candidates, "utf8");
-  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) =>
-    m[1].replace(SITE, "") || "/",
-  );
+async function routesFromSitemap() {
+  const xml = REMOTE ? (await readHtml("/sitemap.xml")).html : readFileSync(join(DIST, "sitemap.xml"), "utf8");
+  const links = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  if (!links.length || links.some(url => !url.startsWith(SITE+"/")) || new Set(links).size !== links.length)
+    throw new Error("Empty sitemap, repeated or noncanonical location");
+  return links.map(url => url.slice(SITE.length));
 }
 
 function title(html) {
@@ -75,6 +71,7 @@ function robots(html) {
 
 const problems = [];
 const titles = new Map();
+const graph = new Map();
 
 async function checkRoute(routePath) {
   const { status, html } = await readHtml(routePath);
@@ -82,6 +79,9 @@ async function checkRoute(routePath) {
     problems.push(`${routePath}: HTTP ${status} — مفيش HTML مسبق البناء`);
     return;
   }
+  graph.set(routePath, [...html.matchAll(/<a\s[^>]*href="(\/[^"#?]*)"/gi)].map(m=>m[1]));
+  if ((html.match(/rel="canonical"/gi) || []).length !== 1) problems.push(routePath+" canonical count");
+  if (routePath.startsWith("/quran/") && !html.includes('id="prerendered-surah"')) problems.push(routePath+" missing verses");
   const t = title(html);
   const c = canonical(html);
   const headings = h1s(html);
@@ -114,8 +114,11 @@ async function checkNoindex(routePath) {
   }
 }
 
-const routes = routesFromSitemap() || ["/", "/search", "/quran", "/morning", "/evening", "/duas", "/hadith", "/tasbih", "/quiz", "/qibla"];
+const routes = await routesFromSitemap();
 for (const route of routes) await checkRoute(route);
+const reachable = new Set(["/"]);
+for (const path of reachable) for (const link of graph.get(path) || []) reachable.add(link);
+for (const path of routes) if (!reachable.has(path)) problems.push(path+" unreachable from homepage");
 for (const route of NOINDEX_PATHS) await checkNoindex(route);
 
 if (problems.length) {

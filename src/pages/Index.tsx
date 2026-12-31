@@ -1,3 +1,4 @@
+import { savedPage } from "@/lib/last-sheet";
 import type { ReactNode } from "react";
 import { SEO } from "@/components/SEO";
 import { HOME_FAQS, POPULAR_SURAHS, DUA_CATEGORY_SLUGS, HADITH_CATEGORY_SLUGS } from "@/lib/site";
@@ -150,6 +151,12 @@ const Index = () => {
         <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_1fr]">
           <section aria-label="مواقيت الصلاة">
             <PrayerTimesHero />
+            <SmartLink to={`/quran?page=${savedPage()}`} className="paper-link">
+              <BookOpen aria-hidden />
+              <span>المصحف الشريف<small>قراءة صفحة كاملة</small></span>
+              <span>صفحة {savedPage().toLocaleString("ar-EG")}</span>
+              <ArrowLeft aria-hidden size={19} />
+            </SmartLink>
           </section>
           <div className="grid min-w-0 gap-4">
             <WirdCard />
