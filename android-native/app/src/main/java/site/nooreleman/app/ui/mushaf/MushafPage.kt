@@ -1,5 +1,6 @@
 package site.nooreleman.app.ui.mushaf
 
+import site.nooreleman.app.ui.theme.illuminatedBand
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -221,6 +222,7 @@ fun MushafPage(
                             )
                             .width((geometry.text.width / density).dp)
                             .height(metrics.bandHeight)
+                            .illuminatedBand(palette)
                             .testTag("mushaf-band"),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
@@ -244,6 +246,7 @@ fun MushafPage(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(rowHeightDp.dp)
+                                        .illuminatedBand(palette)
                                         .testTag("mushaf-surah-header-${row.surah}"),
                                     horizontalArrangement = Arrangement.Center,
                                     verticalAlignment = Alignment.CenterVertically,

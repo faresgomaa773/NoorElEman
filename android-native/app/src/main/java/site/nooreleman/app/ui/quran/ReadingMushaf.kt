@@ -1,5 +1,6 @@
 package site.nooreleman.app.ui.quran
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
 import site.nooreleman.app.ui.theme.LocalReaderOptions
@@ -89,7 +90,7 @@ internal fun ReaderMushaf(
     onFocus: (Boolean) -> Unit = {},
 ) {
     val options = LocalReaderOptions.current
-    var focused by rememberSaveable { mutableStateOf(options?.focus == true) }
+    var focused by rememberSaveable { mutableStateOf(options?.initialFocus(startPage != null) == true) }
     var fit by rememberSaveable { mutableStateOf(true) }
     LaunchedEffect(focused) { onFocus(focused) }
     androidx.activity.compose.BackHandler(enabled = focused) { focused = false }
@@ -234,6 +235,15 @@ internal fun ReaderMushaf(
             is LoadState.Failed -> Text("تعذّر فتح صفحة المصحف.", modifier = Modifier.testTag("mushaf-load-failed"))
             is LoadState.Ready -> {
                 val page = state.value
+                val motion = options?.motion != false
+                var prior by remember { mutableIntStateOf(page.page) }
+                val turn = remember { androidx.compose.animation.core.Animatable(0f) }
+                LaunchedEffect(page.page, motion) {
+                    val delta = page.page.compareTo(prior)
+                    prior = page.page
+                    turn.snapTo(if (motion) delta.toFloat() else 0f)
+                    if (turn.value != 0f) turn.animateTo(0f, androidx.compose.animation.core.tween(205))
+                }
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -273,7 +283,10 @@ internal fun ReaderMushaf(
                         else -> MushafPalette.Light
                     },
                     onAyahTap = null,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().graphicsLayer {
+                        translationX = size.width * .035f * turn.value
+                        alpha = 1f - .16f * kotlin.math.abs(turn.value)
+                    },
                     fitSheet = fit,
                     userFontScale = if (fit) 1f else fontScale,
                     surahNameOf = { number ->

@@ -14,6 +14,7 @@ internal class ReaderOptions(private val prefs: SharedPreferences) {
         private set
     fun lighting(value: Int) { light = value; prefs.edit().putInt("light", value).apply() }
     fun animate(value: Boolean) { motion = value; prefs.edit().putBoolean("motion", value).apply() }
+    fun initialFocus(directPage: Boolean) = prefs.getBoolean("focus", directPage)
     fun immersive(value: Boolean) { focus = value; prefs.edit().putBoolean("focus", value).apply() }
     fun parchment(value: Boolean) { cream = value; prefs.edit().putBoolean("cream", value).apply() }
 }

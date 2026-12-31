@@ -70,20 +70,28 @@ internal fun DailyCard(open: (() -> Unit)? = null) {
     val n = summary.completed.size
     val total = DailyGoal.entries.size
     val meter = androidx.compose.animation.core.animateFloatAsState(
-        n.toFloat() / total, androidx.compose.animation.core.tween(400), label = "daily progress")
+        n.toFloat() / total, androidx.compose.animation.core.tween(if (LocalReaderOptions.current?.motion == false) 0 else 400), label = "daily progress")
     Column(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(NoorRadius.card))
             .background(Brush.linearGradient(listOf(palette.HeroStart, palette.HeroEnd)))
+            .noorHorizon(quiet = true)
             .then(if (open != null) Modifier.clickable(role = Role.Button, onClick = open) else Modifier)
             .padding(NoorSpacing.lg).testTag("wird-summary"),
         verticalArrangement = Arrangement.spacedBy(NoorSpacing.sm),
     ) {
-        Text(if (summary.complete) "اكتمل ورد اليوم ✓" else "ورد اليوم",
-            style = MaterialTheme.typography.titleMedium, color = palette.OnPanel)
-        LinearProgressIndicator(progress = { meter.value }, modifier = Modifier.fillMaxWidth(),
-            color = palette.AccentOnEmerald, trackColor = palette.OnPanel.copy(alpha = 0.18f))
-        Text(arabicDigits("$n من $total  ·  أيام متتالية ${summary.streak}"),
-            color = palette.OnPanel, style = MaterialTheme.typography.bodyMedium)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NoorSpacing.md)) {
+            Box(contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(progress = { meter.value }, modifier = Modifier.size(MinTouchTarget),
+                    color = palette.AccentOnEmerald, trackColor = palette.OnPanel.copy(alpha = 0.18f))
+                Text(arabicDigits("$n/$total"), color = palette.OnPanel, style = MaterialTheme.typography.labelMedium)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(if (summary.complete) "اكتمل ورد اليوم ✓" else "ورد اليوم",
+                    style = MaterialTheme.typography.titleMedium, color = palette.OnPanel)
+                Text(arabicDigits("$n من $total  ·  أيام متتالية ${summary.streak}"),
+                    color = palette.OnPanel, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
         if (open != null) Text("متابعة الورد والإنجازات ←", color = palette.AccentOnEmerald)
     }
 }
