@@ -25,7 +25,7 @@ export function RouteMotion() {
     targets.forEach((item, index) => {
       if (["fixed", "sticky"].includes(getComputedStyle(item).position)) return;
       animations.push(item.animate(
-        [{ opacity: 0.78, translate: `${index ? 0 : -5}px ${DISTANCE.small}px` }, { opacity: 1, translate: "0 0" }],
+        [{ opacity: 0.78, translate: `0 ${DISTANCE.small}px` }, { opacity: 1, translate: "0 0" }],
         { duration: DURATION.surface * 1000, delay: index * 32, easing: `cubic-bezier(${EASE.enter.join(",")})`, fill: "backwards" },
       ));
     });
