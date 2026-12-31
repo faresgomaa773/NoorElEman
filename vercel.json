@@ -134,5 +134,5 @@
       "permanent": true
     }
   ],
-  "ignoreCommand": "git fetch --deepen=10 --quiet || true; git rev-parse --verify HEAD^ >/dev/null 2>&1 && git diff --quiet HEAD^ HEAD -- . ':(exclude)ci-results' ':(exclude)android-native' && git diff --quiet HEAD^ HEAD -- android-native/app/src/main/assets android-native/app/src/main/res/font"
+  "ignoreCommand": "git fetch --deepen=10 --quiet || true; git diff --quiet HEAD^ HEAD -- . ':!ci-results' ':!android-native' && git diff --quiet HEAD^ HEAD -- android-native/app/src/main/assets android-native/app/src/main/res/font"
 }

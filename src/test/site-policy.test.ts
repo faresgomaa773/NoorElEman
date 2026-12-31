@@ -143,6 +143,11 @@ describe("Public discovery & Google Search Console indexing policy", () => {
     expect(indexHtml).toContain("نور الايمان");
     expect(indexHtml).toContain('<div id="root">');
     expect(indexHtml).toContain('<p id="seo-route-description">');
+    const { ignoreCommand } = JSON.parse(vercelJson);
+    // https://openapi.vercel.sh/vercel.json caps ignoreCommand at 256 characters.
+    expect(ignoreCommand.length).toBeLessThanOrEqual(256);
+    expect(ignoreCommand).toContain("android-native/app/src/main/assets");
+    expect(ignoreCommand).toContain("android-native/app/src/main/res/font");
     expect(vercelJson).not.toContain('"/index.html"');
     expect(JSON.parse(vercelJson).redirects).toContainEqual({
       source: "/quran/114-an-nas", destination:"/quran/114-an-naas", permanent:true
