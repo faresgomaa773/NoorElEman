@@ -20,21 +20,21 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:generateDebugAndroidTestResValues FROM-CACHE
 > Task :app:generateDebugAndroidTestResources
 > Task :app:packageDebugAndroidTestResources
-> Task :app:processDebugAndroidTestNavigationResources
 > Task :app:processDebugManifestForPackage
-> Task :app:parseDebugAndroidTestLocalResources
+> Task :app:processDebugAndroidTestNavigationResources
 > Task :app:javaPreCompileDebugAndroidTest FROM-CACHE
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:generateDebugAndroidTestRFile
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets FROM-CACHE
+> Task :app:parseDebugAndroidTestLocalResources
 > Task :app:generateDebugGlobalSynthetics FROM-CACHE
+> Task :app:generateDebugAndroidTestRFile
 > Task :app:desugarDebugFileDependencies FROM-CACHE
 > Task :app:mergeDebugJniLibFolders
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugNativeLibs
-> Task :app:mergeExtDexDebug FROM-CACHE
 > Task :app:processDebugResources
+> Task :app:mergeExtDexDebug FROM-CACHE
 > Task :app:mergeLibDexDebug FROM-CACHE
 
 > Task :app:stripDebugDebugSymbols
@@ -96,8 +96,8 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/android
 > Task :app:compressDebugAndroidTestJavaRes
 > Task :app:mergeDebugAndroidTestJavaResource
 > Task :app:dexBuilderDebugAndroidTest
-> Task :app:mergeProjectDexDebugAndroidTest
 > Task :app:mergeProjectDexDebug
+> Task :app:mergeProjectDexDebugAndroidTest
 > Task :app:packageDebugAndroidTest
 > Task :app:createDebugAndroidTestApkListingFileRedirect
 > Task :app:packageDebug
@@ -105,10 +105,10 @@ w: file:///home/runner/work/NoorElEman/NoorElEman/android-native/app/src/android
 
 > Task :app:connectedDebugAndroidTest
 Running tests on devices: ci34(AVD) - 14
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1798741794622.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1798742806304.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/NoorElEman/NoorElEman/android-native/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 51s
+BUILD SUCCESSFUL in 2m 9s
 70 actionable tasks: 49 executed, 21 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
