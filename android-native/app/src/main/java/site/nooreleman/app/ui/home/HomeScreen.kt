@@ -177,14 +177,6 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            if (site.nooreleman.app.ui.theme.LocalReaderOptions.current != null) {
-                val lastPage = remember(context) { site.nooreleman.app.data.JournalStore(context).current().page }
-                QuickActionTile(
-                    action = QuickAction(arabicDigits("المصحف كاملاً · صفحة $lastPage"), "whole-page", Icons.Filled.AutoStories),
-                    onClick = { onNavigate("mushaf/$lastPage") },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
             QuickPills(onNavigate, daily = true)
             QuranVerseCard(verse = verse, loading = verseLoading)
             QuickPills(onNavigate, daily = false)
@@ -577,7 +569,7 @@ private data class QuickAction(val label: String, val route: String, val icon: I
 
 @Composable
 private fun QuickActionTile(action: QuickAction, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val book = action.route == "whole-page"
+    val book = action.route == "quran"
     Row(
         modifier = modifier.heightIn(min = MinTouchTarget)
             .clip(RoundedCornerShape(NoorRadius.button))
@@ -600,11 +592,10 @@ private fun QuickActionTile(action: QuickAction, onClick: () -> Unit, modifier: 
         Text(
             action.label,
             modifier = Modifier.weight(1f, fill = book),
-            style = if (book) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium,
             color = NoorTheme.palette.Ink,
             fontWeight = FontWeight.SemiBold,
         )
-        if (book) Text("←", color = NoorTheme.palette.Gold700, style = MaterialTheme.typography.titleLarge)
     }
 }
 

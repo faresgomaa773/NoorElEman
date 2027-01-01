@@ -435,7 +435,7 @@ const Quran = () => {
           />
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#C8A24A]/20 border border-[#C8A24A]/45 text-[#F3D478] text-xs font-semibold mb-3">
             <BookOpen className="h-4 w-4" />
-            <span>المصحف الشريف • بالرسم العثماني</span>
+            <span>بالرسم العثماني</span>
           </div>
           <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-[#FBF6EA] leading-relaxed mb-2">
             {selected ? `سورة ${cleanSurahName}` : "القرآن الكريم"}
@@ -447,7 +447,7 @@ const Quran = () => {
           </p>
           <button className="paper-open" onClick={() => setReader(true)} aria-haspopup="dialog">
             <BookOpen size={20} aria-hidden />
-            {selected ? "افتح السورة في المصحف" : "المصحف كاملًا · صفحة " + toArabicNumerals(resumePage)}
+            {selected ? "افتح السورة في المصحف" : "فتح المصحف · صفحة " + toArabicNumerals(resumePage)}
           </button>
         </div>
       </section>

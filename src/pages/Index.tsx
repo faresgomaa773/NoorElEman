@@ -1,4 +1,3 @@
-import { savedPage } from "@/lib/last-sheet";
 import type { ReactNode } from "react";
 import { SEO } from "@/components/SEO";
 import { HOME_FAQS, POPULAR_SURAHS, DUA_CATEGORY_SLUGS, HADITH_CATEGORY_SLUGS } from "@/lib/site";
@@ -26,7 +25,7 @@ const features = [
   { to: "/evening", title: "أذكار المساء", desc: "اختم يومك بذكر الله والاستغفار مع عدّاد التكرار التفاعلي", icon: Moon },
   { to: "/duas", title: "الأدعية المأثورة", desc: "أدعية صحيحة من القرآن والسنة للفرج والرزق والشفاء والاستغفار", icon: BookMarked },
   { to: "/hadith", title: "كتب الحديث الشريف", desc: "الكتب التسعة ودواوين السنة كاملة: البخاري ومسلم والسنن والموطأ", icon: ScrollText },
-  { to: "/quran", title: "القرآن الكريم", desc: "القرآن كاملاً بالرسم العثماني مع التلاوة ووضع القراءة المريح", icon: BookOpen },
+  { to: "/quran", title: "القرآن الكريم", desc: "قراءة المصحف صفحة كاملة، وفهرس السور والتلاوات", icon: BookOpen },
   { to: "/tasbih", title: "السبحة الإلكترونية", desc: "سبّح واذكر الله وتابع مجموع تسبيحاتك اليومية بسهولة", icon: CircleDot },
   { to: "/favorites", title: "مفضلتك", desc: "الأذكار والأدعية والأحاديث التي حفظتها للرجوع السريع في أي وقت", icon: Heart },
   { to: "/quiz", title: "الاختبارات الدينية", desc: "اختبر معلوماتك الإسلامية في القرآن والسيرة والفقه واجمع النقاط", icon: Trophy },
@@ -151,12 +150,6 @@ const Index = () => {
         <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_1fr]">
           <section aria-label="مواقيت الصلاة">
             <PrayerTimesHero />
-            <SmartLink to={`/quran?page=${savedPage()}`} className="paper-link">
-              <BookOpen aria-hidden />
-              <span>المصحف الشريف<small>قراءة صفحة كاملة</small></span>
-              <span>صفحة {savedPage().toLocaleString("ar-EG")}</span>
-              <ArrowLeft aria-hidden size={19} />
-            </SmartLink>
           </section>
           <div className="grid min-w-0 gap-4">
             <WirdCard />
