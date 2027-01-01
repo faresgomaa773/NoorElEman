@@ -1,5 +1,6 @@
 package site.nooreleman.app.ui.profile
 
+import androidx.compose.ui.draw.clip
 import android.content.Intent
 import android.net.Uri
 import site.nooreleman.app.data.DocumentWorker
@@ -74,8 +75,8 @@ internal fun ProfileScreen(navigate: (String) -> Unit) {
             Text("حسابي", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, color = colors.Ink)
             FilledTonalButton({ navigate("settings") },Modifier.testTag("open-settings")) { Text("الإعدادات") }
         }
-        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(colors.HeroStart, colors.HeroEnd)),
-            RoundedCornerShape(NoorRadius.banner)).padding(NoorSpacing.xl)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(NoorRadius.banner)).background(Brush.linearGradient(listOf(colors.HeroStart, colors.HeroEnd)),
+            RoundedCornerShape(NoorRadius.banner)).noorHorizon(quiet = true).padding(NoorSpacing.xl)) {
             Text("ملف القراءة  ·  " + j.id.take(6), color = colors.AccentOnEmerald)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(j.name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, color = colors.OnPanel)

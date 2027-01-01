@@ -1,5 +1,6 @@
 package site.nooreleman.app.ui.home
 
+import site.nooreleman.app.ui.theme.noorHorizon
 import site.nooreleman.app.ui.daily.DailyCard
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
@@ -9,7 +10,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import site.nooreleman.app.ui.theme.Appearance
 import site.nooreleman.app.ui.theme.LocalAppearance
 import site.nooreleman.app.ui.theme.LocalSelectAppearance
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -53,16 +53,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -71,7 +68,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import site.nooreleman.app.R
 import site.nooreleman.app.data.PrayerPreferences
 import site.nooreleman.app.data.ReadingPreferences
 import site.nooreleman.app.data.SettingsPreferences
@@ -362,16 +358,9 @@ private fun PrayerHeroCard(state: site.nooreleman.app.ui.prayer.PrayerUiState?, 
         modifier = Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(NoorRadius.banner))
             .background(Brush.linearGradient(listOf(NoorTheme.palette.HeroStart, NoorTheme.palette.HeroEnd)))
+            .noorHorizon()
             .testTag("home-prayer-card"),
     ) {
-        Image(
-            painter = painterResource(R.drawable.prayer_ornament),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            alignment = AbsoluteAlignment.CenterLeft,
-            alpha = 0.38f,
-            modifier = Modifier.matchParentSize(),
-        )
         Column(
             modifier = Modifier.padding(NoorSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(NoorSpacing.md),
@@ -588,11 +577,12 @@ private data class QuickAction(val label: String, val route: String, val icon: I
 
 @Composable
 private fun QuickActionTile(action: QuickAction, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val book = action.route == "whole-page"
     Row(
         modifier = modifier.heightIn(min = MinTouchTarget)
             .clip(RoundedCornerShape(NoorRadius.button))
-            .background(NoorTheme.palette.Surface)
-            .border(1.dp, NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.button))
+            .background(if (book) NoorTheme.palette.Gold100 else NoorTheme.palette.Surface)
+            .border(1.dp, if (book) NoorTheme.palette.Gold700.copy(alpha = .42f) else NoorTheme.palette.Border, RoundedCornerShape(NoorRadius.button))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = NoorSpacing.sm, vertical = NoorSpacing.sm)
             .testTag("home-pill-${action.route}"),
@@ -609,10 +599,12 @@ private fun QuickActionTile(action: QuickAction, onClick: () -> Unit, modifier: 
         }
         Text(
             action.label,
-            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.weight(1f, fill = book),
+            style = if (book) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium,
             color = NoorTheme.palette.Ink,
             fontWeight = FontWeight.SemiBold,
         )
+        if (book) Text("←", color = NoorTheme.palette.Gold700, style = MaterialTheme.typography.titleLarge)
     }
 }
 

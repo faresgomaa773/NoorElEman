@@ -26,3 +26,15 @@
 -keepclassmembers class ** {
     @androidx.compose.runtime.Composable <methods>;
 }
+
+# Room opens WorkManager's generated database by reflection during provider startup.
+# R8 full mode must retain both the discoverable class name and the no-arg constructor.
+-keep class androidx.work.impl.WorkDatabase_Impl {
+    <init>();
+}
+-keepnames class androidx.work.impl.WorkDatabase
+
+# WorkManager also creates persisted jobs by name after process restarts.
+-keep class site.nooreleman.app.data.** extends androidx.work.ListenableWorker {
+    <init>(android.content.Context, androidx.work.WorkerParameters);
+}

@@ -29,10 +29,7 @@ internal fun SettingsScreen(back: () -> Unit, open: (String) -> Unit) {
     val choose = LocalSelectAppearance.current
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
         .padding(NoorSpacing.lg).testTag("settings"), verticalArrangement = Arrangement.spacedBy(NoorSpacing.md)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("الإعدادات", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
-            TextButton(onClick = back) { Text("رجوع") }
-        }
+        SectionBanner("الإعدادات", "settings-heading", back, detail = "المظهر والقراءة والأدوات")
         Panel("الهوية والألوان") {
             Appearance.entries.forEach { style ->
                 Surface(onClick = { choose(style) }, shape = RoundedCornerShape(NoorSpacing.lg)) {

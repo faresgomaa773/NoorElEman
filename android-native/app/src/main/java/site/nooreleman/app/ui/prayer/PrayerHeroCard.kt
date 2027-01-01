@@ -1,5 +1,6 @@
 package site.nooreleman.app.ui.prayer
 
+import site.nooreleman.app.ui.theme.noorHorizon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,6 +58,7 @@ internal fun NextPrayerCard(
                     listOf(NoorTheme.palette.HeroStart, NoorTheme.palette.HeroEnd),
                 ),
             )
+            .noorHorizon(quiet = true)
             .padding(NoorSpacing.md),
     ) {
         Row(
