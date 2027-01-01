@@ -66,6 +66,7 @@ fun SurahIndexScreen(
     onOpenDownloads: (() -> Unit)? = null,
     onOpenMushafIndex: (() -> Unit)? = null,
     initialTab: IndexTab = IndexTab.Surahs,
+    onOpenPage: ((Int) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     var tab by remember { mutableStateOf(initialTab) }
@@ -134,6 +135,23 @@ fun SurahIndexScreen(
                                 .testTag("open-downloads"),
                         )
                     }
+                }
+                if (onOpenPage != null) {
+                    val page = remember(context) {
+                        site.nooreleman.app.data.JournalStore(context).current().page.coerceIn(1, 604)
+                    }
+                    Text(
+                        text = arabicDigits("فتح المصحف · صفحة $page"),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = NoorTheme.palette.Ink,
+                        modifier = Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(NoorRadius.button))
+                            .background(NoorTheme.palette.Gold100)
+                            .clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpenPage(page) }
+                            .heightIn(min = MinTouchTarget)
+                            .padding(NoorSpacing.sm)
+                            .testTag("quran-open-page"),
+                    )
                 }
                 OutlinedTextField(
                     value = query,

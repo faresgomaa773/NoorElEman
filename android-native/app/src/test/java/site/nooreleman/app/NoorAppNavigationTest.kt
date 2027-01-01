@@ -52,6 +52,9 @@ class NoorAppNavigationTest {
         rule.onNodeWithTag("home-pill-quran").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("screen-quran").assertIsDisplayed()
+        rule.onNodeWithTag("quran-open-page").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("screen-mushaf-reader").assertIsDisplayed()
     }
 
     /** فهرس المصحف: صفحة ٢ لازم تفتح المصحف على صفحة ٢ فعلًا. */

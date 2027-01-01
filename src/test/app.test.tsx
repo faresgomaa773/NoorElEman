@@ -54,7 +54,8 @@ describe("Application Pages & Core Functionality", () => {
     expect(shortcuts.querySelector('a[href="/evening"]')).toHaveTextContent("أذكار المساء");
     expect(screen.getByLabelText("البحث في الموقع")).toHaveAttribute("href", "/search");
     expect(screen.getByLabelText("مواقيت الصلاة").querySelector('a[href="/qibla"]')).toBeTruthy();
-    expect(screen.getByRole("link", { name: /تصفح المصحف الشريف/ })).toHaveAttribute("href", "/quran");
+    expect(screen.getByRole("link", { name: /تصفح القرآن الكريم/ })).toHaveAttribute("href", "/quran");
+    expect(document.querySelector('a[href^="/quran?page="]')).toBeNull();
     expect(screen.getByText("استكشف أقسام الموقع")).toBeInTheDocument();
     expect(screen.getByText("أقسام الموقع")).toBeInTheDocument();
     expect(screen.queryByText("روابط سريعة مختارة")).not.toBeInTheDocument();
@@ -316,7 +317,9 @@ describe("Application Pages & Core Functionality", () => {
   });
 
   it("renders Mushaf index with search and revelation filters and opens illuminated Mushaf frame", async () => {
+    localStorage.setItem("noor.last-mushaf-sheet", "42");
     renderWithProviders(<Quran />, "/quran");
+    expect(screen.getByRole("button", { name: /فتح المصحف.*٤٢/ })).toBeInTheDocument();
 
     expect(screen.getByText("فهرس السور • المصحف الشريف")).toBeInTheDocument();
     const searchInput = screen.getByLabelText("ابحث باسم السورة أو رقمها");

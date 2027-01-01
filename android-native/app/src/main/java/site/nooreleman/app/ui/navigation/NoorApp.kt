@@ -104,6 +104,7 @@ fun NoorApp(modifier: Modifier = Modifier, openWird: Int = 0, onOpened: () -> Un
             composable(NoorDestination.Quran.route) {
                 SurahIndexScreen(
                     onOpenDownloads = { navController.navigate("downloads") },
+                    onOpenPage = { page -> navController.navigate("mushaf/$page") },
                     onOpenMushafIndex = { navController.navigate("mushaf-index") },
                     onOpenSurah = { surah -> navController.navigate("quran/$surah") },
                     onOpenAyah = { surah, ayah -> navController.navigate("quran/$surah?ayah=$ayah") },

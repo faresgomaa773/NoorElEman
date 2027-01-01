@@ -88,7 +88,7 @@ export function WirdCard({ className }: { className?: string }) {
         <h2 className="mb-1 font-display text-xl font-bold text-ink">القرآن الكريم</h2>
         <p className="mb-3 text-sm text-muted-foreground">اضغط على آية لتحديد موضعك وبدء خطة ختمة.</p>
         <Button asChild variant="emerald" className="w-full rounded-xl">
-          <Link to="/quran">تصفح المصحف الشريف <ArrowLeft aria-hidden /></Link>
+          <Link to="/quran">تصفح القرآن الكريم <ArrowLeft aria-hidden /></Link>
         </Button>
         <details className="mt-2">
           <summary className="min-h-11 cursor-pointer py-2 text-sm font-bold text-primary">ابدأ ختمة</summary>
@@ -178,7 +178,7 @@ export function WirdCard({ className }: { className?: string }) {
       <div className="mt-auto flex flex-wrap items-center gap-2">
         <Button asChild variant="emerald" className="min-h-11">
           <Link to={continueHref}>
-            {position ? "متابعة القراءة" : "تصفح المصحف الشريف"}
+            {position ? "متابعة القراءة" : "تصفح القرآن الكريم"}
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </Link>
         </Button>
